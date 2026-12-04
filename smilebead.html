@@ -42,11 +42,11 @@ nav.top{background:color-mix(in srgb,var(--night) 92%,transparent)}
 .stage{grid-column:1/-1;display:grid;gap:14px;margin-top:clamp(8px,2vw,24px)}
 .stage .cap{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:#a7b4da}
 /* bead at its largest size setting (scale 2.2; default is 1.18) on a 1920 px screen */
-.bd{position:absolute;right:1.6cqw;bottom:calc(4.44% + .6cqw);width:17.7cqw;filter:drop-shadow(0 0 1.2cqw #8fc4ff88);cursor:pointer;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.bd{position:absolute;right:.4cqw;bottom:calc(4.44% - 1.2cqw);width:22.9cqw;filter:drop-shadow(0 0 1.2cqw #8fc4ff88);cursor:pointer;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
 .bd img{width:100%;height:auto;display:block}
 .bd:focus-visible{outline:2px solid var(--glow);outline-offset:4px;border-radius:50%}
 @keyframes bob{50%{transform:translateY(-.35cqw) scale(1.02,.98)}}
-.bub{position:absolute;right:19.5cqw;bottom:calc(4.44% + 12cqw);max-width:16cqw;padding:.55cqw .8cqw;border-radius:.8cqw;background:#ffffffe6;color:#14203d;font:600 max(7px,.72cqw)/1.3 Inter,sans-serif;box-shadow:0 .4cqw 1.4cqw -.4cqw #0007}
+.bub{position:absolute;right:19cqw;bottom:calc(4.44% + 14cqw);max-width:16cqw;padding:.55cqw .8cqw;border-radius:.8cqw;background:#ffffffe6;color:#14203d;font:600 max(7px,.72cqw)/1.3 Inter,sans-serif;box-shadow:0 .4cqw 1.4cqw -.4cqw #0007}
 .bub small{display:block;font-weight:400;opacity:.75}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
 </style>
@@ -67,27 +67,47 @@ nav.top{background:color-mix(in srgb,var(--night) 92%,transparent)}
       <div class="screen">
         <div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
         <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="bub" id="bub">Time to Sync with Central<small>Model: Clinic_MEP.rvt</small></div>
-        <div class="bd" id="bd" role="button" tabindex="0" aria-label="Smile Bead — click to change its mood"><img id="bdi" src="sb-bead-happy.webp" alt="" width="156" height="157"></div>
+        <div class="bub" id="bub">Hi, I&#39;m Noor! Let&#39;s shine today.</div>
+        <div class="bd" id="bd" role="button" tabindex="0" aria-label="Smile Bead — click to meet the next character"><img id="bdi" src="sb-poster-happy.webp" alt="Noor" width="360" height="360"></div>
       </div>
-      <div class="cap"><span>A 1920×1080 screen with Smile Bead at its largest size (scroll over it to resize). Click the bead.</span><span>Sample reminder; the model name comes from your open Revit file.</span></div>
+      <div class="cap"><span>A 1920×1080 screen with Smile Bead at its largest size (scroll over it to resize). Click it to meet the next character.</span><span>Each greeting is the character&#39;s own line from the app.</span></div>
     </div>
   </div>
 </header>
 
 <style>
-.chars .wrap>p{max-width:44em}
-.luna{width:100%;height:auto;border-radius:18px;display:block;margin:26px 0}
-.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
-.cl div{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.cl b{font-family:Fredoka,sans-serif;font-size:19px;font-weight:600;display:block}
-.cl span{color:var(--muted);font-size:15px}
+.chars{background:radial-gradient(70% 90% at 30% 20%,#1d3a7a 0%,var(--night2) 50%,var(--night) 100%);color:#eef2ff}
+.chars .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:24px}
+.cstage{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.cstage img{width:100%;height:100%;object-fit:contain;display:block;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 85%}
+.cstage .say{position:absolute;left:4%;top:4%;max-width:62%;padding:12px 16px;border-radius:16px 16px 16px 4px;background:#ffffffeb;color:#14203d;font:600 16px/1.35 Inter,sans-serif;box-shadow:0 10px 30px -10px #0008}
+.cinfo h3{font-size:clamp(30px,3.4vw,42px);margin:0 0 .2em}
+.cinfo p{color:#c0cbeb;margin-bottom:20px;min-height:3.2em}
+.picks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.picks button,.moods button{cursor:pointer;border:1.5px solid #ffffff26;background:#ffffff0d;color:#eef2ff;border-radius:14px;font:600 13px Inter,sans-serif}
+.picks button{padding:6px 2px 8px;display:grid;justify-items:center;gap:2px;min-height:44px}
+.picks img{width:100%;max-width:64px;aspect-ratio:1;object-fit:contain}
+.picks button[aria-pressed=true],.moods button[aria-pressed=true]{border-color:var(--blush);background:#ff7fa822}
+.picks button:focus-visible,.moods button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.moods{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.moods button{padding:10px 16px;min-height:44px;border-radius:999px}
+.chars .small{font-size:14px;color:#a7b4da;margin-top:16px}
+@media(max-width:820px){.chars .grid{grid-template-columns:1fr}.picks{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <section class="band chars" id="characters"><div class="wrap">
-  <h2>Seven characters, 21 moods</h2>
-  <p class="muted">Pick your companion from the menu (Fun › Character). Every feature works with every one of them, and each has its own way of playing.</p>
-  <img class="luna" src="sb-luna.webp" alt="Luna the bat in five poses: standing, wings out, flying, hanging asleep and reading hadith" width="1400" height="470" loading="lazy">
-  <div class="cl" id="cl"></div>
+  <h2>Meet the seven characters</h2>
+  <p style="color:#c0cbeb;max-width:44em">Pick a companion and try its moods. Every feature works with every character, and each one plays in its own way. Switch any time from the menu: Fun › Character.</p>
+  <div class="grid">
+    <div class="cstage"><div class="say" id="say">Hi, I&#39;m Noor! Let&#39;s shine today.</div><img id="cimg" src="sb-poster-happy.webp" alt="Noor, happy" width="360" height="360"></div>
+    <div class="cinfo">
+      <h3 id="cname">Noor</h3>
+      <p id="cdesc">The default: a glossy pearl bead with soft mochi hands and an anime face.</p>
+      <div class="picks" id="picks" role="group" aria-label="Characters"></div>
+      <div class="moods" id="moods" role="group" aria-label="Moods"></div>
+      <p class="small">Drawn by Smile Bead&#39;s own graphics code. In the app each character moves, blinks and reacts.</p>
+    </div>
+  </div>
+  <img src="sb-luna.webp" alt="Luna the bat in five poses: standing, wings out, flying, hanging asleep and reading hadith" width="1400" height="470" loading="lazy" style="width:100%;height:auto;border-radius:18px;margin-top:clamp(32px,5vw,56px);display:block">
 </div></section>
 
 <style>
@@ -162,8 +182,22 @@ nav.top{background:color-mix(in srgb,var(--night) 92%,transparent)}
 
 <script>
 {
-const C=[['Noor','The default: a glossy pearl bead with soft mochi hands and an anime face.'],['Smiley','The original v1 bead, matte with little coloured ears and white cartoon gloves.'],['Luna','A tiny bat. On playtime she flies around and naps upside down.'],['Rexi','A little axolotl dino with frilly gills.'],['Nyx','A sleek black cat with glowing blue eyes, flicking ears and a swishing tail.'],['Itsy','A tiny spider with sparkly eyes who swings from her web.'],['Sage','A wise owl who turns her head and hoots.']];
-document.getElementById('cl').innerHTML=C.map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('');
+const C=[['poster','Noor','The default: a glossy pearl bead with soft mochi hands and an anime face.',"Hi, I'm Noor! Let's shine today."],
+['classic','Smiley','The original Smile Bead v1: a matte bead with little coloured ears and white cartoon gloves.',"Hi, I'm Smiley! The classic, back again."],
+['bat','Luna','A tiny bat. On playtime she flies around the screen and naps hanging upside down.',"Hi, I'm Luna! Squeak!"],
+['axo','Rexi','A little axolotl dino with frilly gills and a dinosaur roar.',"Hi, I'm Rexi! I'm a dinosaur. Rawr!"],
+['cat','Nyx','A sleek black cat with glowing blue eyes, flicking ears and a swishing tail.',"Hi, I'm Nyx. Purr... I'll keep an eye on things."],
+['spider','Itsy','A tiny jumping spider with sparkly eyes who swings from her web.',"Hi, I'm Itsy! Eight eyes on your reminders."],
+['owl','Sage','A wise owl who turns her head, hoots and flies a loop round the screen.',"Hoo! I'm Sage. I'll keep a wise eye on things."]];
+const MO=[['happy','Happy'],['love','Love'],['laughing','Laughing'],['surprised','Surprised'],['ninja','Ninja']];
+let ci=0,mi=0;const $=id=>document.getElementById(id);
+$('picks').innerHTML=C.map(([k,n],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}"><img src="sb-${k}-happy.webp" alt="" width="64" height="64" loading="lazy">${n}</button>`).join('');
+$('moods').innerHTML=MO.map(([k,n],i)=>`<button type="button" data-m="${i}" aria-pressed="${i===0}">${n}</button>`).join('');
+const show=()=>{const[k,n,d,h]=C[ci],[mk,mn]=MO[mi];$('cimg').src=`sb-${k}-${mk}.webp`;$('cimg').alt=`${n}, ${mn.toLowerCase()}`;$('cname').textContent=n;$('cdesc').textContent=d;$('say').textContent=h;
+ for(const b of $('picks').children)b.setAttribute('aria-pressed',String(+b.dataset.i===ci));for(const b of $('moods').children)b.setAttribute('aria-pressed',String(+b.dataset.m===mi))};
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci=+b.dataset.i;show()}});
+$('moods').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.m;show()}});
+setTimeout(()=>{for(const[k]of C)for(const[m]of MO){const im=new Image();im.src=`sb-${k}-${m}.webp`}},1500);
 
 const I={chat:'M4 5h16v11H9l-5 4z',bell:'M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20h4',clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',note:'M5 4h14v11l-5 5H5zM14 20v-5h5',bolt:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',copy:'M8 8h11v12H8zM5 16V4h11',body:'M12 5a2 2 0 1 0 0-.1M7 10h10M12 10v5l-3 5M12 15l3 5',bat:'M7 7h10v10H7zM10 4v3M14 4v3M10 17v3M14 17v3',star:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5L12 17l-5.5 3 1.5-6.5-5-4 6.5-.5z',screen:'M3 5h18v11H3zM9 20h6'};
 const F=[['chat','AI chat','Double-click the bead to chat: Revit and MEP tips, emails, motivation, questions. Share a copied text or screenshot (always with a preview first). Works with Claude, with Gemini or a local Ollama as options.'],
@@ -182,10 +216,9 @@ document.getElementById('feat').innerHTML=F.map(([k,t,p])=>`<div class="f"><div 
 const G=[['Click','Poke (keep poking for the katana)'],['Double-click','Websites ring, or chat (choose in Settings)'],['Shift + click','Programs ring'],['Ctrl + click / Alt + click','Recent screenshots / copied texts'],['Triple-click','Tickle'],['Press and hold','Hug'],['Drag and throw','Bounces off screens and windows'],['Shake','Dizzy'],['Ctrl + hold, then throw','Power-up'],['Scroll over it','Resize'],['Right-click','The menu']];
 document.getElementById('gest').innerHTML=G.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 
-const M=[['happy','Time to Sync with Central','Model: Clinic_MEP.rvt'],['love','Hug received!','Press and hold anytime'],['ninja','Ninja mode','Plays while you’re away']];
-let m=0;const bd=document.getElementById('bd'),bi=document.getElementById('bdi'),bub=document.getElementById('bub');
-const next=()=>{m=(m+1)%M.length;const[k,t,s]=M[m];bi.src=`sb-bead-${k}.webp`;bub.textContent=t;const e=document.createElement('small');e.textContent=s;bub.appendChild(e)};
-bd.addEventListener('click',next);bd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
+let hc=0;const bd=$('bd'),bi=$('bdi'),bub=$('bub');
+const nextC=()=>{hc=(hc+1)%C.length;const[k,n,,h]=C[hc];bi.src=`sb-${k}-happy.webp`;bi.alt=n;bub.textContent=h};
+bd.addEventListener('click',nextC);bd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nextC()}});
 }
 </script>
 </body>
