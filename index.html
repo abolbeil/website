@@ -40,6 +40,8 @@ a.app:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px #0b2f7a88}
 a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .app .pic{background:radial-gradient(100% 100% at 50% 0%,#13439f,var(--deep));padding:6%}
 .app .pic .screen{border-radius:8px}
+.app .pic.fp{background:radial-gradient(100% 100% at 50% 0%,#173049,#0d141d)}
+.app .pic .fpv{position:absolute;inset:0;width:100%;height:100%}
 .app .pic.sb{background:radial-gradient(100% 100% at 50% 0%,#1d3a7a,#0b1630)}
 .app .pic .bead{position:absolute;right:1.6cqw;bottom:calc(4.44% + .6cqw);width:17.7cqw;height:auto;filter:drop-shadow(0 0 1.2cqw #8fc4ff88)}
 .app .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -54,7 +56,7 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 </style>
 <section class="band" id="apps"><div class="wrap">
   <h2>Apps</h2>
-  <p class="muted">Desktop tools for Windows, ready to download.</p>
+  <p class="muted">Desktop tools and add-ins for Windows, ready to download.</p>
   <div class="apps">
     <a class="app" href="misbaha">
       <div class="pic"><div class="screen"><div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
@@ -74,6 +76,14 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
         <div class="row"><img src="sb-icon.png" alt="" width="40" height="40"><h3>Smile Bead</h3></div>
         <p>A friendly desktop companion: Revit sync reminders, alarms and medicine, sticky notes, quick access, stretch breaks and an AI chat — with seven characters and 21 moods.</p>
         <div class="tags"><span>Windows</span><span>AI chat</span><span>Personal use</span><span>v2.8.68</span></div>
+      </div>
+    </a>
+    <a class="app" href="firstperson">
+      <div class="pic fp"><div class="screen"><svg class="fpv" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16222f"/><stop offset="1" stop-color="#0b1219"/></linearGradient></defs><rect width="160" height="90" fill="url(#fg)"/><g stroke="#24384c" stroke-width=".4"><path d="M80 45 0 90M80 45 40 90M80 45 120 90M80 45 160 90M30 72H130M48 60H112M60 54H100"/></g><g stroke="#8ea3ba" stroke-width="1.2"><path d="M14 4V86M146 4V86M44 26V64M116 26V64M62 36V54M98 36V54"/></g><g stroke-width="1.6"><path d="M0 6 80 45" stroke="#22d3ee"/><path d="M160 10 80 45" stroke="#f59e0b"/></g><path d="M50 0 80 45 110 0" stroke="#7dd3fc" stroke-width=".8" fill="none"/><g stroke="#e6fbff" stroke-width=".7"><path d="M74 45h4M82 45h4M80 39v4M80 47v4"/></g><rect x="124" y="4" width="32" height="6" rx="1" fill="#f5a524"/><text x="140" y="8.4" font-size="3.3" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle" fill="#1d1200">FPS MODE ON</text></svg></div></div>
+      <div class="body">
+        <div class="row"><img src="FirstPersonView_32.png" alt="" width="40" height="40" style="border-radius:8px"><h3>First Person View</h3></div>
+        <p>A Navisworks add-in for first-person WASD navigation: walk through the model like a game, pick with a crosshair, copy element IDs and cut section planes with one key.</p>
+        <div class="tags"><span>Navisworks 2024 &amp; 2026</span><span>Free</span><span>Open source</span><span>v2.20.1</span></div>
       </div>
     </a>
     <div class="app soon">
