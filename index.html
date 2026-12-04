@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abolbeil — software</title>
+<meta name="description" content="Software by Abolbeil: small, careful tools for Windows and the web, starting with Misbaha, a hands-free dhikr counter.">
+<link rel="icon" href="misbaha-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Inter:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./"><span class="beads" aria-hidden="true"><i></i><i></i><i></i></span> Abolbeil</a>
+  <div class="links"><a href="#apps">Apps</a><a href="#about">About</a><a href="https://github.com/abolbeil">GitHub</a></div>
+</div></nav>
+
+<style>
+.intro{background:radial-gradient(110% 120% at 85% 10%,#13439f 0%,var(--blue) 40%,var(--deep) 100%);color:#eef0f7;position:relative;overflow:hidden}
+.intro h1{font-size:clamp(42px,6vw,72px);max-width:12em;margin-bottom:.35em}
+.intro p{font-size:clamp(17px,1.7vw,20px);color:#d0d8ef;max-width:36em}
+.intro .ring{position:absolute;inset-inline-end:-220px;top:50%;translate:0 -50%;width:min(56vw,620px);aspect-ratio:1;opacity:1;pointer-events:none}
+.intro .ring circle{fill:#e8c26a}
+.intro .wrap{position:relative}
+@media(max-width:760px){.intro .ring{opacity:.18;inset-inline-end:-40%}}
+</style>
+<header class="intro band"><div class="wrap">
+  <svg class="ring" viewBox="-110 -110 220 220" aria-hidden="true"><g id="ring"></g></svg>
+  <h1>Small, careful software</h1>
+  <p>Tools built to do one job well, quietly — and kept open, private and free wherever possible. Each app here is a bead on the string.</p>
+  <p style="margin-top:26px"><a class="btn gold" href="#apps">See the apps</a></p>
+</div></header>
+
+<style>
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:30px}
+.app{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+a.app:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px #0b2f7a88}
+a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.app .pic{aspect-ratio:16/10;background:radial-gradient(100% 100% at 50% 0%,#13439f,var(--deep));display:grid;place-items:center;padding:8%}
+.app .pic img{width:100%;height:auto;border-radius:12px;box-shadow:0 18px 40px -16px #000c}
+.app .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
+.app .row{display:flex;align-items:center;gap:12px}
+.app .row img{border-radius:50%}
+.app h3{margin:0;font-size:24px}.app h3 .ar{font-family:"Aref Ruqaa",serif;color:var(--gold-d);font-size:.95em;margin-left:10px}
+.app p{margin:0;color:var(--muted)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.tags span{font-size:13px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.app.soon{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;padding:40px 28px;min-height:300px}
+.app.soon .beads{justify-content:center;margin-bottom:16px}.app.soon .beads i{background:var(--line);width:12px;height:12px}.app.soon .beads i:first-child{background:var(--gold)}
+</style>
+<section class="band" id="apps"><div class="wrap">
+  <h2>Apps</h2>
+  <p class="muted">Free to download. Source code on GitHub.</p>
+  <div class="apps">
+    <a class="app" href="misbaha">
+      <div class="pic"><img src="widget.png" alt="The Misbaha widget counting istighfar, 33 of 100" width="495" height="285"></div>
+      <div class="body">
+        <div class="row"><img src="misbaha-icon.png" alt="" width="40" height="40"><h3>Misbaha<span class="ar" lang="ar">مِسبحة</span></h3></div>
+        <p>A hands-free dhikr counter for Windows. Count with your mouse side buttons while you keep working — in Revit, AutoCAD or anything else.</p>
+        <div class="tags"><span>Windows</span><span>Free</span><span>Open source</span><span>v1.0.2</span></div>
+      </div>
+    </a>
+    <div class="app soon">
+      <div class="beads" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3>More on the way</h3>
+      <p>New apps are being added here one by one.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.about{background:var(--card)}
+.about .wrap{max-width:820px}
+</style>
+<section class="about band" id="about"><div class="wrap">
+  <h2>About</h2>
+  <p class="muted">Abolbeil makes practical software for everyday work and worship. Every app is built to stay out of your way, respect your privacy, and run lightly on your computer. Found a bug or have an idea? Open an issue on the app's GitHub page.</p>
+  <p><a class="btn ghost" href="https://github.com/abolbeil">Follow on GitHub</a></p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 Abolbeil</span>
+  <span><a href="misbaha">Misbaha</a> · <a href="https://github.com/abolbeil">GitHub</a></span>
+</div></footer>
+
+<script>
+{
+let s='';const n=33;for(let k=0;k<n;k++){const a=k/n*2*Math.PI-Math.PI/2;s+=`<circle cx="${(100*Math.cos(a)).toFixed(1)}" cy="${(100*Math.sin(a)).toFixed(1)}" r="${k%11===0?6.5:4.2}" opacity="${k%11===0?1:.75}"/>`}
+document.getElementById('ring').innerHTML=s;
+}
+</script>
+</body>
+</html>
