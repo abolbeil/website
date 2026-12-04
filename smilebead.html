@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smile Bead — desktop companion</title>
+<meta name="description" content="Smile Bead is a friendly desktop companion for Windows: smart reminders for Revit users, alarms and medicine, sticky notes, quick access, stretch breaks and an AI chat — with seven characters and 21 moods.">
+<meta property="og:title" content="Smile Bead — your friendly desktop companion">
+<meta property="og:description" content="Reminders, notes, quick access, stretches and AI chat, from a little bead that lives on your desktop.">
+<meta property="og:image" content="https://abolbeil.com/sb-moods.webp">
+<link rel="icon" href="sb-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Smile Bead's own palette: night-blue glass, pearl white, a sky glow and a pink blush */
+:root{--night:#0b1630;--night2:#101f42;--glow:#5aa9ff;--blush:#ff7fa8;--pearl:#f4f5fb;
+--bg:light-dark(#f3f5fb,#081126);--card:light-dark(#ffffff,#0f1d3d);--line:light-dark(#dfe4f0,#1d2f5c)}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+.btn.gold{background:var(--pearl);color:#0b1630}
+.btn.pink{background:var(--blush);color:#2a0716}
+nav.top{background:color-mix(in srgb,var(--night) 92%,transparent)}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./" style="font-family:Fredoka,sans-serif"><img src="sb-icon.png" alt="" width="30" height="30"> Smile Bead</a>
+  <div class="links"><a href="#characters">Characters</a><a href="#features">Features</a><a href="#play">Play</a><a href="#privacy">Privacy</a></div>
+  <a class="btn pink" href="https://github.com/abolbeil/SmileBead-releases/releases/latest" style="min-height:40px;padding:8px 18px">Download</a>
+</div></nav>
+
+<style>
+.hero{background:radial-gradient(90% 80% at 70% 20%,#1d3a7a 0%,var(--night2) 45%,var(--night) 100%);color:#eef2ff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,40px) clamp(28px,5vw,72px);align-items:end}
+.hero h1{font-size:clamp(42px,5.6vw,68px);margin:0;line-height:1.02}
+.hero h1 span{display:block;color:var(--glow);font-size:.5em;font-weight:500;margin-bottom:.35em}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#cdd7f2;max-width:34em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.hero .meta{font-size:14px;color:#a7b4da;display:flex;gap:8px 18px;flex-wrap:wrap}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blush);margin-inline-end:8px;vertical-align:middle}
+.stage{grid-column:1/-1;display:grid;gap:14px;margin-top:clamp(8px,2vw,24px)}
+.stage .cap{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between;font-size:14px;color:#a7b4da}
+/* bead at true size: 123 px wide body on a 1920 px screen (radius 52 × default scale 1.18) */
+.bd{position:absolute;right:2.2cqw;bottom:calc(4.44% + .8cqw);width:9.5cqw;cursor:pointer;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.bd img{width:100%;height:auto;display:block}
+.bd:focus-visible{outline:2px solid var(--glow);outline-offset:4px;border-radius:50%}
+@keyframes bob{50%{transform:translateY(-.35cqw) scale(1.02,.98)}}
+.bub{position:absolute;right:12.2cqw;bottom:calc(4.44% + 6.2cqw);max-width:15cqw;padding:.55cqw .8cqw;border-radius:.8cqw;background:#ffffffe6;color:#14203d;font:600 max(7px,.72cqw)/1.3 Inter,sans-serif;box-shadow:0 .4cqw 1.4cqw -.4cqw #0007}
+.bub small{display:block;font-weight:400;opacity:.75}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero band">
+  <div class="wrap">
+    <div><h1><span>Smile Bead 2.8</span>Your friendly desktop companion</h1></div>
+    <div>
+      <p class="lead">A little glossy bead that lives on your Windows desktop. It reminds you to sync with Central, drink water and stretch; keeps your sticky notes, alarms and favourite programs one click away; chats with you when you need a hand — and plays when you're away.</p>
+      <div class="cta">
+        <a class="btn pink" href="https://github.com/abolbeil/SmileBead-releases/releases/latest">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10 4.5v7H3zm0 13 7 1v-7H3zm8 1.2 10 1.3V12.5H11zM11 4.3V11.5h10V3z"/></svg>
+          Download for Windows</a>
+        <a class="btn ghost" href="#features">See what it does</a>
+      </div>
+      <div class="meta"><span>Windows 10 &amp; 11</span><span>Single exe, no installer, no admin rights</span><span>Signed automatic updates</span></div>
+    </div>
+    <div class="stage">
+      <div class="screen">
+        <div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="bub" id="bub">Time to Sync with Central<small>Model: Clinic_MEP.rvt</small></div>
+        <div class="bd" id="bd" role="button" tabindex="0" aria-label="Smile Bead — click to change its mood"><img id="bdi" src="sb-bead-happy.webp" alt="" width="156" height="157"></div>
+      </div>
+      <div class="cap"><span>A 1920×1080 screen with Smile Bead at its default size. Click the bead.</span><span>Sample reminder; the model name comes from your open Revit file.</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.chars .wrap>p{max-width:44em}
+.luna{width:100%;height:auto;border-radius:18px;display:block;margin:26px 0}
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.cl div{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.cl b{font-family:Fredoka,sans-serif;font-size:19px;font-weight:600;display:block}
+.cl span{color:var(--muted);font-size:15px}
+</style>
+<section class="band chars" id="characters"><div class="wrap">
+  <h2>Seven characters, 21 moods</h2>
+  <p class="muted">Pick your companion from the menu (Fun › Character). Every feature works with every one of them, and each has its own way of playing.</p>
+  <img class="luna" src="sb-luna.webp" alt="Luna the bat in five poses: standing, wings out, flying, hanging asleep and reading hadith" width="1400" height="470" loading="lazy">
+  <div class="cl" id="cl"></div>
+</div></section>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:30px}
+.f{padding:24px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.f .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--glow) 16%,transparent);color:var(--glow);margin-bottom:12px}
+.f h3{font-size:20px;margin-bottom:.35em}.f p{color:var(--muted);font-size:15.5px;margin:0}
+</style>
+<section class="band" id="features" style="background:var(--card)"><div class="wrap">
+  <h2>Everything it does for you</h2>
+  <p class="muted" style="max-width:44em">Made for engineers and AEC professionals — especially Revit MEP users — but useful for anyone who spends the day at a PC.</p>
+  <div class="feat" id="feat"></div>
+</div></section>
+
+<style>
+.gal{background:var(--night);color:#eef2ff}
+.gal img{width:100%;height:auto;display:block;border-radius:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+.gal figure{margin:0}.gal figcaption{font-size:14px;color:#a7b4da;margin-top:10px}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+</style>
+<section class="band gal"><div class="wrap">
+  <h2>A face for every moment</h2>
+  <p style="color:#c0cbeb;max-width:44em">The bead reacts to what is happening: it rings a bell for reminders, holds up a glass of water, reads a hadith, celebrates when you plug in the charger and gets dizzy when you shake it.</p>
+  <div class="g2">
+    <figure><img src="sb-moods.webp" alt="Fifteen moods: happy, talking, reminding, wink, love, thinking, surprised, laughing, sad, dizzy, hug, poked, angry, power-up and ninja" width="1200" height="768" loading="lazy"><figcaption>Moods</figcaption></figure>
+    <figure><img src="sb-actions.webp" alt="Fifteen actions: thumbs up, wave, alarm, medicine, drink, low battery, plug in, hadith, stretch, power up, thrown, run, hang, wall cling, throw star" width="1200" height="768" loading="lazy"><figcaption>Actions</figcaption></figure>
+  </div>
+  <div class="g3">
+    <figure><img src="sb-chat.webp" alt="The AI chat panel next to the bead" width="800" height="800" loading="lazy"><figcaption>AI chat — actions always need your OK</figcaption></figure>
+    <figure><img src="sb-quick-access.webp" alt="Quick Access panel with Autodesk, Projects and YouTube shortcuts" width="800" height="800" loading="lazy"><figcaption>Quick Access to your sites, programs and files</figcaption></figure>
+    <figure><img src="sb-playground.webp" alt="Ninja playtime: the bead running, jumping and clinging around the screen edges" width="800" height="800" loading="lazy"><figcaption>Ninja playtime while you're away</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.play table{width:100%;border-collapse:collapse;margin-top:24px;font-size:15.5px}
+.play td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.play td:first-child{font-weight:600;white-space:nowrap;width:38%}
+</style>
+<section class="band play" id="play"><div class="wrap" style="max-width:900px">
+  <h2>Poke it, hug it, throw it</h2>
+  <p class="muted">Smile Bead is meant to be played with.</p>
+  <table><thead><tr><th style="text-align:start">Do this</th><th style="text-align:start">It does</th></tr></thead><tbody id="gest"></tbody></table>
+</div></section>
+
+<style>
+.priv{background:var(--card)}
+.priv .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
+.priv ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.priv li{padding-inline-start:30px;position:relative}.priv li::before{content:"";position:absolute;inset-inline-start:4px;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--pearl);box-shadow:0 0 0 2px var(--glow),0 0 10px var(--glow)}
+@media(max-width:820px){.priv .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band priv" id="privacy"><div class="wrap">
+  <div><h2>Friendly, and careful</h2><p class="muted">Protecting you comes first. Smile Bead was built and reviewed with a full security design, and is tested with hundreds of automated tests.</p>
+    <p style="margin-top:22px"><a class="btn pink" href="https://github.com/abolbeil/SmileBead-releases/releases/latest">Download the latest version</a></p></div>
+  <ul>
+    <li><strong>Your API key stays locked.</strong> AI chat uses your own Anthropic key, encrypted with your Windows account (DPAPI), never logged and never shown in full.</li>
+    <li><strong>The AI asks first.</strong> It can only suggest reminders, timers, stretches, opening a Quick Access entry or copying text — and every one waits for your click. It has no access to files, the shell or settings.</li>
+    <li><strong>Notes are encrypted on disk</strong> and never leave your PC. Copies and screenshots are kept in memory only, and anything you share with the chat is shown to you first.</li>
+    <li><strong>Hidden from screen sharing.</strong> The bead and your notes are left out of screen shares and recordings.</li>
+    <li><strong>Signed updates.</strong> New versions install only if their Ed25519 signature and SHA-256 match the key built into the program.</li>
+    <li><strong>No telemetry.</strong> Hadith and messages are bundled; nothing else leaves the PC unless you use chat or ask for the weather.</li>
+  </ul>
+</div></section>
+
+<footer style="background:var(--night)"><div class="wrap">
+  <span>Smile Bead · © 2026 Eng. Bilal · Licensed for personal use</span>
+  <span><a href="./" style="color:var(--blush)">More apps by Abolbeil</a></span>
+</div></footer>
+
+<script>
+{
+const C=[['Noor','The default: a glossy pearl bead with soft mochi hands and an anime face.'],['Smiley','The original v1 bead, matte with little coloured ears and white cartoon gloves.'],['Luna','A tiny bat. On playtime she flies around and naps upside down.'],['Rexi','A little axolotl dino with frilly gills.'],['Nyx','A sleek black cat with glowing blue eyes, flicking ears and a swishing tail.'],['Itsy','A tiny spider with sparkly eyes who swings from her web.'],['Sage','A wise owl who turns her head and hoots.']];
+document.getElementById('cl').innerHTML=C.map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('');
+
+const I={chat:'M4 5h16v11H9l-5 4z',bell:'M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 20h4',clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',note:'M5 4h14v11l-5 5H5zM14 20v-5h5',bolt:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',copy:'M8 8h11v12H8zM5 16V4h11',body:'M12 5a2 2 0 1 0 0-.1M7 10h10M12 10v5l-3 5M12 15l3 5',bat:'M7 7h10v10H7zM10 4v3M14 4v3M10 17v3M14 17v3',star:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5L12 17l-5.5 3 1.5-6.5-5-4 6.5-.5z',screen:'M3 5h18v11H3zM9 20h6'};
+const F=[['chat','AI chat','Double-click the bead to chat: Revit and MEP tips, emails, motivation, questions. Share a copied text or screenshot (always with a preview first). Works with Claude, with Gemini or a local Ollama as options.'],
+['bell','Smart reminders','Sync with Central — only while Revit is open, naming the active model — plus water, stretch, 20-20-20 eye breaks, lunch and home time. Snooze any; quiet hours and Focus mode.'],
+['clock','Alarms and medicine','Up to 5 alarms on any days, 4 medicines up to 3 times a day, and 1–120 minute countdowns shown as a ring around the bead. They ring even in quiet hours.'],
+['book','Hadith and kind words','Referenced hadith and motivational messages, bundled and offline.'],
+['note','Sticky notes','21 styles, including Islamic tiles and a Ramadan lantern. Headings, checklists, bold and strike; hide, archive or complete. Encrypted on disk.'],
+['bolt','Quick Access','Your favourite websites, programs, folders and Revit or CAD files, one click from the menu.'],
+['copy','Recent copies and screenshots','A memory-only history of what you copied and captured — click to copy back.'],
+['body','Stretch with me','An animated guide for at-desk, standing or mat stretches, in a quick 2-minute or full 3-minute set.'],
+['bat','Laptop battery','Reacts when you plug in or unplug, and nudges you at low battery or to unplug at 95%.'],
+['star','Playtime when you’re away','After a few idle minutes the bead plays: runs along the taskbar, jumps wall to wall and hangs from the top of the screen. Move the mouse and it leaps home.'],
+['screen','Full-screen aware','Hides and pauses during videos, games and presentations. Alarms and medicine still come through; other reminders wait until you exit.']];
+document.getElementById('feat').innerHTML=F.map(([k,t,p])=>`<div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg></div><h3>${t}</h3><p>${p}</p></div>`).join('');
+
+const G=[['Click','Poke (keep poking for the katana)'],['Double-click','Websites ring, or chat (choose in Settings)'],['Shift + click','Programs ring'],['Ctrl + click / Alt + click','Recent screenshots / copied texts'],['Triple-click','Tickle'],['Press and hold','Hug'],['Drag and throw','Bounces off screens and windows'],['Shake','Dizzy'],['Ctrl + hold, then throw','Power-up'],['Scroll over it','Resize'],['Right-click','The menu']];
+document.getElementById('gest').innerHTML=G.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+const M=[['happy','Time to Sync with Central','Model: Clinic_MEP.rvt'],['love','Hug received!','Press and hold anytime'],['ninja','Ninja mode','Plays while you’re away']];
+let m=0;const bd=document.getElementById('bd'),bi=document.getElementById('bdi'),bub=document.getElementById('bub');
+const next=()=>{m=(m+1)%M.length;const[k,t,s]=M[m];bi.src=`sb-bead-${k}.webp`;bub.textContent=t;const e=document.createElement('small');e.textContent=s;bub.appendChild(e)};
+bd.addEventListener('click',next);bd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
+}
+</script>
+</body>
+</html>
