@@ -42,6 +42,13 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .app .pic .screen{border-radius:8px}
 .app .pic.fp{background:radial-gradient(100% 100% at 50% 0%,#173049,#0d141d)}
 .app .pic .fpv{position:absolute;inset:0;width:100%;height:100%}
+.app .pic.td{background:radial-gradient(100% 100% at 50% 0%,#2a7a64,#123a31);display:grid;place-items:center;padding:5% 0 0;overflow:hidden;aspect-ratio:1.626}
+.tdphone{width:42%;height:100%;background:#F6FBF8;border-radius:18px 18px 0 0;border:6px solid #0b0f0e;border-bottom:0;padding:8px;display:flex;flex-direction:column;gap:6px;font:600 9px Inter,sans-serif;color:#171d1a;align-self:end;margin-bottom:-2px}
+.tdbar{font:600 12px Outfit,Inter,sans-serif}
+.tdchips{display:flex;gap:4px}.tdchips i{font-style:normal;padding:2px 5px;border-radius:5px;border:1px solid #6F7974;font-size:7.5px}.tdchips i.on{background:#CDE9DC;border-color:#CDE9DC}
+.tdcard{flex:1;border-radius:12px;background:#FFE0D2;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;text-align:center}
+.tdcard svg{width:46%}.tdcard b{font:600 10px Outfit,Inter,sans-serif}.tdcard small{font:500 7px Inter,sans-serif;color:#3F4944}
+.tdbtn{background:#1F6B57;color:#fff;border-radius:10px;text-align:center;padding:5px;font-size:8.5px}
 .app .pic.sb{background:radial-gradient(100% 100% at 50% 0%,#1d3a7a,#0b1630)}
 .app .pic .bead{position:absolute;right:.4cqw;bottom:calc(4.44% - 1.2cqw);width:22.9cqw;height:auto;filter:drop-shadow(0 0 1.2cqw #8fc4ff88)}
 .app .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -56,7 +63,7 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 </style>
 <section class="band" id="apps"><div class="wrap">
   <h2>Apps</h2>
-  <p class="muted">Desktop tools and add-ins for Windows, ready to download.</p>
+  <p class="muted">Apps for Windows, Navisworks and Android, ready to download.</p>
   <div class="apps">
     <a class="app" href="misbaha">
       <div class="pic"><div class="screen"><div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
@@ -84,6 +91,14 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
         <div class="row"><img src="FirstPersonView_32.png" alt="" width="40" height="40" style="border-radius:8px"><h3>First Person View</h3></div>
         <p>A Navisworks add-in for first-person WASD navigation: walk through the model like a game, pick with a crosshair, copy element IDs and cut section planes with one key.</p>
         <div class="tags"><span>Navisworks 2024 &amp; 2026</span><span>Free</span><span>Open source</span><span>v2.20.1</span></div>
+      </div>
+    </a>
+    <a class="app" href="taskdeck">
+      <div class="pic td"><div class="tdphone" aria-hidden="true"><div class="tdbar">TaskDeck</div><div class="tdchips"><i class="on">Today 3</i><i>Week 2</i></div><div class="tdcard"><svg viewBox="0 0 24 24"><path d="M10,1.5 L14,1.5 L14,4.5 L10,4.5 Z" fill="#E65100"/><path d="M8.5,5 L15.5,5 A3.5,3.5 0 0 1 19,8.5 L19,19 A3.5,3.5 0 0 1 15.5,22.5 L8.5,22.5 A3.5,3.5 0 0 1 5,19 L5,8.5 A3.5,3.5 0 0 1 8.5,5 Z" fill="#FF7043"/><path d="M5,11 L19,11 L19,13 L5,13 Z" fill="#FFCCBC"/><path d="M5,16 L19,16 L19,17.5 L5,17.5 Z" fill="#FFCCBC"/></svg><b>Gas cylinder</b><small>Due today · every 30 days</small></div><div class="tdbtn">✓ Complete</div></div></div>
+      <div class="body">
+        <div class="row"><img src="taskdeck-icon.svg" alt="" width="40" height="40" style="border-radius:10px"><h3>TaskDeck</h3></div>
+        <p>An offline Android app for visual task cards on a calendar — gas cylinders, water filters, bills, rent, medicine — with a swipeable deck and a home-screen widget.</p>
+        <div class="tags"><span>Android 8.0+</span><span>Free</span><span>Offline</span><span>v1.2.0</span></div>
       </div>
     </a>
     <div class="app soon">
