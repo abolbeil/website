@@ -38,8 +38,8 @@
 .app{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
 a.app:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px #0b2f7a88}
 a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-.app .pic{aspect-ratio:16/10;background:radial-gradient(100% 100% at 50% 0%,#13439f,var(--deep));display:grid;place-items:center;padding:8%}
-.app .pic img{width:100%;height:auto;border-radius:12px;box-shadow:0 18px 40px -16px #000c}
+.app .pic{background:radial-gradient(100% 100% at 50% 0%,#13439f,var(--deep));padding:6%}
+.app .pic .screen{border-radius:8px}
 .app .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
 .app .row{display:flex;align-items:center;gap:12px}
 .app .row img{border-radius:50%}
@@ -55,7 +55,9 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
   <p class="muted">Free to download. Source code on GitHub.</p>
   <div class="apps">
     <a class="app" href="misbaha">
-      <div class="pic"><img src="widget.png" alt="The Misbaha widget counting istighfar, 33 of 100" width="495" height="285"></div>
+      <div class="pic"><div class="screen"><div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
+<div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<img class="wpos" src="widget.png" alt="The Misbaha widget at its real size in the corner of a 1920×1080 screen" width="495" height="285"></div></div>
       <div class="body">
         <div class="row"><img src="misbaha-icon.png" alt="" width="40" height="40"><h3>Misbaha<span class="ar" lang="ar">مِسبحة</span></h3></div>
         <p>A hands-free dhikr counter for Windows. Count with your mouse side buttons while you keep working — in Revit, AutoCAD or anything else.</p>
