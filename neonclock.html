@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeonClock — a glowing desktop clock for Windows</title>
+<meta name="description" content="NeonClock is a smooth neon clock that floats on your Windows desktop: seconds or milliseconds, date and Hijri date, a progress bar for your workday, ten themes, click-through and global hotkeys. No network, no admin rights.">
+<meta property="og:title" content="NeonClock — a glowing desktop clock for Windows">
+<meta property="og:description" content="A smooth neon clock that floats on your desktop. Ten themes, Hijri date, workday progress bar.">
+<link rel="icon" href="nc-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/* NeonClock: night-black glass, one neon accent that follows the chosen theme */
+:root{--neon:#00e5ff;--card:light-dark(#ffffff,#0f1520);--line:light-dark(#dde3ec,#232d3f);--muted:light-dark(#4d5869,#a7b2c4);--bg:light-dark(#f3f6f9,#070b12)}
+body{background:var(--bg)}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;font-weight:800;letter-spacing:-.02em}
+nav.top{background:color-mix(in srgb,#05080e 94%,transparent)}
+.btn.nc{background:var(--neon);color:#021317;box-shadow:0 0 24px -4px var(--neon)}
+kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--card);white-space:nowrap}
+code{font-size:.9em;background:light-dark(#eef1f6,#182030);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+/* 1920×1080 screens */
+.scr{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:12px;overflow:hidden;border:clamp(4px,.6cqw,10px) solid #11141a;box-shadow:0 30px 70px -30px #000c;background:#6f747d}
+.scr .tb{position:absolute;inset:auto 0 0 0;height:4.44%;background:#2b2e35e6;display:flex;align-items:center;justify-content:center;gap:.8cqw;z-index:3}
+.scr .tb i{width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:#5d616a}
+.scr .wp{position:absolute;inset:0;width:100%;height:100%}
+.scr .ck{position:absolute;z-index:2;height:auto;display:block}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./" style="font-family:Montserrat,sans-serif;font-weight:800"><img src="nc-icon.svg" alt="" width="30" height="30"> NeonClock</a>
+  <div class="links"><a href="#try">Try it</a><a href="#ideas">Ideas</a><a href="#hotkeys">Hotkeys</a><a href="#privacy">Privacy</a></div>
+  <a class="btn nc" href="https://github.com/abolbeil/NeonClock/releases/latest/download/NeonClock.exe" style="min-height:40px;padding:8px 18px">Download</a>
+</div></nav>
+
+<style>
+.hero{background:radial-gradient(60% 80% at 80% 0%,#0b3a46 0%,#071a22 45%,#04070c 100%);color:#e9fbff}
+.hero .top{max-width:860px;margin-bottom:clamp(26px,4vw,44px)}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.02;margin:0 0 .3em}
+.hero h1 em{font-style:normal;color:#d9fbff;text-shadow:0 0 6px var(--neon),0 0 22px var(--neon),0 0 48px color-mix(in srgb,var(--neon) 60%,transparent);transition:text-shadow .4s}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#bfd9df;margin:0}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#93b4bc;font-size:14px}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon);margin-inline-end:8px;vertical-align:middle}
+/* live demo */
+#live{cursor:grab;touch-action:none}
+#live:active{cursor:grabbing}
+.close{display:none;place-items:center;min-height:clamp(240px,34vw,460px);border-radius:18px;background:radial-gradient(120% 120% at 50% 0%,#0d2a33,#03070b 70%);overflow:hidden;padding:24px}
+.demo.zoom .scr{display:none}.demo.zoom .close{display:grid}
+.panel{margin-top:18px;display:grid;gap:14px}
+.prow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center}
+.prow .lbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#86a8b1;margin-inline-end:4px}
+.chip{border:1px solid #ffffff26;background:#ffffff0d;color:#d7eef3;font:600 13.5px Inter,sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 18%,transparent);color:#fff;box-shadow:0 0 14px -4px var(--neon)}
+.chip i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.chip input[type=color]{width:22px;height:18px;border:0;padding:0;background:none}
+.hero select{background:#0d1a20;color:#d7eef3;border:1px solid #ffffff26;border-radius:10px;padding:8px 10px;font:600 13.5px Inter,sans-serif;min-height:38px}
+.hero input[type=range]{accent-color:var(--neon);width:150px}
+.hint{text-align:center;color:#8fb0b8;font-size:14.5px;margin:4px 0 0}
+.hint b{color:#e9fbff}
+</style>
+<header class="hero band" id="try">
+  <div class="wrap">
+    <div class="top">
+      <h1>Time that <em>glows.</em></h1>
+      <p class="lead">NeonClock floats on your Windows desktop: big neon digits that fade smoothly as they change, the date and Hijri date, and a progress bar that fills with the minute, the hour or your workday. Pin it on top, make it click-through, and it never gets in the way.</p>
+      <div class="cta">
+        <a class="btn nc" href="https://github.com/abolbeil/NeonClock/releases/latest/download/NeonClock.exe"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download NeonClock.exe</a>
+        <a class="btn ghost" href="#ideas">See ideas</a>
+      </div>
+      <div class="meta"><span>Version 2.0.0</span><span>Windows 10 &amp; 11</span><span>No admin rights</span><span>No network</span><span>10 themes</span></div>
+    </div>
+
+    <div class="demo" id="demo">
+      <div class="scr" id="screen" aria-label="A 1920 by 1080 screen with NeonClock at its real size in the top-right corner, showing your current time">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><rect width="1920" height="1080" fill="#6f747d"/><rect x="48" y="38" width="1824" height="954" rx="8" fill="#c9ccd2"/><rect x="48" y="38" width="1824" height="56" rx="8" fill="#aeb2ba"/><defs><pattern id="g1" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#b9bcc3" stroke-width="1.2"/></pattern></defs><rect x="48" y="94" width="1824" height="898" fill="url(#g1)"/><g fill="none" stroke="#8d9199" stroke-width="9"><path d="M300 200h1000v600H300zM800 200v270M800 560v240M300 490h330M1050 490h250M1050 490v310"/></g><g fill="none" stroke="#9fa3ab" stroke-width="3"><path d="M370 270h150v110H370zM890 620h110v110H890zM1130 560l110 110M1460 150v760M1480 150h320v240H1480"/></g></svg>
+        <canvas class="ck" id="live" aria-hidden="true"></canvas>
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="close" id="close"></div>
+      <div class="panel">
+        <div class="prow" id="themes" role="group" aria-label="Theme"><span class="lbl">Theme</span></div>
+        <div class="prow" id="toggles" role="group" aria-label="Show"><span class="lbl">Show</span></div>
+        <div class="prow">
+          <span class="lbl">Bar shows</span>
+          <select id="barmode" aria-label="Progress bar shows"><option value="minute">Minute (seconds fill it)</option><option value="hour">Hour (minutes fill it)</option><option value="day">Day (hours fill it)</option><option value="range">Workday 08:00 → 16:00</option></select>
+          <span class="lbl" style="margin-left:10px">Time zone</span>
+          <select id="tz" aria-label="Time zone"></select>
+          <span class="lbl" style="margin-left:10px">Size</span>
+          <input type="range" id="scale" min="40" max="400" value="100" aria-label="Scale"><span id="scalev" style="color:#d7eef3;font:600 13px Inter;width:40px">100%</span>
+        </div>
+        <div class="prow">
+          <span class="lbl">Opacity</span><input type="range" id="opac" min="10" max="100" value="100" aria-label="Opacity"><span id="opacv" style="color:#d7eef3;font:600 13px Inter;width:40px">100%</span>
+          <span class="lbl" style="margin-left:10px">Glow size</span><input type="range" id="glow" min="0" max="300" value="100" aria-label="Glow size"><span id="glowv" style="color:#d7eef3;font:600 13px Inter;width:40px">100%</span>
+          <span class="lbl" style="margin-left:10px">Snap</span><button type="button" class="chip" data-snap="tl">↖</button><button type="button" class="chip" data-snap="tr">↗</button><button type="button" class="chip" data-snap="bl">↙</button><button type="button" class="chip" data-snap="br">↘</button>
+        </div>
+        <div class="prow"><button type="button" class="chip" data-view="real" aria-pressed="true">Real size on 1920×1080</button><button type="button" class="chip" data-view="zoom" aria-pressed="false">Close-up</button></div>
+        <p class="hint"><b>It's your real time.</b> Drag the clock around the screen, scroll on it to resize, Shift + scroll to fade it — just like the app. Or pick one of the ideas below and press <b>Try this setup live</b>.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.ideas .list{display:grid;gap:clamp(36px,5vw,64px);margin-top:30px}
+.idea{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.idea:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.idea:nth-child(even) .scr{order:2}
+.idea h3{font-size:clamp(22px,2.2vw,28px);margin:0 0 .35em}
+.idea p{color:var(--muted);margin:0 0 14px}
+.idea .set{display:flex;flex-wrap:wrap;gap:6px}
+.idea .try{margin-top:14px;border-color:var(--neon);color:inherit;background:color-mix(in srgb,var(--neon) 12%,transparent)}
+.idea .set span{font:600 12.5px Inter,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+@media(max-width:860px){.idea,.idea:nth-child(even){grid-template-columns:1fr}.idea:nth-child(even) .scr{order:0}}
+</style>
+<section class="band ideas" id="ideas"><div class="wrap">
+  <h2>Seven ways to use it</h2>
+  <p class="muted">Each screen is 1920×1080 with the clock at its real size, drawn by the app's own code.</p>
+  <div class="list">
+
+    <div class="idea">
+      <div class="scr" aria-label="A grey smiling face wallpaper with a soft grey clock under the face">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="w1" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#4a4e57"/><stop offset=".55" stop-color="#2a2d33"/><stop offset="1" stop-color="#121316"/></radialGradient><filter id="w1n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/></filter><filter id="w1s" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".45"/></filter><linearGradient id="w1f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bec7"/><stop offset="1" stop-color="#8a8f98"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#w1)"/><circle cx="960" cy="400" r="330" fill="none" stroke="#ffffff" stroke-opacity=".035" stroke-width="2"/><circle cx="960" cy="400" r="440" fill="none" stroke="#ffffff" stroke-opacity=".025" stroke-width="2"/><g filter="url(#w1s)" stroke="url(#w1f)" stroke-width="30" stroke-linecap="round" fill="none"><path d="M745 285l100 100M845 285l-100 100M1075 285l100 100M1175 285l-100 100"/><path d="M790 490q170 130 340 0"/></g><rect width="1920" height="1080" filter="url(#w1n)"/></svg>
+        <img class="ck" src="nc-s-wall.webp" alt="" style="left:40.6cqw;top:33.3cqw;width:18.8cqw" width="722" height="212" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>Part of your wallpaper</h3><p>Pick a colour that matches your wallpaper, turn off the date and the bar, and place the clock where it belongs, like under a face. With click-through on, it feels painted in.</p><div class="set" style="margin-bottom:4px"><span>Custom colour</span><span>AM / PM</span><span>No date</span><span>No bar</span><span>Click-through</span><button type="button" class="chip try" data-p='{"wp": 0, "c": {"theme": "Custom", "custom": "#c9ccd3", "date": false, "tz_label": false, "bar": false, "ampm": true, "seconds": false, "glow_size": 0.7, "scale": 1, "h24": false, "ms": false, "card": false, "hijri": false, "tz": "local"}, "at": {"cx": 960, "y": 640}}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="A busy desktop with a small ice-blue clock tucked in the bottom-left corner above the taskbar">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="w7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3b5a"/><stop offset="1" stop-color="#0e1a2a"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#w7)"/><rect x="380" y="70" width="1460" height="860" rx="10" fill="#f2f4f7"/><rect x="380" y="70" width="1460" height="58" rx="10" fill="#d9dee6"/><g stroke="#d3d8e0" stroke-width="2"><path d="M380 200h1460M380 270h1460M380 340h1460M380 410h1460M380 480h1460M380 550h1460M380 620h1460M380 690h1460M380 760h1460M380 830h1460M560 128v802M800 128v802M1040 128v802M1280 128v802M1520 128v802"/></g><rect x="560" y="200" width="240" height="70" fill="#cfe3ff"/></svg>
+        <img class="ck" src="nc-s-small.webp" alt="" style="left:1.04cqw;top:48.85cqw;width:12.34cqw" width="474" height="148" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>Small, in the corner</h3><p>Shrink it to about half size and snap it to the bottom-left, just above the taskbar. It stays readable without covering your work, on any app you have open.</p><div class="set" style="margin-bottom:4px"><span>Size ~45%</span><span>Snap: bottom-left</span><span>No bar</span><span>Ice</span><button type="button" class="chip try" data-p='{"wp": 1, "c": {"theme": "Ice", "scale": 0.45, "bar": false, "tz_label": false, "date": true, "seconds": true, "ms": false, "card": false, "hijri": false, "ampm": true, "h24": false, "glow_size": 1, "tz": "local"}, "snap": "bl"}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="A code editor being recorded, with a green millisecond clock on a card in the corner">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><rect width="1920" height="1080" fill="#1b1e27"/><rect width="1920" height="60" fill="#252937"/><rect width="300" height="1080" y="60" fill="#20232e"/><g fill="#3b4258"><rect x="40" y="120" width="180" height="16" rx="8"/><rect x="40" y="170" width="140" height="16" rx="8"/><rect x="40" y="220" width="200" height="16" rx="8"/><rect x="40" y="270" width="120" height="16" rx="8"/></g><g><rect x="380" y="140" width="320" height="20" rx="10" fill="#c792ea"/><rect x="720" y="140" width="240" height="20" rx="10" fill="#82aaff"/><rect x="440" y="200" width="420" height="20" rx="10" fill="#8b93b0"/><rect x="440" y="260" width="260" height="20" rx="10" fill="#c3e88d"/><rect x="720" y="260" width="380" height="20" rx="10" fill="#8b93b0"/><rect x="440" y="320" width="520" height="20" rx="10" fill="#5c6485"/><rect x="380" y="380" width="120" height="20" rx="10" fill="#8b93b0"/></g><circle cx="60" cy="1000" r="16" fill="#ff3b3b"/><text x="90" y="1010" fill="#ffb3b3" font-family="Inter,sans-serif" font-weight="700" font-size="30">REC</text></svg>
+        <img class="ck" src="nc-s-rec.webp" alt="" style="right:1.04cqw;top:1.04cqw;width:29.06cqw" width="1116" height="364" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>Timestamps in your recordings</h3><p>Turn on milliseconds and a glass card, and every frame of your screen recording or test run shows the exact time. Great for bug reports and timing comparisons.</p><div class="set" style="margin-bottom:4px"><span>Milliseconds</span><span>24-hour</span><span>Glass card</span><span>Lime</span><button type="button" class="chip try" data-p='{"wp": 2, "c": {"theme": "Lime", "ms": true, "ms_digits": 2, "card": true, "date": false, "ampm": false, "h24": true, "tz_label": false, "seconds": true, "bar": true, "bar_mode": "minute", "hijri": false, "scale": 1, "glow_size": 1, "tz": "local"}, "snap": "tr"}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="A CAD drawing with a blue clock whose bar shows how much of the 8 to 4 workday has passed">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><rect width="1920" height="1080" fill="#6f747d"/><rect x="48" y="38" width="1824" height="954" rx="8" fill="#c9ccd2"/><rect x="48" y="38" width="1824" height="56" rx="8" fill="#aeb2ba"/><defs><pattern id="g2" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#b9bcc3" stroke-width="1.2"/></pattern></defs><rect x="48" y="94" width="1824" height="898" fill="url(#g2)"/><g fill="none" stroke="#8d9199" stroke-width="9"><path d="M260 240h900v560H260zM700 240v250M700 580v220M260 520h300"/></g></svg>
+        <img class="ck" src="nc-s-shift.webp" alt="" style="right:1.04cqw;top:1.04cqw;width:19.64cqw" width="754" height="346" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>See your workday fill up</h3><p>Set the bar to a custom range like 08:00 → 16:00 and it shows how much of your shift is done, at a glance, over any app.</p><div class="set" style="margin-bottom:4px"><span>Bar: custom range</span><span>No seconds</span><span>Electric Blue</span><button type="button" class="chip try" data-p='{"wp": 3, "c": {"theme": "Electric Blue", "bar": true, "bar_mode": "range", "seconds": false, "tz_label": false, "date": true, "ms": false, "card": false, "hijri": false, "ampm": true, "h24": false, "scale": 1, "glow_size": 1, "tz": "local"}, "snap": "tr"}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="A night sky wallpaper with a crescent moon and an amber clock showing the Hijri date">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="w4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f2a"/><stop offset=".7" stop-color="#1c1a3a"/><stop offset="1" stop-color="#3a2a3a"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#w4)"/><g fill="#fff"><circle cx="260" cy="140" r="3"/><circle cx="520" cy="300" r="2"/><circle cx="1480" cy="120" r="3"/><circle cx="1720" cy="380" r="2"/><circle cx="980" cy="90" r="2"/><circle cx="1260" cy="260" r="2"/><circle cx="380" cy="520" r="2"/></g><path d="M1620 170a120 120 0 1 0 90 210a100 100 0 1 1 -90-210z" fill="#ffd98a"/><path d="M0 1080V900q240-40 480 0t480 0t480 0t480 0v180z" fill="#0b0b1a"/></svg>
+        <img class="ck" src="nc-s-hijri.webp" alt="" style="left:36.35cqw;top:12.5cqw;width:26.93cqw" width="1034" height="388" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>Ramadan and the Hijri date</h3><p>Show the Hijri date under the Gregorian one, and nudge it by a day or two to match the moon sighting where you live.</p><div class="set" style="margin-bottom:4px"><span>Hijri date</span><span>±1–2 day adjustment</span><span>Amber</span><button type="button" class="chip try" data-p='{"wp": 4, "c": {"theme": "Amber", "hijri": true, "tz_label": false, "date": true, "seconds": true, "ms": false, "card": false, "bar": true, "bar_mode": "minute", "ampm": true, "h24": false, "scale": 1, "glow_size": 1, "tz": "local"}, "at": {"cx": 960, "y": 135}}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="Two clocks on glass cards in the corner: local time and Dubai time">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="w5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#11141f"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#w5)"/><rect x="120" y="120" width="1100" height="760" rx="14" fill="#e9ecf2"/><rect x="120" y="120" width="1100" height="64" rx="14" fill="#cfd5e0"/><g fill="#b9c0cd"><circle cx="230" cy="290" r="44"/><rect x="300" y="262" width="400" height="22" rx="11"/><rect x="300" y="300" width="260" height="18" rx="9"/><circle cx="230" cy="430" r="44"/><rect x="300" y="402" width="460" height="22" rx="11"/><rect x="300" y="440" width="300" height="18" rx="9"/></g></svg>
+        <img class="ck" src="nc-s-tzl.webp" alt="" style="right:1.04cqw;top:1.04cqw;width:21.98cqw" width="844" height="428" loading="lazy">
+        <img class="ck" src="nc-s-tz.webp" alt="" style="right:1.04cqw;top:12.2cqw;width:21.98cqw" width="844" height="428" loading="lazy">
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div><h3>A colleague in another city</h3><p>Run a second clock set to their time zone, each with its own colour and a label, so you know when to call.</p><div class="set" style="margin-bottom:4px"><span>Time zone</span><span>Timezone label</span><span>Glass card</span><span>Two clocks</span><button type="button" class="chip try" data-p='{"wp": 5, "c": {"theme": "Violet", "tz": "Asia/Dubai", "seconds": false, "date": false, "card": true, "tz_label": true, "bar": true, "bar_mode": "minute", "ms": false, "hijri": false, "ampm": true, "h24": false, "scale": 1, "glow_size": 1}, "snap": "tr"}'>Try this setup live ↑</button></div></div>
+    </div>
+
+    <div class="idea">
+      <div class="scr" aria-label="A dark office screen filled by a huge cyan 24-hour clock with the date">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="w6" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#06161b"/><stop offset="1" stop-color="#010304"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#w6)"/></svg>
+        <img class="ck" src="nc-s-big.webp" alt="" style="left:12.5cqw;top:14.3cqw;width:75cqw" width="1800" height="661" loading="lazy">
+      </div>
+      <div><h3>The office wall clock</h3><p>On a spare monitor or a TV, scale it up to fill the screen. A 24-hour clock with the date, readable from across the room.</p><div class="set" style="margin-bottom:4px"><span>Scale up to 400%</span><span>24-hour</span><span>Date</span><button type="button" class="chip try" data-p='{"wp": 6, "c": {"theme": "Cyan", "h24": true, "ampm": false, "scale": 3.2, "tz_label": false, "date": true, "seconds": true, "ms": false, "card": false, "hijri": false, "bar": true, "bar_mode": "minute", "glow_size": 1, "tz": "local"}, "at": {"cx": 960, "cy": 520}}'>Try this setup live ↑</button></div></div>
+    </div>
+
+  </div>
+</div></section>
+
+<style>
+.feat{background:var(--card)}
+.feat .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:26px}
+.feat .c{padding:22px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.feat h3{font-size:17px;margin:0 0 .35em}.feat p{margin:0;color:var(--muted);font-size:15px}
+.feat .c b{display:block;width:30px;height:4px;border-radius:2px;background:var(--neon);box-shadow:0 0 10px var(--neon);margin-bottom:14px}
+.thstrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;margin-top:26px;padding:18px;border-radius:18px;background:#05080d}
+.thstrip figure{margin:0;text-align:center}
+.thstrip img{width:100%;height:auto;display:block}
+.thstrip figcaption{font:600 12px Inter,sans-serif;color:#9fb4bb;margin-top:6px}
+@media(max-width:980px){.feat .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.thstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.feat .grid{grid-template-columns:1fr}}
+</style>
+<section class="band feat" id="features"><div class="wrap">
+  <h2>Small clock, lots of options</h2>
+  <p class="muted">Everything is in the right-click menu and the tray icon.</p>
+  <div class="grid">
+    <div class="c"><b></b><h3>Smooth digits</h3><p>Fixed-width digits that fade and glide as they change, so nothing jitters.</p></div>
+    <div class="c"><b></b><h3>Seconds or milliseconds</h3><p>Show seconds, or 1–3 millisecond digits that run at your screen's refresh rate.</p></div>
+    <div class="c"><b></b><h3>Progress bar</h3><p>Fills with the minute, the hour, the day, or a custom range like your workday.</p></div>
+    <div class="c"><b></b><h3>Date and Hijri date</h3><p>Gregorian date, a calculated Hijri date with ±2 day adjustment, and a time zone label.</p></div>
+    <div class="c"><b></b><h3>Ten themes</h3><p>Cyan, Electric Blue, Magenta, Lime, Amber, Violet, Red, Ice, Rainbow, or any custom colour.</p></div>
+    <div class="c"><b></b><h3>Glow and glass</h3><p>Adjustable glow size, an optional glass card behind it, and opacity from 10% to solid.</p></div>
+    <div class="c"><b></b><h3>Pinned and click-through</h3><p>Always on top, and click-through so your mouse goes straight to the window behind.</p></div>
+    <div class="c"><b></b><h3>Any time zone</h3><p>Local, UTC, or cities like Beirut, Riyadh, Dubai, London, New York and Tokyo.</p></div>
+  </div>
+  <div class="thstrip" aria-label="The nine built-in themes">
+    <figure><img src="nc-th-cyan.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Cyan</figcaption></figure>
+    <figure><img src="nc-th-electric-blue.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Electric Blue</figcaption></figure>
+    <figure><img src="nc-th-magenta.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Magenta</figcaption></figure>
+    <figure><img src="nc-th-lime.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Lime</figcaption></figure>
+    <figure><img src="nc-th-amber.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Amber</figcaption></figure>
+    <figure><img src="nc-th-violet.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Violet</figcaption></figure>
+    <figure><img src="nc-th-red.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Red</figcaption></figure>
+    <figure><img src="nc-th-ice.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Ice</figcaption></figure>
+    <figure><img src="nc-th-rainbow.webp" alt="" width="520" height="189" loading="lazy"><figcaption>Rainbow</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.keys table{width:100%;border-collapse:collapse;margin-top:22px}
+.keys td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:15.5px}
+.keys td:first-child{width:180px}
+.keys .mouse{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.keys .mouse div{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.keys .mouse b{display:block}
+@media(max-width:700px){.keys .mouse{grid-template-columns:1fr}}
+</style>
+<section class="band keys" id="hotkeys"><div class="wrap" style="max-width:900px">
+  <h2>Hotkeys that work anywhere</h2>
+  <p class="muted">Even with click-through on, so you can always get the clock back.</p>
+  <table>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></td><td>Click-through on / off</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd></td><td>Hide / show the clock</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd></td><td>Milliseconds on / off</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Next theme</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td>Pin on top / unpin</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>+</kbd> / <kbd>−</kbd></td><td>Bigger / smaller</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd></td><td>Fade / more solid</td></tr>
+  </table>
+  <div class="mouse">
+    <div><b>Drag</b><span class="muted">Move the clock</span></div>
+    <div><b>Scroll · Shift + scroll</b><span class="muted">Resize · change opacity</span></div>
+    <div><b>Right-click</b><span class="muted">Full menu (also on the tray icon)</span></div>
+  </div>
+</div></section>
+
+<style>
+.priv{background:var(--card)}
+.priv .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px)}
+.priv ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.priv li{padding-inline-start:30px;position:relative}
+.priv li::before{content:"";position:absolute;inset-inline-start:0;top:6px;width:12px;height:12px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+@media(max-width:820px){.priv .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band priv" id="privacy"><div class="wrap">
+  <div><h2>Safe to run at work</h2><p class="muted">It was reviewed line by line for the things IT departments care about.</p></div>
+  <ul>
+    <li><strong>No network.</strong> It never connects to anything.</li>
+    <li><strong>One settings file.</strong> <code>%APPDATA%\NeonClock\config2.json</code>, written safely and checked when it's read back.</li>
+    <li><strong>Hotkeys, not a key logger.</strong> It uses the standard Windows hotkey API and never reads or logs your typing.</li>
+    <li><strong>No admin rights.</strong> No services, no drivers, no installer. "Start with Windows" adds one entry for your user only, and unticking removes it.</li>
+    <li><strong>Nothing downloaded behind your back.</strong> It never installs packages by itself.</li>
+  </ul>
+</div></section>
+
+<style>
+.dlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
+.dlg .opt{padding:26px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:12px}
+.dlg .opt h3{margin:0;font-size:21px}.dlg .opt p{margin:0;color:var(--muted)}
+.dlg .opt .btn{align-self:flex-start;margin-top:auto}
+.dlg .rec{border-color:color-mix(in srgb,var(--neon) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 14%,transparent)}
+.dlg .tag{align-self:flex-start;font:700 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:var(--neon);color:#021317}
+.warn{margin-top:20px;padding:16px 20px;border-radius:16px;background:light-dark(#fff6e5,#2a2212);border:1px solid light-dark(#f3d79a,#5a4620);font-size:15px}
+@media(max-width:760px){.dlg{grid-template-columns:1fr}}
+.inst ol{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.inst li{counter-increment:s;padding:24px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.inst li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--neon);color:#021317;font:800 18px Montserrat,sans-serif;margin-bottom:14px;box-shadow:0 0 16px -2px var(--neon)}
+.inst h3{font-size:18px;margin:0 0 .4em}.inst p{color:var(--muted);margin:0;font-size:15px}
+.inst pre{background:#05080d;color:#c9f6ff;padding:12px 14px;border-radius:12px;font:13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:10px 0 0}
+@media(max-width:860px){.inst ol{grid-template-columns:1fr}}
+</style>
+<section class="band inst" id="install"><div class="wrap">
+  <h2>Download NeonClock 2.0.0</h2>
+  <p class="muted">Windows 10 or 11. No admin rights, no installer.</p>
+  <div class="dlg">
+    <div class="opt rec"><span class="tag">Recommended</span><h3>NeonClock.exe</h3><p>Just download and double-click. No Python needed. Right-click the clock and tick "Start with Windows" to keep it.</p><a class="btn nc" href="https://github.com/abolbeil/NeonClock/releases/latest/download/NeonClock.exe">Download NeonClock.exe</a></div>
+    <div class="opt"><h3>Python script</h3><p>If you have Python 3.10+: <code>pip install -r requirements.txt</code>, then double-click <code>neonclock.pyw</code>.</p><a class="btn ghost" style="border-color:var(--line);color:inherit" href="https://github.com/abolbeil/NeonClock/releases/latest">neonclock.pyw on GitHub</a></div>
+  </div>
+  <div class="warn"><strong>"Windows protected your PC"?</strong> The exe isn't code-signed yet, so Windows SmartScreen may warn you the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</div>
+  <p class="muted" style="margin-top:16px">Source code, security notes and all versions are on <a href="https://github.com/abolbeil/NeonClock">GitHub</a>.</p>
+</div></section>
+
+<style>
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:32px}
+.faq summary::after{content:"+";font-size:24px;color:var(--neon)}.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--muted);margin:10px 0 0}
+</style>
+<section class="band faq" style="background:var(--card)"><div class="wrap" style="max-width:880px">
+  <h2>Questions</h2>
+  <details><summary>I turned on click-through and can't grab the clock</summary><p>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> to turn it off, or use the tray icon menu.</p></details>
+  <details><summary>The Hijri date is a day off</summary><p>It's calculated, so it can differ from the local moon sighting. Right-click → <strong>Hijri day adjustment</strong> → −1 or +1.</p></details>
+  <details><summary>A hotkey doesn't work</summary><p>Another app is already using it. NeonClock tells you which ones when it starts; everything is also in the right-click menu.</p></details>
+  <details><summary>How do I reset or remove it?</summary><p>Right-click → <strong>Reset settings</strong>. To remove it, untick "Start with Windows", exit, and delete the exe (or script) and <code>%APPDATA%\NeonClock\</code>.</p></details>
+</div></section>
+
+<footer style="background:#04070c"><div class="wrap">
+  <span>NeonClock · Windows 10 &amp; 11</span>
+  <span><a href="./">More apps by Abolbeil</a></span>
+</div></footer>
+
+<script>
+{
+/* ====== A faithful port of neonclock.pyw's drawing code (build_layout + neon_glyph + paintEvent) ====== */
+const THEMES={"Cyan":["#00e5ff","#8fe9f7","#04141c"],"Electric Blue":["#2f7bff","#9bbcff","#050b1e"],"Magenta":["#ff2bd6","#ff9fe9","#1a0516"],"Lime":["#7dff2e","#c4ff9a","#0a1604"],"Amber":["#ffae00","#ffd98a","#1a1100"],"Violet":["#a05cff","#cfb0ff","#0e0720"],"Red":["#ff2d55","#ff9fb0","#1a050b"],"Ice":["#9fd0ff","#d6e8fa","#08101c"],"Rainbow":["#ffffff","#d3d8f2","#0b0f1a"],"Custom":["#00e5ff","#8fe9f7","#04141c"]};
+const TZS=["Local","UTC","Asia/Beirut","Asia/Riyadh","Asia/Dubai","Asia/Tehran","Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Asia/Tokyo","Asia/Kolkata","Australia/Sydney"];
+const HM=["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
+const cfg={seconds:true,ms:false,ms_digits:3,h24:false,ampm:true,pulse:false,fade:true,bar_mode:"minute",bar_start:"08:00:00",bar_end:"16:00:00",date:true,hijri:false,hijri_offset:0,tz_label:true,bar:true,glow:true,glow_size:1,card:false,theme:"Cyan",custom:"#00e5ff",tz:"local",scale:1,opacity:1};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function theme(){const n=cfg.theme;if(n==='Custom'){const c=cfg.custom;return{neon:c,sub:mix(c,'#ffffff',.5),card:mix(c,'#000000',.92)}}const t=THEMES[n]||THEMES.Cyan;return{neon:t[0],sub:t[1],card:t[2]}}
+function hsv(h,s,v){const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),t=v*(1-(1-f)*s);const [r,g,b]=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];return '#'+[r,g,b].map(x=>Math.floor(x*255).toString(16).padStart(2,'0')).join('')}
+const neonFor=(th,i,tn)=>cfg.theme==='Rainbow'?hsv(((Math.floor(tn*2.4)%48+i)%48)/48,.85,1):th.neon;
+const FD=(n,d)=>Math.floor(n/d);
+function hijri(Y,M,D){ // tabular, same as the app
+  const a=FD(14-M,12),y=Y+4800-a,m=M+12*a-3;const jd=D+FD(153*m+2,5)+365*y+FD(y,4)-FD(y,100)+FD(y,400)-32045;
+  let l=jd-1948440+10632;const n=FD(l-1,10631);l=l-10631*n+354;
+  const j=FD(10985-l,5316)*FD(50*l,17719)+FD(l,5670)*FD(43*l,15238);
+  l=l-FD(30-j,15)*FD(17719*j,50)-FD(j,16)*FD(15238*j,43)+29;const mo=FD(24*l,709);return [l-FD(709*mo,24),mo,30*n+j-30];
+}
+const secs=s=>{const [h,m,x]=(s.split(':').map(Number).concat([0,0])).slice(0,3);return h*3600+m*60+x};
+function rangeFrac(t,s0,e0){let s=secs(s0),e=secs(e0);if(e===s)e=s+86400;if(e>s)return Math.min(1,Math.max(0,(t-s)/(e-s)));if(t>=s)return(t-s)/(e+86400-s);if(t<=e)return(t+86400-s)/(e+86400-s);return 0}
+/* time in a zone */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmts={};
+function now(){
+  const d=new Date();let Y,M,D,h,m,s,wd;
+  if(cfg.tz==='local'){Y=d.getFullYear();M=d.getMonth()+1;D=d.getDate();h=d.getHours();m=d.getMinutes();s=d.getSeconds();wd=d.getDay()}
+  else{const tz=cfg.tz==='UTC'?'UTC':cfg.tz;const f=fmts[tz]||(fmts[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',weekday:'long'}));
+    const p={};for(const x of f.formatToParts(d))p[x.type]=x.value;Y=+p.year;M=+p.month;D=+p.day;h=+p.hour%24;m=+p.minute;s=+p.second;wd=DAYS.indexOf(p.weekday)}
+  return{Y,M,D,h,m,s,us:d.getMilliseconds()*1000,wd};
+}
+const localName=(()=>{const o=-new Date().getTimezoneOffset(),a=Math.abs(o);return 'UTC'+(o>=0?'+':'-')+String(FD(a,60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')})();
+
+/* fonts: Pillow metrics ≈ canvas metrics */
+const FAM='Montserrat',mc=document.createElement('canvas').getContext('2d');
+const fontStr=(sz,w)=>`${w||800} ${sz}px ${FAM}, "Arial Black", sans-serif`;
+const len=(t,sz)=>{mc.font=fontStr(sz);return mc.measureText(t).width};
+const capTop=(t,sz)=>{mc.font=fontStr(sz);return mc.measureText(t).actualBoundingBoxAscent};
+const metrics=(sz)=>{mc.font=fontStr(sz);const m=mc.measureText('Hg');return[m.fontBoundingBoxAscent??sz*.97,m.fontBoundingBoxDescent??sz*.25]};
+
+/* neon_glyph — same three blurs, rim stroke and white-ish core, composited per pixel */
+const gcache=new Map();
+function blurA(src,w,h,r){const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.filter=`blur(${r}px)`;x.drawImage(src,0,0);return x.getImageData(0,0,w,h).data}
+function neonGlyph(text,sz,neon,gr,strength,coreMix){
+  const key=text+'|'+sz+'|'+neon+'|'+gr+'|'+strength+'|'+coreMix;let g=gcache.get(key);if(g)return g;
+  if(gcache.size>900)gcache.clear();
+  mc.font=fontStr(sz);const mm=mc.measureText(text);
+  const l=-mm.actualBoundingBoxLeft,t=-mm.actualBoundingBoxAscent,r=mm.actualBoundingBoxRight,b=mm.actualBoundingBoxDescent;
+  const m=Math.ceil(gr*2.6)+3,w=Math.ceil(r-l)+2*m,h=Math.ceil(b-t)+2*m,ox=m-l,oy=m-t;
+  const mk=new OffscreenCanvas(w,h),mx=mk.getContext('2d');mx.font=fontStr(sz);mx.fillStyle='#fff';mx.fillText(text,ox,oy);
+  const M=mx.getImageData(0,0,w,h).data;
+  const sw=Math.max(1,Math.round(sz*.014));
+  const rc=new OffscreenCanvas(w,h),rx=rc.getContext('2d');rx.font=fontStr(sz);rx.lineJoin='round';rx.lineWidth=sw*2;rx.strokeStyle='#fff';rx.fillStyle='#fff';rx.strokeText(text,ox,oy);rx.fillText(text,ox,oy);
+  const RM=rx.getImageData(0,0,w,h).data;
+  let A=null,B=null,C=null;
+  if(gr>0){A=blurA(mk,w,h,gr*.95);B=blurA(mk,w,h,gr*.40);C=blurA(mk,w,h,Math.max(.8,gr*.14))}
+  const [nr,ng,nb]=hex(neon),[cr,cg,cb]=hex(mix(neon,'#ffffff',coreMix));
+  const out=new ImageData(w,h),o=out.data;
+  for(let i=3;i<o.length;i+=4){
+    let a=0;if(A){a=Math.min(255,Math.floor(A[i]*1.25*strength))+Math.min(255,Math.floor(B[i]*.95*strength))+Math.min(255,Math.floor(C[i]*.85*strength));a=Math.min(255,a)/255}
+    const ra=RM[i]/255;a=ra+a*(1-ra); // rim over glow (same colour)
+    const ka=M[i]/255,oa=ka+a*(1-ka); // core over
+    if(oa<=0){o[i]=0;continue}
+    o[i-3]=(cr*ka+nr*a*(1-ka))/oa;o[i-2]=(cg*ka+ng*a*(1-ka))/oa;o[i-1]=(cb*ka+nb*a*(1-ka))/oa;o[i]=oa*255;
+  }
+  const c=new OffscreenCanvas(w,h);c.getContext('2d').putImageData(out,0,0);
+  g={c,ax:w/2,ay:oy,w,h};gcache.set(key,g);return g;
+}
+
+/* build_layout */
+const st={prev:{},anim:0};
+function layout(n,dpr){
+  const tn=performance.now()/1000,th=theme(),px=Math.max(18,Math.round(84*cfg.scale));
+  const fk=s=>Math.max(8,Math.round(s*dpr));
+  const kF=fk(px),kFm=fk(px*.36),kFb=fk(px*.21),kFd=fk(px*.19),kFt=fk(px*.14);
+  const gr=cfg.glow?px*.11*cfg.glow_size:0,wm=Math.ceil(gr*2.6)+3,pin=cfg.card?px*.30:px*.03;
+  const capH=capTop('0',kF)/dpr;
+  let hh=n.h;if(!cfg.h24)hh=hh%12||12;
+  const s=String(hh).padStart(2,'0')+':'+String(n.m).padStart(2,'0')+(cfg.seconds?':'+String(n.s).padStart(2,'0'):'');
+  const dw=Math.max(...'0123456789'.split('').map(d=>len(d,kF)))/dpr*.97,colw=len(':',kF)/dpr+px*.03;
+  const slots=[];let x=0;
+  [...s].forEach((ch,i)=>{const w=/\d/.test(ch)?dw:colw;slots.push({i,ch,cx:x+w/2,k:kF,kind:/\d/.test(ch)?'digit':'colon',gr});x+=w});
+  if(cfg.ms&&cfg.seconds){x+=px*.04;const dotw=len('.',kFm)/dpr+px*.03;slots.push({i:slots.length,ch:'.',cx:x+dotw/2,k:kFm,kind:'ms',gr:gr*.5});x+=dotw;
+    const dwm=Math.max(...'0123456789'.split('').map(d=>len(d,kFm)))/dpr;const nd=Math.max(1,Math.min(3,cfg.ms_digits));
+    for(const ch of String(FD(n.us,1000)).padStart(3,'0').slice(0,nd)){slots.push({i:slots.length,ch,cx:x+dwm/2,k:kFm,kind:'ms',gr:gr*.5});x+=dwm}}
+  const timeEnd=x;let badge=null,timeTotal=timeEnd;
+  if(!cfg.h24&&cfg.ampm){const tag=n.h>=12?'PM':'AM',capb=capTop('A',kFb)/dpr,bw=len(tag,kFb)/dpr+px*.26,bh=capb+px*.20,bx=timeEnd+px*.10;badge={tag,x:bx,w:bw,h:bh,capb};timeTotal=bx+bw}
+  const lines=[];
+  if(cfg.date)lines.push([`${DAYS[n.wd]}, ${MONS[n.M-1]} ${n.D}, ${n.Y}`,kFd,mix(th.sub,'#ffffff',.55)]);
+  if(cfg.hijri){const dd=new Date(Date.UTC(n.Y,n.M-1,n.D+cfg.hijri_offset));const [hd,hm,hy]=hijri(dd.getUTCFullYear(),dd.getUTCMonth()+1,dd.getUTCDate());lines.push([`${hd} ${HM[hm-1]} ${hy} AH`,kFd,mix(th.sub,'#ffffff',.45)])}
+  if(cfg.tz_label)lines.push([cfg.tz==='local'?localName:cfg.tz,kFt,mix(th.sub,'#ffffff',.25)]);
+  const lw=lines.map(([t,k])=>len(t,k)/dpr),cw=Math.max(timeTotal,...lw);
+  const W=cw+2*(wm+pin),x0=wm+pin+(cw-timeTotal)/2,yb=wm+pin+capH;
+  const barH=Math.max(3,px*.045),barY=yb+px*.13;let y=yb+(cfg.bar?px*.13+barH:0);if(lines.length)y+=px*.17;
+  const li=[];for(const [t,k,col] of lines){const [a,d]=metrics(k);li.push([t,k,col,y+a/dpr]);y+=(a+d)/dpr+px*.02}
+  const H=y+wm+pin;
+  let colonA=.9;if(cfg.pulse)colonA=.15+.75*(.5+.5*Math.cos(2*Math.PI*(n.us/1e6)));
+  let animUntil=st.anim;const items=[],n0=neonFor(th,0,tn);
+  if(cfg.card)items.push({t:'rr',x:wm,y:wm,w:W-2*wm,h:H-2*wm,r:px*.22,fill:[...hex(th.card),205],line:[...hex(n0),120],lw:1.3,glow:gr*.6});
+  if(cfg.bar){const sec=n.s+n.us/1e6;let f;const md=cfg.bar_mode;
+    if(md==='hour')f=(n.m*60+sec)/3600;else if(md==='day')f=(n.h*3600+n.m*60+sec)/86400;else if(md==='range')f=rangeFrac(n.h*3600+n.m*60+sec,cfg.bar_start,cfg.bar_end);else f=sec/60;
+    items.push({t:'bar',x:x0,y:barY,w:timeEnd,h:barH,frac:f,neon:n0,core:mix(n0,'#ffffff',.6),gr:gr*.45})}
+  for(const sl of slots){const neon=neonFor(th,sl.i,tn);let alpha=1,dy=0;
+    if(sl.kind==='colon')alpha=colonA;else if(sl.kind==='ms')alpha=.88;
+    else if(cfg.fade){let o=st.prev[sl.i];if(!o)st.prev[sl.i]=[sl.ch,tn-1];else if(o[0]!==sl.ch)st.prev[sl.i]=[sl.ch,tn];
+      const e=Math.min(1,(tn-st.prev[sl.i][1])/.26);if(e<1){const ease=1-(1-e)**3;alpha=.2+.8*ease;dy=(1-ease)*px*.09;animUntil=Math.max(animUntil,tn+.04)}}
+    const cm=sl.kind==='ms'?.55:sl.kind==='colon'?.6:.82;
+    items.push({t:'g',g:[sl.ch,sl.k,neon,Math.round(sl.gr*dpr*100)/100,1,cm],x:x0+sl.cx,y:yb+dy,a:alpha})}
+  st.anim=animUntil;
+  if(badge){const b=badge;items.push({t:'rr',x:x0+b.x,y:wm+pin,w:b.w,h:b.h,r:b.h*.30,fill:[...hex(n0),46],line:[...hex(n0),170],lw:1.4,glow:gr*.35});
+    items.push({t:'g',g:[b.tag,kFb,n0,Math.round(gr*.3*dpr*100)/100,.8,.7],x:x0+b.x+b.w/2,y:wm+pin+b.h/2+b.capb/2,a:1})}
+  for(const [t,k,col,base] of li)items.push({t:'g',g:[t,k,col,0,0,0],x:W/2,y:base,a:1});
+  return{W,H,items};
+}
+/* paintEvent */
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${(a??c[3]??255)/255})`;
+function rrect(p,o){p.save();
+  if(o.glow>0)for(let k=6;k>0;k--){p.strokeStyle=rgba(o.line,o.line[3]*.10);p.lineWidth=o.lw+o.glow*.5*k/3;p.beginPath();p.roundRect(o.x,o.y,o.w,o.h,o.r);p.stroke()}
+  p.fillStyle=rgba(o.fill);p.strokeStyle=rgba(o.line);p.lineWidth=o.lw;p.beginPath();p.roundRect(o.x,o.y,o.w,o.h,o.r);p.fill();p.stroke();p.restore()}
+function bar(p,o){const {x,y,w,h,frac}=o,nc=hex(o.neon);
+  p.fillStyle=rgba(nc,55);p.beginPath();p.roundRect(x,y,w,h,h/2);p.fill();
+  const fw=Math.max(h,w*frac);
+  if(o.gr>0)for(let k=5;k>0;k--){const e=o.gr*k/5;p.fillStyle=rgba(nc,26);p.beginPath();p.roundRect(x-e*.3,y-e,fw+e*.6,h+2*e,h/2+e);p.fill()}
+  p.fillStyle=o.core;p.beginPath();p.roundRect(x,y,fw,h,h/2);p.fill()}
+function paint(cv,k){
+  const dpr=(devicePixelRatio||1)*k,n=now(),L=layout(n,dpr);
+  const W=Math.ceil(L.W),H=Math.ceil(L.H);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  cv.style.width=W*k+'px';cv.style.height=H*k+'px';
+  const p=cv.getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,cv.width,cv.height);p.setTransform(dpr,0,0,dpr,0,0);
+  for(const it of L.items){
+    if(it.t==='g'){const g=neonGlyph(...it.g);p.globalAlpha=it.a;p.drawImage(g.c,it.x-g.ax/dpr,it.y-g.ay/dpr,g.w/dpr,g.h/dpr);p.globalAlpha=1}
+    else if(it.t==='rr')rrect(p,it);else bar(p,it);
+  }
+  return{W,H};
+}
+
+/* ====== page wiring ====== */
+const $=id=>document.getElementById(id),demo=$('demo'),screen=$('screen'),cv=$('live'),close=$('close');
+let pos=null,zoom=false,last=0;
+function k(){return zoom?Math.min(2.2,(close.clientWidth-48)/560):screen.clientWidth/1920}
+function frame(t){
+  const kk=k(),sz=paint(cv,kk);
+  if(!zoom){
+    if(!pos)pos={x:1920-sz.W-20,y:20}; // snap("tr"), 20px margin, like the app's first run
+    if(want){const m=20,w=want;if(w.snap){pos.x=w.snap.includes('l')?m:1920-sz.W-m;pos.y=w.snap.includes('t')?m:1080-48-sz.H-m}
+      else{pos.x=w.cx!=null?w.cx-sz.W/2:w.x;pos.y=w.cy!=null?w.cy-sz.H/2:w.y}want=null}
+    pos.x=Math.min(1920-sz.W,Math.max(0,pos.x));pos.y=Math.min(1080-48-sz.H,Math.max(0,pos.y));
+    cv.style.left=pos.x*kk+'px';cv.style.top=pos.y*kk+'px';
+  }
+  cv.style.opacity=cfg.opacity;
+  requestAnimationFrame(frame);
+}
+document.fonts.load('800 40px Montserrat').then(()=>{gcache.clear();requestAnimationFrame(frame)});
+/* drag / wheel like the app */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{if(zoom)return;cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,px:pos.x,py:pos.y}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const kk=k();pos.x=drag.px+(e.clientX-drag.x)/kk;pos.y=drag.py+(e.clientY-drag.y)/kk});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();const up=(e.deltaY||e.deltaX)<0;
+  if(e.shiftKey)cfg.opacity=Math.min(1,Math.max(.1,cfg.opacity+(up?.05:-.05)));
+  else{const cx=pos&&cv.offsetWidth/k()/2;cfg.scale=Math.min(4,Math.max(.4,cfg.scale*(up?1.06:1/1.06)));syncScale()}
+},{passive:false});
+function syncScale(){$('scale').value=Math.round(cfg.scale*100);$('scalev').textContent=Math.round(cfg.scale*100)+'%'}
+$('scale').addEventListener('input',e=>{cfg.scale=e.target.value/100;syncScale()});
+/* themes */
+const th=$('themes');
+for(const n of Object.keys(THEMES)){
+  const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.t=n;b.setAttribute('aria-pressed',String(n===cfg.theme));
+  if(n==='Custom'){b.innerHTML='<input type="color" value="#c9ccd3" aria-label="Custom colour"> Custom';b.querySelector('input').addEventListener('input',e=>{cfg.custom=e.target.value;setTheme('Custom')})}
+  else b.innerHTML=`<i style="color:${n==='Rainbow'?'#ff7ad9':THEMES[n][0]};background:${n==='Rainbow'?'conic-gradient(red,orange,yellow,lime,cyan,blue,violet,red)':THEMES[n][0]}"></i>${n}`;
+  b.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')setTheme(n)});th.appendChild(b);
+}
+function setTheme(n){cfg.theme=n;for(const b of th.querySelectorAll('.chip'))b.setAttribute('aria-pressed',String(b.dataset.t===n));const c=n==='Custom'?cfg.custom:n==='Rainbow'?'#7ad7ff':THEMES[n][0];document.documentElement.style.setProperty('--neon',c)}
+/* toggles: same names as the right-click menu */
+const TG=[['seconds','Seconds'],['ms','Milliseconds'],['h24','24-hour'],['ampm','AM / PM'],['pulse','Pulsing colons'],['bar','Progress bar'],['date','Date'],['hijri','Hijri date'],['tz_label','Timezone label'],['glow','Glow'],['card','Glass card']];
+const tg=$('toggles');
+for(const [key,lab] of TG){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=key;b.textContent=lab;b.setAttribute('aria-pressed',String(cfg[key]));
+  b.addEventListener('click',()=>{cfg[key]=!cfg[key];b.setAttribute('aria-pressed',String(cfg[key]));st.prev={}});tg.appendChild(b)}
+
+/* sliders, snap, presets */
+function syncUI(){
+  syncScale();$('opac').value=Math.round(cfg.opacity*100);$('opacv').textContent=Math.round(cfg.opacity*100)+'%';
+  $('glow').value=Math.round(cfg.glow_size*100);$('glowv').textContent=Math.round(cfg.glow_size*100)+'%';
+  for(const b of tg.querySelectorAll('.chip'))b.setAttribute('aria-pressed',String(!!cfg[b.dataset.k]));
+  $('barmode').value=cfg.bar_mode;$('tz').value=cfg.tz;setTheme(cfg.theme);
+  if(cfg.theme==='Custom')th.querySelector('input[type=color]').value=cfg.custom;
+}
+$('opac').addEventListener('input',e=>{cfg.opacity=e.target.value/100;syncUI()});
+$('glow').addEventListener('input',e=>{cfg.glow_size=e.target.value/100;gcache.clear();syncUI()});
+let want=null; // a placement to apply once the next frame knows the clock's size
+function snap(w){want={snap:w}}
+for(const b of document.querySelectorAll('[data-snap]'))b.addEventListener('click',()=>snap(b.dataset.snap));
+const wpOrig=screen.querySelector('.wp').outerHTML;
+for(const b of document.querySelectorAll('.try'))b.addEventListener('click',()=>{
+  const pr=JSON.parse(b.dataset.p);Object.assign(cfg,pr.c);st.prev={};gcache.clear();
+  const src=document.querySelectorAll('.idea .scr .wp')[pr.wp];
+  screen.querySelector('.wp').outerHTML=src?src.outerHTML:wpOrig;
+  if(zoom)document.querySelector('[data-view=real]').click();
+  want=pr.snap?{snap:pr.snap}:pr.at;syncUI();
+  $('try').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+$('barmode').addEventListener('change',e=>cfg.bar_mode=e.target.value);
+$('tz').innerHTML=TZS.map(z=>`<option value="${z==='Local'?'local':z}">${z==='Local'?'Local ('+localName+')':z}</option>`).join('');
+$('tz').addEventListener('change',e=>{cfg.tz=e.target.value;st.prev={}});
+for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>{
+  zoom=b.dataset.view==='zoom';for(const x of document.querySelectorAll('[data-view]'))x.setAttribute('aria-pressed',String(x===b));
+  demo.classList.toggle('zoom',zoom);(zoom?close:screen).insertBefore(cv,zoom?null:screen.querySelector('.tb'));
+  cv.style.position=zoom?'static':'absolute';
+});
+}
+</script>
+</body>
+</html>
