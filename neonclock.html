@@ -88,7 +88,12 @@ code{font-size:.9em;background:light-dark(#eef1f6,#182030);padding:1px 6px;borde
         <div class="prow">
           <span class="lbl">Bar shows</span>
           <select id="barmode" aria-label="Progress bar shows"><option value="minute">Minute (seconds fill it)</option><option value="hour">Hour (minutes fill it)</option><option value="day">Day (hours fill it)</option><option value="range">Workday 08:00 → 16:00</option></select>
-          <span class="lbl" style="margin-left:10px">Time zone</span>
+          <span class="lbl" style="margin-left:10px">Bar colour</span>
+          <button type="button" class="chip" id="barfollow" aria-pressed="false">Follow theme</button>
+          <label class="chip" id="barpick" aria-label="Choose bar colour"><input type="color" id="barcol" value="#ff2d55"> <span id="barcolv">#FF2D55</span></label>
+        </div>
+        <div class="prow">
+          <span class="lbl">Time zone</span>
           <select id="tz" aria-label="Time zone"></select>
           <span class="lbl" style="margin-left:10px">Size</span>
           <input type="range" id="scale" min="40" max="400" value="100" aria-label="Scale"><span id="scalev" style="color:#d7eef3;font:600 13px Inter;width:40px">100%</span>
@@ -207,7 +212,7 @@ code{font-size:.9em;background:light-dark(#eef1f6,#182030);padding:1px 6px;borde
   <div class="grid">
     <div class="c"><b></b><h3>Smooth digits</h3><p>Fixed-width digits that fade and glide as they change, so nothing jitters.</p></div>
     <div class="c"><b></b><h3>Seconds or milliseconds</h3><p>Show seconds, or 1–3 millisecond digits that run at your screen's refresh rate.</p></div>
-    <div class="c"><b></b><h3>Progress bar</h3><p>Fills with the minute, the hour, the day, or a custom range like your workday.</p></div>
+    <div class="c"><b></b><h3>Progress bar</h3><p>Fills with the minute, the hour, the day, or a custom range like your workday — in the theme colour or any colour you pick.</p></div>
     <div class="c"><b></b><h3>Date and Hijri date</h3><p>Gregorian date, a calculated Hijri date with ±2 day adjustment, and a time zone label.</p></div>
     <div class="c"><b></b><h3>Ten themes</h3><p>Cyan, Electric Blue, Magenta, Lime, Amber, Violet, Red, Ice, Rainbow, or any custom colour.</p></div>
     <div class="c"><b></b><h3>Glow and glass</h3><p>Adjustable glow size, an optional glass card behind it, and opacity from 10% to solid.</p></div>
@@ -326,7 +331,7 @@ code{font-size:.9em;background:light-dark(#eef1f6,#182030);padding:1px 6px;borde
 const THEMES={"Cyan":["#00e5ff","#8fe9f7","#04141c"],"Electric Blue":["#2f7bff","#9bbcff","#050b1e"],"Magenta":["#ff2bd6","#ff9fe9","#1a0516"],"Lime":["#7dff2e","#c4ff9a","#0a1604"],"Amber":["#ffae00","#ffd98a","#1a1100"],"Violet":["#a05cff","#cfb0ff","#0e0720"],"Red":["#ff2d55","#ff9fb0","#1a050b"],"Ice":["#9fd0ff","#d6e8fa","#08101c"],"Rainbow":["#ffffff","#d3d8f2","#0b0f1a"],"Custom":["#00e5ff","#8fe9f7","#04141c"]};
 const TZS=["Local","UTC","Asia/Beirut","Asia/Riyadh","Asia/Dubai","Asia/Tehran","Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Asia/Tokyo","Asia/Kolkata","Australia/Sydney"];
 const HM=["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Awwal","Jumada al-Thani","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
-const cfg={seconds:true,ms:false,ms_digits:3,h24:false,ampm:true,pulse:true,fade:true,bar_mode:"minute",bar_start:"08:00:00",bar_end:"16:00:00",date:false,hijri:false,hijri_offset:0,tz_label:false,bar:true,glow:true,glow_size:.49,card:false,theme:"Electric Blue",custom:"#00e5ff",tz:"local",scale:1,opacity:1};
+const cfg={seconds:true,ms:false,ms_digits:3,h24:false,ampm:true,pulse:true,fade:true,bar_mode:"minute",bar_start:"08:00:00",bar_end:"16:00:00",date:false,hijri:false,hijri_offset:0,tz_label:false,bar:true,bar_color:"#ff2d55",glow:true,glow_size:.49,card:true,theme:"Electric Blue",custom:"#00e5ff",tz:"local",scale:1,opacity:1};
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function theme(){const n=cfg.theme;if(n==='Custom'){const c=cfg.custom;return{neon:c,sub:mix(c,'#ffffff',.5),card:mix(c,'#000000',.92)}}const t=THEMES[n]||THEMES.Cyan;return{neon:t[0],sub:t[1],card:t[2]}}
@@ -421,7 +426,7 @@ function layout(n,dpr){
   if(cfg.card)items.push({t:'rr',x:wm,y:wm,w:W-2*wm,h:H-2*wm,r:px*.22,fill:[...hex(th.card),205],line:[...hex(n0),120],lw:1.3,glow:gr*.6});
   if(cfg.bar){const sec=n.s+n.us/1e6;let f;const md=cfg.bar_mode;
     if(md==='hour')f=(n.m*60+sec)/3600;else if(md==='day')f=(n.h*3600+n.m*60+sec)/86400;else if(md==='range')f=rangeFrac(n.h*3600+n.m*60+sec,cfg.bar_start,cfg.bar_end);else f=sec/60;
-    items.push({t:'bar',x:x0,y:barY,w:timeEnd,h:barH,frac:f,neon:n0,core:mix(n0,'#ffffff',.6),gr:gr*.45})}
+    const bc=cfg.bar_color;items.push({t:'bar',x:x0,y:barY,w:timeEnd,h:barH,frac:f,neon:bc||n0,core:bc?mix(bc,'#ffffff',.25):mix(n0,'#ffffff',.6),gr:gr*.45})}
   for(const sl of slots){const neon=neonFor(th,sl.i,tn);let alpha=1,dy=0;
     if(sl.kind==='colon')alpha=colonA;else if(sl.kind==='ms')alpha=.88;
     else if(cfg.fade){let o=st.prev[sl.i];if(!o)st.prev[sl.i]=[sl.ch,tn-1];else if(o[0]!==sl.ch)st.prev[sl.i]=[sl.ch,tn];
@@ -505,7 +510,7 @@ function syncUI(){
   syncScale();$('opac').value=Math.round(cfg.opacity*100);$('opacv').textContent=Math.round(cfg.opacity*100)+'%';
   $('glow').value=Math.round(cfg.glow_size*100);$('glowv').textContent=Math.round(cfg.glow_size*100)+'%';
   for(const b of tg.querySelectorAll('.chip'))b.setAttribute('aria-pressed',String(!!cfg[b.dataset.k]));
-  $('barmode').value=cfg.bar_mode;$('tz').value=cfg.tz;setTheme(cfg.theme);
+  $('barmode').value=cfg.bar_mode;$('tz').value=cfg.tz;setTheme(cfg.theme);if(typeof syncBar==='function')syncBar();
   if(cfg.theme==='Custom')th.querySelector('input[type=color]').value=cfg.custom;
 }
 $('opac').addEventListener('input',e=>{cfg.opacity=e.target.value/100;syncUI()});
@@ -515,13 +520,19 @@ function snap(w){want={snap:w}}
 for(const b of document.querySelectorAll('[data-snap]'))b.addEventListener('click',()=>snap(b.dataset.snap));
 const wpOrig=screen.querySelector('.wp').outerHTML;
 for(const b of document.querySelectorAll('.try'))b.addEventListener('click',()=>{
-  const pr=JSON.parse(b.dataset.p);Object.assign(cfg,pr.c);st.prev={};gcache.clear();
+  const pr=JSON.parse(b.dataset.p);cfg.bar_color='';Object.assign(cfg,pr.c);st.prev={};gcache.clear();
   const src=document.querySelectorAll('.idea .scr .wp')[pr.wp];
   screen.querySelector('.wp').outerHTML=src?src.outerHTML:wpOrig;
   if(zoom)document.querySelector('[data-view=real]').click();
   want=pr.snap?{snap:pr.snap}:pr.at;syncUI();
   $('try').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
+
+/* bar colour, like "Bar colour: follow theme / choose…" in the app's menu */
+function syncBar(){const on=!!cfg.bar_color;$('barfollow').setAttribute('aria-pressed',String(!on));$('barpick').setAttribute('aria-pressed',String(on));if(on){$('barcol').value=cfg.bar_color;$('barcolv').textContent=cfg.bar_color.toUpperCase()}}
+$('barfollow').addEventListener('click',()=>{cfg.bar_color='';syncBar()});
+$('barcol').addEventListener('input',e=>{cfg.bar_color=e.target.value;syncBar()});
+syncBar();
 $('barmode').addEventListener('change',e=>cfg.bar_mode=e.target.value);
 $('tz').innerHTML=TZS.map(z=>`<option value="${z==='Local'?'local':z}">${z==='Local'?'Local ('+localName+')':z}</option>`).join('');
 $('tz').addEventListener('change',e=>{cfg.tz=e.target.value;st.prev={}});
