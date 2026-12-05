@@ -49,9 +49,15 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .tdcard{flex:1;border-radius:12px;background:#FFE0D2;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;text-align:center}
 .tdcard svg{width:46%}.tdcard b{font:600 10px Outfit,Inter,sans-serif}.tdcard small{font:500 7px Inter,sans-serif;color:#3F4944}
 .tdbtn{background:#1F6B57;color:#fff;border-radius:10px;text-align:center;padding:5px;font-size:8.5px}
-.app .pic.rv{background:radial-gradient(100% 100% at 50% 0%,#2a4fa8,#0b1636);aspect-ratio:1.626;display:grid;place-items:center;padding:0 5%}
-.rvbar{width:100%;display:flex;justify-content:center;gap:3%;padding:4% 3%;border-radius:16px;background:#e9e9ecee;box-shadow:0 20px 40px -20px #000a}
-.rvbar i{flex:1;aspect-ratio:1;border-radius:22%;max-width:64px;container-type:inline-size}
+.app .pic.rv{background:radial-gradient(100% 100% at 50% 0%,#2a4fa8,#0b1636);aspect-ratio:1.626;display:grid;place-items:center;padding:0 7%}
+.rvba{width:100%;display:grid;justify-items:center;gap:3px}
+.rvrow{width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.rvl{font:600 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fb2dd;width:46px;text-align:end}
+.rvl.af{color:#fff}
+.rvar{width:18px;height:18px;color:#9cc0ff;margin-inline-start:56px}
+.rvrow:first-child .rvbar{opacity:.78}
+.rvbar{width:100%;display:flex;justify-content:center;gap:4%;padding:2.6% 4%;border-radius:14px;background:#e9e9ecee;box-shadow:0 20px 40px -20px #000a}
+.rvbar i{flex:1;aspect-ratio:1;border-radius:22%;max-width:52px}
 .rvbar .ph{background:#cfd3da}
 .rvbar .rt{background:#fff;display:grid;place-items:center;border:1px solid #dedede}
 .rvbar .rt img{width:76%;height:auto}
@@ -109,7 +115,7 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
       </div>
     </a>
     <a class="app" href="revit-icons">
-      <div class="pic rv"><div class="rvbar" aria-hidden="true"><i class="ph"></i><i class="ph"></i><i class="rt"><img src="rvi-r24.png" alt=""></i><i class="rt"><img src="rvi-r25.png" alt=""></i><i class="rt"><img src="rvi-r26.png" alt=""></i><i class="rt"><img src="rvi-r27.png" alt=""></i><i class="ph"></i></div></div>
+      <div class="pic rv"><div class="rvba" aria-label="Before: four identical R icons. After: R24, R25, R26, R27"><div class="rvrow"><span class="rvl">Before</span><div class="rvbar"><i class="rt"><img src="rvi-rR.png" alt=""></i><i class="rt"><img src="rvi-rR.png" alt=""></i><i class="rt"><img src="rvi-rR.png" alt=""></i><i class="rt"><img src="rvi-rR.png" alt=""></i></div></div><svg class="rvar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="rvrow"><span class="rvl af">After</span><div class="rvbar"><i class="rt"><img src="rvi-r24.png" alt=""></i><i class="rt"><img src="rvi-r25.png" alt=""></i><i class="rt"><img src="rvi-r26.png" alt=""></i><i class="rt"><img src="rvi-r27.png" alt=""></i></div></div></div></div>
       <div class="body">
         <div class="row"><img src="rvi-icon.png" alt="" width="40" height="40"><h3>Revit Version Icons</h3></div>
         <p>Puts the version — R22 to R27 — on your Revit shortcut icons, so you can tell them apart in the Start menu, Search and taskbar. Safe and reversible.</p>
