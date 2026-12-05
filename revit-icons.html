@@ -88,7 +88,8 @@ canvas.ic{display:block;width:100%;aspect-ratio:1;height:auto}
 .real .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:26px;align-items:stretch}
 .real figure:last-child{grid-column:1/-1}
 .real figure{margin:0;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.real img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.real .shot{display:grid;place-items:center;padding:18px;border-radius:12px;background:light-dark(#eef1f7,#0f1526)}
+.real img{width:auto;max-width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);box-shadow:0 6px 18px -10px #1d2a4a55}
 .real figcaption{font-size:14px;color:var(--muted);margin-top:10px}
 .real figcaption b{color:inherit;display:block;font-size:15px;color:light-dark(#1b2236,#e8edf8)}
 @media(max-width:560px){.real .grid{grid-template-columns:1fr}}
@@ -97,9 +98,9 @@ canvas.ic{display:block;width:100%;aspect-ratio:1;height:auto}
   <h2>The real thing</h2>
   <p class="muted">Screenshots from Windows 11, before and after running the script.</p>
   <div class="grid">
-    <figure><img src="rvi-before.png" alt="Windows Search before: Revit shortcuts with the plain R icon" width="336" height="115" loading="lazy"><figcaption><b>Before</b>Both versions show the same "R".</figcaption></figure>
-    <figure><img src="rvi-after.png" alt="Windows Search after: Revit 2025 and 2024 with R25 and R24 on their icons" width="336" height="115" loading="lazy"><figcaption><b>After</b>R25 and R24 — told apart at a glance.</figcaption></figure>
-    <figure><img src="rvi-apply-output.png" alt="The Apply window listing an Updated line for each Revit shortcut" width="956" height="335" loading="lazy"><figcaption><b>The Apply window</b>A green Updated line for each shortcut; versions you don't have are skipped.</figcaption></figure>
+    <figure><div class="shot"><img src="rvi-before.png" alt="Windows Search before: Revit shortcuts with the plain R icon" width="336" height="115" loading="lazy"></div><figcaption><b>Before</b>Both versions show the same "R".</figcaption></figure>
+    <figure><div class="shot"><img src="rvi-after.png" alt="Windows Search after: Revit 2025 and 2024 with R25 and R24 on their icons" width="336" height="115" loading="lazy"></div><figcaption><b>After</b>R25 and R24 — told apart at a glance.</figcaption></figure>
+    <figure><div class="shot"><img src="rvi-apply-output.png" alt="The Apply window listing an Updated line for each Revit shortcut" width="956" height="335" loading="lazy"></div><figcaption><b>The Apply window</b>A green Updated line for each shortcut; versions you don't have are skipped.</figcaption></figure>
   </div>
 </div></section>
 
