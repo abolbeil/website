@@ -170,10 +170,11 @@ pre{background:#0f1830;color:#dbe6ff;padding:16px 18px;border-radius:14px;font:1
     <p class="muted">Edit the top of <code>Set-RevitVersionIcons.ps1</code>, or pass the options as parameters. Try them here first.</p>
     <div class="ctrls">
       <label>Label format <small>-LabelFormat</small><div class="seg2" id="fmt"><button type="button" data-f="R{0}" aria-pressed="true">'R{0}' → R27</button><button type="button" data-f="{0}" aria-pressed="false">'{0}' → 27 (bigger)</button></div></label>
-      <label>Text size <small>-TextScale · <span id="tsv">1.0</span></small><input type="range" id="ts" min="0.8" max="1.1" step="0.05" value="1"></label>
+      <label>Text size <small>-TextScale · <span id="tsv">1.0</span></small><input type="range" id="ts" min="0.7" max="1" step="0.05" value="1"></label>
       <label>Text colour <small>-TextColor · <span id="tcv">#FFFFFF</span></small><input type="color" id="tc" value="#ffffff"></label>
     </div>
     <pre><button type="button" class="copy" id="cp">Copy</button><code id="cmd">.\Set-RevitVersionIcons.ps1</code></pre>
+    <p class="muted" style="font-size:14px">Run it in PowerShell opened as administrator, in the unzipped folder, then run <strong>Refresh Icon Cache.cmd</strong>.</p>
     <p class="muted" style="font-size:14px">Also: <code>-Versions 2024..2026</code> to limit which versions, <code>-Restore</code> to undo, <code>-RefreshCache</code> to refresh.</p>
   </div>
   <div class="prev" aria-label="Preview of the version tiles">
