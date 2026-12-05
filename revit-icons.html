@@ -175,8 +175,8 @@ pre{white-space:pre-wrap;background:#0f1830;color:#dbe6ff;padding:16px 18px;bord
       <label>Text size <small>-TextScale · <span id="tsv">1.0</span></small><input type="range" id="ts" min="0.7" max="1" step="0.05" value="1"></label>
       <label>Text colour <small>-TextColor · <span id="tcv">#FFFFFF</span></small><input type="color" id="tc" value="#ffffff"></label>
     </div>
-    <div class="cmdbox"><div class="cmdhd"><span>PowerShell command</span><button type="button" class="copy" id="cp">Copy</button></div><pre><code id="cmd">.\Set-RevitVersionIcons.ps1</code></pre></div>
-    <p class="muted" style="font-size:14px">Run it in PowerShell opened as administrator, in the unzipped folder, then run <strong>Refresh Icon Cache.cmd</strong>.</p>
+    <div class="cmdbox"><div class="cmdhd"><span>PowerShell (as administrator) — works from any folder</span><button type="button" class="copy" id="cp">Copy</button></div><pre><code id="cmd">.\Set-RevitVersionIcons.ps1</code></pre></div>
+    <p class="muted" style="font-size:14px">Open <strong>Windows PowerShell as administrator</strong>, paste and press Enter. It finds the script in your user folder (Downloads, Desktop, Documents…) and allows it for this window only. Then run <strong>Refresh Icon Cache.cmd</strong>.</p>
     <p class="muted" style="font-size:14px">Also: <code>-Versions 2024..2026</code> to limit which versions, <code>-Restore</code> to undo, <code>-RefreshCache</code> to refresh.</p>
   </div>
   <div class="prev" aria-label="Preview of the version tiles">
@@ -234,7 +234,8 @@ function prev(){
  const o=JSON.stringify({ts,tc}).replace(/"/g,'&quot;');
  $('strip').innerHTML=[2022,2023,2024,2025,2026,2027].map(y=>`<span class="plate"><canvas class="ic" data-l="${lab(y)}" data-o="${o}" width="112" height="112"></canvas></span>`).join('');
  const p=[];if(fmt!=='R{0}')p.push(`-LabelFormat '${fmt}'`);if(ts!==1)p.push(`-TextScale ${ts}`);if(tc.toLowerCase()!=='#ffffff')p.push(`-TextColor '${tc.toUpperCase()}'`);
- $('cmd').innerHTML=['.\\Set-RevitVersionIcons.ps1',...p].map(t=>`<span style="white-space:nowrap">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join(' ');
+ const RUN=['Set-ExecutionPolicy Bypass -Scope Process -Force;','&amp; (Get-ChildItem $env:USERPROFILE -Recurse -Depth 4','-Filter Set-RevitVersionIcons.ps1 -ErrorAction SilentlyContinue','| Select-Object -First 1).FullName'];
+ $('cmd').innerHTML=RUN.map(t=>`<span style="white-space:nowrap">${t}</span>`).join(' ')+(p.length?' ':'')+p.map(t=>`<span style="white-space:nowrap">${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join(' ');
  $('tsv').textContent=ts.toFixed(2).replace(/0$/,'');$('tcv').textContent=tc.toUpperCase();
  for(const b of $('fmt').children)b.setAttribute('aria-pressed',String(b.dataset.f===fmt));
  if(after)hero();paintAll()}
