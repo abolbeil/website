@@ -163,6 +163,10 @@ pre code{background:none;color:inherit;padding:0}
 pre{white-space:pre-wrap;background:#0f1830;color:#dbe6ff;padding:16px 18px;border-radius:14px;font:13.5px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto;margin-top:18px}
 .cmdbox{margin-top:18px}.cmdbox pre{margin-top:0;border-radius:0 0 14px 14px}
 .cmdhd{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 18px;background:#1b2747;border-radius:14px 14px 0 0;color:#9fb2dd;font:600 12.5px Inter,sans-serif}
+.runsteps{margin:18px 0 10px;padding:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.runsteps li{counter-increment:r;position:relative;padding-inline-start:38px;font-size:15px;line-height:1.5}
+.runsteps li::before{content:counter(r);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:8px;background:var(--blu);color:#fff;font:700 13px/26px Inter,sans-serif;text-align:center}
+kbd{font:600 13px ui-monospace,Consolas,monospace;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:var(--card)}
 .copy{border:1px solid #ffffff33;background:#ffffff14;color:#dbe6ff;min-height:32px;border-radius:8px;font:600 12px Inter,sans-serif;padding:4px 10px;cursor:pointer}
 @media(max-width:820px){.opt .wrap{grid-template-columns:1fr}}
 </style>
@@ -176,8 +180,14 @@ pre{white-space:pre-wrap;background:#0f1830;color:#dbe6ff;padding:16px 18px;bord
       <label>Text colour <small>-TextColor · <span id="tcv">#FFFFFF</span></small><input type="color" id="tc" value="#ffffff"></label>
     </div>
     <div class="cmdbox"><div class="cmdhd"><span>PowerShell (as administrator) — works from any folder</span><button type="button" class="copy" id="cp">Copy</button></div><pre><code id="cmd">.\Set-RevitVersionIcons.ps1</code></pre></div>
-    <p class="muted" style="font-size:14px">Open <strong>Windows PowerShell as administrator</strong>, paste and press Enter. It finds the script in your user folder (Downloads, Desktop, Documents…) and allows it for this window only. Then run <strong>Refresh Icon Cache.cmd</strong>.</p>
-    <p class="muted" style="font-size:14px">Also: <code>-Versions 2024..2026</code> to limit which versions, <code>-Restore</code> to undo, <code>-RefreshCache</code> to refresh.</p>
+    <ol class="runsteps">
+      <li><b>Pick your options</b> above. The command updates as you go.</li>
+      <li><b>Click Copy.</b></li>
+      <li><b>Open PowerShell as administrator:</b> press the Windows key, type <kbd>powershell</kbd>, then choose <em>Run as administrator</em> and click <em>Yes</em>.</li>
+      <li><b>Paste and press Enter:</b> right-click inside the blue window to paste. Wait for the green <span class="ok">Updated</span> lines.</li>
+      <li><b>Double-click Refresh Icon Cache.cmd</b> in the unzipped folder. The new icons appear.</li>
+    </ol>
+    <p class="muted" style="font-size:14px">The command finds the script anywhere in your user folder (Downloads, Desktop, Documents), so you don't need to change folders. It only allows the script in that one window. To undo, run <strong>Restore Original Revit Icons.cmd</strong> as administrator, then Refresh Icon Cache.cmd.</p>
   </div>
   <div class="prev" aria-label="Preview of the version tiles">
     <div class="big"><canvas class="ic" id="big" width="288" height="288" aria-label="R27 icon preview"></canvas></div>
