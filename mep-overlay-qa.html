@@ -79,7 +79,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
     </div>
 
     <div class="tabs" role="tablist" aria-label="Screens">
-      <button role="tab" aria-selected="true" data-p="p1">Overlay &amp; QA</button>
+      <button role="tab" aria-selected="true" data-p="p1">Overlay &amp; levels</button>
             <button role="tab" aria-selected="false" data-p="p3">Start guide</button>
     </div>
     <div class="pane" id="p1" role="tabpanel">
@@ -111,8 +111,8 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
   <h2>Hours of sheet-hunting, done in a click</h2>
   <p class="muted">Everything you'd do by hand in Revu with Overlay Pages — finding, matching, aligning, cropping, tinting — done for you, for every level.</p>
   <div class="grid">
+    <div class="c"><h3>Every level at a glance</h3><p>The level matrix lists, for every floor, the latest sheet of each discipline. For any gravity sheet it loads the right floors by strata rules — the slab above for STR, CSP and penetrations, the floor under for walls, RCP and services — and you can fix any mis-filed sheet by dragging it to its row.</p></div>
     <div class="c"><h3>Finds the latest sheets</h3><p>Point it at your folders once. The folder decides the discipline; it reads sheet number, level and revision from the title block or file name, keeps only the newest revision and skips Superseded folders.</p></div>
-    <div class="c"><h3>Levels above and below</h3><p>For each gravity sheet it loads the right floors by strata rules: the slab above for STR, CSP and penetrations, the floor under for walls, RCP and services.</p></div>
     <div class="c"><h3>In-Strata or Out-of-Strata</h3><p>Swap the architecture between the ceiling void the pipes run in and the floor the fixtures stand on — or load both, one on, one off.</p></div>
     <div class="c"><h3>Aligned on the grids</h3><p>Overlays snap to the base sheet's grid bubbles — different scales, rotated or oblique wings included — or by title-block origin, page size or two clicked points.</p></div>
     <div class="c"><h3>Organize &amp; auto-crop</h3><p>One click picks the underlays whose grids fit, aligns them and crops overall plans to your zone, hiding their title blocks and notes.</p></div>
@@ -194,15 +194,15 @@ const H=[
  [17.5,4.8,'Base sheet','The gravity or hydraulic print you are checking. The app reads discipline, level, sheet number and revision from the title block or file name, and keeps only the latest revision.'],
  [40,4.8,'In-Strata / Out-of-Strata','Swap the architecture between the floor under the slab (the ceiling void the pipes run in) and the floor the fixtures stand on. Structure and CSP always come from the slab level.'],
  [63.7,4.8,'Organize','One click picks the right underlays by grid geometry, aligns them on the grid bubbles and crops them to the base sheet’s grids.'],
- [47,48,'Aligned on the grids','Structure (pink) and architecture sit exactly on the gravity sheet’s grid, even when the sheets were printed at different scales or rotated.'],
- [87,24,'Every level, every discipline','The sheet matrix: for each level, the latest gravity, penetration, AR, RCP, structure, CSP, wall and fire sheet it found. Click a cell to add it as an overlay, double-click to make it the base.'],
+ [40,50,'Aligned on the grids','Structure (pink) and architecture sit exactly on the gravity sheet’s grid, even when the sheets were printed at different scales or rotated.'],
+ [80,14.5,'Every level, every discipline','The level matrix: for each level, the latest gravity, penetration, AR, RCP, structure, CSP, wall, fire, electrical and mechanical sheet it found. The highlighted cells are what is loaded now. Click a cell to add it as an overlay, double-click to make it the base, drag it to another row if a sheet was filed on the wrong level.'],
  [59.7,4.8,'Flip & batch','\u25c0 \u25b6 next or previous sheet, \u25bc \u25b2 the level below or above (PgDn / PgUp); the view stays on the same grid location. \u25b6\u25b6 Batch runs a whole set into one combined PDF.'],
  [95.5,4.8,'Open in Revu','One tinted composite with a Revu layer per discipline, or separate aligned layers for Overlay Pages. Switch disciplines on and off right inside Revu.']];
 const shot=document.getElementById('shot1');let cur=0;
 H.forEach(([x,y],i)=>{const b=document.createElement('button');b.type='button';b.className='hs';b.style.left=x+'%';b.style.top=y+'%';b.textContent=i+1;b.setAttribute('aria-label',`${i+1}: ${H[i][2]}`);b.onclick=()=>show(i);shot.appendChild(b)});
 function show(i){cur=i;const [,,t,p]=H[i];document.getElementById('nn').textContent=i+1;document.getElementById('nt').textContent=t;document.getElementById('np').textContent=p;
   shot.querySelectorAll('.hs').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))}
-show(0);
+show(H.findIndex(h=>h[2].startsWith('Every level')));
 /* tabs */
 const tabs=[...document.querySelectorAll('[role=tab]')];
 tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t.dataset.p)});
