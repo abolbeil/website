@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEP Overlay QA — overlay &amp; QA for gravity drainage prints</title>
-<meta name="description" content="MEP Overlay QA overlays the latest AR, RCP, structure, concrete setout and services sheets on your gravity or hydraulic print, checks levels, set-downs, beams vs pipes, ceiling voids, CSP penetrations and fire collars, and sends a marked-up composite to Bluebeam Revu. Windows, offline.">
-<meta property="og:title" content="MEP Overlay QA — every discipline on your gravity sheet, checked">
-<meta property="og:description" content="Overlay AR, STR, CSP and services on a gravity print, run QA, and open the marked-up result in Bluebeam Revu.">
+<title>MEP Overlay QA — every discipline on your gravity sheet</title>
+<meta name="description" content="MEP Overlay QA finds the latest AR, RCP, structure, concrete setout and services sheets for your gravity or hydraulic print, overlays them for this level and the levels above and below, aligns them on the grids, and sends a tinted composite to Bluebeam Revu. Windows, offline.">
+<meta property="og:title" content="MEP Overlay QA — every discipline on your gravity sheet, aligned">
+<meta property="og:description" content="The latest AR, STR, CSP and services sheets on your gravity print, aligned on the grids, in one click — then straight to Bluebeam Revu.">
 <link rel="icon" href="mq-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
 
 <nav class="top"><div class="wrap">
   <a class="brand" href="./"><img src="mq-icon.png" alt="" width="30" height="30"> MEP Overlay QA</a>
-  <div class="links"><a href="#tour">Tour</a><a href="#checks">QA checks</a><a href="#workflow">Workflow</a><a href="#privacy">Privacy</a></div>
+  <div class="links"><a href="#tour">Tour</a><a href="#power">What it does</a><a href="#workflow">Workflow</a><a href="#privacy">Privacy</a></div>
   <a class="btn mq dl-setup" href="https://github.com/abolbeil/Mep-Overlay-QA-Releases/releases/latest" style="min-height:40px;padding:8px 18px">Download</a>
 </div></nav>
 <div class="stripe" aria-hidden="true"></div>
@@ -63,8 +63,8 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Every discipline on your gravity sheet. <em>Checked.</em></h1>
-        <p class="lead">MEP Overlay QA opens your gravity or hydraulic print and lays the latest architecture, RCP, structure, concrete setout and services sheets over it — for this level and the ones above and below — aligned on the grids. Then it checks levels, set-downs, beams vs pipes, ceiling voids, penetrations and fire collars, and sends a marked-up composite to Bluebeam Revu.</p>
+        <h1>Every discipline on your gravity sheet. <em>Aligned.</em></h1>
+        <p class="lead">Pick your gravity or hydraulic print and MEP Overlay QA finds the latest architecture, RCP, structure, concrete setout, wall and services sheets for it — for this level and the levels above and below — and lays them over it, aligned on the grids. Flip through every level and sheet in seconds, then send one tinted composite, a layer per discipline, to Bluebeam Revu.</p>
       </div>
       <div>
         <div class="cta">
@@ -80,19 +80,14 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
 
     <div class="tabs" role="tablist" aria-label="Screens">
       <button role="tab" aria-selected="true" data-p="p1">Overlay &amp; QA</button>
-      <button role="tab" aria-selected="false" data-p="p2">Zoom to a finding</button>
-      <button role="tab" aria-selected="false" data-p="p3">Start guide</button>
+            <button role="tab" aria-selected="false" data-p="p3">Start guide</button>
     </div>
     <div class="pane" id="p1" role="tabpanel">
       <div class="shot" id="shot1">
-        <img src="mq-main.webp" alt="MEP Overlay QA: a Level 1 gravity sheet with the Level 2 architecture and structure overlaid on the grids, and the QA findings list on the right" width="2400" height="1470">
+        <img src="mq-main.webp" alt="MEP Overlay QA: a Level 1 gravity sheet with the Level 2 architecture and structure overlaid on the grids, and the levels-by-discipline sheet matrix on the right" width="2400" height="1470">
       </div>
       <div class="note" id="note" aria-live="polite"><b class="n" id="nn">1</b><h3 id="nt"></h3><p id="np"></p></div>
-      <p class="cap">The real app, running the sample project that ships with it (5 levels × 6 disciplines with deliberate issues). Click the numbers.</p>
-    </div>
-    <div class="pane" id="p2" role="tabpanel" hidden>
-      <div class="shot"><img src="mq-clash.webp" alt="Zoomed in on a QA finding: a 100 SEW pipe crossing a ceiling element, highlighted on the drawing" width="2400" height="1470" loading="lazy"></div>
-      <p class="cap">Click any finding and the view jumps to it: here a 100 mm sewer crossing the ceiling below, next to the bathroom set-down.</p>
+      <p class="cap">The real app, running the sample project that ships with it: a Level 1 gravity sheet with the Level 2 architecture and slab overlaid. Click the numbers.</p>
     </div>
     <div class="pane" id="p3" role="tabpanel" hidden>
       <div class="shot"><img src="mq-home.webp" alt="The start guide: set up project folders, pick a base sheet, choose In-Strata or Out-of-Strata, organize, run QA, open in Revu, batch" width="2400" height="1470" loading="lazy"></div>
@@ -102,27 +97,31 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
 </header>
 
 <style>
-.checks{background:var(--card)}
-.checks .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
-.checks .c{padding:22px;border-radius:16px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--cy)}
-.checks .c:nth-child(4n+2){border-top-color:var(--pk)}.checks .c:nth-child(4n+3){border-top-color:var(--am)}.checks .c:nth-child(4n+4){border-top-color:var(--gr)}
-.checks h3{font-size:17px;margin:0 0 .35em}.checks p{margin:0;color:var(--muted);font-size:15px}
-@media(max-width:900px){.checks .grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.checks .grid{grid-template-columns:1fr}}
+.power{background:var(--card)}
+.power .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.power .c{padding:22px;border-radius:16px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--cy)}
+.power .c:nth-child(4n+2){border-top-color:var(--pk)}.power .c:nth-child(4n+3){border-top-color:var(--am)}.power .c:nth-child(4n+4){border-top-color:var(--gr)}
+.power h3{font-size:17px;margin:0 0 .35em}.power p{margin:0;color:var(--muted);font-size:15px}
+.beta{margin-top:26px;padding:18px 22px;border-radius:16px;border:1px dashed var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:start}
+.beta b.tag{grid-row:span 2;font:700 12px Inter;padding:4px 10px;border-radius:999px;background:var(--am);color:#1b1200}
+.beta h3{margin:0;font-size:17px}.beta p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:900px){.power .grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.power .grid{grid-template-columns:1fr}}
 </style>
-<section class="band checks" id="checks"><div class="wrap">
-  <h2>What it checks for you</h2>
-  <p class="muted">Each finding is a marker on the drawing and a line in the list, colour-coded error, warning or info.</p>
+<section class="band power" id="power"><div class="wrap">
+  <h2>Hours of sheet-hunting, done in a click</h2>
+  <p class="muted">Everything you'd do by hand in Revu with Overlay Pages — finding, matching, aligning, cropping, tinting — done for you, for every level.</p>
   <div class="grid">
-    <div class="c"><h3>Levels &amp; set-downs</h3><p>Datum RLs across sheets, and wet-area set-downs against the slab.</p></div>
-    <div class="c"><h3>Pipes vs beams</h3><p>Gravity runs crossing beams and band beams on the structure above, with the soffit level.</p></div>
-    <div class="c"><h3>Ceiling voids</h3><p>Under-slab to ceiling clearance from your FFL/SSL formula — enough room for grade and hangers?</p></div>
-    <div class="c"><h3>Fire collars</h3><p>Every floor penetration against the fire-rated walls below, plus a fire collar schedule to export.</p></div>
-    <div class="c"><h3>Concrete setout (CSP)</h3><p>Each set-out hole needs a drop on the gravity plan, and each drop needs a hole — with the offset in mm.</p></div>
-    <div class="c"><h3>Penetration layouts</h3><p>Gravity symbols matched one-to-one to the penetration layout, including DN differences.</p></div>
-    <div class="c"><h3>Fixture floor</h3><p>Floor wastes, WCs and showers must land in a wet room on the floor above — and no wet room left without one.</p></div>
-    <div class="c"><h3>Line clashes</h3><p>Pick any two layers (gravity vs RCP, services, walls) and list where they cross.</p></div>
-    <div class="c"><h3>Reads the drawings</h3><p>Grids, title blocks, scales, tags and drawn symbols — even when a PDF printer broke every circle into strokes.</p></div>
+    <div class="c"><h3>Finds the latest sheets</h3><p>Point it at your folders once. The folder decides the discipline; it reads sheet number, level and revision from the title block or file name, keeps only the newest revision and skips Superseded folders.</p></div>
+    <div class="c"><h3>Levels above and below</h3><p>For each gravity sheet it loads the right floors by strata rules: the slab above for STR, CSP and penetrations, the floor under for walls, RCP and services.</p></div>
+    <div class="c"><h3>In-Strata or Out-of-Strata</h3><p>Swap the architecture between the ceiling void the pipes run in and the floor the fixtures stand on — or load both, one on, one off.</p></div>
+    <div class="c"><h3>Aligned on the grids</h3><p>Overlays snap to the base sheet's grid bubbles — different scales, rotated or oblique wings included — or by title-block origin, page size or two clicked points.</p></div>
+    <div class="c"><h3>Organize &amp; auto-crop</h3><p>One click picks the underlays whose grids fit, aligns them and crops overall plans to your zone, hiding their title blocks and notes.</p></div>
+    <div class="c"><h3>Full control of every layer</h3><p>Tint, opacity, blend mode and order per discipline; dim the base; swipe to compare; keys 1–9 toggle layers; measure at the sheet scale.</p></div>
+    <div class="c"><h3>Flip through a whole project</h3><p>Next sheet, next level, or jump to any sheet with <kbd>Ctrl</kbd>+<kbd>K</kbd> — the view stays on the same grid location while everything reloads.</p></div>
+    <div class="c"><h3>Straight into Bluebeam Revu</h3><p>One tinted composite with a Revu layer per discipline, or separate aligned layers for Overlay Pages.</p></div>
+    <div class="c"><h3>Batch a whole set</h3><p>Pick the sheets or a level range, approve each one with <kbd>Enter</kbd>, and get one combined PDF with shared layers.</p></div>
   </div>
+  <div class="beta"><b class="tag">BETA</b><h3>QA checks are being tested</h3><p>Early automatic checks — ceiling voids, pipes vs beams, set-downs, concrete setout, penetrations and fire collars — are in the app to try, and improving with each release. Treat their results as hints, not sign-off.</p></div>
 </div></section>
 
 <style>
@@ -133,12 +132,12 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
 @media(max-width:900px){.flow ol{grid-template-columns:1fr 1fr}}@media(max-width:560px){.flow ol{grid-template-columns:1fr}}
 </style>
 <section class="band flow" id="workflow"><div class="wrap">
-  <h2>From folders to a marked-up Revu PDF</h2>
+  <h2>From project folders to a layered Revu PDF</h2>
   <ol>
     <li><h3>Point it at your folders</h3><p>The latest folder for each drawing type — on a server, a mapped drive or an Aconex export. New revisions are picked up automatically.</p></li>
     <li><h3>Pick the gravity sheet</h3><p>Overlays for that level and the levels above and below load and align on the grid bubbles. In-Strata or Out-of-Strata in one click.</p></li>
-    <li><h3>Run QA</h3><p>Findings appear on the drawing and in the list. Click one to zoom to it; step through levels with <kbd>PgUp</kbd> / <kbd>PgDn</kbd>.</p></li>
-    <li><h3>Open in Revu</h3><p>A tinted composite with the QA markups, one layer per discipline. Or Batch a whole set into one combined PDF.</p></li>
+    <li><h3>Flip and compare</h3><p>Step through sheets and levels with <kbd>PgUp</kbd> / <kbd>PgDn</kbd>, toggle disciplines, swipe between layers, and try the QA checks (beta).</p></li>
+    <li><h3>Open in Revu</h3><p>A tinted composite with one layer per discipline, ready to mark up. Or Batch a whole set into one combined PDF.</p></li>
   </ol>
 </div></section>
 
@@ -196,8 +195,9 @@ const H=[
  [40,4.8,'In-Strata / Out-of-Strata','Swap the architecture between the floor under the slab (the ceiling void the pipes run in) and the floor the fixtures stand on. Structure and CSP always come from the slab level.'],
  [63.7,4.8,'Organize','One click picks the right underlays by grid geometry, aligns them on the grid bubbles and crops them to the base sheet’s grids.'],
  [47,48,'Aligned on the grids','Structure (pink) and architecture sit exactly on the gravity sheet’s grid, even when the sheets were printed at different scales or rotated.'],
- [87.5,28.2,'QA findings','5 errors, 49 warnings, 18 info on this sheet: ceiling voids, fire collars, CSP penetrations, set-downs, clashes. Filter by type; click one to zoom to it.'],
- [95.5,4.8,'Open in Revu','A tinted composite with the QA findings as Revu markups and one layer per discipline, or separate aligned layers for Overlay Pages.']];
+ [87,24,'Every level, every discipline','The sheet matrix: for each level, the latest gravity, penetration, AR, RCP, structure, CSP, wall and fire sheet it found. Click a cell to add it as an overlay, double-click to make it the base.'],
+ [59.7,4.8,'Flip & batch','\u25c0 \u25b6 next or previous sheet, \u25bc \u25b2 the level below or above (PgDn / PgUp); the view stays on the same grid location. \u25b6\u25b6 Batch runs a whole set into one combined PDF.'],
+ [95.5,4.8,'Open in Revu','One tinted composite with a Revu layer per discipline, or separate aligned layers for Overlay Pages. Switch disciplines on and off right inside Revu.']];
 const shot=document.getElementById('shot1');let cur=0;
 H.forEach(([x,y],i)=>{const b=document.createElement('button');b.type='button';b.className='hs';b.style.left=x+'%';b.style.top=y+'%';b.textContent=i+1;b.setAttribute('aria-label',`${i+1}: ${H[i][2]}`);b.onclick=()=>show(i);shot.appendChild(b)});
 function show(i){cur=i;const [,,t,p]=H[i];document.getElementById('nn').textContent=i+1;document.getElementById('nt').textContent=t;document.getElementById('np').textContent=p;
