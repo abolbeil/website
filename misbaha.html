@@ -7,10 +7,10 @@
 <meta name="description" content="Misbaha is a free, open-source, always-on-top dhikr counter for Windows. Count with your mouse side buttons while you keep working — in Revit, AutoCAD, a browser or anything else.">
 <meta property="og:title" content="Misbaha — hands-free dhikr counter for Windows">
 <meta property="og:description" content="Count istighfar, tasbih and salawat with your mouse side buttons, without leaving your work. Free and open source.">
-<meta property="og:image" content="https://abolbeil.com/widget.png">
+<meta property="og:image" content="https://abolbeil.com/img/widget.png">
 <link rel="icon" href="misbaha-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Inter:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Serif:wght@400&family=Inter:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -31,20 +31,48 @@
 .hero .meta{font-size:14px;color:#aab6d8;display:flex;gap:8px 18px;flex-wrap:wrap}
 .hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-inline-end:8px;vertical-align:middle}
 .string{position:absolute;inset:auto 0 18px 0;height:20px;opacity:.25;pointer-events:none}
-/* live widget replica */
-.stage{grid-column:1/-1;display:grid;gap:14px;margin-top:clamp(8px,2vw,24px)}
-.stage .cap{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:14px;color:#aab6d8}
-.w{width:100%;aspect-ratio:495/285;border-radius:1.15cqw;padding:4.5% 6%;background:linear-gradient(180deg,#0f3c9a,#062a74);border:max(1px,.1cqw) solid var(--gold-d);box-shadow:0 0 0 .26cqw #0a2259,0 1.5cqw 3cqw -1cqw #000a,inset 0 1px 0 #ffffff30;display:grid;grid-template-rows:auto 1fr auto auto;cursor:pointer;user-select:none;color:#fff;transition:transform .08s}
-.w:active{transform:scale(.985)}.w:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
-.w .hd{display:flex;justify-content:space-between;font-family:Amiri,serif;font-size:.78cqw;color:#e5e9f6}
-.w .dk{font-family:"Aref Ruqaa",Amiri,serif;direction:rtl;text-align:center;align-self:center;font-size:2.6cqw;line-height:1.2}
-.w .ct{text-align:center;font-family:Amiri,serif;color:var(--gold);font-size:2.4cqw;line-height:1.1;letter-spacing:.06em}
-.w .bar{height:.36cqw;border-radius:9px;background:#ffffff1f;margin-top:5%;overflow:hidden}.w .bar i{display:block;height:100%;background:linear-gradient(90deg,#f6dc94,var(--gold));border-radius:9px;transition:width .2s}
-.w.flash{animation:fl .7s}@keyframes fl{40%{box-shadow:0 0 0 .26cqw #0a2259,0 0 2.6cqw .5cqw #e8c26a99}}
-.try{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:#c4cde6}
-.try button{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #ffffff55;background:#ffffff12;color:#fff;cursor:pointer}
-.try button:hover{border-color:var(--gold);color:var(--gold)}
-kbd{font:600 12.5px Inter,sans-serif;padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.9}
+/* live widget: a port of misbaha/widget.py paintEvent, drawn on a canvas */
+.stage{grid-column:1/-1;display:grid;gap:18px;margin-top:clamp(8px,2vw,24px)}
+#mscreen{position:relative}
+.mw{position:absolute;z-index:2;cursor:grab;touch-action:none}
+.mw:active{cursor:grabbing}
+.close{display:none;place-items:center;min-height:clamp(240px,30vw,420px);border-radius:18px;background:radial-gradient(120% 120% at 50% 0%,#1d4fae,#04112e 72%);padding:24px}
+.stage.zoom #mscreen{display:none}.stage.zoom .close{display:grid}
+.stage.zoom .mw{position:static}
+.toast{position:absolute;z-index:3;right:.6cqw;bottom:calc(4.44% + .6cqw);width:19cqw;display:flex;gap:.8cqw;align-items:flex-start;padding:.9cqw 1cqw;border-radius:.6cqw;background:#202020f2;color:#fff;font:400 .78cqw/1.35 "Segoe UI",Inter,sans-serif;box-shadow:0 .6cqw 1.8cqw #0008;opacity:0;transform:translateY(1cqw);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast img{width:2.1cqw;height:2.1cqw;flex:none}
+.toast b{display:block;font-weight:600;font-size:.82cqw;margin-bottom:.15cqw}
+.stage.zoom .toast{display:none}
+.menu{position:fixed;z-index:50;min-width:220px;padding:6px;border-radius:10px;background:#2b2b2b;color:#f2f2f2;font:14px "Segoe UI",Inter,sans-serif;box-shadow:0 12px 32px #000a;border:1px solid #444}
+.menu button{display:flex;justify-content:space-between;gap:20px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:#ffffff1a}
+.menu hr{border:0;border-top:1px solid #ffffff22;margin:5px 4px}
+.menu .on::after{content:"✓";color:#9cc0ff}
+.dpanel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.mouse-try{display:flex;gap:18px;align-items:flex-start;padding:18px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1f;color:#d5dcf0;font-size:15px}
+.mouse-try svg{flex:none}
+.mouse-try b{color:#fff;font-size:17px}.mouse-try p{margin:.5em 0 0}.mouse-try .sm{font-size:14px;color:#aab6d8}
+.sb{cursor:pointer}
+.sb .hit{fill:#000;stroke:none}
+.sb rect:not(.hit){fill:#2b3450;stroke:#e8c26a;stroke-width:1.5;transition:fill .1s}
+.sb:hover rect:not(.hit),.sb:focus-visible rect:not(.hit){fill:#e8c26a55}
+.sb.dn rect:not(.hit){fill:#e8c26a}
+.sb text{fill:#e8c26a;font:700 12px Inter,sans-serif}
+.sb:focus{outline:none}
+.dctl{display:grid;gap:12px}
+.drow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.drow .lbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aab6d8;margin-inline-end:2px}
+.drow .lbl+select,.drow output+.lbl,.drow select+.lbl{margin-inline-start:6px}
+.chip{border:1px solid #ffffff2e;background:#ffffff0f;color:#e6ebf7;font:600 13.5px Inter,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{border-color:var(--gold);background:#e8c26a26;color:#fff}
+.chip i{width:14px;height:14px;border-radius:50%;border:2px solid}
+.chip input[type=color]{width:22px;height:18px;border:0;padding:0;background:none}
+.hero select{background:#0a1d48;color:#e6ebf7;border:1px solid #ffffff2e;border-radius:10px;padding:8px 10px;font:600 13.5px Inter,sans-serif;min-height:38px;max-width:100%}
+.hero input[type=range]{accent-color:var(--gold);width:130px}
+.hero output{font:600 13px Inter,sans-serif;color:#e6ebf7;width:40px}
+kbd{font:600 12.5px Inter,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid currentColor;opacity:.9;white-space:nowrap}
+@media(max-width:900px){.dpanel{grid-template-columns:1fr}}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
 </style>
 <header class="hero band">
@@ -62,17 +90,46 @@ kbd{font:600 12.5px Inter,sans-serif;padding:2px 7px;border-radius:6px;border:1p
       </div>
       <div class="meta"><span>Free &amp; open source (MIT)</span><span>Windows 10 &amp; 11</span><span>No install, no account</span></div>
     </div>
-    <div class="stage">
-      <div class="screen"><div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"/></g></svg></div>
-<div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="wpos"><div class="w" id="w" tabindex="0" role="button" aria-label="Demo counter: press to count">
-        <div class="hd"><span id="wn">Tasbih</span><span id="wi">1 / 3</span></div>
-        <div class="dk" id="wd" lang="ar">سُبْحَانَ اللّٰهِ</div>
-        <div class="ct" id="wc">0 / 33</div>
-        <div class="bar"><i id="wb" style="width:0"></i></div>
-      </div></div></div>
-      <div class="cap"><span>A 1920×1080 screen, widget at its real size, sitting over your work.</span><div class="try">Try it — click the widget or press <kbd>Space</kbd>
-        <button type="button" id="nx">Next dhikr</button><button type="button" id="rs">Reset</button></div></div>
+    <div class="stage" id="demo">
+      <div class="screen" id="mscreen" aria-label="A 1920 by 1080 screen with Misbaha at its real size in the bottom-right corner, over a drawing">
+        <div class="win" aria-hidden="true"><svg viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"/></pattern></defs><rect width="1000" height="520" fill="url(#gr)"/><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"/></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v230M780 60h170v130H780"/></g></svg></div>
+        <canvas id="mw" class="mw" role="img" aria-label="Misbaha counter"></canvas>
+        <div class="toast" id="toast" role="status" aria-live="polite"><img src="misbaha-icon.png" alt="" width="40" height="40"><div><b id="tt"></b><span id="tm"></span></div></div>
+        <div class="tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="close" id="mclose"></div>
+      <div class="menu" id="menu" role="menu" hidden></div>
+
+      <div class="dpanel">
+        <div class="mouse-try">
+          <svg viewBox="-44 0 154 170" width="154" height="170" aria-label="Your mouse: click the two side buttons">
+            <defs><linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4257"/><stop offset="1" stop-color="#151a27"/></linearGradient></defs>
+            <path d="M60 6c-30 0-46 22-46 52v46c0 34 20 60 46 60s46-26 46-60V58C106 28 90 6 60 6z" fill="url(#ms)" stroke="#5b6585" stroke-width="2"/>
+            <path d="M60 6v52M14 58h92" stroke="#5b6585" stroke-width="2"/>
+            <rect x="55" y="20" width="10" height="24" rx="5" fill="#0d111b" stroke="#6c789b"/>
+            <g class="sb" id="bx2" role="button" tabindex="0" aria-label="Forward side button: count +1"><rect x="-40" y="68" width="62" height="30" fill-opacity="0" stroke="none" class="hit"/><rect x="6" y="70" width="14" height="26" rx="5"/><text x="-4" y="88" text-anchor="end">+1</text></g>
+            <g class="sb" id="bx1" role="button" tabindex="0" aria-label="Back side button: next dhikr"><rect x="-40" y="100" width="62" height="30" fill-opacity="0" stroke="none" class="hit"/><rect x="6" y="102" width="14" height="26" rx="5"/><text x="-4" y="120" text-anchor="end">next</text></g>
+          </svg>
+          <div>
+            <b>Count like you would at work</b>
+            <p>Got a mouse with side buttons? Press them now: <strong>forward = +1</strong>, <strong>back = next dhikr</strong>. No side buttons? Click them on this mouse, press <kbd>Space</kbd>, or use the app's shortcuts <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>PgDn</kbd>.</p>
+            <p class="sm">On the widget: drag to move it, right-click for the menu, <kbd>Ctrl</kbd> + scroll for opacity — just like the app.</p>
+          </div>
+        </div>
+        <div class="dctl">
+          <div class="drow" id="mthemes" role="group" aria-label="Theme"><span class="lbl">Theme</span></div>
+          <div class="drow">
+            <span class="lbl">Wird</span><select id="mwird" aria-label="Wird"></select>
+            <span class="lbl">Font</span><select id="mfont" aria-label="Arabic font"><option>Aref Ruqaa</option><option>Amiri</option><option>Reem Kufi</option><option>Noto Naskh Arabic</option></select>
+          </div>
+          <div class="drow">
+            <span class="lbl">Size</span><input type="range" id="mscale" min="60" max="200" value="100" aria-label="Size"><output id="mscalev">100%</output>
+            <span class="lbl">Opacity</span><input type="range" id="mop" min="20" max="100" value="100" aria-label="Opacity"><output id="mopv">100%</output>
+          </div>
+          <div class="drow" id="mtog" role="group" aria-label="Options"></div>
+          <div class="drow"><button type="button" class="chip" data-mview="real" aria-pressed="true">Real size on 1920×1080</button><button type="button" class="chip" data-mview="zoom" aria-pressed="false">Close-up</button></div>
+        </div>
+      </div>
     </div>
   </div>
   <svg class="string" viewBox="0 0 1200 20" preserveAspectRatio="none" aria-hidden="true"><defs><circle id="bd" r="6" fill="#e8c26a"/></defs><line x1="0" y1="10" x2="1200" y2="10" stroke="#e8c26a" stroke-width="1"/>
@@ -208,15 +265,179 @@ document.getElementById('feat').innerHTML=F.map(([d,t,p])=>`<div class="f"><svg 
 
 let r='';for(let x=20;x<1200;x+=40)r+=`<use href="#bd" x="${x}" y="10"/>`;document.getElementById('row').innerHTML=r;
 
-const W=[['Tasbih','سُبْحَانَ اللّٰهِ',33],['Tahmid','الْحَمْدُ لِلّٰهِ',33],['Takbir','اللّٰهُ أَكْبَرُ',34]];
-let i=0,c=0;const $=id=>document.getElementById(id),w=$('w');
-const show=()=>{const[n,d,g]=W[i];$('wn').textContent=n;$('wi').textContent=`${i+1} / ${W.length}`;$('wd').textContent=d;$('wc').textContent=`${c} / ${g}`;$('wb').style.width=Math.min(100,c/g*100)+'%'};
-const next=()=>{i=(i+1)%W.length;c=0;show()};
-const add=()=>{c++;show();if(c===W[i][2]){w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash');setTimeout(next,700)}};
-w.addEventListener('click',add);
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SUMMARY|A/.test(e.target.tagName)){e.preventDefault();add()}});
-$('nx').addEventListener('click',next);$('rs').addEventListener('click',()=>{c=0;show()});
-show();
+}
+</script>
+<script>
+{
+/* ===== A port of misbaha/widget.py (paintEvent, _fit_size, _bar) and app.do_action ===== */
+const D={"lib": {"ist1": ["istighfar", "أَسْتَغْفِرُ اللهَ", 100], "ist2": ["istighfar", "أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ", 100], "ist3": ["istighfar", "أَسْتَغْفِرُ اللهَ العَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الحَيُّ القَيُّومُ وَأَتُوبُ إِلَيْهِ", 3], "ist4": ["istighfar", "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ", 100], "ist5": ["istighfar", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", 1], "tas1": ["tasbih", "سُبْحَانَ اللهِ", 33], "tas2": ["tasbih", "الحَمْدُ لِلَّهِ", 33], "tas3": ["tasbih", "اللهُ أَكْبَرُ", 34], "tas4": ["tasbih", "سُبْحَانَ اللهِ وَبِحَمْدِهِ", 100], "tas5": ["tasbih", "سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ العَظِيمِ", 100], "tas6": ["tasbih", "سُبْحَانَ اللهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", 3], "tas7": ["tasbih", "سُبْحَانَ اللهِ، وَالحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ", 100], "tah1": ["tahlil", "لَا إِلَهَ إِلَّا اللهُ", 100], "tah2": ["tahlil", "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 100], "tah3": ["tahlil", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ", 100], "sal1": ["salawat", "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", 100], "sal2": ["salawat", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ", 100], "sal3": ["salawat", "صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", 100], "sal4": ["salawat", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", 10], "jam1": ["jami", "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", 100], "jam2": ["jami", "حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ العَرْشِ العَظِيمِ", 7], "jam3": ["jami", "حَسْبُنَا اللهُ وَنِعْمَ الوَكِيلُ", 100], "jam4": ["jami", "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ", 100]}, "cats": {"istighfar": ["الاستغفار", "Istighfar"], "tasbih": ["التسبيح والتحميد", "Tasbih and Tahmid"], "tahlil": ["التهليل والحوقلة", "Tahlil and Hawqala"], "salawat": ["الصلاة على النبي ﷺ", "Salawat on the Prophet ﷺ"], "jami": ["أدعية وأذكار جامعة", "Duas and General Adhkar"], "custom": ["أذكاري الخاصة", "My Custom Adhkar"]}, "presets": [["After-prayer tasbih", "تسبيح الصلاة", [["tas1", 33], ["tas2", 33], ["tas3", 33], ["tah2", 1]]], ["Istighfar wird", "ورد الاستغفار", [["ist2", 100], ["ist4", 100], ["ist5", 1]]], ["Salawat wird", "ورد الصلاة على النبي", [["sal1", 100], ["sal4", 10]]], ["Full daily wird", "ورد يومي شامل", [["sal1", 100], ["ist4", 100], ["tah2", 100], ["ist2", 100], ["tas4", 100], ["tah3", 100], ["ist3", 3], ["tas1", 33], ["tas2", 33], ["tas3", 34], ["jam1", 100], ["jam2", 7], ["jam4", 100], ["tas6", 3], ["ist5", 1]]]], "themes": {"emerald": ["Emerald and Gold", "#09302A", "#041A16", "#D4AF37", "#F5DE96", "#FAF5E6"], "royal_blue": ["Royal Blue", "#123A7A", "#061534", "#6FB6FF", "#D2E9FF", "#F2F7FF"], "navy_gold": ["Navy and Gold", "#0B1F3A", "#040B18", "#D4AF37", "#F5DE96", "#F5F2E8"], "black_gold": ["Black and Gold", "#1C1C1C", "#050505", "#D4AF37", "#F5DE96", "#F5F0E0"], "black_silver": ["Black and Silver", "#1F2023", "#060607", "#B8BEC8", "#F0F2F6", "#F4F5F7"], "black_blue": ["Black and Blue", "#12161C", "#030406", "#3DA5FF", "#A8D8FF", "#EAF4FF"], "burgundy": ["Burgundy and Gold", "#4A0E1C", "#22050C", "#D4AF37", "#F5DE96", "#FBF1E6"], "purple": ["Purple", "#2E1450", "#140828", "#C9A2FF", "#EBDDFF", "#F7F2FF"], "turquoise": ["Turquoise", "#0A4A55", "#032228", "#5EE6D0", "#C8FFF5", "#F0FFFC"], "ivory": ["Light (Ivory)", "#FBF8EF", "#E9E1CB", "#6E520C", "#5E460A", "#1F2A26"]}};
+const DEFAULT_WIRD=[["sal1",100],["ist4",100],["tah2",100],["ist2",100],["tas4",100],["tah3",100],["ist3",3],["tas1",33],["tas2",33],["tas3",34],["jam1",100],["jam2",7],["jam4",100],["tas6",3],["ist5",1]];
+const S={theme:"custom",custom_bg:"#0B3D91",custom_accent:"#FFD166",font_family:"Aref Ruqaa",arabic_digits:false,ui_lang:"en",opacity:100,dim_idle:true,idle_opacity:50,idle_seconds:10,scale:100,mini:false,click_action:"single",auto_advance:true,loop_wird:true,notify_goal:true};
+const st={wird:DEFAULT_WIRD.map(([id,goal])=>({id,goal})),index:0,counts:{},paused:false};
+/* --- QColor helpers (HSV darker/lighter, like Qt) --- */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const rgb2hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+function toHsv([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx*255:0,mx]}
+function fromHsv([h,s,v]){s/=255;v/=255;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return[(r+m)*255,(g+m)*255,(b+m)*255]}
+function darker(hx,f){const [h,s,v]=toHsv(hex2rgb(hx));return rgb2hex(fromHsv([h,s,Math.round(v*100/f)]))}
+function lighter(hx,f){let [h,s,v]=toHsv(hex2rgb(hx));v=Math.round(v*f/100);if(v>255){s=Math.max(0,s-(v-255));v=255}return rgb2hex(fromHsv([h,s,v]))}
+const lum=hx=>{const[r,g,b]=hex2rgb(hx);return(.299*r+.587*g+.114*b)/255};
+function theme(){
+  let th;if(S.theme==='custom'){const bg=S.custom_bg,acc=S.custom_accent,lb=lum(bg)>.6;
+    th={bg1:bg,bg2:lb?darker(bg,125):darker(bg,230),acc,acc_l:lb?darker(acc,150):lighter(acc,140),text:lb?'#1F2A26':'#F7F7F2'}}
+  else{const t=D.themes[S.theme];th={bg1:t[1],bg2:t[2],acc:t[3],acc_l:t[4],text:t[5]}}
+  return th;
+}
+const rgba=(hx,a)=>{const[r,g,b]=hex2rgb(hx);return`rgba(${r},${g},${b},${a})`};
+const fmt=n=>S.arabic_digits?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
+const tr=(en,ar)=>S.ui_lang==='ar'?ar:en;
+/* --- fonts: Qt point sizes at 96 dpi --- */
+const PX=pt=>pt*96/72;
+const UIF='"Noto Naskh Arabic","Noto Serif",serif';
+const fam=()=>`"${S.font_family}","Amiri",serif`;
+const mc=document.createElement('canvas').getContext('2d');
+function fm(font){mc.font=font;const m=mc.measureText('Hgأ');return{a:m.fontBoundingBoxAscent,d:m.fontBoundingBoxDescent}}
+function wrap(text,font,w){mc.font=font;mc.direction='rtl';const words=text.split(' ');const lines=[];let cur='';
+  for(const wd of words){const t=cur?cur+' '+wd:wd;if(cur&&mc.measureText(t).width>w){lines.push(cur);cur=wd}else cur=t}
+  if(cur)lines.push(cur);return{lines,width:Math.max(...lines.map(l=>mc.measureText(l).width))}}
+const fitCache=new Map();
+function fitSize(text,rect,start){const key=text+'|'+S.font_family+'|'+Math.round(rect.w)+'|'+Math.round(rect.h)+'|'+start;if(fitCache.has(key))return fitCache.get(key);
+  let size=Math.floor(start);while(size>7){const f=`${PX(size)}px ${fam()}`,m=fm(f),wr=wrap(text,f,rect.w);if(wr.lines.length*(m.a+m.d)<=rect.h&&wr.width<=rect.w)break;size--}
+  fitCache.set(key,size);return size}
+function textIn(p,text,font,r,align,dir,color){p.font=font;p.fillStyle=color;p.direction=dir||'ltr';p.textAlign=align;const m=fm(font);
+  const y=r.y+(r.h-(m.a+m.d))/2+m.a,x=align==='left'?r.x:align==='right'?r.x+r.w:r.x+r.w/2;p.fillText(text,x,y)}
+function rrect(p,x,y,w,h,r){p.beginPath();p.roundRect(x,y,w,h,r)}
+/* --- state of the widget --- */
+let pulse=0,flash=0,op=null,osd='',osdT=0,lastActive=performance.now(),hover=false;
+const k=()=>S.scale/100;
+function size(){const kk=k();return S.mini?[Math.floor(150*kk),Math.floor(78*kk)]:[Math.floor(330*kk),Math.floor(190*kk)]}
+const cur=()=>{const w=st.wird[st.index];return[w,D.lib[w.id]]};
+function targetOp(){let o=S.opacity/100;if(S.dim_idle&&!hover&&flash<=0&&!drag&&(performance.now()-lastActive)/1000>S.idle_seconds)o=Math.min(o,S.idle_opacity/100);return o}
+function paint(cv,scaleCss){
+  const th=theme(),[W,H]=size(),kk=k(),dpr=(devicePixelRatio||1)*scaleCss;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  cv.style.width=W*scaleCss+'px';cv.style.height=H*scaleCss+'px';
+  const p=cv.getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,cv.width,cv.height);p.setTransform(dpr,0,0,dpr,0,0);
+  p.globalAlpha=op??1;
+  const [w,it]=cur(),goal=Math.max(1,w.goal),cnt=st.counts[w.id]||0;
+  const R={x:3,y:3,w:W-6,h:H-6},rad=18*kk;
+  const g=p.createLinearGradient(0,0,0,H);g.addColorStop(0,th.bg1);g.addColorStop(1,th.bg2);
+  rrect(p,R.x,R.y,R.w,R.h,rad);p.fillStyle=g;p.fill();
+  if(flash>0){p.fillStyle=rgba(th.acc,.45*flash);p.fill()}
+  const glow=pulse*.9;p.strokeStyle=rgba(th.acc,Math.min(1,.55+.45*glow));p.lineWidth=(1.4+2.2*glow)*kk;p.stroke();
+  rrect(p,R.x+6*kk,R.y+6*kk,R.w-12*kk,R.h-12*kk,rad*.7);p.strokeStyle=rgba(th.acc,.25);p.lineWidth=.8;p.stroke();
+  const prog=Math.min(1,cnt/goal),done=cnt>=goal,rtl=S.ui_lang==='ar';
+  function bar(x,y,bw,bh){p.fillStyle=rgba(th.text,35/255);rrect(p,x,y,bw,bh,bh/2);p.fill();
+    if(prog>0){const fw=Math.max(bh,bw*prog),fx=rtl?x+bw-fw:x;const gg=p.createLinearGradient(fx,0,fx+fw,0);gg.addColorStop(0,th.acc_l);gg.addColorStop(1,th.acc);p.fillStyle=gg;rrect(p,fx,y,fw,bh,bh/2);p.fill()}}
+  if(S.mini){
+    textIn(p,(st.paused?'⏸ ':'')+fmt(cnt),`bold ${PX(Math.max(8,Math.floor(26*kk)))}px ${fam()}`,{x:0,y:4*kk,w:W,h:H-22*kk},'center','ltr',done?th.acc_l:th.text);
+    bar(16*kk,H-18*kk,W-32*kk,5*kk);
+  }else{
+    const hf=`${PX(Math.max(7,Math.floor(8.5*kk)))}px ${UIF}`,top={x:16*kk,y:10*kk,w:W-32*kk,h:18*kk},hc=rgba(th.acc_l,.85);
+    const cat=D.cats[it[0]];const catTxt=rtl?cat[0]:cat[1];
+    const posTxt=(st.paused?tr('⏸ Paused   ','⏸ موقوف   '):'')+fmt(st.index+1)+' / '+fmt(st.wird.length);
+    textIn(p,catTxt,hf,top,rtl?'right':'left',rtl?'rtl':'ltr',hc);
+    textIn(p,posTxt,hf,top,rtl?'left':'right','ltr',hc);
+    const tR={x:16*kk,y:28*kk,w:W-32*kk,h:H*.46};const sz=fitSize(it[1],tR,30*kk),tf=`${PX(sz)}px ${fam()}`,m=fm(tf),wr=wrap(it[1],tf,tR.w);
+    p.font=tf;p.fillStyle=th.text;p.direction='rtl';p.textAlign='center';const lh=m.a+m.d;let y=tR.y+(tR.h-wr.lines.length*lh)/2+m.a;
+    for(const l of wr.lines){p.fillText(l,tR.x+tR.w/2,y);y+=lh}
+    const cy=tR.y+tR.h+2*kk;let ct=fmt(cnt)+'  /  '+fmt(goal);if(done)ct=S.arabic_digits?'✓  '+ct:ct+'  ✓';
+    textIn(p,ct,`bold ${PX(Math.max(8,Math.floor(24*kk)))}px ${fam()}`,{x:0,y:cy,w:W,h:40*kk},'center',S.arabic_digits?'rtl':'ltr',done?th.acc_l:th.acc);
+    bar(22*kk,H-20*kk,W-44*kk,6*kk);
+  }
+  if(osd){p.globalAlpha=1;const f=`bold ${PX(Math.max(7,Math.floor(9*kk)))}px ${UIF}`;p.font=f;const tw=Math.min(W-8,p.measureText(osd).width+18*kk);
+    const bx=S.mini?{x:(W-tw)/2,y:4,w:tw,h:20*kk}:{x:(W-tw)/2,y:H/2-13*kk,w:tw,h:26*kk};
+    rrect(p,bx.x,bx.y,bx.w,bx.h,8*kk);p.fillStyle=rgba(th.bg2,.92);p.fill();p.strokeStyle=th.acc;p.lineWidth=1;p.stroke();
+    textIn(p,osd,f,bx,'center',rtl?'rtl':'ltr',th.acc_l)}
+  return[W,H];
+}
+/* --- counting (app.do_action) --- */
+const tt=document.getElementById('tt'),tm=document.getElementById('tm'),toast=document.getElementById('toast');let toastT;
+function notify(a,b){tt.textContent=a;tm.textContent=b;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),3500)}
+const short=t=>t.length<=40?t:t.slice(0,40)+'…';
+function act(a){
+  const [w,it]=cur(),did=w.id;lastActive=performance.now();
+  if(st.paused&&(a==='inc'||a==='dec'))return;
+  if(a==='inc'){const n=(st.counts[did]||0)+1;st.counts[did]=n;pulse=1;if(n===w.goal)goalReached(w,it)}
+  else if(a==='dec'){if(st.counts[did]>0)st.counts[did]--}
+  else if(a==='next')st.index=(st.index+1)%st.wird.length;
+  else if(a==='prev')st.index=(st.index-1+st.wird.length)%st.wird.length;
+}
+function goalReached(w,it){flash=1;
+  if(st.wird.every(x=>(st.counts[x.id]||0)>=x.goal)){notify(tr("Masha'Allah 🌿",'ما شاء الله تبارك الله 🌿'),tr('You completed your whole wird — may Allah accept it.','أتممتَ وردك كاملًا، تقبّل الله منك.'));if(S.loop_wird){st.counts={};st.index=0}return}
+  if(S.notify_goal)notify(tr('May Allah accept','تقبّل الله'),S.ui_lang==='ar'?`أتممت «${short(it[1])}» ${fmt(w.goal)} مرة`:`Completed “\u2067${short(it[1])}\u2069” × ${fmt(w.goal)}`);
+  if(S.auto_advance){const n=st.wird.length;for(let j=1;j<=n;j++){const i=(st.index+j)%n;if((st.counts[st.wird[i].id]||0)<st.wird[i].goal){st.index=i;break}}}
+}
+function showOsd(t){osd=t;osdT=performance.now()+1200}
+function changeOpacity(d){S.opacity=Math.max(20,Math.min(100,S.opacity+d));lastActive=performance.now();op=S.opacity/100;showOsd(tr('Opacity: '+fmt(S.opacity)+'%','الشفافية: '+fmt(S.opacity)+'%'));sync()}
+
+/* --- page wiring --- */
+const $=id=>document.getElementById(id),stage=$('demo'),scr=$('mscreen'),cv=$('mw'),close=$('mclose'),menu=$('menu');
+let zoom=false,pos=null,drag=null,lastT=performance.now();
+const kScr=()=>zoom?Math.min(2.6,(close.clientWidth-48)/(size()[0])):scr.clientWidth/1920;
+function frame(t){
+  const dt=Math.min(100,t-lastT)/33;lastT=t;
+  if(pulse>0)pulse=Math.max(0,pulse-.08*dt);if(flash>0)flash=Math.max(0,flash-.03*dt);
+  const to=targetOp();if(op==null)op=to;else if(Math.abs(to-op)>.005){const s=(to>op?.06:.02)*dt;op=Math.abs(to-op)<=s?to:op+(to>op?s:-s)}
+  if(osd&&t>osdT)osd='';
+  const kk=kScr(),[W,H]=paint(cv,kk);
+  if(!zoom){if(!pos)pos={x:1920-W-24,y:1080-48-H-24}; // _default_pos: availableGeometry bottom-right, 24 px in
+    pos.x=Math.max(0,Math.min(1920-W,pos.x));pos.y=Math.max(0,Math.min(1080-48-H,pos.y));cv.style.left=pos.x*kk+'px';cv.style.top=pos.y*kk+'px'}
+  requestAnimationFrame(frame);
+}
+/* mouse on the widget: drag, single click counts (click_action), right-click menu, Ctrl+wheel opacity */
+cv.addEventListener('pointerenter',()=>{hover=true;lastActive=performance.now()});
+cv.addEventListener('pointerleave',()=>{hover=false;lastActive=performance.now()});
+cv.addEventListener('pointerdown',e=>{lastActive=performance.now();if(e.button!==0)return;cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,px:pos?pos.x:0,py:pos?pos.y:0,moved:false}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(drag.moved&&!zoom){const kk=kScr();pos.x=drag.px+dx/kk;pos.y=drag.py+dy/kk}});
+cv.addEventListener('pointerup',e=>{if(e.button!==0||!drag)return;if(!drag.moved&&S.click_action==='single')act('inc');drag=null});
+cv.addEventListener('dblclick',e=>{if(S.click_action==='double')act('inc')});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey)changeOpacity((e.deltaY<0)?5:-5)},{passive:false});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();openMenu(e.clientX,e.clientY)});
+function openMenu(x,y){
+  const items=[['Next dhikr  ⟵','الذكر التالي  ⟵',()=>act('next')],['Previous dhikr  ⟶','الذكر السابق  ⟶',()=>act('prev')],['Undo −1','إنقاص واحد  −١',()=>act('dec')],['Reset current dhikr','تصفير الذكر الحالي',()=>{st.counts[cur()[0].id]=0}],['Reset whole wird','تصفير الورد كله',()=>{st.counts={};st.index=0}],null,
+    ['Pause counting','إيقاف العدّ مؤقتًا',()=>{st.paused=!st.paused},st.paused],['Mini mode','الوضع المصغّر',()=>{S.mini=!S.mini;sync()},S.mini]];
+  menu.innerHTML='';for(const m of items){if(!m){menu.appendChild(document.createElement('hr'));continue}const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=tr(m[0],m[1]);if(m[3])b.className='on';b.onclick=()=>{m[2]();closeMenu()};menu.appendChild(b)}
+  menu.hidden=false;const r=menu.getBoundingClientRect();menu.style.left=Math.min(x,innerWidth-r.width-8)+'px';menu.style.top=Math.min(y,innerHeight-r.height-8)+'px';menu.querySelector('button').focus();
+}
+function closeMenu(){menu.hidden=true}
+addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+/* real mouse side buttons: X2 (forward) = +1, X1 (back) = next — like the app's defaults */
+let inView=false;new IntersectionObserver(en=>{inView=en[0].isIntersecting},{threshold:.3}).observe(stage);
+const sideBtn=e=>e.button===3||e.button===4;
+for(const ev of ['mousedown','mouseup','pointerdown','pointerup','auxclick'])addEventListener(ev,e=>{if(sideBtn(e)&&inView)e.preventDefault()},{capture:true});
+addEventListener('mouseup',e=>{if(!inView||!sideBtn(e))return;e.preventDefault();act(e.button===4?'inc':'next');press(e.button===4?'bx2':'bx1')},{capture:true});
+/* keyboard: the app's hotkeys, plus Space for the website */
+addEventListener('keydown',e=>{if(!inView||e.target.closest('input,select,textarea,button,a,[contenteditable],summary'))return;
+  if(e.ctrlKey&&e.altKey&&e.code==='Space'){e.preventDefault();act('inc');press('bx2')}
+  else if(e.ctrlKey&&e.altKey&&e.code==='PageDown'){e.preventDefault();act('next');press('bx1')}
+  else if(e.code==='Space'&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!e.repeat){act('inc');press('bx2')}}});
+function press(id){const b=$(id);b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),140)}
+for(const [id,a] of [['bx2','inc'],['bx1','next']]){const b=$(id);b.addEventListener('click',()=>{act(a);press(id)});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(a);press(id)}})}
+/* controls */
+const th=$('mthemes');
+const TH=[['custom','Royal blue & gold',S.custom_bg,S.custom_accent],...Object.entries(D.themes).map(([kk,t])=>[kk,t[0],t[1],t[3]])];
+for(const [key,name,bg,ac] of TH){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.t=key;b.innerHTML=`<i style="background:${bg};border-color:${ac}"></i>${name}`;b.onclick=()=>{S.theme=key;sync()};th.appendChild(b)}
+const cb=document.createElement('label');cb.className='chip';cb.innerHTML='<input type="color" id="mcbg" value="#0b3d91" aria-label="Custom background"><input type="color" id="mcac" value="#ffd166" aria-label="Custom accent"> Custom';th.appendChild(cb);
+$('mcbg').oninput=e=>{S.custom_bg=e.target.value;S.theme='custom';sync()};$('mcac').oninput=e=>{S.custom_accent=e.target.value;S.theme='custom';sync()};
+$('mwird').innerHTML='<option value="-1">Full daily wird (15 adhkar)</option>'+D.presets.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('mwird').onchange=e=>{const i=+e.target.value;const w=i<0?DEFAULT_WIRD:D.presets[i][2];st.wird=w.map(([id,goal])=>({id,goal}));st.index=0;st.counts={}};
+$('mfont').onchange=e=>{S.font_family=e.target.value;fitCache.clear()};
+$('mscale').oninput=e=>{S.scale=+e.target.value;fitCache.clear();sync()};
+$('mop').oninput=e=>{S.opacity=+e.target.value;op=S.opacity/100;sync()};
+const TG=[['mini','Mini mode'],['arabic_digits','Arabic digits ٣'],['ui_lang','Arabic interface'],['dim_idle','Dim when idle'],['click_action','Click to count']];
+for(const [key,lab] of TG){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.k=key;b.textContent=lab;b.onclick=()=>{
+  if(key==='ui_lang')S.ui_lang=S.ui_lang==='ar'?'en':'ar';else if(key==='click_action')S.click_action=S.click_action==='none'?'single':'none';else S[key]=!S[key];sync()};$('mtog').appendChild(b)}
+function sync(){
+  for(const b of th.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===S.theme));
+  for(const b of $('mtog').children){const kk=b.dataset.k;const on=kk==='ui_lang'?S.ui_lang==='ar':kk==='click_action'?S.click_action!=='none':!!S[kk];b.setAttribute('aria-pressed',String(on))}
+  $('mscale').value=S.scale;$('mscalev').textContent=S.scale+'%';$('mop').value=S.opacity;$('mopv').textContent=S.opacity+'%';
+}
+for(const b of document.querySelectorAll('[data-mview]'))b.onclick=()=>{zoom=b.dataset.mview==='zoom';for(const x of document.querySelectorAll('[data-mview]'))x.setAttribute('aria-pressed',String(x===b));
+  stage.classList.toggle('zoom',zoom);(zoom?close:scr).insertBefore(cv,zoom?null:$('toast'))};
+sync();
+Promise.all(['Aref Ruqaa','Amiri','Reem Kufi','Noto Naskh Arabic'].map(f=>document.fonts.load(`16px "${f}"`,'سبحان الله 0123'))).catch(()=>{}).finally(()=>{fitCache.clear();requestAnimationFrame(frame)});
 }
 </script>
 </body>
