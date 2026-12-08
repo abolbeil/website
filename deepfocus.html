@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Focus — see where your day really went</title>
+<meta name="description" content="Deep Focus is a small always-on-top focus tracker for Windows. Click to start, click to stop, and a coloured bar shows your day: focus, meetings, breaks, interruptions and lost time. Free, open source, private and offline.">
+<meta property="og:title" content="Deep Focus — see where your day really went">
+<meta property="og:description" content="A tiny always-on-top focus tracker for Windows. Free, open source, private and offline.">
+<link rel="icon" href="df-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/*
+VOICE: calm and honest, like a good coach: no hustle, no guilt.
+IDEA: the day as a coloured bar; every minute gets a colour you can read at a glance.
+PICTURE: the real Deep Focus widget, running live on a 1920×1080 screen.
+COLOUR/TYPE: night violet ground, violet→pink accent from the app; Sora headings, JetBrains Mono for figures, Inter for text.
+*/
+:root{--v:#8d74ff;--p:#ff6fb1;--night:#0f0d17;--card:light-dark(#ffffff,#171324);--line:light-dark(#e4def0,#2d2740);--muted:light-dark(#5a5470,#a9a2c0);--bg:light-dark(#f6f4fa,#0b0912)}
+body{background:var(--bg)}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
+nav.top{background:color-mix(in srgb,#0b0912 94%,transparent)}
+nav.top .brand{font-family:Sora,sans-serif;font-weight:700}
+.btn.df{background:linear-gradient(90deg,#e2559b,#6b4cf6);color:#fff;box-shadow:0 10px 30px -10px #8d74ffaa}
+.btn.ghost{color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+kbd{font:600 .86em "JetBrains Mono",ui-monospace,Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--card);white-space:nowrap}
+code{font-size:.9em;background:light-dark(#efeaf8,#211b33);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+/* hero + live demo */
+.hero{background:radial-gradient(70% 90% at 85% 0%,#3a2470 0%,#1a1230 45%,#0b0912 100%);color:#efeaff}
+.hero .top{max-width:860px;margin-bottom:clamp(26px,4vw,44px)}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.03;margin:0 0 .3em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff8ac4,#a995ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#cfc6ea;margin:0}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#a99fc9;font-size:14px}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--v);margin-inline-end:8px;vertical-align:middle}
+
+.scr{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:12px;overflow:hidden;border:clamp(4px,.6cqw,10px) solid #11101a;box-shadow:0 30px 70px -30px #000c;background:#6f747d;transition:background .4s}
+.scr .wp,.scr .tb{transition:opacity .4s}
+.scr .wp{position:absolute;inset:0;width:100%;height:100%}
+.scr .tb{position:absolute;inset:auto 0 0 0;height:4.44%;background:#2b2e35e6;display:flex;align-items:center;justify-content:center;gap:.8cqw;z-index:3}
+.scr .tb i{width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:#5d616a}
+.scr .tb i.df{background:linear-gradient(135deg,#e2559b,#6b4cf6)}
+.scr.zoom{background:radial-gradient(80% 90% at 50% 20%,#2a1f4f,#0b0912)}
+.scr.zoom .wp,.scr.zoom .tb{opacity:0}
+#dfw{position:absolute;left:0;top:0;transform-origin:0 0;z-index:4;transition:opacity .2s}
+#dfw iframe{display:block;border:0;background:transparent;width:330px;height:86px;color-scheme:normal}
+.toast{position:absolute;right:1.2cqw;bottom:calc(4.44% + 1.2cqw);z-index:6;width:min(360px,70%);background:#202022f2;color:#f3f3f3;border:1px solid #ffffff1f;border-radius:10px;padding:12px 14px;font:13px/1.45 "Segoe UI",Inter,system-ui,sans-serif;box-shadow:0 12px 30px -8px #000a;display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast img{width:20px;height:20px;border-radius:5px;flex:none}
+.toast b{display:block;font-weight:600;font-size:12px;opacity:.8}
+.menu{position:absolute;z-index:8;min-width:230px;background:light-dark(#f9f9f9,#2b2b2b);color:light-dark(#1b1b1b,#f2f2f2);border:1px solid light-dark(#0000001a,#ffffff1a);border-radius:8px;padding:4px;box-shadow:0 12px 32px -6px #0007;font:13.5px "Segoe UI",Inter,system-ui,sans-serif;color-scheme:inherit}
+.menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 12px 7px 30px;border-radius:5px;cursor:default;position:relative;white-space:nowrap}
+.menu button:hover,.menu button:focus-visible,.menu .has:hover>button{background:light-dark(#0000000d,#ffffff14)}
+.menu button[aria-checked=true]::before{content:"";position:absolute;left:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:currentColor}
+.menu button small{margin-left:auto;opacity:.6;padding-left:18px}
+.menu hr{border:0;border-top:1px solid light-dark(#0000001a,#ffffff1a);margin:4px 6px}
+.menu .has{position:relative}
+.menu .has>button::after{content:"›";margin-left:auto;opacity:.7;padding-left:18px}
+.menu .has>.menu{display:none;left:calc(100% - 6px);top:-5px}
+.menu .has:hover>.menu,.menu .has:focus-within>.menu{display:block}
+.menu.left .has>.menu{left:auto;right:calc(100% - 6px)}
+.menu .note{padding:6px 12px 6px 30px;opacity:.6;font-size:12px;white-space:normal;max-width:260px}
+
+.panel{margin-top:18px;display:grid;gap:14px}
+.prow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center}
+.prow .lbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a99fc9;margin-inline-end:4px}
+.chip{border:1px solid #ffffff26;background:#ffffff0d;color:#e6defa;font:600 13.5px Inter,sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{border-color:#ffffff55}
+.chip:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.chip[aria-pressed=true]{border-color:var(--v);background:color-mix(in srgb,var(--v) 22%,transparent);color:#fff}
+.chip i{width:12px;height:12px;border-radius:50%;border:1px solid #ffffff55}
+.chip.go{background:linear-gradient(90deg,#e2559b,#6b4cf6);border-color:transparent;color:#fff}
+.hero input[type=range]{accent-color:var(--v);width:150px}
+.val{color:#e6defa;font:600 13px Inter;min-width:42px}
+.hint{text-align:center;color:#b3a9d3;font-size:14.5px;margin:4px 0 0}
+.hint b{color:#fff}
+.hero kbd{background:#ffffff14;color:#fff;border-color:#ffffff40}
+
+/* the colours of a day */
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.legend div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.legend i{flex:none;width:30px;height:8px;border-radius:99px;margin-top:8px}
+@media(max-width:980px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.legend,.grid{grid-template-columns:1fr}}
+.legend b{display:block;font-family:Sora,sans-serif;font-weight:600}
+.legend span{color:var(--muted);font-size:14.5px}
+.daybar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:26px 0 8px;box-shadow:inset 0 0 0 1px var(--line)}
+.daybar i{display:block}
+.dayax{display:flex;justify-content:space-between;color:var(--muted);font:500 12.5px "JetBrains Mono",monospace}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.f h3{font-size:18.5px;margin:.2em 0 .4em}
+.f p{color:var(--muted);margin:0;font-size:15.5px}
+.f .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--v) 16%,transparent);color:var(--v)}
+.f .ic svg{width:21px;height:21px}
+
+.shots{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:26px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto;border-radius:10px}
+.shots figcaption{color:var(--muted);font-size:14.5px;padding:12px 4px 2px}
+@media(max-width:760px){.shots{grid-template-columns:1fr}}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,48px);align-items:start}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.35em;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--v) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%238d74ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.revit{background:linear-gradient(180deg,light-dark(#efeaf8,#120e1f),var(--bg))}
+.steps{counter-reset:s;display:grid;gap:14px;margin:22px 0}
+.steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 62px;position:relative}
+.steps div::before{content:counter(s);position:absolute;left:18px;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px Sora,sans-serif;color:#fff;background:linear-gradient(135deg,#e2559b,#6b4cf6)}
+.note{border-left:4px solid var(--v);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;color:var(--muted);font-size:15px}
+table.keys{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.keys td{padding:11px 16px;border-top:1px solid var(--line)}
+table.keys tr:first-child td{border-top:0}
+table.keys td:first-child{white-space:nowrap;width:1%}
+.dlbox{background:linear-gradient(135deg,#251a45,#120d20);color:#efeaff;border-radius:24px;padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
+.dlbox h2{margin:0 0 .2em}
+.dlbox p{margin:0;color:#c7bde6}
+footer{background:#0b0912}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="df-icon.png" alt="" width="30" height="30"> Deep Focus</a>
+  <div class="links"><a href="#try">Try it</a><a href="#day">Your day</a><a href="#features">Features</a><a href="#revit">Revit</a><a href="#privacy">Privacy</a><a href="#start">Get started</a></div>
+  <a class="btn df dl" href="https://github.com/abolbeil/deep-focus/releases/latest" style="min-height:40px;padding:8px 18px">Download</a>
+</div></nav>
+
+<header class="hero band" id="try">
+  <div class="wrap">
+    <div class="top">
+      <h1>See where your day <em>really went.</em></h1>
+      <p class="lead">Deep Focus is a small widget that sits on top of your other windows. Click it when you start focused work, click again when you stop, and a coloured bar fills up through the day: focus, meetings, breaks, interruptions and the time that slipped away.</p>
+      <div class="cta">
+        <a class="btn df dl" href="https://github.com/abolbeil/deep-focus/releases/latest"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Download for Windows</a>
+        <a class="btn ghost" href="https://abolbeil.github.io/deep-focus/" rel="noopener">Open the browser version</a>
+      </div>
+      <div class="meta"><span>Free and open source</span><span>Private: nothing leaves your PC</span><span>Works offline</span><span>No installer, no account</span></div>
+    </div>
+
+    <div class="demo">
+      <div class="scr" id="screen" aria-label="A 1920 by 1080 screen with a drawing open and the Deep Focus widget at its real size in the bottom-right corner">
+        <svg class="wp" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><rect width="1920" height="1080" fill="#6f747d"/><rect x="48" y="38" width="1824" height="954" rx="8" fill="#c9ccd2"/><rect x="48" y="38" width="1824" height="56" rx="8" fill="#aeb2ba"/><defs><pattern id="g1" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#b9bcc3" stroke-width="1.2"/></pattern></defs><rect x="48" y="94" width="1824" height="898" fill="url(#g1)"/><g fill="none" stroke="#8d9199" stroke-width="9"><path d="M300 200h1000v600H300zM800 200v270M800 560v240M300 490h330M1050 490h250M1050 490v310"/></g><g fill="none" stroke="#9fa3ab" stroke-width="3"><path d="M370 270h150v110H370zM890 620h110v110H890zM1130 560l110 110M1460 150v460M1480 150h320v240H1480"/></g></svg>
+        <div id="dfw"><iframe id="dff" title="Deep Focus widget, running live" scrolling="no"></iframe></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"><img src="df-icon.png" alt=""><div><b>Deep Focus</b><span id="toastT"></span></div></div>
+        <div class="tb" aria-hidden="true"><i></i><i></i><i class="df"></i><i></i><i></i></div>
+      </div>
+      <div class="panel">
+        <div class="prow">
+          <button type="button" class="chip go" id="bToggle">Start focus</button>
+          <button type="button" class="chip" id="bCall" aria-pressed="false">A Teams call starts</button>
+          <button type="button" class="chip" id="bEyes">Eye-break reminder</button>
+          <button type="button" class="chip" id="bReset">Start the day again</button>
+        </div>
+        <div class="prow" id="themes" role="group" aria-label="Theme"><span class="lbl">Theme</span></div>
+        <div class="prow">
+          <span class="lbl">Size</span><span id="sizes" role="group" aria-label="Size" style="display:contents"></span>
+          <span class="lbl" style="margin-left:10px">Opacity</span><input type="range" id="opac" min="50" max="100" step="5" value="100" aria-label="Opacity"><span class="val" id="opacv">100%</span>
+        </div>
+        <div class="prow"><button type="button" class="chip" data-view="real" aria-pressed="true">Real size on 1920×1080</button><button type="button" class="chip" data-view="zoom" aria-pressed="false">Close-up</button></div>
+        <p class="hint"><b>This is the real widget, running in your browser.</b> Click it to start or stop, drag it anywhere, right-click it for the menu, or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>. When you stop, it asks why. The demo starts you half-way through a work day; nothing you do here is saved.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="day"><div class="wrap">
+  <h2>Every minute gets a colour.</h2>
+  <p class="muted" style="max-width:760px">The bar under the timer is your work day from start to finish. Read it at a glance: lots of green is a good day. Red is time the PC was on but nothing was being tracked, and a tap on the widget tells it why you stopped, so "lost" turns into an honest record.</p>
+  <div class="daybar" aria-hidden="true"><i style="flex:5;background:#c9c4d6"></i><i style="flex:28;background:#0fae5a"></i><i style="flex:5;background:#0d9488"></i><i style="flex:20;background:#0fae5a"></i><i style="flex:2;background:#d97706"></i><i style="flex:12;background:#8b3df0"></i><i style="flex:3;background:#e3263f"></i><i style="flex:14;background:#0fae5a"></i><i style="flex:4;background:#ea580c"></i><i style="flex:10;background:#0fae5a"></i><i style="flex:8;background:#7c8aa5"></i><i style="flex:10;background:#2563eb"></i></div>
+  <div class="dayax" aria-hidden="true"><span>09:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00+</span></div>
+  <div class="legend">
+    <div><i style="background:#0fae5a"></i><p style="margin:0"><b>Focus</b><span>Uninterrupted work, toward your daily goal.</span></p></div>
+    <div><i style="background:#2563eb"></i><p style="margin:0"><b>Overtime</b><span>Focus outside your work hours, kept apart.</span></p></div>
+    <div><i style="background:#8b3df0"></i><p style="margin:0"><b>Meetings</b><span>Teams, Zoom, Webex and browser calls, noticed automatically.</span></p></div>
+    <div><i style="background:#ea580c"></i><p style="margin:0"><b>Interruptions</b><span>A call, a question, a model issue: one tap when you stop.</span></p></div>
+    <div><i style="background:#0d9488"></i><p style="margin:0"><b>Breaks</b><span>Coffee, lunch, a stretch. Rest is part of the day.</span></p></div>
+    <div><i style="background:#d97706"></i><p style="margin:0"><b>Revit waits</b><span>Opening, syncing and saving models (optional).</span></p></div>
+    <div><i style="background:#7c8aa5"></i><p style="margin:0"><b>Away</b><span>Idle for a few minutes, or the PC is locked.</span></p></div>
+    <div><i style="background:#e3263f"></i><p style="margin:0"><b>Lost</b><span>At the PC, in work hours, but not focusing.</span></p></div>
+  </div>
+</div></section>
+
+<section class="band" id="features" style="padding-top:0"><div class="wrap">
+  <h2>Small on screen. Honest about your day.</h2>
+  <div class="grid">
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg></div><h3>One click to start or stop</h3><p>Or let it start by itself after a few minutes of steady work in your design apps or documents, and pause when you walk away.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Tasks</h3><p>Pick a task and every session counts toward it, with a running total and a log of every session. Rename, finish or delete, with Undo if you slip.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h3>Why did you stop?</h3><p>One tap answers it: a phone call, coffee, a model issue, helping a colleague. You can add your own reasons.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 14v2M12 10v6M16 12v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Reports</h3><p>Today, yesterday, a week, a month or any dates. Save as PDF or CSV for your manager, or copy a short summary.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h3>Coach</h3><p>Your pace toward today's goal, your best focus hours, and gentle tips. No streak guilt, no leaderboards.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></div><h3>Reminders</h3><p>20-20-20 eye breaks, stretches, a break after long focus, and your own: lunch, medicine, the school run.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M13 15c.9-.3 1.9-.5 3-.5 2.2 0 4.2 1.5 5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Meetings, noticed</h3><p>When a call uses your microphone, the widget turns purple, focus pauses, and it picks up again when the call ends.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 000 17z" fill="currentColor"/></svg></div><h3>Six themes</h3><p>Aurora follows Windows light or dark, plus Ember, Tide, Sakura, Matcha and Graphite. Three sizes and adjustable opacity.</p></div>
+    <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><h3>Stays out of the way</h3><p>Pin it on top, make it click-through (hold <kbd>Ctrl</kbd> to use it), lock its position, or hide it to the tray.</p></div>
+  </div>
+  <div class="shots">
+    <figure><img src="df-dash.webp" alt="The Deep Focus dashboard: a focus dial, the task list with running totals, and the work day" width="640" height="1133" loading="lazy"><figcaption>The dashboard: a focus dial, your tasks with their totals, and the work day in detail.</figcaption></figure>
+    <figure><img src="df-report.webp" alt="A monthly focus report: deep focus, meetings, overtime and lost time, with a calendar of focus against the goal" width="1000" height="890" loading="lazy"><figcaption>A monthly report, ready to save as PDF: focus against your goal for every day, and where the hours went.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band revit" id="revit"><div class="wrap split">
+  <div>
+    <h2>Made in a design office.</h2>
+    <p class="muted">Deep Focus works for anyone at a PC. If you work in Autodesk Revit, switch on the optional Revit features and the widget understands your day a little better.</p>
+  </div>
+  <ul class="ticks">
+    <li><b>Model waits.</b> Time spent opening, syncing, saving and exporting models is shown in amber, not counted as lost.</li>
+    <li><b>Crash detection.</b> Revit closing unexpectedly is logged from its journals, so a bad afternoon has an explanation.</li>
+    <li><b>Tasks that follow the model.</b> Link a task to a model and it becomes current when that model is in front of you.</li>
+    <li><b>Read from the outside.</b> Nothing runs inside Revit. An optional pyRevit extension gives exact load and sync times.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="privacy"><div class="wrap split">
+  <div>
+    <h2>Your day stays yours.</h2>
+    <p class="muted">A focus tracker sees a lot about how you work. Deep Focus keeps all of it on your PC, in a folder you can open, back up or delete.</p>
+  </div>
+  <ul class="ticks">
+    <li><b>No account, no cloud, no tracking.</b> The app blocks its own internet access: it can't send anything anywhere.</li>
+    <li><b>It never records your screen, keystrokes or audio.</b> It looks at which app is in front and whether the microphone is in use, nothing more.</li>
+    <li><b>Your data, your files.</b> Export to CSV or PDF any time. Daily backups, restore, or start fresh in one click.</li>
+    <li><b>Open source (MIT).</b> Every line is on GitHub to read, check and build yourself.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="start" style="padding-top:0"><div class="wrap split">
+  <div>
+    <h2>Get started in a minute.</h2>
+    <div class="steps">
+      <div>Download the <b>DeepFocus-Windows-x64</b> zip from the latest release.</div>
+      <div>Unzip it anywhere, for example into Documents, and keep the folder together.</div>
+      <div>Double-click <b>DeepFocus.exe</b>. A short welcome asks for your working hours, daily goal and theme.</div>
+    </div>
+    <p class="note">Windows SmartScreen may warn you because the app isn't code-signed. Click <b>More info</b>, then <b>Run anyway</b>. No installer and no admin rights: to remove it, delete the folder, and <code>%APPDATA%\Deep Focus</code> if you want your history gone too.</p>
+    <p class="muted" style="margin-top:14px">Not on Windows? The <a href="https://abolbeil.github.io/deep-focus/" rel="noopener">browser version</a> has the dashboard, tasks and reports, and keeps everything in your browser.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:.3em">Shortcuts, from any app</h3>
+    <table class="keys">
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></td><td>Start or stop focusing</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></td><td>Finish the current task</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd></td><td>Start a meeting</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Click-through on or off</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd></td><td>Show or hide the widget</td></tr>
+      <tr><td>Right-click</td><td>Tasks, themes, reminders, reports and settings</td></tr>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="dlbox">
+    <div><h2 id="dlh">Download Deep Focus</h2><p id="ver">Windows 10 and 11 · 64-bit · portable zip</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn df dl" href="https://github.com/abolbeil/deep-focus/releases/latest">Download for Windows</a><a class="btn ghost" href="https://github.com/abolbeil/deep-focus" rel="noopener" style="color:#efeaff">Source on GitHub</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Deep Focus · Windows 10 &amp; 11 · MIT licence</span>
+  <span><a href="./">More apps by Abolbeil</a></span>
+</div></footer>
+
+<script>
+{
+/* ====== Live demo: the real Deep Focus widget (df-widget.html, from the app's own source) with a small
+   stand-in for the desktop bridge: dragging, menu, size, opacity, notifications, calls and reminders. ====== */
+const KEY='deepfocus.demo', W=1920, H=1080, TB=48, BW=330, BH=86;
+const $=id=>document.getElementById(id);
+const scr=$('screen'), box=$('dfw'), fr=$('dff');
+const st={x:W-BW-24,y:H-TB-BH-24,z:1,op:1,h:BH,view:innerWidth<700?'zoom':'real',theme:'dark'};
+let sc=1, drag=null, cmdCb=null, meetCb=null, remCb=null, status=null, inCall=false;
+
+function seed(){
+  const now=Date.now(), M=6e4;
+  const a=Math.floor((now-270*M)/(30*M))*30*M;           // work day started ~4½ h ago
+  const t=m=>a+m*M, hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const off=Math.round((now-a)/M);
+  const S={v:3,setup:true,goal:300,sessionGoal:50,skin:'auto',askStop:true,
+    shift:{label:'Work day',start:hm(a),end:hm(a+8*36e5),days:[0,1,2,3,4,5,6],auto:false},
+    tasks:[{id:'drain2lvl',name:'Level 2 drainage layout',created:t(-3000)},{id:'roofstorm',name:'Roof stormwater review',created:t(-2000)},{id:'plantroom',name:'Plant room coordination',created:t(-900)}],
+    currentTask:'drain2lvl',
+    sessions:[{s:t(-1500),e:t(-1440),t:'Level 2 drainage layout',k:'drain2lvl'},
+      {s:t(8),e:t(92),t:'Level 2 drainage layout',k:'drain2lvl'},{s:t(106),e:t(168),t:'Level 2 drainage layout',k:'drain2lvl'},
+      {s:t(206),e:t(246),t:'Roof stormwater review',k:'roofstorm'},{s:t(258),e:t(Math.max(259,off-7)),t:'Level 2 drainage layout',k:'drain2lvl'}],
+    stops:[{s:t(92),r:'coffee',l:'Coffee / tea',c:'personal'},{s:t(246),r:'phone',l:'Phone call',c:'work'}],
+    meetings:[{s:t(168),e:t(200)}], waits:[{s:t(120),e:t(127),k:'sync',d:''}]};
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function load(){ seed(); fr.src='df-widget.html?'+Date.now(); }
+fr.addEventListener('load',()=>{ try{ const d=fr.contentDocument; d.documentElement.dataset.theme=st.theme;
+  /* the app's window is transparent; keep the frame see-through whatever the theme's colour scheme */
+  const s=d.createElement('style'); s.textContent=':root{color-scheme:normal!important}html,body{background:transparent!important}'; d.head.append(s); }catch(e){} });
+
+/* ---- placement on the 1920×1080 screen (true scale) or close-up ---- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function place(){
+  sc=scr.clientWidth/W;
+  fr.style.height=st.h+'px';
+  scr.classList.toggle('zoom',st.view==='zoom');
+  if(st.view==='zoom'){
+    const k=Math.min(2.6,scr.clientWidth*.82/BW, scr.clientHeight*.7/st.h);
+    box.style.transform=`translate(${(scr.clientWidth-BW*k)/2}px,${Math.max(8,(scr.clientHeight-BH*k)/2-(st.h-BH)*k/2)}px) scale(${k})`;
+  } else {
+    st.x=clamp(st.x,0,W-BW*st.z); st.y=clamp(st.y,0,H-TB-BH*st.z-4);
+    const y=Math.min(st.y,H-TB-st.h*st.z-4);   // like the app: grow upward when the stop question would leave the screen
+    box.style.transform=`translate(${st.x*sc}px,${y*sc}px) scale(${sc*st.z})`;
+  }
+  box.style.opacity=st.op;
+}
+new ResizeObserver(place).observe(scr);
+
+/* ---- the bridge the widget talks to (in the app this is Electron's preload) ---- */
+let tt;
+function toast(text){ $('toastT').textContent=text; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),5200); }
+window.dfDemoBridge={
+  isDesktop:true,
+  menu:()=>openMenu(),
+  dragStart:(x,y)=>{ if(st.view==='real') drag={x,y,ox:st.x,oy:Math.min(st.y,H-TB-st.h*st.z-4)}; },
+  dragMove:(x,y)=>{ if(!drag) return; st.x=drag.ox+(x-drag.x)/sc; st.y=drag.oy+(y-drag.y)/sc; place(); },
+  dragEnd:()=>{ drag=null; },
+  expand:h=>{ st.h=h?Math.max(BH,Math.min(400,h)):BH; place(); },
+  setInteractive:()=>{}, showWidget:()=>{}, backup:()=>{}, fresh:()=>{},
+  openDashboard:()=>toast('In the app this opens the dashboard: tasks, settings and the full work day.'),
+  openReport:()=>toast('In the app this opens your report.'),
+  notify:(kind,text)=>toast(String(text||'')),
+  status:s=>{ status=s; sync(); },
+  onCmd:cb=>{cmdCb=cb}, onMeeting:cb=>{meetCb=cb}, onRemind:cb=>{remCb=cb},
+  onActivity:()=>{}, onWait:()=>{}, onRestore:()=>{}, onRevitClosed:()=>{}, onCfg:()=>{}
+};
+const cmd=c=>{ closeMenu(); cmdCb&&cmdCb(c); };
+
+/* ---- right-click menu, like the app's ---- */
+const SKINS=[['auto','Aurora (follows Windows)'],['ember','Ember'],['tide','Tide'],['sakura','Sakura'],['matcha','Matcha'],['graphite','Graphite']];
+let menuEl=null;
+function closeMenu(){ if(menuEl){menuEl.remove();menuEl=null;} }
+function openMenu(){
+  closeMenu(); if(!status) return;
+  const m=document.createElement('div'); m.className='menu'; m.setAttribute('role','menu');
+  const item=(label,fn,o={})=>{const b=document.createElement('button');b.type='button';b.setAttribute('role',o.radio!=null?'menuitemradio':'menuitem');if(o.radio!=null)b.setAttribute('aria-checked',String(!!o.radio));b.textContent=label;if(o.key){const s=document.createElement('small');s.textContent=o.key;b.append(s);}b.onclick=e=>{e.stopPropagation();fn();};return b;};
+  const sub=(label,kids)=>{const d=document.createElement('div');d.className='has';const b=item(label,()=>{});b.setAttribute('aria-haspopup','true');const s=document.createElement('div');s.className='menu';s.setAttribute('role','menu');kids.forEach(k=>s.append(k));d.append(b,s);return d;};
+  const hr=()=>document.createElement('hr');
+  const cur=(status.tasks||[]).find(t=>t.id===status.cur);
+  m.append(item(status.running?(status.task?`Stop: ${status.task}`:'Stop focus'):(cur?`Start: ${cur.name}`:'Start focus'),()=>cmd('toggle'),{key:'Ctrl+Alt+F'}), hr());
+  m.append(sub('Tasks',[...(status.tasks||[]).map(t=>item(t.name,()=>cmd({task:t.id}),{radio:status.cur===t.id})),item('No task',()=>cmd({task:null}),{radio:!status.cur})]));
+  m.append(item(status.meeting?'End meeting':'Start a meeting',()=>cmd({meeting:!status.meeting}),{key:'Ctrl+Alt+M'}), hr());
+  m.append(sub('Widget',[
+    sub('Theme',SKINS.map(([id,n])=>item(n,()=>setSkin(id),{radio:status.skin===id}))),
+    sub('Size',[['Small',.8],['Medium',1],['Large',1.3]].map(([n,z])=>item(n,()=>{closeMenu();setSize(z);},{radio:st.z===z}))),
+    sub('Opacity',[1,.9,.8,.65,.5].map(v=>item(Math.round(v*100)+'%',()=>{closeMenu();setOp(v);},{radio:Math.abs(st.op-v)<.01})))
+  ]));
+  m.append(sub('Reminders',[item('Show an eye break now',()=>{closeMenu();eyes();}),(()=>{const n=document.createElement('div');n.className='note';n.textContent='In the app: 20-20-20 eye breaks, stretches, a break after long focus, and your own.';return n;})()]));
+  m.append(item('Open dashboard…',()=>{closeMenu();window.dfDemoBridge.openDashboard();}), item('Report…',()=>{closeMenu();window.dfDemoBridge.openReport();}));
+  scr.append(m); menuEl=m;
+  const r=box.getBoundingClientRect(), s=scr.getBoundingClientRect();
+  let x=r.left-s.left, y=r.top-s.top-m.offsetHeight-6;
+  if(y<6) y=r.bottom-s.top+6;
+  x=clamp(x,6,s.width-m.offsetWidth-6); y=clamp(y,6,Math.max(6,s.height-m.offsetHeight-6));
+  m.style.left=x+'px'; m.style.top=y+'px';
+  if(x+m.offsetWidth*2>s.width) m.classList.add('left');
+  m.querySelector('button').focus();
+}
+document.addEventListener('pointerdown',e=>{ if(menuEl&&!menuEl.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeMenu();
+  if(e.ctrlKey&&e.altKey&&!e.shiftKey&&e.code==='KeyF'){ e.preventDefault(); cmd('toggle'); }
+  if(e.ctrlKey&&e.altKey&&!e.shiftKey&&e.code==='KeyM'){ e.preventDefault(); cmd({meeting:!(status&&status.meeting)}); }
+});
+
+/* ---- panel controls ---- */
+const THEMES=[['auto','light','Aurora light','#f3f1f7'],['auto','dark','Aurora dark','#0f0d17'],['ember',null,'Ember','#ff7a3d'],['tide',null,'Tide','#2fd3c3'],['sakura',null,'Sakura','#c2366a'],['matcha',null,'Matcha','#4f7a28'],['graphite',null,'Graphite','#8b9096']];
+for(const [skin,mode,name,col] of THEMES){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.skin=skin; if(mode) b.dataset.mode=mode; b.innerHTML=`<i style="background:${col}"></i>${name}`; b.onclick=()=>{ if(mode){ st.theme=mode; try{fr.contentDocument.documentElement.dataset.theme=mode}catch(e){} } setSkin(skin); }; $('themes').append(b); }
+for(const [n,z] of [['Small',.8],['Medium',1],['Large',1.3]]){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.z=z; b.textContent=n; b.onclick=()=>setSize(z); $('sizes').append(b); }
+function setSkin(id){ closeMenu(); cmdCb&&cmdCb({skin:id}); sync(); }
+function setSize(z){ st.z=z; place(); sync(); }
+function setOp(v){ st.op=v; $('opac').value=Math.round(v*100); $('opacv').textContent=Math.round(v*100)+'%'; place(); }
+function eyes(){ remCb&&remCb({label:'Eyes: look 6 m away',secs:20}); toast('Eye break: look at something 6 m away for 20 seconds.'); }
+$('opac').oninput=e=>setOp(e.target.value/100);
+$('bToggle').onclick=()=>cmd('toggle');
+$('bCall').onclick=()=>{ inCall=!inCall; meetCb&&meetCb({active:inCall}); if(inCall) toast('Teams is using your microphone: meeting time, focus paused.'); sync(); };
+$('bEyes').onclick=eyes;
+$('bReset').onclick=()=>{ inCall=false; st.h=BH; load(); sync(); };
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ st.view=b.dataset.view; place(); sync(); });
+function sync(){
+  const run=!!(status&&status.running);
+  $('bToggle').textContent=run?'Stop focus':'Start focus';
+  $('bCall').textContent=inCall?'The call ends':'A Teams call starts'; $('bCall').setAttribute('aria-pressed',String(inCall));
+  document.querySelectorAll('#themes .chip').forEach(b=>b.setAttribute('aria-pressed',String(!!status&&status.skin===b.dataset.skin&&(!b.dataset.mode||b.dataset.mode===st.theme))));
+  document.querySelectorAll('#sizes .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===st.z)));
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===st.view)));
+}
+load(); place(); sync();
+
+/* ---- downloads: always the latest release, straight from GitHub ---- */
+const MB=b=>(b/1048576).toFixed(0)+' MB';
+fetch('https://api.github.com/repos/abolbeil/deep-focus/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+  const v=(j.tag_name||'').replace(/^v/,''), z=(j.assets||[]).find(a=>/DeepFocus-Windows-x64.*\.zip$/i.test(a.name));
+  if(z) document.querySelectorAll('a.dl').forEach(a=>a.href=z.browser_download_url);
+  if(v){ $('dlh').textContent=`Download Deep Focus ${v}`; $('ver').textContent=`Windows 10 and 11 · 64-bit · portable zip${z?' · '+MB(z.size):''}${j.published_at?' · released '+new Date(j.published_at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}`; }
+ }).catch(()=>{});
+}
+</script>
+</body>
+</html>
