@@ -49,6 +49,12 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .tdcard{flex:1;border-radius:12px;background:#FFE0D2;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;text-align:center}
 .tdcard svg{width:46%}.tdcard b{font:600 10px Outfit,Inter,sans-serif}.tdcard small{font:500 7px Inter,sans-serif;color:#3F4944}
 .tdbtn{background:#1F6B57;color:#fff;border-radius:10px;text-align:center;padding:5px;font-size:8.5px}
+.app .pic.atp{background:radial-gradient(100% 100% at 50% 0%,#1d5a74,#0a1520);aspect-ratio:1.626;display:grid;place-items:center;padding:0 8%}
+.atrib{width:100%;border-radius:10px;overflow:hidden;background:#2c3340;border:1px solid #445064;box-shadow:0 20px 40px -20px #000c;font:600 clamp(9px,1.1vw,12px) "Segoe UI",Inter,sans-serif;color:#b9c2cf}
+.att{display:flex;gap:2px;padding:5px 6px 0;background:#232934;white-space:nowrap;overflow:hidden}.att span{padding:4px 8px;border-radius:5px 5px 0 0}.att span.on{background:#2c3340;color:#fff;box-shadow:inset 0 2px 0 #1fa9bd}
+.atb{display:flex;padding:10px 6px 0}.atpn{display:flex;flex-direction:column;align-items:center;padding:0 10px;border-right:1px solid #47526380}.atpn:last-child{border-right:0}
+.atbs{display:flex;gap:10px}.atbs i{display:grid;place-items:center;width:clamp(34px,4.4vw,48px);aspect-ratio:1;border-radius:7px;background:#fff}.atbs img{width:80%;height:80%}
+.atpn small{display:block;font-size:.9em;color:#9aa6b6;padding:6px 0 7px;margin-top:8px;border-top:1px solid #47526380;align-self:stretch;text-align:center}
 .app .pic.rv{background:radial-gradient(100% 100% at 50% 0%,#2a4fa8,#0b1636);aspect-ratio:1.626;display:grid;place-items:center;padding:0 7%}
 .rvba{width:100%;display:grid;justify-items:center;gap:3px}
 .rvrow{width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
@@ -177,6 +183,14 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
         <div class="row"><img src="pc-icon.svg" alt="" width="40" height="40"><h3>Plumbing Calculations</h3></div>
         <p>Five live tools for drainage design: pipe runs in slabs and above false ceilings, car park headroom, slopes and rainfall flow, each with a section drawing.</p>
         <div class="tags"><span>Web</span><span>Free</span><span>Drainage design</span><span>v1.0.0</span></div>
+      </div>
+    </a>
+    <a class="app" href="py-revit-tools">
+      <div class="pic atp"><div class="atrib" role="img" aria-label="The Abolbeil tab in the Revit ribbon with Change Pipe Type, Multi Pipe Draw and Fix Level buttons"><div class="att"><span>Systems</span><span>Manage</span><span>pyRevit</span><span class="on">Abolbeil</span></div><div class="atb"><div class="atpn"><div class="atbs"><i><img src="at-cpt.png" alt="" width="64" height="64"></i><i><img src="at-mpd.png" alt="" width="64" height="64"></i></div><small>Piping</small></div><div class="atpn"><div class="atbs"><i><img src="at-fl.png" alt="" width="64" height="64"></i></div><small>Levels</small></div></div></div></div>
+      <div class="body">
+        <div class="row"><img src="at-icon.svg" alt="" width="40" height="40"><h3>Abolbeil Tools</h3></div>
+        <p>A pyRevit extension with three MEP tools: change pipe types with their fittings, draw parallel pipe runs, and move families to another level without moving them.</p>
+        <div class="tags"><span>Revit 2023–2026</span><span>pyRevit</span><span>Free</span></div>
       </div>
     </a>
     <div class="app soon">
