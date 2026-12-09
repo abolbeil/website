@@ -132,7 +132,7 @@ footer{background:#08101e}
 @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .wtabs button:focus-visible{outline:2px solid #46e0d4;outline-offset:1px}
 .wbody{padding:10px 14px 14px;color:light-dark(#0b1424,#e8f0fb)}
-.wdraw{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:4px;min-height:200px}
+.wdraw{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:4px;min-height:200px;display:grid;align-items:center}
 .wdraw svg{display:block;width:100%;height:auto}
 .wdraw text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
 .wdraw .mono{font-family:"IBM Plex Mono",monospace}
@@ -516,7 +516,7 @@ function cast(){
   else msg=midThird==='YES'?'Fits: the pipe runs in the middle third of the slab':'Fits: the pipe runs within your concrete covers';
   const st=$('c_status'); st.className='status '+cls; st.textContent=msg;
   // 1 m of pipe at true scale (thick slabs are scaled down as a whole)
-  const k=Math.min(0.4,230/Math.max(slab,1)), W=1000*k, sx0=128, sx1=612, x0=(sx0+sx1)/2-W/2, x1=x0+W, y0=46, H=slab*k;
+  const k=Math.min(0.4,230/Math.max(slab,1)), W=1000*k, sx0=132, sx1=588, x0=(sx0+sx1)/2-W/2, x1=x0+W, y0=46, H=slab*k;
   const zt= midThird==='YES'? y0+H/3 : y0+top*k, zb= midThird==='YES'? y0+2*H/3 : y0+H-bot*k;
   const outer=Math.max(3,(od+2*ins)*k), core=Math.max(2,od*k);
   const dPx=dropMm*k, fits=thk>0;
@@ -579,7 +579,7 @@ function ceil(){
    <rect x="${x0}" y="${yS}" width="${x1-x0}" height="${yO-yS}" fill="url(#he)" stroke="var(--draw)" stroke-width="1.4"/>
    <rect x="${x0}" y="${yC}" width="${x1-x0}" height="${Math.max(1,yFr-yC)}" fill="var(--muted)" opacity=".5"/>
    <rect x="${x0}" y="${yFr}" width="${x1-x0}" height="${Math.max(2,yG-yFr)}" fill="var(--draw)" opacity=".75"/>
-   <line x1="${xe}" y1="${yF-6}" x2="${xe}" y2="${yc-B.G-B.dep*0.3}" stroke="${col}" stroke-width="${core}"/>
+   <line x1="${xe}" y1="${yF-6}" x2="${xe}" y2="${yc-B.G+B.dep}" stroke="${col}" stroke-width="${core}"/>
    ${pipeSeg(xs-B.dep,yc,xs+pxRun,ycEnd,col,core,outer)}${ok?flowLine(xs+2,yc,xs+pxRun-4,ycEnd):''}
    ${B.svg}
    <line x1="${xs}" y1="${yc}" x2="${xs+pxRun}" y2="${yc}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/>
@@ -587,8 +587,11 @@ function ceil(){
    <path d="M${x1-24} ${yF-14}l9 12 9-12z" fill="var(--blue)"/>${T(x1-30,yF-5,'FFL '+fmt(ffl1,2),'text-anchor="end" font-size="12.5" class="mono"')}
    ${dimV(x0-14,yF,yS,'#7a3fd6')}${T(x0-22,(yF+yS)/2+4,'Finish','text-anchor="end" font-size="12.5"')}
    ${dimV(x0-14,yS,yO)}${T(x0-22,(yS+yO)/2+4,'Slab '+fmt(slab,0),'text-anchor="end" font-size="12.5"')}
-   ${dimV(x0-14,yO,yInv,'var(--bad)')}${T(x0-22,(yO+yInv)/2+4,'Elbow '+fmt(elb-fit,0),'text-anchor="end" font-size="12.5" style="fill:var(--bad)"')}
-   ${dimV(x0-14,yInv,yC,'var(--blue)')}${T(x0-22,(yInv+yC)/2+4,'Net '+fmt(net,0),'text-anchor="end" font-size="12.5" style="fill:var(--blue)"')}
+   <rect x="${xe-B.hub/2-5}" y="${yS}" width="${B.hub+10}" height="${yO-yS}" fill="var(--card)" opacity=".55" stroke="#d9760a" stroke-width="1.2" stroke-dasharray="4 3"/>
+   ${T(xe+B.hub/2+10,yS+14,'Collar','font-size="12" style="fill:#d9760a"')}
+   ${dimV(xe+B.hub/2+14,yO-fit*k,yO,'#d9760a')}${T(xe+B.hub/2+24,yO-fit*k/2+4,'Fit in collar '+fmt(fit,0),'font-size="12.5" style="fill:#d9760a"')}
+   ${dimV(x0+10,yO-fit*k,yInv,'var(--bad)')}${T(x0-22,(yO+yInv)/2-4,'Elbow clearance','text-anchor="end" font-size="12.5" style="fill:var(--bad)"')}${T(x0-22,(yO+yInv)/2+12,fmt(elb,0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--bad)"')}
+   ${dimV(x0-14,yInv,yC,'var(--blue)')}${T(x0-22,(yInv+yC)/2+4,'Net '+fmt(net,0)+' mm','text-anchor="end" font-size="12.5" style="fill:var(--blue)"')}
    ${T(x1,yG+18,'False ceiling','text-anchor="end" font-size="12.5"')}${T(x0,yG+18,'Vinidex PVC DWV '+B.name+' · true scale','font-size="12" style="fill:var(--muted)"')}
    ${arrowH(xs,xs+pxRun,yG+40,'var(--draw)')}${T(xs+pxRun/2,yG+34,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"')}
    ${T(340,yG+70,ok?`The pipe reaches the false ceiling after ${fmt(run,2)} m`:'No run possible above this ceiling','text-anchor="middle" font-size="15" font-weight="600"')}`);
@@ -626,7 +629,24 @@ function park(){
    ${T(xb-8,(yb+yL)/2,'HH2','text-anchor="end" font-size="13" font-weight="600" style="fill:var(--bad)"')}${T(xb-8,(yb+yL)/2+17,fmt(h2,3)+' m','text-anchor="end" font-size="12.5" class="mono"')}
    ${(()=>{const ym=Y(lo+num('p_m1'));return `<line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="7 6"/>`+T((x0+x1)/2,ym+17,'Accessible minimum '+fmt(num('p_m1'),2)+' m','text-anchor="middle" font-size="12" style="fill:var(--warn)"');})()}
    ${(()=>{const ch=Math.min(1.5*k,(yL-yU)*.6), cw=ch*2.9, cx=(x0+x1)/2-cw/2, cy=yL; return `<g fill="var(--draw)" opacity=".26"><path d="M${cx} ${cy-ch*.22}v${-ch*.33}q0-${ch*.08} ${ch*.1}-${ch*.1}l${cw*.17} ${-ch*.02}q${cw*.09}-${ch*.42} ${cw*.25}-${ch*.45}h${cw*.24}q${cw*.12} 0 ${cw*.2} ${ch*.42}l${cw*.1} ${ch*.03}q${ch*.1} 0 ${ch*.1} ${ch*.12}v${ch*.33}z"/></g><g fill="var(--draw)" opacity=".45"><circle cx="${cx+cw*.2}" cy="${cy-ch*.18}" r="${ch*.17}"/><circle cx="${cx+cw*.8}" cy="${cy-ch*.18}" r="${ch*.17}"/></g>`;})()}
-   ${T((x0+x1)/2,yL+30,`Pipe run ${fmt(L,1)} m at 1:${fmt(S1,0)} · DN ${dn}`,'text-anchor="middle" font-size="13"')}`);
+   ${T((x0+x1)/2,yL+30,`Pipe run ${fmt(L,1)} m at 1:${fmt(S1,0)} · DN ${dn}`,'text-anchor="middle" font-size="13"')}
+   ${(()=>{ // detail at IL1, true scale, like the ceiling drawing
+     const D0=yL+78, k2=Math.min(0.42,170/Math.max(slab+clr+30,1)), dx0=150, dx1=650, ySo=D0+slab*k2, yInv2=ySo+clr*k2;
+     const core2=Math.max(3,od*k2), xe2=dx0+40+core2/2, yc2=yInv2-core2/2, B2=bend(xe2,yc2,dn,od,k2,col), xs2=xe2+B2.G, dpx=(1000/S1)*k2, run1=Math.min(1000*k2,dx1-xs2-10);
+     return `<line x1="${x0}" y1="${D0-30}" x2="${x1}" y2="${D0-30}" stroke="var(--line)" stroke-width="1"/>
+     ${T(dx0-90,D0-10,'Detail at IL1 · Vinidex PVC DWV '+B2.name+' · true scale','font-size="12.5" font-weight="600"')}
+     <rect x="${dx0}" y="${D0}" width="${dx1-dx0}" height="${ySo-D0}" fill="url(#hp)" stroke="var(--draw)" stroke-width="1.4"/>
+     <rect x="${xe2-B2.hub/2-5}" y="${D0}" width="${B2.hub+10}" height="${ySo-D0}" fill="var(--card)" opacity=".55" stroke="#d9760a" stroke-width="1.2" stroke-dasharray="4 3"/>
+     <line x1="${xe2}" y1="${D0-8}" x2="${xe2}" y2="${yc2-B2.G+B2.dep}" stroke="${col}" stroke-width="${core2}"/>
+     ${pipeSeg(xs2-B2.dep,yc2,xs2+run1,yc2+run1/1000/k2*dpx*0+run1*dpx/(1000*k2),col,core2,core2)}${flowLine(xs2+2,yc2,xs2+run1-4,yc2+run1*dpx/(1000*k2))}
+     ${B2.svg}
+     <line x1="${xs2}" y1="${yInv2}" x2="${dx1}" y2="${yInv2}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/>
+     <path d="M${xs2+30} ${yInv2+3}l8 11 8-11z" transform="rotate(180 ${xs2+38} ${yInv2+8})" fill="var(--blue)"/>${T(xs2+52,yInv2+19,'IL1 '+fmt(il1,3)+' (invert)','font-size="12.5" class="mono"')}
+     ${dimV(dx0-14,D0,ySo)}${T(dx0-22,(D0+ySo)/2+4,'Slab '+fmt(slab,0),'text-anchor="end" font-size="12.5"')}
+     ${dimV(dx0-14,ySo,yInv2,'var(--bad)')}${T(dx0-22,(ySo+yInv2)/2-4,'Clearance','text-anchor="end" font-size="12.5" style="fill:var(--bad)"')}${T(dx0-22,(ySo+yInv2)/2+12,fmt(clr,0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--bad)"')}
+     ${T(dx1,yInv2+42,'OD '+od+' mm · falls '+fmt(1000/S1,1)+' mm per metre','text-anchor="end" font-size="12.5" class="mono" style="fill:var(--blue)"')}`;
+   })()}`);
+  { const k2=Math.min(0.42,170/Math.max(slab+clr+30,1)); $('p_svg').setAttribute('viewBox',`0 0 680 ${Math.ceil(yL+78+(slab+clr)*k2+60)}`); }
 }
 
 /* ---- 4. slope ---- */
