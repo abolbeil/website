@@ -72,6 +72,44 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .presets button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}
 .presets button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .hint2{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.addrow button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px dashed var(--blue);color:var(--blue);font:600 14px "IBM Plex Sans",sans-serif;text-align:center}
+.addrow button svg{width:26px;height:26px}
+.addrow button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.addrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mix{padding:10px 12px;margin-bottom:12px}
+.mix svg{display:block;width:100%;height:auto}
+.mix text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
+.mix .mono{font-family:"IBM Plex Mono",monospace}
+.mix .pflow{stroke:#ffffffb8;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
+.mixbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)}
+.mixbar i{display:block;transition:flex-grow .35s}
+.mixleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:13px;color:var(--muted)}
+.mixleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.clist{display:grid;gap:12px}
+.cat{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 16px;animation:rise .3s ease}
+.cat .pic{grid-row:span 3;align-self:start}
+.cat .pic svg{width:120px;height:auto;display:block}
+.cat .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cat .nm{font:600 16px "IBM Plex Sans",sans-serif;background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:inherit;min-width:0;flex:1}
+.cat .nm:hover,.cat .nm:focus{border-color:var(--line);outline:none}
+.cat .typ{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.cat .typ button{all:unset;cursor:pointer;padding:5px 10px;font:600 12.5px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.cat .typ button[aria-pressed=true]{background:var(--c);color:#fff}
+.cat .typ button:focus-visible,.cat .ic:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.cat .ic{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
+.cat .ic:hover{background:var(--line);color:inherit}
+.cat .ic svg{width:17px;height:17px}
+.cat .flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
+.cat .fl{display:grid;gap:3px}
+.cat .fl label{font-size:12.5px;color:var(--muted)}
+.cat .fl div{display:flex;align-items:center;gap:6px}
+.cat .fl input{width:100%;box-sizing:border-box;background:var(--inp);border:1px solid var(--inpl);border-radius:8px;padding:6px 8px;font:600 14.5px "IBM Plex Mono",monospace;color:inherit;text-align:right;min-height:34px}
+.cat .fl input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.cat .fl span{color:var(--muted);font-size:12.5px;min-width:26px}
+.cat .out{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;align-items:baseline;border-top:1px dashed var(--line);padding-top:8px;font-size:13.5px;color:var(--muted)}
+.cat .out b{font:600 19px "IBM Plex Mono",monospace;color:var(--c)}
+@media(max-width:560px){.cat{grid-template-columns:1fr}.cat .pic{grid-row:auto}}
 .ratio{display:flex;align-items:center;gap:6px}
 .ratio span{font:600 15px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap;flex:none}
 .ratio input{min-width:0}
@@ -117,6 +155,29 @@ table.ref button{all:unset;cursor:pointer;color:var(--blue);font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111b2e;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 footer{background:#08101e}
+.projbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:inherit;font:inherit;padding:6px 10px;border-radius:9px;border:1px solid #ffffff33}
+.projbtn svg{width:17px;height:17px}
+.projbtn:hover{border-color:#46e0d4}.projbtn:focus-visible{outline:2px solid #46e0d4;outline-offset:2px}
+dialog#proj{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--card);color:inherit;width:min(560px,94vw);box-shadow:0 40px 90px -30px #000c}
+dialog#proj::backdrop{background:#020617aa;backdrop-filter:blur(4px)}
+.pj{padding:18px 20px 20px}
+.pj header{display:flex;justify-content:space-between;align-items:center}
+.pj h2{margin:0;font-size:22px}
+.pj .x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:2px 8px;border-radius:8px}
+.pj .x:focus-visible{outline:2px solid var(--blue)}
+.pjsave{display:flex;gap:8px;margin:12px 0}
+.pjsave input{flex:1;min-width:0;background:var(--inp);border:1px solid var(--inpl);border-radius:10px;padding:9px 12px;font:500 15px "IBM Plex Sans",sans-serif;color:inherit}
+.pjlist{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height:46vh;overflow:auto}
+.pjlist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pjlist li div{flex:1;min-width:0}
+.pjlist b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjlist small{color:var(--muted)}
+.pjlist button,.pjio button,.pjimp{all:unset;cursor:pointer;font:600 13.5px "IBM Plex Sans",sans-serif;padding:7px 11px;border-radius:9px;border:1px solid var(--line)}
+.pjlist button:hover,.pjio button:hover,.pjimp:hover{border-color:var(--blue)}
+.pjlist button:focus-visible,.pjio button:focus-visible,.pjimp:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.pjlist .empty{color:var(--muted);border-style:dashed;justify-content:center}
+.pjio{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pjimp input{position:absolute;width:1px;height:1px;opacity:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .win{position:relative;border-radius:18px;background:light-dark(#f6f8fc,#0d172b);color:var(--ink,inherit);border:1px solid #ffffff26;box-shadow:0 40px 80px -30px #000d,0 0 0 1px #00000040,0 0 80px -20px #1f7bff66;overflow:hidden;color-scheme:inherit}
@@ -190,7 +251,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 .f input,.f select{transition:box-shadow .15s,border-color .15s}
 .f input:hover,.f select:hover{border-color:var(--blue)}
 .draw .pflow{stroke:#ffffffb0;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
-@media (prefers-reduced-motion:reduce){.wtabs button::after,.wfade,.wdraw .pflow,.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
+@media (prefers-reduced-motion:reduce){.mix .pflow,.wtabs button::after,.wfade,.wdraw .pflow,.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
 @media print{
   nav.top,.hero,.tabs,.actions,footer,#how,.noprint{display:none!important}
   body{background:#fff;color:#000}
@@ -203,7 +264,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 
 <nav class="top"><div class="wrap">
   <a class="brand" href="./"><img src="pc-icon.svg" alt="" width="30" height="30"> Plumbing Calculations</a>
-  <div class="links"><a href="#tools">Tools</a><a href="#how">How it calculates</a></div>
+  <div class="links"><a href="#tools">Tools</a><a href="#how">How it calculates</a><button type="button" class="projbtn" id="projOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>My projects</button></div>
   <a class="btn pc" href="#tools" style="min-height:40px;padding:8px 18px">Open the tools</a>
 </div></nav>
 
@@ -388,32 +449,35 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 
   <!-- 5. RAIN -->
   <section class="tool" id="t-rain" role="tabpanel" aria-labelledby="tab-rain" data-tool="rain">
-    <header><div><h2>Rainfall flow</h2><p>Design flow from an open roof or terrace and from covered balconies, using the rainfall intensity for your area.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
+    <header><div><h2>Rainfall flow</h2><p>Add every catchment that drains to the pipe: roofs, terraces and balconies, with the walls that shed rain onto them. Each one is worked out its own way.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
     <div class="tgrid">
-      <div class="card">
-        <h3>Terrace or roof (uncovered)</h3>
-        <div class="grp">
-          <div class="f"><label for="r_a1">Area</label><input id="r_a1" type="number" min="0" step="1" value="15" inputmode="decimal"><span class="u">m²</span></div>
-          <div class="f"><label for="r_i1">Rainfall intensity</label><input id="r_i1" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
+      <div>
+        <div class="card">
+          <h3>Design rainfall</h3>
+          <div class="grp">
+            <div class="f"><label for="r_i">Rainfall intensity<small>For your site and design storm</small></label><input id="r_i" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
+            <div class="f"><label for="r_wf">Wall area counted<small>Share of a wall's face that drains to the catchment</small></label><input id="r_wf" type="number" min="0" max="100" step="5" value="50" inputmode="decimal"><span class="u">%</span></div>
+          </div>
+          <h3>Add a catchment</h3>
+          <div class="addrow">
+            <button type="button" data-add="roof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 15v4h14v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Roof</button>
+            <button type="button" data-add="terrace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 16v-4M20 16v-4" stroke="currentColor" stroke-width="2"/><path d="M8 5l-1 3M12 5l-1 3M16 5l-1 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Terrace</button>
+            <button type="button" data-add="balcony"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v15h16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 6h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 19v-4" stroke="currentColor" stroke-width="2"/></svg>Balconies</button>
+          </div>
         </div>
-        <h3>Balconies</h3>
-        <div class="grp">
-          <div class="f"><label for="r_a2">Area</label><input id="r_a2" type="number" min="0" step="1" value="10" inputmode="decimal"><span class="u">m²</span></div>
-          <div class="f"><label for="r_i2">Rainfall intensity</label><input id="r_i2" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
-          <div class="f"><label for="r_c">Covered by the slab above<small>Share of the balcony depth under cover</small></label><input id="r_c" type="number" min="0" max="100" step="5" value="25" inputmode="decimal"><span class="u">%</span></div>
+        <div class="card" style="margin-top:14px">
+          <h3>Pipe capacity reference</h3>
+          <table class="ref" id="r_tab"><thead><tr><th>Pipe</th><th>Slope</th><th>Capacity</th><th><span class="sr">Carries the total</span>✓</th></tr></thead><tbody></tbody></table>
         </div>
       </div>
       <div>
         <div class="res">
-          <div><span>Terrace / roof</span><b id="r_q1"></b></div>
-          <div><span>Balconies</span><b id="r_q2"></b></div>
+          <div><span>Catchments</span><b id="r_n"></b></div>
+          <div><span>Effective area</span><b id="r_ae"></b></div>
           <div class="main"><span>Total flow</span><b id="r_qt"></b></div>
         </div>
-        <div class="draw"><svg id="r_svg" viewBox="0 0 680 300" role="img" aria-label="Section through an open roof and a balcony partly covered by the slab above, with wind-driven rain and the flow from each"></svg></div>
-        <div class="card" style="margin-top:14px">
-          <h3>Pipe capacity reference</h3>
-          <table class="ref" id="r_tab"><thead><tr><th>Pipe (DN)</th><th>Slope</th><th>Capacity</th><th>Carries the total?</th></tr></thead><tbody></tbody></table>
-        </div>
+        <div class="card mix" id="r_mix"></div>
+        <div id="r_list" class="clist"></div>
       </div>
     </div>
   </section>
@@ -432,9 +496,11 @@ run (m) = (net − insulation) ÷ drop per metre</code></div>
     <div><h3>Car park headroom</h3><p>The pipe starts under the slab with the clearance for its size, then falls along the run. Headroom passes with at least 50 mm to spare, is “very close” within 50 mm, and fails below the minimum.</p><code>IL1 = SSL above − (slab + clearance) ÷ 1000
 IL2 = IL1 − run ÷ slope
 headroom = IL − SSL of the car park</code></div>
-    <div><h3>Slopes and rainfall</h3><p>A slope of 1 : R drops 100 ÷ R cm every metre. Rainfall flow uses the rational method with full run-off for open areas and a reduced factor for covered balconies.</p><code>ratio = 1 : ⌊100 ÷ %⌋   % = 100 ÷ R   mm/m = % × 10
-Q (l/s) = area (m²) × intensity (mm/h) ÷ 3600
-balcony: × (1 − covered %)   (25 % covered = × 0.75)</code></div>
+    <div><h3>Slopes and rainfall</h3><p>A slope of 1 : R drops 100 ÷ R cm every metre. Rainfall flow adds up every catchment: roofs (with a slope factor for pitched roofs), open terraces, the open share of balconies, and part of any wall that sheds rain onto them.</p><code>ratio = 1 : ⌊100 ÷ %⌋   % = 100 ÷ R   mm/m = % × 10
+roof: plan area × (1 + tan pitch ÷ 2)
+balcony: area × number × (1 − covered %)
+wall: length × height × wall share
+Q (l/s) = effective area × intensity ÷ 3600</code></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:14px">Fittings in the drawings use Vinidex PVC DWV (AS/NZS 1260) bend dimensions: socket depth and centre-to-end length for each size.</p>
   <p class="note" style="margin-top:18px">These tools help with quick checks and early design. Always confirm the final design against your local plumbing code, the structural engineer's limits for openings in slabs, and the manufacturer's data for your pipes.</p>
@@ -445,6 +511,15 @@ balcony: × (1 − covered %)   (25 % covered = × 0.75)</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="proj" aria-labelledby="projH">
+  <form method="dialog" class="pj">
+    <header><h2 id="projH">My projects</h2><button class="x" value="close" aria-label="Close">×</button></header>
+    <p class="muted">Projects are saved in this browser. Export a file to keep a copy, send it to a colleague, or open it on another computer.</p>
+    <div class="pjsave"><label for="pjName" class="sr">Project name</label><input id="pjName" placeholder="Project name, e.g. Tower B level 3" maxlength="80"><button type="button" class="btn pc" id="pjSave">Save current</button></div>
+    <ul id="pjList" class="pjlist"></ul>
+    <div class="pjio"><button type="button" id="pjExport">Export all to a file</button><label class="pjimp">Import a file<input type="file" id="pjImport" accept=".json,application/json"></label></div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -685,37 +760,98 @@ function slope(){
 }
 
 /* ---- 5. rain ---- */
-function rain(){
-  const a1=num('r_a1'),i1=num('r_i1'),a2=num('r_a2'),i2=num('r_i2'),c=Math.min(100,Math.max(0,num('r_c')));
-  const open2=1-c/100, q1=a1*i1/3600, q2=a2*open2*i2/3600, qt=q1+q2;
-  setVal('r_q1',q1,2,'l/s'); setVal('r_q2',q2,2,'l/s'); setVal('r_qt',qt,2,'l/s');
-  $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=qt?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=qt?'Yes':'No'}</td></tr>`).join('');
-  // rain at 45°, falling from the upper right; clipped to where it can land
-  const rainIn=(x0,x1,yTop,yBot,n,seed)=>Array.from({length:n},(_,j)=>{ const t=((j*0.618+seed)%1), x=x0+t*(x1-x0), y=yTop+((j*37)%Math.max(1,yBot-yTop-26)); return `<line x1="${x+13}" y1="${y}" x2="${x-5}" y2="${y+18}" stroke="#1e9be0" stroke-width="2.4" stroke-linecap="round"/>`; }).join('');
-  // roof / terrace
-  const R0=30,R1=290, ry=200;
-  // balcony
-  const B0=350,B1=650, wallX=B0+10, depth=B1-14-wallX, coverEnd=wallX+depth*c/100, by=200, ceilY=86;
-  const nOpen=Math.round(10+open2*16);
-  S($('r_svg'),`<defs><clipPath id="rcR"><rect x="${R0+10}" y="20" width="${R1-R0-20}" height="${ry-20}"/></clipPath>
-     <clipPath id="rcB"><polygon points="${coverEnd},${ceilY+12} ${B1+30},${ceilY-60} ${B1+30},${by} ${coverEnd},${by}"/></clipPath></defs>
-   <g clip-path="url(#rcR)">${rainIn(R0+10,R1+10,24,ry,Math.min(30,6+Math.round(i1/10)),.13)}</g>
-   <rect x="${R0}" y="${ry}" width="${R1-R0}" height="14" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${R0}" y="${ry-26}" width="10" height="26" fill="none" stroke="var(--draw)" stroke-width="1.6"/><rect x="${R1-10}" y="${ry-26}" width="10" height="26" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
-   ${T((R0+R1)/2,ry+38,'Roof / terrace · open · '+fmt(a1,0)+' m²','text-anchor="middle" font-size="13.5"')}
-   ${T((R0+R1)/2,ry+64,fmt(q1,2)+' l/s','text-anchor="middle" font-size="19" font-weight="600" class="mono" style="fill:var(--blue)"')}
-   <g clip-path="url(#rcB)">${rainIn(coverEnd-20,B1+40,ceilY-50,by,nOpen,.41)}</g>
-   <rect x="${B0}" y="${ceilY-12}" width="${wallX-B0}" height="${by-ceilY+12}" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${B0}" y="${ceilY-12}" width="${Math.max(wallX-B0, coverEnd-B0)}" height="12" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${B0}" y="${by}" width="${B1-B0}" height="12" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${B1-14}" y="${by-34}" width="14" height="34" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${wallX}" y="${by-5}" width="${Math.max(0,coverEnd-wallX)}" height="5" fill="var(--ok)" opacity=".45"/>
-   <rect x="${coverEnd}" y="${by-5}" width="${Math.max(0,B1-14-coverEnd)}" height="5" fill="#1e9be0" opacity=".55"/>
-   ${c>0?T((wallX+coverEnd)/2,by-12,'covered '+fmt(c,0)+'%','text-anchor="middle" font-size="12" style="fill:var(--ok)"'):''}
-   ${c<100?T((coverEnd+B1-14)/2,by-12,'open '+fmt(100-c,0)+'%','text-anchor="middle" font-size="12" style="fill:#1e9be0"'):''}
-   ${T((B0+B1)/2,by+38,'Balconies · '+fmt(a2,0)+' m² · '+fmt(a2*open2,1)+' m² wet','text-anchor="middle" font-size="13.5"')}
-   ${T((B0+B1)/2,by+64,fmt(q2,2)+' l/s','text-anchor="middle" font-size="19" font-weight="600" class="mono" style="fill:var(--blue)"')}`);
+const RCOL={roof:'#0a6cbd',terrace:'#0b7468',balcony:'#7a4fd6'};
+const RNAME={roof:'Roof',terrace:'Terrace',balcony:'Balconies'};
+const RDEF=()=>[{t:'roof',n:'Roof 1',a:15,p:0,wl:0,wh:0,c:0,k:1},{t:'balcony',n:'Balconies',a:10,k:1,c:25,wl:0,wh:0,p:0}];
+let CATS=RDEF(), rid=0;
+CATS.forEach(c=>c.id=++rid);
+function nextName(t){ let n=1; const used=new Set(CATS.map(c=>c.n)); const base=RNAME[t]; while(used.has(t==='balcony'&&n===1?base:base+' '+n)) n++; return t==='balcony'&&n===1?base:base+' '+n; }
+const slopeF=deg=>1+Math.tan(Math.min(Math.max(deg,0),60)*Math.PI/180)/2;      // single sloping roof: plan area × F
+function catCalc(c,I,wf){
+  const k=Math.max(1,Math.round(c.k||1)), base=c.a*k;
+  const roofA= c.t==='roof' ? base*slopeF(c.p) : c.t==='balcony' ? base*(1-Math.min(100,Math.max(0,c.c))/100) : base;
+  const wallA= c.wl*c.wh*(wf/100)*k;
+  const A=roofA+wallA; return {A,roofA,wallA,Q:A*I/3600,k};
 }
+const ico={
+  dup:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 00-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'};
+function catPic(c){
+  const col=RCOL[c.t], wall=c.wl>0&&c.wh>0;
+  const rain=(x0,x1,n)=>Array.from({length:n},(_,j)=>{const x=x0+((j*0.618)%1)*(x1-x0), y=8+((j*29)%34); return `<line x1="${x+6}" y1="${y}" x2="${x-2}" y2="${y+9}" stroke="#1e9be0" stroke-width="1.6" stroke-linecap="round"/>`;}).join('');
+  if(c.t==='roof'){ const pit=Math.min(c.p,45), h=Math.tan(pit*Math.PI/180)*44;
+    return `<svg viewBox="0 0 120 80" aria-hidden="true">${rain(14,110,9)}${wall?`<rect x="8" y="14" width="8" height="${66-14-h}" fill="none" stroke="var(--draw)" stroke-width="1.4"/>`:''}<path d="M${wall?16:10} ${66-h}L${wall?16+44:54} 66H110" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>${pit>0?'':`<path d="M10 66H110" stroke="${col}" stroke-width="4"/>`}<rect x="10" y="66" width="100" height="6" fill="var(--draw)" opacity=".2"/></svg>`; }
+  if(c.t==='terrace') return `<svg viewBox="0 0 120 80" aria-hidden="true">${rain(16,110,10)}${wall?`<rect x="8" y="10" width="8" height="56" fill="none" stroke="var(--draw)" stroke-width="1.4"/>`:''}<rect x="10" y="66" width="100" height="6" fill="${col}" opacity=".85"/><rect x="104" y="54" width="6" height="12" fill="none" stroke="var(--draw)" stroke-width="1.4"/></svg>`;
+  const cv=Math.min(100,Math.max(0,c.c)), ce=16+(88*cv/100);
+  return `<svg viewBox="0 0 120 80" aria-hidden="true"><defs><clipPath id="bc${c.id}"><polygon points="${ce},16 120,-20 120,66 ${ce},66"/></clipPath></defs><g clip-path="url(#bc${c.id})">${rain(ce-8,124,10)}</g><rect x="8" y="10" width="8" height="56" fill="none" stroke="var(--draw)" stroke-width="1.4"/><rect x="8" y="10" width="${Math.max(8,ce-8)}" height="6" fill="var(--draw)" opacity=".35"/><rect x="16" y="62" width="${Math.max(0,ce-16)}" height="4" fill="var(--ok)" opacity=".6"/><rect x="${ce}" y="62" width="${Math.max(0,104-ce)}" height="4" fill="${col}"/><rect x="10" y="66" width="100" height="6" fill="var(--draw)" opacity=".2"/><rect x="104" y="50" width="6" height="16" fill="none" stroke="var(--draw)" stroke-width="1.4"/></svg>`;
+}
+function fld(c,key,label,unit,step,min=0,max){ const id=`rc${c.id}_${key}`; return `<div class="fl"><label for="${id}">${label}</label><div><input id="${id}" type="number" data-k="${key}" min="${min}"${max!=null?` max="${max}"`:''} step="${step}" value="${c[key]}" inputmode="decimal"><span>${unit}</span></div></div>`; }
+function buildList(){
+  const L=$('r_list'); L.innerHTML='';
+  for(const c of CATS){
+    const d=document.createElement('div'); d.className='cat'; d.dataset.id=c.id; d.style.setProperty('--c',RCOL[c.t]);
+    const fields= c.t==='roof' ? fld(c,'a','Plan area','m²',1)+fld(c,'p','Roof pitch (0 = flat)','°',1,0,60)+fld(c,'wl','Wall length (0 = no wall)','m',0.5)+fld(c,'wh','Wall height above roof','m',0.5)
+      : c.t==='terrace' ? fld(c,'a','Area','m²',1)+fld(c,'k','Number of terraces','×',1,1)+fld(c,'wl','Wall length (0 = no wall)','m',0.5)+fld(c,'wh','Wall height','m',0.5)
+      : fld(c,'a','Area of one balcony','m²',0.5)+fld(c,'k','Number of balconies','×',1,1)+fld(c,'c','Covered by the slab above','%',5,0,100)+fld(c,'wl','Exposed wall length','m',0.5)+fld(c,'wh','Exposed wall height','m',0.5);
+    d.innerHTML=`<div class="pic">${catPic(c)}</div>
+      <div class="top"><input class="nm" value="${esc(c.n)}" aria-label="Catchment name">
+        <div class="typ" role="group" aria-label="Type">${['roof','terrace','balcony'].map(t=>`<button type="button" data-t="${t}" aria-pressed="${c.t===t}">${RNAME[t]}</button>`).join('')}</div>
+        <button type="button" class="ic" data-do="dup" aria-label="Duplicate ${esc(c.n)}" title="Duplicate">${ico.dup}</button><button type="button" class="ic" data-do="del" aria-label="Remove ${esc(c.n)}" title="Remove">${ico.del}</button></div>
+      <div class="flds">${fields}</div>
+      <div class="out"><span class="ex"></span><b class="q"></b></div>`;
+    L.append(d);
+  }
+  L.querySelectorAll('.cat').forEach(d=>{
+    const c=CATS.find(x=>x.id==d.dataset.id);
+    d.querySelector('.nm').oninput=e=>{ c.n=e.target.value; rainOut(); writeHash(); };
+    d.querySelectorAll('input[data-k]').forEach(i=>i.addEventListener('input',()=>{ const v=parseFloat(i.value); c[i.dataset.k]=Number.isFinite(v)?v:0; d.querySelector('.pic').innerHTML=catPic(c); run(); writeHash(); }));
+    d.querySelectorAll('.typ button').forEach(b=>b.onclick=()=>{ if(c.t===b.dataset.t) return; c.t=b.dataset.t; if(c.t!=='balcony') c.c=0; else if(!c.c) c.c=25; buildList(); run(); writeHash(); });
+    d.querySelector('[data-do=dup]').onclick=()=>{ const n={...c,id:++rid,n:nextName(c.t)}; CATS.splice(CATS.indexOf(c)+1,0,n); buildList(); run(); writeHash(); };
+    d.querySelector('[data-do=del]').onclick=()=>{ CATS=CATS.filter(x=>x!==c); buildList(); run(); writeHash(); };
+  });
+}
+function rainOut(){
+  const I=num('r_i'), wf=num('r_wf'); let A=0,Q=0; const parts=[];
+  for(const c of CATS){ const r=catCalc(c,I,wf); A+=r.A; Q+=r.Q; parts.push([c,r]);
+    const d=$('r_list').querySelector(`.cat[data-id="${c.id}"]`); if(!d) continue;
+    const bits=[]; if(c.t==='roof'&&c.p>0) bits.push(`${fmt(c.a,1)} m² × slope ${fmt(slopeF(c.p),2)}`); else bits.push(`${fmt(c.a,1)} m²${r.k>1?' × '+r.k:''}`);
+    if(c.t==='balcony') bits.push(`${fmt(100-c.c,0)}% open`); if(r.wallA>0) bits.push(`+ wall ${fmt(r.wallA,1)} m²`);
+    d.querySelector('.ex').textContent=bits.join(' · ')+` = ${fmt(r.A,1)} m² effective`;
+    d.querySelector('.q').textContent=fmt(r.Q,2)+' l/s';
+  }
+  return {A,Q,parts};
+}
+function flowSvg(parts,Q){
+  if(!(Q>0)) return '<p class="muted" style="margin:0">Add a catchment to see where the water comes from.</p>';
+  const n=parts.length, band=Math.min(210,Math.max(60,n*34)), gap=14, rowH=Math.max(46,(band+40)/n);
+  const H=Math.max(150,n*rowH+30), xs=230, xr=520, ytop=(H-band)/2;
+  const cap=[...CAP].sort((a,b)=>a[2]-b[2]).find(c=>c[2]>=Q);
+  let yR=ytop, out='';
+  parts.forEach(([c,r],i)=>{
+    const w=Math.max(3,r.Q/Q*band), yl=18+i*rowH+rowH/2-w/2, col=RCOL[c.t];
+    out+=`<path d="M${xs} ${yl}C${(xs+xr)/2} ${yl} ${(xs+xr)/2} ${yR} ${xr} ${yR}V${yR+w}C${(xs+xr)/2} ${yR+w} ${(xs+xr)/2} ${yl+w} ${xs} ${yl+w}Z" fill="${col}" opacity=".45"/>
+      <path class="pflow" d="M${xs} ${yl+w/2}C${(xs+xr)/2} ${yl+w/2} ${(xs+xr)/2} ${yR+w/2} ${xr} ${yR+w/2}"/>
+      <rect x="${xs-8}" y="${yl}" width="8" height="${w}" rx="2" fill="${col}"/>
+      ${T(xs-16,18+i*rowH+rowH/2-2,c.n||RNAME[c.t],'text-anchor="end" font-size="13.5" font-weight="600"')}
+      ${T(xs-16,18+i*rowH+rowH/2+15,fmt(r.Q,2)+' l/s · '+fmt(r.A,1)+' m²','text-anchor="end" font-size="12" class="mono" style="fill:var(--muted)"')}`;
+    yR+=w;
+  });
+  const pw=Math.max(8,band);
+  out+=`<rect x="${xr}" y="${ytop}" width="26" height="${band}" rx="6" fill="var(--blue)" opacity=".9"/>
+    <path d="M${xr+26} ${ytop+band/2}H${600}" stroke="var(--blue)" stroke-width="${Math.min(26,Math.max(8,band/4))}" stroke-linecap="round"/>
+    <path class="pflow" d="M${xr+26} ${ytop+band/2}H${600}"/>
+    ${T(612,ytop+band/2-6,fmt(Q,2)+' l/s','font-size="18" font-weight="700" class="mono" style="fill:var(--blue)"')}
+    ${T(612,ytop+band/2+13,cap?`DN ${cap[0]} at ${fmt(cap[1],1)}%`:'over 119 l/s','font-size="12" style="fill:var(--muted)"')}`;
+  return `<svg viewBox="0 0 700 ${H}" role="img" aria-label="Flow from each catchment joining the outlet pipe: total ${fmt(Q,2)} litres per second">${out}</svg>`;
+}
+function rain(){
+  const {A,Q,parts}=rainOut();
+  $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
+  $('r_mix').innerHTML=flowSvg(parts,Q);
+  $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
+}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wl:0,wh:0}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
+buildList();
 
 const TOOLS={cast,ceil,park,slope,rain};
 let onRun=null, LAST={}, tw=0;
@@ -751,20 +887,51 @@ function writeHash(){
   const sec=document.querySelector('.tool.on'); const q=new URLSearchParams(); q.set('t',sec.dataset.tool);
   sec.querySelectorAll('input,select').forEach(i=>{ if(i.value!==DEF[i.id]) q.set(i.id,i.value); });
   if(sec.dataset.tool==='cast'&&midThird==='YES') q.set('mt','1');
+  if(sec.dataset.tool==='rain') q.set('rc',CATS.map(c=>[c.t[0],c.a,c.k,c.p,c.c,c.wl,c.wh,encodeURIComponent(c.n)].join('~')).join('_'));
   history.replaceState(null,'','#'+q.toString());
 }
 function readHash(){
   const h=location.hash.slice(1); if(!h||!h.includes('t=')) return;
   const q=new URLSearchParams(h); const t=q.get('t'); const sec=document.querySelector(`.tool[data-tool="${CSS.escape(t||'')}"]`); if(!sec) return;
   show(sec.id); for(const [k,v] of q){ const el=$(k); if(el&&sec.contains(el)&&/^[\w.\-]*$/.test(v)) el.value=v; }
+  if(q.get('rc')){ try{ const T={r:'roof',t:'terrace',b:'balcony'}; const L=q.get('rc').split('_').filter(Boolean).slice(0,40).map(x=>{const v=x.split('~'); return {id:++rid,t:T[v[0]]||'roof',a:+v[1]||0,k:Math.max(1,+v[2]||1),p:+v[3]||0,c:+v[4]||0,wl:+v[5]||0,wh:+v[6]||0,n:decodeURIComponent(v[7]||'').slice(0,60)};}); if(L.length){ CATS=L; buildList(); } }catch(e){} }
   if(q.get('mt')==='1'){ midThird='YES'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='YES'))); }
 }
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act, sec=b.closest('.tool');
   if(a==='print') window.print();
-  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
+  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-rain'){ CATS=RDEF(); CATS.forEach(c=>c.id=++rid); buildList(); } if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
   if(a==='link'){ writeHash(); try{ await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this case with your numbers'); }catch(e){ toast('Copy the address bar to share this case'); } }
 });
+/* ---- projects: save in this browser, export / import a file ---- */
+const PKEY='plumbing-calcs.projects.v1';
+const loadP=()=>{ try{ const v=JSON.parse(localStorage.getItem(PKEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
+const storeP=a=>{ try{ localStorage.setItem(PKEY,JSON.stringify(a)); return true; }catch(e){ toast('Could not save in this browser: export a file instead'); return false; } };
+function snapshot(){ const v={}; document.querySelectorAll('.tool input:not([data-k]):not(.nm), .tool select').forEach(i=>v[i.id]=i.value);
+  return {v,mt:midThird,sf:sFrom,cats:CATS.map(({id,...c})=>c),tab:document.querySelector('.tool.on').id}; }
+function restore(st){ if(!st||typeof st!=='object') return;
+  for(const [k,val] of Object.entries(st.v||{})){ const el=$(k); if(el&&el.closest('.tool')&&!el.dataset.k&&/^[\w.\-]*$/.test(String(val))) el.value=val; }
+  midThird=st.mt==='YES'?'YES':'NO'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===midThird)));
+  if(['s_r','s_pct','s_mm'].includes(st.sf)) sFrom=st.sf;
+  if(Array.isArray(st.cats)){ CATS=st.cats.slice(0,60).map(c=>({id:++rid,t:['roof','terrace','balcony'].includes(c.t)?c.t:'roof',n:String(c.n||'').slice(0,80),a:+c.a||0,k:Math.max(1,+c.k||1),p:+c.p||0,c:+c.c||0,wl:+c.wl||0,wh:+c.wh||0})); buildList(); }
+  if(st.tab&&$(st.tab)) show(st.tab); LAST={}; run(); writeHash(); }
+function listP(){ const a=loadP(), L=$('pjList');
+  L.innerHTML= a.length? a.map((p,i)=>`<li><div><b>${esc(p.name)}</b><small>${new Date(p.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${p.state.cats?.length||0} catchments</small></div><button type="button" data-open="${i}">Open</button><button type="button" data-delp="${i}" aria-label="Delete ${esc(p.name)}">Delete</button></li>`).join('') : '<li class="empty">No saved projects yet.</li>';
+  L.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ restore(loadP()[+b.dataset.open]?.state); $('proj').close(); toast('Project opened'); $('tools').scrollIntoView({behavior:reduce?'auto':'smooth'}); });
+  L.querySelectorAll('[data-delp]').forEach(b=>b.onclick=()=>{ const a=loadP(); const p=a[+b.dataset.delp]; if(!p) return; if(!confirm('Delete "'+p.name+'"? This cannot be undone.')) return; a.splice(+b.dataset.delp,1); storeP(a); listP(); });
+}
+$('projOpen').onclick=()=>{ listP(); $('proj').showModal(); $('pjName').focus(); };
+$('pjSave').onclick=()=>{ const name=($('pjName').value||'').trim()||('Project '+new Date().toLocaleDateString()); const a=loadP(); const i=a.findIndex(p=>p.name===name);
+  const rec={name,at:Date.now(),state:snapshot()}; if(i>=0) a[i]=rec; else a.unshift(rec); if(storeP(a)){ $('pjName').value=''; listP(); toast(i>=0?'Project updated':'Project saved'); } };
+$('pjExport').onclick=()=>{ const a=loadP(); const data=a.length?a:[{name:'Current case',at:Date.now(),state:snapshot()}];
+  const blob=new Blob([JSON.stringify({app:'Plumbing Calculations',version:'1.0.0',projects:data},null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob), l=document.createElement('a'); l.href=u; l.download='plumbing-calculations-projects.json'; document.body.append(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); };
+$('pjImport').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>2e6){ toast('That file is too large'); return; }
+  try{ const j=JSON.parse(await f.text()); const inc=(Array.isArray(j.projects)?j.projects:[]).filter(p=>p&&typeof p.name==='string'&&p.state).slice(0,200).map(p=>({name:p.name.slice(0,80),at:+p.at||Date.now(),state:p.state}));
+    if(!inc.length){ toast('No projects found in that file'); return; }
+    const a=loadP(); for(const p of inc){ const i=a.findIndex(x=>x.name===p.name); if(i>=0) a[i]=p; else a.push(p); } storeP(a); listP(); toast(inc.length+' project'+(inc.length>1?'s':'')+' imported');
+  }catch(err){ toast('That file is not a Plumbing Calculations export'); } };
+
 readHash(); run(); moveInd();
 
 /* ---- hero: live preview of the real tools ---- */
@@ -773,12 +940,12 @@ const PV={
   ceil:{t:'Ceiling pipe run',r:()=>[['Allowable run',$('e_run').textContent,'m'],['Ceiling void',$('e_clr').textContent,''],['Net after elbow',$('e_net').textContent,'']]},
   park:{t:'Car park headroom',r:()=>{const c=[...$('p_checks').children];return [['Headroom at the end',$('p_h2').textContent,'m'],['Accessible parking',c[0].querySelector('b').textContent,c[0].className],['Car paths',c[1].querySelector('b').textContent,c[1].className]];}},
   slope:{t:'Slope converter',r:()=>[['Ratio',$('s_o_r').textContent,'m'],['Percentage',$('s_o_p').textContent,''],['Drop per metre',$('s_o_mm').textContent,'']]},
-  rain:{t:'Rainfall flow',r:()=>[['Total flow',$('r_qt').textContent,'m'],['Terrace / roof',$('r_q1').textContent,''],['Balconies',$('r_q2').textContent,'']]}
+  rain:{t:'Rainfall flow',r:()=>[['Total flow',$('r_qt').textContent,'m'],['Catchments',$('r_n').textContent,''],['Effective area',$('r_ae').textContent,'']]}
 };
 const ORDER=['cast','ceil','park','slope','rain'], pid={cast:'c',ceil:'e',park:'p',slope:'s',rain:'r'};
 let pcur='park', ptimer=null; const DUR=6000, win=$('hwin');
 function preview(k,anim){
-  pcur=k; const src=$(pid[k]+'_svg');
+  pcur=k; const src=$(pid[k]+'_svg')||$('r_mix');
   const html=src.outerHTML.replace(/\sid="([a-z]_svg)"/,' aria-hidden="true"').replace(/id="(h[a-z])"/g,'id="$1-pv"').replace(/url\(#(h[a-z])\)/g,'url(#$1-pv)');
   const d=$('wdraw'); d.innerHTML=html; $('wtitle').textContent='Plumbing Calculations · '+PV[k].t;
   $('wres').innerHTML=PV[k].r().map(([a,b,c])=>`<div class="${c==='m'?'m':c}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
