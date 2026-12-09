@@ -92,7 +92,7 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .dpcol{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--v,var(--line)) 6%,transparent);transition:border-color .2s,background .2s,transform .2s}
 .dpcol.over{border-color:var(--blue);border-style:dashed;transform:scale(1.015);background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .gauge{position:relative;grid-row:1;width:58px;height:150px;border-radius:14px;border:3px solid light-dark(#0b3d91,#1e4fa8);background:linear-gradient(90deg,light-dark(#0b3d9112,#1e4fa822),light-dark(#0b3d9105,#1e4fa80a) 45%,light-dark(#0b3d9114,#1e4fa826));overflow:hidden}
-.gauge .cap{position:absolute;left:0;right:0;top:0;height:0;border-top:2px dashed color-mix(in srgb,var(--draw) 55%,transparent);z-index:2}
+.gauge .cap{display:none}
 .gauge .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#4aa8ff,#1565c0 70%,#0d4a99);transition:height .7s cubic-bezier(.2,.8,.2,1);min-height:0}
 .gauge .wave{position:absolute;left:0;top:-9px;width:200%;height:10px;fill:#4aa8ff;animation:wave 2.6s linear infinite}
 .gauge .wave.w2{opacity:.45;top:-11px;animation-duration:3.8s;animation-direction:reverse}
