@@ -91,10 +91,10 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
 .dpcol{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--v,var(--line)) 6%,transparent);transition:border-color .2s,background .2s,transform .2s}
 .dpcol.over{border-color:var(--blue);border-style:dashed;transform:scale(1.015);background:color-mix(in srgb,var(--blue) 10%,transparent)}
-.gauge{position:relative;grid-row:1;width:58px;height:150px;border-radius:14px;border:2px solid color-mix(in srgb,var(--draw) 45%,transparent);background:linear-gradient(90deg,#ffffff08,#ffffff14 40%,#ffffff05);overflow:hidden}
+.gauge{position:relative;grid-row:1;width:58px;height:150px;border-radius:14px;border:2px solid color-mix(in srgb,var(--v,var(--draw)) 70%,transparent);background:linear-gradient(90deg,#ffffff08,#ffffff14 40%,#ffffff05);overflow:hidden}
 .gauge .cap{position:absolute;left:0;right:0;top:0;height:0;border-top:2px dashed color-mix(in srgb,var(--draw) 55%,transparent);z-index:2}
-.gauge .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,color-mix(in srgb,var(--v) 85%,#fff 0%),color-mix(in srgb,var(--v) 65%,#000 20%));transition:height .7s cubic-bezier(.2,.8,.2,1);min-height:0}
-.gauge .wave{position:absolute;left:0;top:-9px;width:200%;height:10px;fill:color-mix(in srgb,var(--v) 85%,#fff 0%);animation:wave 2.6s linear infinite}
+.gauge .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#4aa8ff,#1565c0 70%,#0d4a99);transition:height .7s cubic-bezier(.2,.8,.2,1);min-height:0}
+.gauge .wave{position:absolute;left:0;top:-9px;width:200%;height:10px;fill:#4aa8ff;animation:wave 2.6s linear infinite}
 .gauge .wave.w2{opacity:.45;top:-11px;animation-duration:3.8s;animation-direction:reverse}
 @keyframes wave{to{transform:translateX(-50%)}}
 .dpcol[data-v=bad] .gauge{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent);animation:alarm 1.4s ease-in-out infinite}
