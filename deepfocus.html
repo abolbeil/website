@@ -116,6 +116,8 @@ code{font-size:.9em;background:light-dark(#efeaf8,#211b33);padding:1px 6px;borde
 .steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 62px;position:relative}
 .steps div::before{content:counter(s);position:absolute;left:18px;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px Sora,sans-serif;color:#fff;background:linear-gradient(135deg,#e2559b,#6b4cf6)}
 .note{border-left:4px solid var(--v);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;color:var(--muted);font-size:15px}
+.warn{margin-top:20px;padding:16px 20px;border-radius:16px;background:light-dark(#ffe9c7,#4a3416);border:1px solid light-dark(#f5c27a,#9a6a2a);font-size:15px;color:inherit}
+.warn strong,.warn b,.warn em{color:light-dark(#8a3d00,#ffc27a)}
 table.keys{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 table.keys td{padding:11px 16px;border-top:1px solid var(--line)}
 table.keys tr:first-child td{border-top:0}
@@ -242,7 +244,7 @@ footer{background:#0b0912}
       <div>Unzip it anywhere, for example into Documents, and keep the folder together.</div>
       <div>Double-click <b>DeepFocus.exe</b>. A short welcome asks for your working hours, daily goal and theme.</div>
     </div>
-    <p class="note">Windows SmartScreen may warn you because the app isn't code-signed. Click <b>More info</b>, then <b>Run anyway</b>. No installer and no admin rights: to remove it, delete the folder, and <code>%APPDATA%\Deep Focus</code> if you want your history gone too.</p>
+    <p class="warn">Windows SmartScreen may warn you because the app isn't code-signed. Click <b>More info</b>, then <b>Run anyway</b>. No installer and no admin rights: to remove it, delete the folder, and <code>%APPDATA%\Deep Focus</code> if you want your history gone too.</p>
     <p class="muted" style="margin-top:14px">Not on Windows? The <a href="https://abolbeil.github.io/deep-focus/" rel="noopener">browser version</a> has the dashboard, tasks and reports, and keeps everything in your browser.</p>
   </div>
   <div>

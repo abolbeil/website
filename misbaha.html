@@ -200,12 +200,14 @@ kbd{font:600 12.5px Inter,sans-serif;padding:1px 6px;border-radius:6px;border:1p
 .priv ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .priv li{padding-inline-start:30px;position:relative}.priv li::before{content:"";position:absolute;inset-inline-start:4px;top:.55em;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
 .note{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+.warn{margin-top:20px;padding:16px 20px;border-radius:16px;background:light-dark(#ffe9c7,#4a3416);border:1px solid light-dark(#f5c27a,#9a6a2a);font-size:15px;color:inherit}
+.warn strong,.warn b,.warn em{color:light-dark(#8a3d00,#ffc27a)}
 code{font-size:.92em;background:color-mix(in srgb,var(--blue) 10%,transparent);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
 @media(max-width:820px){.priv .wrap{grid-template-columns:1fr}}
 </style>
 <section class="priv band" id="privacy"><div class="wrap">
   <div><h2>Private by design</h2><p class="muted">Your worship is between you and Allah. Misbaha keeps it that way.</p>
-    <div class="note"><strong>About the Windows warning.</strong> SmartScreen or your antivirus may warn about a new program that watches mouse buttons. Misbaha only reacts to the buttons you bind. Every release is built by GitHub Actions from the public source, and comes with <code>Misbaha.exe.sha256</code> — compare it with <code>certutil -hashfile Misbaha.exe SHA256</code>.</div></div>
+    <div class="warn"><strong>About the Windows warning.</strong> SmartScreen or your antivirus may warn about a new program that watches mouse buttons. Misbaha only reacts to the buttons you bind. Every release is built by GitHub Actions from the public source, and comes with <code>Misbaha.exe.sha256</code> — compare it with <code>certutil -hashfile Misbaha.exe SHA256</code>.</div></div>
   <ul>
     <li><strong>No account, no telemetry.</strong> No personal data is ever sent.</li>
     <li><strong>Your keyboard is never read.</strong> Shortcuts use Windows' <code>RegisterHotKey</code> — no keyboard hook, nothing you type is seen.</li>
