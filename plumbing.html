@@ -449,14 +449,15 @@ balcony: × (1 − covered %)   (25 % covered = × 0.75)</code></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:0;};
+const TWEEN={};   // values shown mid-transition
+const num=id=>{ if(id in TWEEN) return TWEEN[id]; const v=parseFloat($(id).value);return Number.isFinite(v)?v:0;};
 const fmt=(v,d)=>Number.isFinite(v)?v.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 
 /* animated results */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function setVal(id,v,d,u){ const el=$(id); const to=Number.isFinite(v)?v:NaN; const from=Number.isFinite(el._v)?el._v:to; el._v=to;
+function setVal(id,v,d,u){ const el=$(id); if(window.__tweening){ el._v=v; el.innerHTML=fmt(v,d)+(u?'<small>'+u+'</small>':''); return; } const to=Number.isFinite(v)?v:NaN; const from=Number.isFinite(el._v)?el._v:to; el._v=to;
   const put=x=>el.innerHTML=fmt(x,d)+(u?'<small>'+u+'</small>':'');
   if(reduce||!Number.isFinite(to)||!Number.isFinite(from)||from===to){ put(to); return; }
   cancelAnimationFrame(el._raf); const t0=performance.now(), D=380;
@@ -515,26 +516,30 @@ function cast(){
   else msg=midThird==='YES'?'Fits: the pipe runs in the middle third of the slab':'Fits: the pipe runs within your concrete covers';
   const st=$('c_status'); st.className='status '+cls; st.textContent=msg;
   // 1 m of pipe at true scale (thick slabs are scaled down as a whole)
-  const k=Math.min(PXM/1000,230/Math.max(slab,1)), W=1000*k, x0=120+(PXM-W)/2, x1=x0+W, y0=46, H=slab*k;
+  const k=Math.min(PXM/1000,230/Math.max(slab,1)), W=1000*k, sx0=112, sx1=652, x0=(sx0+sx1)/2-W/2, x1=x0+W, y0=46, H=slab*k;
   const zt= midThird==='YES'? y0+H/3 : y0+top*k, zb= midThird==='YES'? y0+2*H/3 : y0+H-bot*k;
   const outer=Math.max(3,(od+2*ins)*k), core=Math.max(2,od*k);
-  const ya=zt+outer/2, dPx=dropMm*k, yb=ya+dPx, fits=thk>0;
+  const dPx=dropMm*k, fits=thk>0;
+  const ya= fits&&run>=1 ? (zt+zb)/2-dPx/2 : zt+outer/2, yb=ya+dPx;   // centred in the allowable zone
   let pipe;
   if(!fits) pipe=pipeSeg(x0,ya,x1,yb,'var(--bad)',core,outer);
   else if(run<1){ const xh=x0+run*W, yh=ya+run*dPx; pipe=pipeSeg(x0,ya,xh,yh,'var(--blue)',core,outer)+pipeSeg(xh,yh,x1,yb,'var(--bad)',core,outer)+flowLine(x0+4,ya,xh-4,yh)+`<circle cx="${xh}" cy="${yh}" r="7" fill="none" stroke="var(--bad)" stroke-width="2"/>`; }
   else pipe=pipeSeg(x0,ya,x1,yb,'var(--blue)',core,outer)+flowLine(x0+4,ya,x1-4,yb);
   const yEnd=y0+H;
-  S($('c_svg'),HATCH('hc')+`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="url(#hc)" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${x0}" y="${Math.min(zt,zb)}" width="${W}" height="${Math.abs(zb-zt)}" fill="var(--blue)" opacity=".07"/>
-   <g stroke="var(--draw)" stroke-dasharray="5 5" stroke-width="1.1" opacity=".75"><line x1="${x0}" y1="${zt}" x2="${x1}" y2="${zt}"/><line x1="${x0}" y1="${zb}" x2="${x1}" y2="${zb}"/></g>
+  S($('c_svg'),HATCH('hc')+`<rect x="${sx0}" y="${y0}" width="${sx1-sx0}" height="${H}" fill="url(#hc)"/>
+   <path d="M${sx0} ${y0}H${sx1}M${sx0} ${y0+H}H${sx1}" stroke="var(--draw)" stroke-width="1.6"/>
+   <path d="M${sx0} ${y0}l-6 ${H*.35} 12 ${H*.3} -6 ${H*.35}M${sx1} ${y0}l-6 ${H*.35} 12 ${H*.3} -6 ${H*.35}" fill="none" stroke="var(--draw)" stroke-width="1.3"/>
+   <rect x="${sx0}" y="${Math.min(zt,zb)}" width="${sx1-sx0}" height="${Math.abs(zb-zt)}" fill="var(--blue)" opacity=".07"/>
+   <g stroke="var(--draw)" stroke-dasharray="5 5" stroke-width="1.1" opacity=".75"><line x1="${sx0}" y1="${zt}" x2="${sx1}" y2="${zt}"/><line x1="${sx0}" y1="${zb}" x2="${sx1}" y2="${zb}"/></g>
+   <g stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0+H+18}"/><line x1="${x1}" y1="${y0}" x2="${x1}" y2="${y0+H+18}"/></g>
    ${pipe}
-   ${dimV(x0-16,y0,zt)}${dimV(x0-16,zt,zb,'var(--bad)')}${dimV(x0-16,zb,yEnd)}
-   ${T(x0-24,(y0+zt)/2+4,midThird==='YES'?'Top third':'Top cover','text-anchor="end" font-size="13"')}
-   ${T(x0-24,(zt+zb)/2,'Allowable','text-anchor="end" font-size="13" style="fill:var(--bad)"')}${T(x0-24,(zt+zb)/2+15,fmt(Math.max(thk,0),0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--bad)"')}
-   ${T(x0-24,(zb+yEnd)/2+4,midThird==='YES'?'Bottom third':'Bottom cover','text-anchor="end" font-size="13"')}
-   ${T(x1+12,yb+4,'↓ '+fmt(dropMm,1)+' mm','font-size="12.5" class="mono" style="fill:var(--blue)"')}
-   ${T(x0,y0-14,'1 m of pipe at 1:'+fmt(S1,0)+' · slab '+fmt(slab,0)+' mm','font-size="13" font-weight="600"')}
-   ${T(x1,y0-14,k<PXM/1000?'scale 1:'+fmt(1/k,0)+' px':'true scale','text-anchor="end" font-size="12" style="fill:var(--muted)"')}
+   ${dimV(sx0-16,y0,zt)}${dimV(sx0-16,zt,zb,'var(--bad)')}${dimV(sx0-16,zb,yEnd)}
+   ${T(sx0-24,(y0+zt)/2+4,midThird==='YES'?'Top third':'Top cover','text-anchor="end" font-size="13"')}
+   ${T(sx0-24,(zt+zb)/2,'Allowable','text-anchor="end" font-size="13" style="fill:var(--bad)"')}${T(sx0-24,(zt+zb)/2+15,fmt(Math.max(thk,0),0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--bad)"')}
+   ${T(sx0-24,(zb+yEnd)/2+4,midThird==='YES'?'Bottom third':'Bottom cover','text-anchor="end" font-size="13"')}
+   ${T(x1-6,Math.max(yb,ya)+outer/2+16,'↓ '+fmt(dropMm,1)+' mm over 1 m','text-anchor="end" font-size="12.5" class="mono" style="fill:var(--blue)"')}
+   ${T(sx0,y0-14,'1 m of pipe at 1:'+fmt(S1,0)+' · slab '+fmt(slab,0)+' mm','font-size="13" font-weight="600"')}
+   ${T(sx1,y0-14,k<PXM/1000?'scale 1:'+fmt(1/k,0)+' px':'true scale','text-anchor="end" font-size="12" style="fill:var(--muted)"')}
    ${arrowH(x0,x1,yEnd+26,'var(--draw)')}${T((x0+x1)/2,yEnd+20,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"')}
    ${T((x0+x1)/2,yEnd+56,!fits?'The pipe does not fit in this slab':run<1?`It reaches the bottom limit after ${fmt(run,2)} m`:`Keeps falling ${fmt(dropMm,1)} mm per metre: allowable run ${fmt(run,2)} m`,'text-anchor="middle" font-size="15" font-weight="600"')}`);
   $('c_svg').setAttribute('viewBox',`0 0 680 ${Math.ceil(yEnd+72)}`);
@@ -692,8 +697,22 @@ function rain(){
 }
 
 const TOOLS={cast,ceil,park,slope,rain};
-let onRun=null;
-function run(){ for(const f of Object.values(TOOLS)) f(); syncPresets(); if(onRun) onRun(); }
+let onRun=null, LAST={}, tw=0;
+const numIds=()=>[...document.querySelectorAll('.tool input[type=number]')].map(i=>i.id);
+function settle(){ for(const k in TWEEN) delete TWEEN[k]; window.__tweening=false; for(const f of Object.values(TOOLS)) f(); syncPresets(); if(onRun) onRun(); LAST={}; for(const id of numIds()) LAST[id]=num(id); }
+function run(){
+  const from={...LAST}, to={}; for(const id of numIds()) to[id]=num(id);
+  const moving=Object.keys(to).filter(id=>id in from && from[id]!==to[id] && Number.isFinite(from[id]) && Math.abs(to[id]-from[id])<1e6);
+  cancelAnimationFrame(tw);
+  if(reduce||!moving.length){ settle(); return; }
+  const t0=performance.now(), D=320;
+  const step=t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    if(k>=1){ settle(); return; }
+    window.__tweening=true; for(const id of moving) TWEEN[id]=from[id]+(to[id]-from[id])*e;
+    for(const f of Object.values(TOOLS)) f(); window.__tweening=false; for(const id of moving) delete TWEEN[id];
+    tw=requestAnimationFrame(step); };
+  tw=requestAnimationFrame(step);
+}
 
 /* ---- tabs, inputs, share, print ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
