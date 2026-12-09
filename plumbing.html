@@ -77,7 +77,37 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .addrow button svg{width:26px;height:26px}
 .addrow button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .addrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.mix{padding:10px 12px;margin-bottom:12px}
+.mix{padding:12px 14px;margin-bottom:12px}
+.bhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.bhead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bhead span{font-size:13px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
+.dpcol{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--v,var(--line)) 6%,transparent);transition:border-color .2s,background .2s,transform .2s}
+.dpcol.over{border-color:var(--blue);border-style:dashed;transform:scale(1.015);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.gauge{position:relative;grid-row:1;width:58px;height:150px;border-radius:14px;border:2px solid color-mix(in srgb,var(--draw) 45%,transparent);background:linear-gradient(90deg,#ffffff08,#ffffff14 40%,#ffffff05);overflow:hidden}
+.gauge .cap{position:absolute;left:0;right:0;top:0;height:0;border-top:2px dashed color-mix(in srgb,var(--draw) 55%,transparent);z-index:2}
+.gauge .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,color-mix(in srgb,var(--v) 85%,#fff 0%),color-mix(in srgb,var(--v) 65%,#000 20%));transition:height .7s cubic-bezier(.2,.8,.2,1);min-height:0}
+.gauge .wave{position:absolute;left:0;top:-9px;width:200%;height:10px;fill:color-mix(in srgb,var(--v) 85%,#fff 0%);animation:wave 2.6s linear infinite}
+.gauge .wave.w2{opacity:.45;top:-11px;animation-duration:3.8s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.dpcol[data-v=bad] .gauge{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent);animation:alarm 1.4s ease-in-out infinite}
+@keyframes alarm{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 10%,transparent)}}
+.gauge .pct{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 14px "IBM Plex Mono",monospace;color:#fff;text-shadow:0 1px 3px #000c;z-index:3}
+.dpinfo{min-width:0;display:grid;align-content:start;gap:2px}
+.dpn{display:flex;align-items:center;gap:7px;font:600 16px "IBM Plex Sans",sans-serif;min-width:0}
+.dpn i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.dpsz{font:600 11.5px "IBM Plex Mono",monospace;color:var(--muted)}
+.dpq{font:600 24px "IBM Plex Mono",monospace;margin-top:6px}
+.dpq small{font-size:12px;color:var(--muted)}
+.dpvd{font-weight:600;font-size:13.5px;color:var(--v)}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-content:flex-start}
+.cchip{all:unset;-webkit-user-drag:element;user-select:none;cursor:grab;display:inline-flex;align-items:center;gap:8px;padding:5px 9px;border-radius:9px;background:color-mix(in srgb,var(--t) 18%,var(--card));border:1px solid color-mix(in srgb,var(--t) 55%,transparent);font:600 12.5px "IBM Plex Sans",sans-serif;max-width:100%}
+.cchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip b{font:600 12px "IBM Plex Mono",monospace;color:var(--muted)}
+.cchip:hover{transform:translateY(-1px)}.cchip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cchip.drag{opacity:.4}
+.chips .empty{margin:0;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:9px;padding:6px 9px;width:100%;text-align:center}
+.cat.flash{box-shadow:0 0 0 3px var(--blue)}
 .dplist{display:grid;gap:7px;margin-bottom:8px}
 .dprow{display:grid;grid-template-columns:12px minmax(0,1fr) 30px;grid-template-areas:'dot nm del' 'sz sz sz' 'v v v';gap:6px 8px;align-items:center;border:1px solid var(--line);border-left:3px solid var(--vc,var(--line));border-radius:11px;padding:8px 9px}
 .dprow[data-v=ok]{--vc:var(--ok)} .dprow[data-v=warn]{--vc:var(--warn)} .dprow[data-v=bad]{--vc:var(--bad)} .dprow[data-v=info]{--vc:light-dark(#6a4fd0,#a995ff)}
@@ -276,7 +306,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 .f input,.f select{transition:box-shadow .15s,border-color .15s}
 .f input:hover,.f select:hover{border-color:var(--blue)}
 .draw .pflow{stroke:#ffffffb0;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
-@media (prefers-reduced-motion:reduce){.mix .pflow,.wtabs button::after,.wfade,.wdraw .pflow,.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
+@media (prefers-reduced-motion:reduce){.gauge .wave,.dpcol[data-v=bad] .gauge,.mix .pflow,.wtabs button::after,.wfade,.wdraw .pflow,.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
 @media print{
   nav.top,.hero,.tabs,.actions,footer,#how,.noprint{display:none!important}
   body{background:#fff;color:#000}
@@ -885,6 +915,39 @@ function flowSvg(parts,Q,DT){
 }
 function spreadCats(){ const I=num('r_i'), wf=num('r_wf'); const load=Object.fromEntries(DPS.map(d=>[d.id,0]));
   [...CATS].sort((a,b)=>catCalc(b,I,wf).Q-catCalc(a,I,wf).Q).forEach(c=>{ const d=DPS.reduce((m,x)=>load[x.id]<load[m.id]?x:m,DPS[0]); c.dp=d.id; load[d.id]+=catCalc(c,I,wf).Q; }); }
+const VCOL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',info:'light-dark(#6a4fd0,#a995ff)',muted:'var(--muted)'};
+let boardSig='';
+function renderBoard(parts,Q,DT){
+  const box=$('r_mix');
+  const sig=DPS.map(d=>d.id+':'+d.n+':'+(d.sz|0)).join('|')+'#'+CATS.map(c=>c.id+':'+dpOf(c)+':'+c.t+':'+c.n).join('|');
+  if(sig!==boardSig||!box.querySelector('.board')){
+    boardSig=sig;
+    box.innerHTML=`<div class="bhead"><b>Downpipe board</b><span>Drag a catchment onto another downpipe to move it.</span></div><div class="board">${DT.map(t=>`
+      <div class="dpcol" data-id="${t.d.id}" style="--c:${t.col}">
+        <div class="gauge" aria-hidden="true"><div class="cap"></div><div class="water"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg><svg class="wave w2" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg></div><span class="pct"></span></div>
+        <div class="dpinfo"><div class="dpn"><i></i>${esc(t.d.n)}</div><div class="dpsz">DN ${t.cap[0]} · max ${fmt(t.cap[2],1)} l/s</div><div class="dpq"></div><div class="dpvd"></div></div>
+        <div class="chips">${t.ps.map(([c])=>`<button type="button" class="cchip" draggable="true" data-cid="${c.id}" style="--t:${RCOL[c.t]}" aria-label="${esc(c.n||RNAME[c.t])}, drains to ${esc(t.d.n)}. Use the Drains to list on its card to move it."><span>${esc(c.n||RNAME[c.t])}</span><b></b></button>`).join('')||'<p class="empty">Drop catchments here</p>'}</div>
+      </div>`).join('')}</div>`;
+    box.querySelectorAll('.cchip').forEach(ch=>{
+      ch.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',ch.dataset.cid); e.dataTransfer.effectAllowed='move'; ch.classList.add('drag'); });
+      ch.addEventListener('dragend',()=>ch.classList.remove('drag'));
+      ch.addEventListener('click',()=>{ const card=$('r_list').querySelector(`.cat[data-id="${ch.dataset.cid}"]`); if(card){ card.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}); card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),1200); card.querySelector('select[data-dp]').focus({preventScroll:true}); } });
+    });
+    box.querySelectorAll('.dpcol').forEach(col=>{
+      col.addEventListener('dragover',e=>{ e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave',()=>col.classList.remove('over'));
+      col.addEventListener('drop',e=>{ e.preventDefault(); col.classList.remove('over'); const c=CATS.find(x=>x.id==e.dataTransfer.getData('text/plain')); if(c&&c.dp!==+col.dataset.id){ c.dp=+col.dataset.id; buildList(); run(); writeHash(); toast(`${c.n||RNAME[c.t]} now drains to ${DPS.find(d=>d.id===c.dp).n}`); } });
+    });
+  }
+  DT.forEach(t=>{ const col=box.querySelector(`.dpcol[data-id="${t.d.id}"]`); if(!col) return; const [cls,word]=t.v, u=t.u||0;
+    col.style.setProperty('--v',VCOL[cls]); col.dataset.v=cls;
+    col.querySelector('.water').style.height=Math.min(100,u*100)+'%'; col.querySelector('.water').style.visibility=u>0.005?'visible':'hidden';
+    col.querySelector('.pct').textContent=t.ps.length?fmt(u*100,0)+'%':'—';
+    col.querySelector('.dpq').innerHTML=`${fmt(t.Q,2)}<small> l/s</small>`;
+    col.querySelector('.dpvd').textContent=word;
+    t.ps.forEach(([c,r])=>{ const b=col.querySelector(`.cchip[data-cid="${c.id}"] b`); if(b) b.textContent=fmt(r.Q,2); });
+  });
+}
 function smallestPipe(q){ return [...CAP].sort((a,b)=>a[2]-b[2]).find(c=>c[2]>=q); }
 function verdict(Q,n,cap){
   if(!n) return ['muted','No catchments','Assign a catchment to this downpipe.'];
@@ -917,7 +980,7 @@ $('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); buildD
 function rain(){
   const {A,Q,parts}=rainOut(); const T=dpTotals(parts); buildDPs(T);
   $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
-  $('r_mix').innerHTML=flowSvg(parts,Q,T);
+  renderBoard(parts,Q,T);
   $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
 }
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
