@@ -78,6 +78,31 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .addrow button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .addrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mix{padding:10px 12px;margin-bottom:12px}
+.dplist{display:grid;gap:7px;margin-bottom:8px}
+.dprow{display:grid;grid-template-columns:12px minmax(0,1fr) 30px;grid-template-areas:'dot nm del' 'sz sz sz' 'v v v';gap:6px 8px;align-items:center;border:1px solid var(--line);border-left:3px solid var(--vc,var(--line));border-radius:11px;padding:8px 9px}
+.dprow[data-v=ok]{--vc:var(--ok)} .dprow[data-v=warn]{--vc:var(--warn)} .dprow[data-v=bad]{--vc:var(--bad)} .dprow[data-v=info]{--vc:light-dark(#6a4fd0,#a995ff)}
+.dprow i{grid-area:dot}.dprow input{grid-area:nm}.dprow button{grid-area:del}
+.dprow select{grid-area:sz;background:var(--inp);border:1px solid var(--inpl);border-radius:8px;padding:5px 8px;font:600 12.5px "IBM Plex Mono",monospace;color:inherit;min-width:0}
+.dprow .dpv{grid-area:v;min-width:0}
+.ubar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.ubar span{display:block;height:100%;background:var(--vc,var(--blue));transition:width .35s}
+.dpv p{margin:5px 0 0;font-size:13px;line-height:1.35}
+.dpv p b{color:var(--vc)}
+.dpv p small{color:var(--muted);font:400 12.5px "IBM Plex Sans",sans-serif;overflow-wrap:anywhere}
+.dpsug{font-size:13.5px;margin:10px 0 0;line-height:1.5}
+.dpsug button{all:unset;cursor:pointer;margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;background:var(--blue);color:light-dark(#fff,#06121f);font-weight:600}
+.dpsug button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.okt{color:var(--ok);font-weight:600}
+.dprow i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.dprow input{all:unset;font:600 14.5px "IBM Plex Sans",sans-serif;min-width:0;border-radius:6px;padding:2px 4px}
+.dprow input:focus{outline:2px solid var(--blue)}
+.dprow button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:7px;color:var(--muted)}
+.dprow button:hover{background:var(--line);color:inherit}.dprow button:focus-visible{outline:2px solid var(--blue)}
+.dprow button svg{width:15px;height:15px}
+.dpadd{all:unset;cursor:pointer;display:block;text-align:center;padding:8px;border-radius:10px;border:1px dashed var(--line);font:600 13.5px "IBM Plex Sans",sans-serif;color:var(--blue)}
+.dpadd:hover{border-color:var(--blue)}.dpadd:focus-visible{outline:2px solid var(--blue)}
+.dpsel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.dpsel select{background:var(--inp);border:1px solid var(--inpl);border-radius:8px;padding:5px 8px;font:600 13px "IBM Plex Sans",sans-serif;color:inherit}
 .mix svg{display:block;width:100%;height:auto}
 .mix text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
 .mix .mono{font-family:"IBM Plex Mono",monospace}
@@ -458,7 +483,11 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
             <div class="f"><label for="r_i">Rainfall intensity<small>For your site and design storm</small></label><input id="r_i" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
             <div class="f"><label for="r_wf">Wall area counted<small>Share of a wall's face that drains to the catchment</small></label><input id="r_wf" type="number" min="0" max="100" step="5" value="50" inputmode="decimal"><span class="u">%</span></div>
           </div>
-          <h3>Add a catchment</h3>
+          <h3>Downpipes</h3>
+          <div id="dpList" class="dplist"></div>
+          <button type="button" class="dpadd" id="dpAdd">+ Add a downpipe</button>
+          <p class="dpsug" id="dpSug" aria-live="polite"></p>
+          <h3 style="margin-top:16px">Add a catchment</h3>
           <div class="addrow">
             <button type="button" data-add="roof"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 15v4h14v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Roof</button>
             <button type="button" data-add="terrace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 16v-4M20 16v-4" stroke="currentColor" stroke-width="2"/><path d="M8 5l-1 3M12 5l-1 3M16 5l-1 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Terrace</button>
@@ -474,7 +503,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         <div class="res">
           <div><span>Catchments</span><b id="r_n"></b></div>
           <div><span>Effective area</span><b id="r_ae"></b></div>
-          <div class="main"><span>Total flow</span><b id="r_qt"></b></div>
+          <div class="main"><span>Total flow (all downpipes)</span><b id="r_qt"></b></div>
         </div>
         <div class="card mix" id="r_mix"></div>
         <div id="r_list" class="clist"></div>
@@ -499,7 +528,9 @@ headroom = IL − SSL of the car park</code></div>
     <div><h3>Slopes and rainfall</h3><p>A slope of 1 : R drops 100 ÷ R cm every metre. Rainfall flow adds up every catchment: roofs (with a slope factor for pitched roofs), open terraces, the open share of balconies, and part of any wall that sheds rain onto them.</p><code>ratio = 1 : ⌊100 ÷ %⌋   % = 100 ÷ R   mm/m = % × 10
 roof: plan area × (1 + tan pitch ÷ 2)
 balcony: area × number × (1 − covered %)
-wall: length × height × wall share
+wall: wall area × wall share
+per downpipe: add up its catchments
+DN100 downpipes needed = ⌈total ÷ 7.5 l/s⌉
 Q (l/s) = effective area × intensity ÷ 3600</code></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:14px">Fittings in the drawings use Vinidex PVC DWV (AS/NZS 1260) bend dimensions: socket depth and centre-to-end length for each size.</p>
@@ -762,22 +793,26 @@ function slope(){
 /* ---- 5. rain ---- */
 const RCOL={roof:'#0a6cbd',terrace:'#0b7468',balcony:'#7a4fd6'};
 const RNAME={roof:'Roof',terrace:'Terrace',balcony:'Balconies'};
-const RDEF=()=>[{t:'roof',n:'Roof 1',a:15,p:0,wl:0,wh:0,c:0,k:1},{t:'balcony',n:'Balconies',a:10,k:1,c:25,wl:0,wh:0,p:0}];
-let CATS=RDEF(), rid=0;
+const RDEF=()=>[{t:'roof',n:'Roof 1',a:15,p:0,wa:0,c:0,k:1,dp:1},{t:'balcony',n:'Balconies',a:10,k:1,c:25,wa:0,p:0,dp:1}];
+let CATS=RDEF(), rid=0, DPS=[{id:1,n:'DP1',sz:0}], did=1;
+const SIZES=()=>[...CAP].sort((a,b)=>a[2]-b[2]);            // [DN, slope %, l/s], smallest first
+const capOf=d=>SIZES()[Math.min(SIZES().length-1,Math.max(0,d.sz|0))];
 CATS.forEach(c=>c.id=++rid);
+const dpOf=c=>DPS.find(d=>d.id===c.dp)?c.dp:DPS[0].id;
+const DPCOL=['#2f7bff','#17b8c8','#f0a030','#e0558a','#8a6cff','#3fbf6f'];
 function nextName(t){ let n=1; const used=new Set(CATS.map(c=>c.n)); const base=RNAME[t]; while(used.has(t==='balcony'&&n===1?base:base+' '+n)) n++; return t==='balcony'&&n===1?base:base+' '+n; }
 const slopeF=deg=>1+Math.tan(Math.min(Math.max(deg,0),60)*Math.PI/180)/2;      // single sloping roof: plan area × F
 function catCalc(c,I,wf){
   const k=Math.max(1,Math.round(c.k||1)), base=c.a*k;
   const roofA= c.t==='roof' ? base*slopeF(c.p) : c.t==='balcony' ? base*(1-Math.min(100,Math.max(0,c.c))/100) : base;
-  const wallA= c.wl*c.wh*(wf/100)*k;
+  const wallA= (c.wa||0)*(wf/100)*k;
   const A=roofA+wallA; return {A,roofA,wallA,Q:A*I/3600,k};
 }
 const ico={
   dup:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 00-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'};
 function catPic(c){
-  const col=RCOL[c.t], wall=c.wl>0&&c.wh>0;
+  const col=RCOL[c.t], wall=c.wa>0;
   const rain=(x0,x1,n)=>Array.from({length:n},(_,j)=>{const x=x0+((j*0.618)%1)*(x1-x0), y=8+((j*29)%34); return `<line x1="${x+6}" y1="${y}" x2="${x-2}" y2="${y+9}" stroke="#1e9be0" stroke-width="1.6" stroke-linecap="round"/>`;}).join('');
   if(c.t==='roof'){ const pit=Math.min(c.p,45), h=Math.tan(pit*Math.PI/180)*44;
     return `<svg viewBox="0 0 120 80" aria-hidden="true">${rain(14,110,9)}${wall?`<rect x="8" y="14" width="8" height="${66-14-h}" fill="none" stroke="var(--draw)" stroke-width="1.4"/>`:''}<path d="M${wall?16:10} ${66-h}L${wall?16+44:54} 66H110" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>${pit>0?'':`<path d="M10 66H110" stroke="${col}" stroke-width="4"/>`}<rect x="10" y="66" width="100" height="6" fill="var(--draw)" opacity=".2"/></svg>`; }
@@ -790,12 +825,13 @@ function buildList(){
   const L=$('r_list'); L.innerHTML='';
   for(const c of CATS){
     const d=document.createElement('div'); d.className='cat'; d.dataset.id=c.id; d.style.setProperty('--c',RCOL[c.t]);
-    const fields= c.t==='roof' ? fld(c,'a','Plan area','m²',1)+fld(c,'p','Roof pitch (0 = flat)','°',1,0,60)+fld(c,'wl','Wall length (0 = no wall)','m',0.5)+fld(c,'wh','Wall height above roof','m',0.5)
-      : c.t==='terrace' ? fld(c,'a','Area','m²',1)+fld(c,'k','Number of terraces','×',1,1)+fld(c,'wl','Wall length (0 = no wall)','m',0.5)+fld(c,'wh','Wall height','m',0.5)
-      : fld(c,'a','Area of one balcony','m²',0.5)+fld(c,'k','Number of balconies','×',1,1)+fld(c,'c','Covered by the slab above','%',5,0,100)+fld(c,'wl','Exposed wall length','m',0.5)+fld(c,'wh','Exposed wall height','m',0.5);
+    const fields= c.t==='roof' ? fld(c,'a','Plan area','m²',1)+fld(c,'p','Roof pitch (0 = flat)','°',1,0,60)+fld(c,'wa','Wall area above the roof','m²',1)
+      : c.t==='terrace' ? fld(c,'a','Area','m²',1)+fld(c,'k','Number of terraces','×',1,1)+fld(c,'wa','Wall area facing it','m²',1)
+      : fld(c,'a','Area of one balcony','m²',0.5)+fld(c,'k','Number of balconies','×',1,1)+fld(c,'c','Covered by the slab above','%',5,0,100)+fld(c,'wa','Exposed wall area','m²',1);
     d.innerHTML=`<div class="pic">${catPic(c)}</div>
       <div class="top"><input class="nm" value="${esc(c.n)}" aria-label="Catchment name">
         <div class="typ" role="group" aria-label="Type">${['roof','terrace','balcony'].map(t=>`<button type="button" data-t="${t}" aria-pressed="${c.t===t}">${RNAME[t]}</button>`).join('')}</div>
+        <label class="dpsel"><span>Drains to</span><select data-dp aria-label="Downpipe for ${esc(c.n)}">${DPS.map(d=>`<option value="${d.id}"${dpOf(c)===d.id?' selected':''}>${esc(d.n)}</option>`).join('')}</select></label>
         <button type="button" class="ic" data-do="dup" aria-label="Duplicate ${esc(c.n)}" title="Duplicate">${ico.dup}</button><button type="button" class="ic" data-do="del" aria-label="Remove ${esc(c.n)}" title="Remove">${ico.del}</button></div>
       <div class="flds">${fields}</div>
       <div class="out"><span class="ex"></span><b class="q"></b></div>`;
@@ -806,6 +842,7 @@ function buildList(){
     d.querySelector('.nm').oninput=e=>{ c.n=e.target.value; rainOut(); writeHash(); };
     d.querySelectorAll('input[data-k]').forEach(i=>i.addEventListener('input',()=>{ const v=parseFloat(i.value); c[i.dataset.k]=Number.isFinite(v)?v:0; d.querySelector('.pic').innerHTML=catPic(c); run(); writeHash(); }));
     d.querySelectorAll('.typ button').forEach(b=>b.onclick=()=>{ if(c.t===b.dataset.t) return; c.t=b.dataset.t; if(c.t!=='balcony') c.c=0; else if(!c.c) c.c=25; buildList(); run(); writeHash(); });
+    d.querySelector('[data-dp]').onchange=e=>{ c.dp=+e.target.value; run(); writeHash(); };
     d.querySelector('[data-do=dup]').onclick=()=>{ const n={...c,id:++rid,n:nextName(c.t)}; CATS.splice(CATS.indexOf(c)+1,0,n); buildList(); run(); writeHash(); };
     d.querySelector('[data-do=del]').onclick=()=>{ CATS=CATS.filter(x=>x!==c); buildList(); run(); writeHash(); };
   });
@@ -815,48 +852,82 @@ function rainOut(){
   for(const c of CATS){ const r=catCalc(c,I,wf); A+=r.A; Q+=r.Q; parts.push([c,r]);
     const d=$('r_list').querySelector(`.cat[data-id="${c.id}"]`); if(!d) continue;
     const bits=[]; if(c.t==='roof'&&c.p>0) bits.push(`${fmt(c.a,1)} m² × slope ${fmt(slopeF(c.p),2)}`); else bits.push(`${fmt(c.a,1)} m²${r.k>1?' × '+r.k:''}`);
-    if(c.t==='balcony') bits.push(`${fmt(100-c.c,0)}% open`); if(r.wallA>0) bits.push(`+ wall ${fmt(r.wallA,1)} m²`);
+    if(c.t==='balcony') bits.push(`${fmt(100-c.c,0)}% open`); if(r.wallA>0) bits.push(`+ ${fmt(num('r_wf'),0)}% of ${fmt(c.wa,1)} m² wall`);
     d.querySelector('.ex').textContent=bits.join(' · ')+` = ${fmt(r.A,1)} m² effective`;
     d.querySelector('.q').textContent=fmt(r.Q,2)+' l/s';
   }
   return {A,Q,parts};
 }
-function flowSvg(parts,Q){
+function flowSvg(parts,Q,DT){
   if(!(Q>0)) return '<p class="muted" style="margin:0">Add a catchment to see where the water comes from.</p>';
-  const n=parts.length, band=Math.min(210,Math.max(60,n*34)), gap=14, rowH=Math.max(46,(band+40)/n);
-  const H=Math.max(150,n*rowH+30), xs=230, xr=520, ytop=(H-band)/2;
-  const cap=[...CAP].sort((a,b)=>a[2]-b[2]).find(c=>c[2]>=Q);
-  let yR=ytop, out='';
-  parts.forEach(([c,r],i)=>{
-    const w=Math.max(3,r.Q/Q*band), yl=18+i*rowH+rowH/2-w/2, col=RCOL[c.t];
-    out+=`<path d="M${xs} ${yl}C${(xs+xr)/2} ${yl} ${(xs+xr)/2} ${yR} ${xr} ${yR}V${yR+w}C${(xs+xr)/2} ${yR+w} ${(xs+xr)/2} ${yl+w} ${xs} ${yl+w}Z" fill="${col}" opacity=".45"/>
+  const n=parts.length, gapR=22, band=Math.min(230,Math.max(70,n*32)), rowH=46;
+  const live=DT.filter(t=>t.Q>0), nodesH=band+gapR*(live.length-1);
+  const H=Math.max(150, n*rowH+30, nodesH+60), xs=220, xr=470, ytop=(H-nodesH)/2;
+  // place downpipe nodes
+  let y=ytop; const pos={}; live.forEach(t=>{ const h=Math.max(6,t.Q/Q*band); pos[t.d.id]={y,h,fill:y}; y+=h+gapR; });
+  // order streams by downpipe so they don't cross more than needed
+  const order=[...parts].map((p,i)=>({p,i})).sort((a,b)=>DPS.findIndex(d=>d.id===dpOf(a.p[0]))-DPS.findIndex(d=>d.id===dpOf(b.p[0]))||a.i-b.i);
+  let out='';
+  order.forEach(({p:[c,r],i})=>{
+    const P=pos[dpOf(c)]; if(!P||!(r.Q>0)) { out+=T0(c,r,i); return; }
+    const w=Math.max(2.5,r.Q/Q*band), yl=18+i*rowH+rowH/2-w/2, yR=P.fill, col=RCOL[c.t]; P.fill+=w;
+    out+=`<path d="M${xs} ${yl}C${(xs+xr)/2} ${yl} ${(xs+xr)/2} ${yR} ${xr} ${yR}V${yR+w}C${(xs+xr)/2} ${yR+w} ${(xs+xr)/2} ${yl+w} ${xs} ${yl+w}Z" fill="${col}" opacity=".42"/>
       <path class="pflow" d="M${xs} ${yl+w/2}C${(xs+xr)/2} ${yl+w/2} ${(xs+xr)/2} ${yR+w/2} ${xr} ${yR+w/2}"/>
-      <rect x="${xs-8}" y="${yl}" width="8" height="${w}" rx="2" fill="${col}"/>
-      ${T(xs-16,18+i*rowH+rowH/2-2,c.n||RNAME[c.t],'text-anchor="end" font-size="13.5" font-weight="600"')}
-      ${T(xs-16,18+i*rowH+rowH/2+15,fmt(r.Q,2)+' l/s · '+fmt(r.A,1)+' m²','text-anchor="end" font-size="12" class="mono" style="fill:var(--muted)"')}`;
-    yR+=w;
+      <rect x="${xs-8}" y="${yl}" width="8" height="${w}" rx="2" fill="${col}"/>`+T0(c,r,i);
   });
-  const pw=Math.max(8,band);
-  out+=`<rect x="${xr}" y="${ytop}" width="26" height="${band}" rx="6" fill="var(--blue)" opacity=".9"/>
-    <path d="M${xr+26} ${ytop+band/2}H${600}" stroke="var(--blue)" stroke-width="${Math.min(26,Math.max(8,band/4))}" stroke-linecap="round"/>
-    <path class="pflow" d="M${xr+26} ${ytop+band/2}H${600}"/>
-    ${T(612,ytop+band/2-6,fmt(Q,2)+' l/s','font-size="18" font-weight="700" class="mono" style="fill:var(--blue)"')}
-    ${T(612,ytop+band/2+13,cap?`DN ${cap[0]} at ${fmt(cap[1],1)}%`:'over 119 l/s','font-size="12" style="fill:var(--muted)"')}`;
-  return `<svg viewBox="0 0 700 ${H}" role="img" aria-label="Flow from each catchment joining the outlet pipe: total ${fmt(Q,2)} litres per second">${out}</svg>`;
+  function T0(c,r,i){ return T(xs-16,18+i*rowH+rowH/2-2,c.n||RNAME[c.t],'text-anchor="end" font-size="13.5" font-weight="600"')+T(xs-16,18+i*rowH+rowH/2+15,fmt(r.Q,2)+' l/s · '+fmt(r.A,1)+' m²','text-anchor="end" font-size="12" class="mono" style="fill:var(--muted)"'); }
+  live.forEach(t=>{ const P=pos[t.d.id], cy=P.y+P.h/2, sw=Math.min(22,Math.max(7,P.h/3));
+    out+=`<rect x="${xr}" y="${P.y}" width="24" height="${P.h}" rx="6" fill="${t.col}"/>
+      <path d="M${xr+24} ${cy}H${548}" stroke="${t.col}" stroke-width="${sw}" stroke-linecap="round"/><path class="pflow" d="M${xr+24} ${cy}H548"/>
+      ${T(560,cy-5,esc(t.d.n)+'  '+fmt(t.Q,2)+' l/s','font-size="14.5" font-weight="700" class="mono" style="fill:'+t.col+'"')}
+      ${T(560,cy+13,`DN ${t.cap[0]} · ${t.v[1]}`,'font-size="12" style="fill:var(--'+({ok:'ok',warn:'warn',bad:'bad',info:'muted',muted:'muted'}[t.v[0]])+')"')}`; });
+  return `<svg viewBox="0 0 720 ${H}" role="img" aria-label="Flow from each catchment into its downpipe: total ${fmt(Q,2)} litres per second">${out}</svg>`;
 }
+function spreadCats(){ const I=num('r_i'), wf=num('r_wf'); const load=Object.fromEntries(DPS.map(d=>[d.id,0]));
+  [...CATS].sort((a,b)=>catCalc(b,I,wf).Q-catCalc(a,I,wf).Q).forEach(c=>{ const d=DPS.reduce((m,x)=>load[x.id]<load[m.id]?x:m,DPS[0]); c.dp=d.id; load[d.id]+=catCalc(c,I,wf).Q; }); }
+function smallestPipe(q){ return [...CAP].sort((a,b)=>a[2]-b[2]).find(c=>c[2]>=q); }
+function verdict(Q,n,cap){
+  if(!n) return ['muted','No catchments','Assign a catchment to this downpipe.'];
+  const u=Q/cap[2], smaller=SIZES().filter(c=>c[2]<cap[2]&&c[2]>=Q).sort((a,b)=>a[2]-b[2])[0];
+  if(u>1) return ['bad','Overloaded',`Needs ${fmt(Q,2)} l/s, carries ${fmt(cap[2],1)}. Use a larger pipe or split the catchments.`];
+  if(u>0.85) return ['warn','Near capacity',`Runs ${fmt(u*100,0)}% full. Little margin for blockage or heavier storms.`];
+  if(u<0.25&&smaller) return ['info','Overdesigned',`Only ${fmt(u*100,0)}% full: DN ${smaller[0]} at ${fmt(smaller[1],1)}% would carry it.`];
+  return ['ok','Within flow range',`Runs ${fmt(u*100,0)}% full.`];
+}
+function dpTotals(parts){ return DPS.map((d,i)=>{ const ps=parts.filter(([c])=>dpOf(c)===d.id); const Q=ps.reduce((a,[,r])=>a+r.Q,0), A=ps.reduce((a,[,r])=>a+r.A,0); const cap=capOf(d); return {d,i,ps,Q,A,col:DPCOL[i%DPCOL.length],cap,v:verdict(Q,ps.length,cap),u:Q/cap[2]}; }); }
+function buildDPs(T){
+  const L=$('dpList');
+  if(L.children.length!==DPS.length || [...L.children].some((r,i)=>+r.dataset.id!==DPS[i].id)){
+    L.innerHTML=DPS.map((d,i)=>`<div class="dprow" data-id="${d.id}" style="--c:${DPCOL[i%DPCOL.length]}"><i></i><input value="${esc(d.n)}" aria-label="Downpipe name"><select data-sz aria-label="Size of ${esc(d.n)}">${SIZES().map((c,k)=>`<option value="${k}"${(d.sz|0)===k?' selected':''}>DN ${c[0]} · ${fmt(c[1],1)}% · ${fmt(c[2],1)} l/s</option>`).join('')}</select><button type="button" aria-label="Remove ${esc(d.n)}" ${DPS.length<2?'disabled style="opacity:.3"':''}>${ico.del}</button><div class="dpv"><div class="ubar"><span></span></div><p></p></div></div>`).join('');
+    L.querySelectorAll('.dprow').forEach(r=>{ const d=DPS.find(x=>x.id==r.dataset.id);
+      r.querySelector('input').oninput=e=>{ d.n=e.target.value||'DP'; $('r_list').querySelectorAll('select[data-dp]').forEach(sl=>{ const o=sl.querySelector(`option[value="${d.id}"]`); if(o) o.textContent=d.n; }); run(); writeHash(); };
+      r.querySelector('[data-sz]').onchange=e=>{ d.sz=+e.target.value; run(); writeHash(); };
+      r.querySelector('button').onclick=()=>{ if(DPS.length<2) return; DPS=DPS.filter(x=>x!==d); CATS.forEach(c=>{ if(c.dp===d.id) c.dp=DPS[0].id; }); buildDPs(); buildList(); run(); writeHash(); };
+    });
+  }
+  if(T) T.forEach(t=>{ const row=L.querySelector(`.dprow[data-id="${t.d.id}"]`); if(!row) return; const [cls,word,why]=t.v;
+    row.dataset.v=cls; row.querySelector('.ubar span').style.width=Math.min(100,t.u*100)+'%';
+    row.querySelector('.dpv p').innerHTML=`<b>${word}</b> · ${fmt(t.Q,2)} l/s from ${t.ps.length} catchment${t.ps.length===1?'':'s'}<br><small>${esc(why)}</small>`; });
+  // suggestion: minimum number of DN100 downpipes for everything
+  const tot=(T||[]).reduce((a,t)=>a+t.Q,0), c100=SIZES().find(c=>c[0]===100), nMin=c100&&tot>0?Math.ceil(tot/c100[2]):0;
+  $('dpSug').innerHTML= nMin? `Whole area: <b>${fmt(tot,2)} l/s</b> needs at least <b>${nMin} × DN 100</b> downpipe${nMin>1?'s':''} (${fmt(c100[2],1)} l/s each at ${fmt(c100[1],1)}%).${DPS.length<nMin?` <button type="button" id="dpUse">Use ${nMin} downpipes</button>`:' <span class="okt">✓ You have enough downpipes.</span>'}` : '';
+  const u=$('dpUse'); if(u) u.onclick=()=>{ while(DPS.length<nMin) DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); spreadCats(); buildDPs(); buildList(); run(); writeHash(); toast('Catchments spread across '+nMin+' downpipes: adjust any of them'); };
+}
+$('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); buildDPs(); buildList(); run(); writeHash(); $('dpList').lastElementChild.querySelector('input').select(); };
 function rain(){
-  const {A,Q,parts}=rainOut();
+  const {A,Q,parts}=rainOut(); const T=dpTotals(parts); buildDPs(T);
   $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
-  $('r_mix').innerHTML=flowSvg(parts,Q);
+  $('r_mix').innerHTML=flowSvg(parts,Q,T);
   $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
 }
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wl:0,wh:0}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
 buildList();
 
 const TOOLS={cast,ceil,park,slope,rain};
 let onRun=null, LAST={}, tw=0;
 const numIds=()=>[...document.querySelectorAll('.tool input[type=number]')].map(i=>i.id);
-function settle(){ for(const k in TWEEN) delete TWEEN[k]; window.__tweening=false; for(const f of Object.values(TOOLS)) f(); syncPresets(); if(onRun) onRun(); LAST={}; for(const id of numIds()) LAST[id]=num(id); }
+const runTools=()=>{ for(const [n,f] of Object.entries(TOOLS)){ try{ f(); }catch(err){ console.error('['+n+']',err); } } };
+function settle(){ for(const k in TWEEN) delete TWEEN[k]; window.__tweening=false; runTools(); syncPresets(); if(onRun) onRun(); LAST={}; for(const id of numIds()) LAST[id]=num(id); }
 function run(){
   const from={...LAST}, to={}; for(const id of numIds()) to[id]=num(id);
   const moving=Object.keys(to).filter(id=>id in from && from[id]!==to[id] && Number.isFinite(from[id]) && Math.abs(to[id]-from[id])<1e6);
@@ -866,7 +937,7 @@ function run(){
   const step=t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
     if(k>=1){ settle(); return; }
     window.__tweening=true; for(const id of moving) TWEEN[id]=from[id]+(to[id]-from[id])*e;
-    for(const f of Object.values(TOOLS)) f(); window.__tweening=false; for(const id of moving) delete TWEEN[id];
+    runTools(); window.__tweening=false; for(const id of moving) delete TWEEN[id];
     tw=requestAnimationFrame(step); };
   tw=requestAnimationFrame(step);
 }
@@ -887,20 +958,20 @@ function writeHash(){
   const sec=document.querySelector('.tool.on'); const q=new URLSearchParams(); q.set('t',sec.dataset.tool);
   sec.querySelectorAll('input,select').forEach(i=>{ if(i.value!==DEF[i.id]) q.set(i.id,i.value); });
   if(sec.dataset.tool==='cast'&&midThird==='YES') q.set('mt','1');
-  if(sec.dataset.tool==='rain') q.set('rc',CATS.map(c=>[c.t[0],c.a,c.k,c.p,c.c,c.wl,c.wh,encodeURIComponent(c.n)].join('~')).join('_'));
+  if(sec.dataset.tool==='rain') q.set('rc',CATS.map(c=>[c.t[0],c.a,c.k,c.p,c.c,c.wa||0,dpOf(c),encodeURIComponent(c.n)].join('~')).join('_')); q.set('dp',DPS.map(d=>d.id+'~'+encodeURIComponent(d.n)+'~'+(d.sz|0)).join('_'));
   history.replaceState(null,'','#'+q.toString());
 }
 function readHash(){
   const h=location.hash.slice(1); if(!h||!h.includes('t=')) return;
   const q=new URLSearchParams(h); const t=q.get('t'); const sec=document.querySelector(`.tool[data-tool="${CSS.escape(t||'')}"]`); if(!sec) return;
   show(sec.id); for(const [k,v] of q){ const el=$(k); if(el&&sec.contains(el)&&/^[\w.\-]*$/.test(v)) el.value=v; }
-  if(q.get('rc')){ try{ const T={r:'roof',t:'terrace',b:'balcony'}; const L=q.get('rc').split('_').filter(Boolean).slice(0,40).map(x=>{const v=x.split('~'); return {id:++rid,t:T[v[0]]||'roof',a:+v[1]||0,k:Math.max(1,+v[2]||1),p:+v[3]||0,c:+v[4]||0,wl:+v[5]||0,wh:+v[6]||0,n:decodeURIComponent(v[7]||'').slice(0,60)};}); if(L.length){ CATS=L; buildList(); } }catch(e){} }
+  if(q.get('rc')){ try{ const T={r:'roof',t:'terrace',b:'balcony'}; if(q.get('dp')){ const D=q.get('dp').split('_').filter(Boolean).slice(0,30).map(x=>{const v=x.split('~'); return {id:Math.max(1,+v[0]||1),n:decodeURIComponent(v[1]||'DP').slice(0,40),sz:+v[2]||0};}); if(D.length){ DPS=D; did=Math.max(...D.map(d=>d.id)); } } const L=q.get('rc').split('_').filter(Boolean).slice(0,60).map(x=>{const v=x.split('~'); return {id:++rid,t:T[v[0]]||'roof',a:+v[1]||0,k:Math.max(1,+v[2]||1),p:+v[3]||0,c:+v[4]||0,wa:+v[5]||0,dp:+v[6]||DPS[0].id,n:decodeURIComponent(v[7]||'').slice(0,60)};}); if(L.length){ CATS=L; buildList(); } }catch(e){} }
   if(q.get('mt')==='1'){ midThird='YES'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='YES'))); }
 }
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act, sec=b.closest('.tool');
   if(a==='print') window.print();
-  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-rain'){ CATS=RDEF(); CATS.forEach(c=>c.id=++rid); buildList(); } if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
+  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-rain'){ DPS=[{id:1,n:'DP1',sz:0}]; did=1; CATS=RDEF(); CATS.forEach(c=>c.id=++rid); buildDPs(); buildList(); } if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
   if(a==='link'){ writeHash(); try{ await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this case with your numbers'); }catch(e){ toast('Copy the address bar to share this case'); } }
 });
 /* ---- projects: save in this browser, export / import a file ---- */
@@ -908,15 +979,17 @@ const PKEY='plumbing-calcs.projects.v1';
 const loadP=()=>{ try{ const v=JSON.parse(localStorage.getItem(PKEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
 const storeP=a=>{ try{ localStorage.setItem(PKEY,JSON.stringify(a)); return true; }catch(e){ toast('Could not save in this browser: export a file instead'); return false; } };
 function snapshot(){ const v={}; document.querySelectorAll('.tool input:not([data-k]):not(.nm), .tool select').forEach(i=>v[i.id]=i.value);
-  return {v,mt:midThird,sf:sFrom,cats:CATS.map(({id,...c})=>c),tab:document.querySelector('.tool.on').id}; }
+  return {v,mt:midThird,sf:sFrom,cats:CATS.map(({id,...c})=>c),dps:DPS.map(d=>({...d})),tab:document.querySelector('.tool.on').id}; }
 function restore(st){ if(!st||typeof st!=='object') return;
   for(const [k,val] of Object.entries(st.v||{})){ const el=$(k); if(el&&el.closest('.tool')&&!el.dataset.k&&/^[\w.\-]*$/.test(String(val))) el.value=val; }
   midThird=st.mt==='YES'?'YES':'NO'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===midThird)));
   if(['s_r','s_pct','s_mm'].includes(st.sf)) sFrom=st.sf;
-  if(Array.isArray(st.cats)){ CATS=st.cats.slice(0,60).map(c=>({id:++rid,t:['roof','terrace','balcony'].includes(c.t)?c.t:'roof',n:String(c.n||'').slice(0,80),a:+c.a||0,k:Math.max(1,+c.k||1),p:+c.p||0,c:+c.c||0,wl:+c.wl||0,wh:+c.wh||0})); buildList(); }
+  if(Array.isArray(st.dps)&&st.dps.length){ DPS=st.dps.slice(0,30).map(d=>({id:Math.max(1,+d.id||1),n:String(d.n||'DP').slice(0,40),sz:+d.sz||0})); did=Math.max(...DPS.map(d=>d.id)); } else { DPS=[{id:1,n:'DP1',sz:0}]; did=1; }
+  if(Array.isArray(st.cats)){ CATS=st.cats.slice(0,60).map(c=>({id:++rid,t:['roof','terrace','balcony'].includes(c.t)?c.t:'roof',n:String(c.n||'').slice(0,80),a:+c.a||0,k:Math.max(1,+c.k||1),p:+c.p||0,c:+c.c||0,wa:+c.wa||((+c.wl||0)*(+c.wh||0)),dp:+c.dp||DPS[0].id})); buildList(); }
+  buildDPs();
   if(st.tab&&$(st.tab)) show(st.tab); LAST={}; run(); writeHash(); }
 function listP(){ const a=loadP(), L=$('pjList');
-  L.innerHTML= a.length? a.map((p,i)=>`<li><div><b>${esc(p.name)}</b><small>${new Date(p.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${p.state.cats?.length||0} catchments</small></div><button type="button" data-open="${i}">Open</button><button type="button" data-delp="${i}" aria-label="Delete ${esc(p.name)}">Delete</button></li>`).join('') : '<li class="empty">No saved projects yet.</li>';
+  L.innerHTML= a.length? a.map((p,i)=>`<li><div><b>${esc(p.name)}</b><small>${new Date(p.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} · ${p.state.cats?.length||0} catchments · ${p.state.dps?.length||1} downpipe${(p.state.dps?.length||1)>1?'s':''}</small></div><button type="button" data-open="${i}">Open</button><button type="button" data-delp="${i}" aria-label="Delete ${esc(p.name)}">Delete</button></li>`).join('') : '<li class="empty">No saved projects yet.</li>';
   L.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ restore(loadP()[+b.dataset.open]?.state); $('proj').close(); toast('Project opened'); $('tools').scrollIntoView({behavior:reduce?'auto':'smooth'}); });
   L.querySelectorAll('[data-delp]').forEach(b=>b.onclick=()=>{ const a=loadP(); const p=a[+b.dataset.delp]; if(!p) return; if(!confirm('Delete "'+p.name+'"? This cannot be undone.')) return; a.splice(+b.dataset.delp,1); storeP(a); listP(); });
 }
