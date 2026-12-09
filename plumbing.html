@@ -162,8 +162,9 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .cat .ic{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
 .cat .ic:hover{background:var(--line);color:inherit}
 .cat .ic svg{width:17px;height:17px}
-.cat .flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
-.cat .fl{display:grid;gap:3px}
+.cat .flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px 12px}
+.cat .fl{display:grid;gap:3px;grid-template-rows:1fr auto}
+.cat .fl label{align-self:end}
 .cat .fl label{font-size:12.5px;color:var(--muted)}
 .cat .fl div{display:flex;align-items:center;gap:6px}
 .cat .fl input{width:100%;box-sizing:border-box;background:var(--inp);border:1px solid var(--inpl);border-radius:8px;padding:6px 8px;font:600 14.5px "IBM Plex Mono",monospace;color:inherit;text-align:right;min-height:34px}
@@ -342,7 +343,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
     <div class="win" id="hwin" aria-label="Live preview of the tools">
       <div class="wbar"><i></i><i></i><i></i><span id="wtitle">Plumbing Calculations</span></div>
       <div class="wtabs" role="group" aria-label="Preview a tool">
-        <button type="button" data-p="cast">Cast-in slab</button><button type="button" data-p="ceil">Ceiling run</button><button type="button" data-p="park">Car park</button><button type="button" data-p="slope">Slopes</button><button type="button" data-p="rain">Rainfall</button>
+        <button type="button" data-p="cast">Cast-in slab</button><button type="button" data-p="ceil">Ceiling run</button><button type="button" data-p="park">Car park</button><button type="button" data-p="slope">Slopes</button><button type="button" data-p="rain">Rainfall</button><button type="button" data-p="flow">Pipe flow</button>
       </div>
       <div class="wbody">
         <div class="wdraw" id="wdraw"></div>
@@ -360,6 +361,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
     <button role="tab" id="tab-park" aria-controls="t-park" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4h19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 7.5l18 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 18v-2.5l2-3.5h10l2 3.5V18zM7.5 18v1.5M16.5 18v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Car park headroom</button>
     <button role="tab" id="tab-slope" aria-controls="t-slope" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18L3 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Slope converter</button>
     <button role="tab" id="tab-rain" aria-controls="t-rain" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13a4 4 0 01.5-8A5 5 0 0117 6a3.5 3.5 0 01.5 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 16l-1 3M12 16l-1 3M16 16l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Rainfall flow</button>
+    <button role="tab" id="tab-flow" aria-controls="t-flow" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 9.5h9M11.5 14.5h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15 12h5m-2-2 2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Pipe flow</button>
   </div>
 
   <!-- 1. CAST-IN -->
@@ -518,7 +520,6 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <h3>Design rainfall</h3>
           <div class="grp">
             <div class="f"><label for="r_i">Rainfall intensity<small>For your site and design storm</small></label><input id="r_i" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
-            <div class="f"><label for="r_wf">Wall area counted<small>Share of a wall's face that drains to the catchment</small></label><input id="r_wf" type="number" min="0" max="100" step="5" value="50" inputmode="decimal"><span class="u">%</span></div>
           </div>
           <h3>Downpipes</h3>
           <div id="dpList" class="dplist"></div>
@@ -533,7 +534,8 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         </div>
         <div class="card" style="margin-top:14px">
           <h3>Pipe capacity reference</h3>
-          <table class="ref" id="r_tab"><thead><tr><th>Pipe</th><th>Slope</th><th>Capacity</th><th><span class="sr">Carries the total</span>✓</th></tr></thead><tbody></tbody></table>
+          <table class="ref" id="r_tab" aria-describedby="r_tabn"><thead><tr><th>Pipe</th><th>Slope</th><th>Capacity</th><th><span class="sr">Carries the total</span>✓</th></tr></thead><tbody></tbody></table>
+          <p class="hint2" id="r_tabn" style="margin-top:8px">DN 225 and DN 300 at 1%: Colebrook-White (AS 2200), k 0.015 mm, ν 1.007×10⁻⁶ m²/s, flowing full: 69.2 and 148.0 l/s. Other rows from the Hydraulic Tools workbook.</p>
         </div>
       </div>
       <div>
@@ -548,6 +550,66 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
       </div>
     </div>
   </section>
+  <!-- 6. PIPE FLOW -->
+  <section class="tool" id="t-flow" role="tabpanel" aria-labelledby="tab-flow" data-tool="flow">
+    <header><div><h2>Pipe flow by Colebrook-White</h2><p>How much a gravity pipe carries when it flows full but not under pressure, from its bore, slope and wall roughness. Same method as the AS 2200 design charts.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
+    <div class="tgrid">
+      <div>
+        <div class="card">
+          <h3>Pipe</h3>
+          <div class="grp">
+            <div class="f"><label for="f_d">Pipe diameter<small>Internal bore</small></label><input id="f_d" type="number" min="10" step="5" value="300" inputmode="decimal"><span class="u">mm</span></div>
+            <div class="presets" role="group" aria-label="Common diameters" data-for="f_d"><button type="button" data-v="100">100</button><button type="button" data-v="150">150</button><button type="button" data-v="225">225</button><button type="button" data-v="300">300</button><button type="button" data-v="375">375</button><button type="button" data-v="450">450</button></div>
+            <div class="f"><label for="f_s">Pipe slope<small id="f_sr">1 : 100</small></label><input id="f_s" type="number" min="0" step="0.05" value="1" inputmode="decimal"><span class="u">%</span></div>
+            <div class="presets" role="group" aria-label="Common slopes" data-for="f_s"><button type="button" data-v="0.5">1:200</button><button type="button" data-v="0.7">0.7%</button><button type="button" data-v="1">1:100</button><button type="button" data-v="1.25">1:80</button><button type="button" data-v="1.65">1:60</button><button type="button" data-v="2.5">1:40</button></div>
+          </div>
+          <h3>Wall and water</h3>
+          <div class="grp">
+            <div class="f"><label for="f_k">Colebrook-White roughness k<small>Pick a material from the guide</small></label><input id="f_k" type="number" min="0" step="0.001" value="0.015" inputmode="decimal"><span class="u">mm</span></div>
+            <div class="f"><label for="f_nu">Kinematic viscosity<small>Water at about 20 °C: 1.007</small></label><input id="f_nu" type="number" min="0.1" step="0.001" value="1.007" inputmode="decimal"><span class="u">×10⁻⁶ m²/s</span></div>
+          </div>
+          <h3>Check a design flow</h3>
+          <div class="grp">
+            <div class="f"><label for="f_q">Flow the pipe must carry<small>0 skips the check</small></label><input id="f_q" type="number" min="0" step="0.5" value="0" inputmode="decimal"><span class="u">l/s</span></div>
+            <button type="button" class="dpadd" id="f_rain">Use the rainfall total</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="res">
+          <div class="main"><span>Flow, full bore</span><b id="f_o_q"></b></div>
+          <div><span>Velocity</span><b id="f_o_v"></b></div>
+          <div><span>Reynolds number</span><b id="f_o_re"></b></div>
+        </div>
+        <div class="draw"><svg id="f_svg" viewBox="0 0 680 300" role="img" aria-label="Cross-section and side view of the pipe flowing full, with its flow, velocity and the design flow check"></svg></div>
+        <div class="card" style="margin-top:14px">
+          <h3>Section properties</h3>
+          <table class="ref" id="f_props"><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Roughness of clean, concentrically jointed pipes</h3>
+          <table class="ref" id="f_rough" aria-describedby="f_roughn"><thead><tr><th scope="col">Material</th><th scope="col">k from</th><th scope="col">k to</th></tr></thead><tbody>
+            <tr data-lo="0.015" data-hi="0.06"><td>Asbestos cement</td><td><button type="button" data-k="0.015" aria-label="Use k 0.015 mm for Asbestos cement">0.015</button></td><td><button type="button" data-k="0.06" aria-label="Use k 0.06 mm for Asbestos cement">0.060</button></td></tr>
+            <tr data-lo="0.06" data-hi="0.15"><td>Bitumen-lined concrete</td><td><button type="button" data-k="0.06" aria-label="Use k 0.06 mm for Bitumen-lined concrete">0.060</button></td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Bitumen-lined concrete">0.150</button></td></tr>
+            <tr data-lo="0.03" data-hi="0.06"><td>Spun bitumen-lined steel</td><td><button type="button" data-k="0.03" aria-label="Use k 0.03 mm for Spun bitumen-lined steel">0.030</button></td><td><button type="button" data-k="0.06" aria-label="Use k 0.06 mm for Spun bitumen-lined steel">0.060</button></td></tr>
+            <tr data-lo="0.003" data-hi="0.015"><td>Brass</td><td><button type="button" data-k="0.003" aria-label="Use k 0.003 mm for Brass">0.003</button></td><td><button type="button" data-k="0.015" aria-label="Use k 0.015 mm for Brass">0.015</button></td></tr>
+            <tr data-lo="0.15" data-hi="0.6"><td>Cast iron, uncoated</td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Cast iron, uncoated">0.150</button></td><td><button type="button" data-k="0.6" aria-label="Use k 0.6 mm for Cast iron, uncoated">0.600</button></td></tr>
+            <tr data-lo="0.06" data-hi="0.3"><td>Cast iron, coated</td><td><button type="button" data-k="0.06" aria-label="Use k 0.06 mm for Cast iron, coated">0.060</button></td><td><button type="button" data-k="0.3" aria-label="Use k 0.3 mm for Cast iron, coated">0.300</button></td></tr>
+            <tr data-lo="0.03" data-hi="0.15"><td>Cement-lined</td><td><button type="button" data-k="0.03" aria-label="Use k 0.03 mm for Cement-lined">0.030</button></td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Cement-lined">0.150</button></td></tr>
+            <tr data-lo="0.03" data-hi="0.15"><td>Coal-tar enamel coated steel</td><td><button type="button" data-k="0.03" aria-label="Use k 0.03 mm for Coal-tar enamel coated steel">0.030</button></td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Coal-tar enamel coated steel">0.150</button></td></tr>
+            <tr data-lo="0.03" data-hi="0.15"><td>Concrete, centrifugally spun</td><td><button type="button" data-k="0.03" aria-label="Use k 0.03 mm for Concrete, centrifugally spun">0.030</button></td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Concrete, centrifugally spun">0.150</button></td></tr>
+            <tr data-lo="0.003" data-hi="0.015"><td>Copper</td><td><button type="button" data-k="0.003" aria-label="Use k 0.003 mm for Copper">0.003</button></td><td><button type="button" data-k="0.015" aria-label="Use k 0.015 mm for Copper">0.015</button></td></tr>
+            <tr data-lo="0.03" data-hi="0.15"><td>Zinc-coated (galvanised) steel</td><td><button type="button" data-k="0.03" aria-label="Use k 0.03 mm for Zinc-coated (galvanised) steel">0.030</button></td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Zinc-coated (galvanised) steel">0.150</button></td></tr>
+            <tr data-lo="0.003" data-hi="0.015"><td>Polyethylene</td><td><button type="button" data-k="0.003" aria-label="Use k 0.003 mm for Polyethylene">0.003</button></td><td><button type="button" data-k="0.015" aria-label="Use k 0.015 mm for Polyethylene">0.015</button></td></tr>
+            <tr data-lo="0.003" data-hi="0.015"><td>UPVC</td><td><button type="button" data-k="0.003" aria-label="Use k 0.003 mm for UPVC">0.003</button></td><td><button type="button" data-k="0.015" aria-label="Use k 0.015 mm for UPVC">0.015</button></td></tr>
+            <tr data-lo="0.15" data-hi="0.6"><td>Vitrified clay</td><td><button type="button" data-k="0.15" aria-label="Use k 0.15 mm for Vitrified clay">0.150</button></td><td><button type="button" data-k="0.6" aria-label="Use k 0.6 mm for Vitrified clay">0.600</button></td></tr>
+          </tbody></table>
+          <p class="hint2" id="f_roughn" style="margin-top:8px">Values in mm. A higher k means a rougher wall. Source: AS 2200-1987 Design Charts for Water Supply and Sewerage, Table 1. Tap a value to use it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div></main>
 
 <section class="band" id="how" style="padding-top:0"><div class="wrap">
@@ -570,6 +632,9 @@ wall: wall area × wall share
 per downpipe: add up its catchments
 DN100 downpipes needed = ⌈total ÷ 7.5 l/s⌉
 Q (l/s) = effective area × intensity ÷ 3600</code></div>
+    <div><h3>Pipe flow</h3><p>Colebrook-White for a circular pipe flowing full but not under pressure, as in the AS 2200 design charts. D is the bore, S the slope, k the wall roughness and ν the kinematic viscosity.</p><code>V = −2 √(2gDS) · log₁₀( k ÷ 3.7D + 2.51ν ÷ (D √(2gDS)) )
+Q = V × π D² ÷ 4      g = 9.8 m/s²
+Re = V D ÷ ν   (turbulent above 4000)</code></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:14px">Fittings in the drawings use Vinidex PVC DWV (AS/NZS 1260) bend dimensions: socket depth and centre-to-end length for each size.</p>
   <p class="note" style="margin-top:18px">These tools help with quick checks and early design. Always confirm the final design against your local plumbing code, the structural engineer's limits for openings in slabs, and the manufacturer's data for your pipes.</p>
@@ -611,7 +676,8 @@ const flowLine=(x1,y1,x2,y2)=>`<line class="pflow" x1="${x1}" y1="${y1}" x2="${x
 const PVC=[[40,43],[50,56],[65,69],[80,82],[90,90],[100,110],[150,160],[225,250],[300,315],[375,400]];   // DN → OD (Data sheet)
 const ELBOW=[[40,43,85],[50,56,103],[65,69,125],[100,110,195],[150,160,290],[225,250,425],[300,315,555]]; // DN, OD, clearance (IL sheet)
 const SLOPES=[200,150,100,80,60,40];
-const CAP=[[100,1,7.5],[150,1,23],[225,.5,46],[300,.5,100],[225,.7,56],[375,.7,119]];                      // DN, slope %, l/s (Data sheet)
+const CAP=[[100,1,7.5],[150,1,23],[225,.5,46],[300,.5,100],[225,.7,56],[375,.7,119],[225,1,69.2],[300,1,148]];   // last row: Colebrook-White, k 0.015 mm, full bore
+const CAP_OLD=[[100,1,7.5],[150,1,23],[225,.5,46],[225,.7,56],[300,.5,100],[375,.7,119]];        // size order before DN225 @ 1% was added (old saved projects)                      // DN, slope %, l/s (Data sheet)
 const odOf=dn=>(PVC.find(r=>r[0]===dn)||[0,0])[1];
 const elbowOf=dn=>{let r=ELBOW[0];for(const e of ELBOW) if(e[0]<=dn) r=e;return r;};        // Excel LOOKUP: largest size not above
 
@@ -832,18 +898,22 @@ function slope(){
 const RCOL={roof:'#0a6cbd',terrace:'#0b7468',balcony:'#7a4fd6'};
 const RNAME={roof:'Roof',terrace:'Terrace',balcony:'Balconies'};
 const RDEF=()=>[{t:'roof',n:'Roof 1',a:15,p:0,wa:0,c:0,k:1,dp:1},{t:'balcony',n:'Balconies',a:10,k:1,c:25,wa:0,p:0,dp:1}];
-let CATS=RDEF(), rid=0, DPS=[{id:1,n:'DP1',sz:0}], did=1;
+let CATS=RDEF(), rid=0, DPS=[{id:1,n:'DP1',key:'100@1'}], did=1;
 const SIZES=()=>[...CAP].sort((a,b)=>a[2]-b[2]);            // [DN, slope %, l/s], smallest first
-const capOf=d=>SIZES()[Math.min(SIZES().length-1,Math.max(0,d.sz|0))];
+const capKey=c=>c[0]+'@'+c[1];
+function capOf(d){ if(d.key){ const f=SIZES().find(c=>capKey(c)===d.key); if(f) return f; }
+  const old=CAP_OLD[Math.min(CAP_OLD.length-1,Math.max(0,d.sz|0))]; const f=SIZES().find(c=>capKey(c)===capKey(old))||SIZES()[0]; d.key=capKey(f); return f; }
 CATS.forEach(c=>c.id=++rid);
 const dpOf=c=>DPS.find(d=>d.id===c.dp)?c.dp:DPS[0].id;
 const DPCOL=['#2f7bff','#17b8c8','#f0a030','#e0558a','#8a6cff','#3fbf6f'];
 function nextName(t){ let n=1; const used=new Set(CATS.map(c=>c.n)); const base=RNAME[t]; while(used.has(t==='balcony'&&n===1?base:base+' '+n)) n++; return t==='balcony'&&n===1?base:base+' '+n; }
 const slopeF=deg=>1+Math.tan(Math.min(Math.max(deg,0),60)*Math.PI/180)/2;      // single sloping roof: plan area × F
-function catCalc(c,I,wf){
+const WF0=50;   // default share of a wall's face counted
+const wfOf=c=>Math.min(100,Math.max(0,Number.isFinite(+c.wf)?+c.wf:WF0));
+function catCalc(c,I){
   const k=Math.max(1,Math.round(c.k||1)), base=c.a*k;
   const roofA= c.t==='roof' ? base*slopeF(c.p) : c.t==='balcony' ? base*(1-Math.min(100,Math.max(0,c.c))/100) : base;
-  const wallA= (c.wa||0)*(wf/100)*k;
+  const wallA= (c.wa||0)*(wfOf(c)/100)*k;
   const A=roofA+wallA; return {A,roofA,wallA,Q:A*I/3600,k};
 }
 const ico={
@@ -858,14 +928,14 @@ function catPic(c){
   const cv=Math.min(100,Math.max(0,c.c)), ce=16+(88*cv/100);
   return `<svg viewBox="0 0 120 80" aria-hidden="true"><defs><clipPath id="bc${c.id}"><polygon points="${ce},16 120,-20 120,66 ${ce},66"/></clipPath></defs><g clip-path="url(#bc${c.id})">${rain(ce-8,124,10)}</g><rect x="8" y="10" width="8" height="56" fill="none" stroke="var(--draw)" stroke-width="1.4"/><rect x="8" y="10" width="${Math.max(8,ce-8)}" height="6" fill="var(--draw)" opacity=".35"/><rect x="16" y="62" width="${Math.max(0,ce-16)}" height="4" fill="var(--ok)" opacity=".6"/><rect x="${ce}" y="62" width="${Math.max(0,104-ce)}" height="4" fill="${col}"/><rect x="10" y="66" width="100" height="6" fill="var(--draw)" opacity=".2"/><rect x="104" y="50" width="6" height="16" fill="none" stroke="var(--draw)" stroke-width="1.4"/></svg>`;
 }
-function fld(c,key,label,unit,step,min=0,max){ const id=`rc${c.id}_${key}`; return `<div class="fl"><label for="${id}">${label}</label><div><input id="${id}" type="number" data-k="${key}" min="${min}"${max!=null?` max="${max}"`:''} step="${step}" value="${c[key]}" inputmode="decimal"><span>${unit}</span></div></div>`; }
+function fld(c,key,label,unit,step,min=0,max){ const id=`rc${c.id}_${key}`; return `<div class="fl"><label for="${id}">${label}</label><div><input id="${id}" type="number" data-k="${key}" min="${min}"${max!=null?` max="${max}"`:''} step="${step}" value="${key==='wf'?wfOf(c):c[key]}" inputmode="decimal"><span>${unit}</span></div></div>`; }
 function buildList(){
   const L=$('r_list'); L.innerHTML='';
   for(const c of CATS){
     const d=document.createElement('div'); d.className='cat'; d.dataset.id=c.id; d.style.setProperty('--c',RCOL[c.t]);
-    const fields= c.t==='roof' ? fld(c,'a','Plan area','m²',1)+fld(c,'p','Roof pitch (0 = flat)','°',1,0,60)+fld(c,'wa','Wall area above the roof','m²',1)
-      : c.t==='terrace' ? fld(c,'a','Area','m²',1)+fld(c,'k','Number of terraces','×',1,1)+fld(c,'wa','Wall area facing it','m²',1)
-      : fld(c,'a','Area of one balcony','m²',0.5)+fld(c,'k','Number of balconies','×',1,1)+fld(c,'c','Covered by the slab above','%',5,0,100)+fld(c,'wa','Exposed wall area','m²',1);
+    const fields= c.t==='roof' ? fld(c,'a','Plan area','m²',1)+fld(c,'p','Roof pitch (0 = flat)','°',1,0,60)+fld(c,'wa','Adjacent wall area','m²',1)+fld(c,'wf','Wall face counted','%',5,0,100)
+      : c.t==='terrace' ? fld(c,'a','Area','m²',1)+fld(c,'k','Number of terraces','×',1,1)+fld(c,'wa','Adjacent wall area','m²',1)+fld(c,'wf','Wall face counted','%',5,0,100)
+      : fld(c,'a','Area of one balcony','m²',0.5)+fld(c,'k','Number of balconies','×',1,1)+fld(c,'c','Covered from above','%',5,0,100)+fld(c,'wa','Adjacent wall area','m²',1)+fld(c,'wf','Wall face counted','%',5,0,100);
     d.innerHTML=`<div class="pic">${catPic(c)}</div>
       <div class="top"><input class="nm" value="${esc(c.n)}" aria-label="Catchment name">
         <div class="typ" role="group" aria-label="Type">${['roof','terrace','balcony'].map(t=>`<button type="button" data-t="${t}" aria-pressed="${c.t===t}">${RNAME[t]}</button>`).join('')}</div>
@@ -886,11 +956,11 @@ function buildList(){
   });
 }
 function rainOut(){
-  const I=num('r_i'), wf=num('r_wf'); let A=0,Q=0; const parts=[];
-  for(const c of CATS){ const r=catCalc(c,I,wf); A+=r.A; Q+=r.Q; parts.push([c,r]);
+  const I=num('r_i'); let A=0,Q=0; const parts=[];
+  for(const c of CATS){ const r=catCalc(c,I); A+=r.A; Q+=r.Q; parts.push([c,r]);
     const d=$('r_list').querySelector(`.cat[data-id="${c.id}"]`); if(!d) continue;
     const bits=[]; if(c.t==='roof'&&c.p>0) bits.push(`${fmt(c.a,1)} m² × slope ${fmt(slopeF(c.p),2)}`); else bits.push(`${fmt(c.a,1)} m²${r.k>1?' × '+r.k:''}`);
-    if(c.t==='balcony') bits.push(`${fmt(100-c.c,0)}% open`); if(r.wallA>0) bits.push(`+ ${fmt(num('r_wf'),0)}% of ${fmt(c.wa,1)} m² wall`);
+    if(c.t==='balcony') bits.push(`${fmt(100-c.c,0)}% open`); if(r.wallA>0) bits.push(`+ ${fmt(wfOf(c),0)}% of ${fmt(c.wa,1)} m² wall`);
     d.querySelector('.ex').textContent=bits.join(' · ')+` = ${fmt(r.A,1)} m² effective`;
     d.querySelector('.q').textContent=fmt(r.Q,2)+' l/s';
   }
@@ -921,13 +991,13 @@ function flowSvg(parts,Q,DT){
       ${T(560,cy+13,`DN ${t.cap[0]} · ${t.v[1]}`,'font-size="12" style="fill:var(--'+({ok:'ok',warn:'warn',bad:'bad',info:'muted',muted:'muted'}[t.v[0]])+')"')}`; });
   return `<svg viewBox="0 0 720 ${H}" role="img" aria-label="Flow from each catchment into its downpipe: total ${fmt(Q,2)} litres per second">${out}</svg>`;
 }
-function spreadCats(){ const I=num('r_i'), wf=num('r_wf'); const load=Object.fromEntries(DPS.map(d=>[d.id,0]));
-  [...CATS].sort((a,b)=>catCalc(b,I,wf).Q-catCalc(a,I,wf).Q).forEach(c=>{ const d=DPS.reduce((m,x)=>load[x.id]<load[m.id]?x:m,DPS[0]); c.dp=d.id; load[d.id]+=catCalc(c,I,wf).Q; }); }
+function spreadCats(){ const I=num('r_i'); const load=Object.fromEntries(DPS.map(d=>[d.id,0]));
+  [...CATS].sort((a,b)=>catCalc(b,I).Q-catCalc(a,I).Q).forEach(c=>{ const d=DPS.reduce((m,x)=>load[x.id]<load[m.id]?x:m,DPS[0]); c.dp=d.id; load[d.id]+=catCalc(c,I).Q; }); }
 const VCOL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',info:'light-dark(#6a4fd0,#a995ff)',muted:'var(--muted)'};
 let boardSig=''; let showSch=false; try{ showSch=localStorage.getItem('plumbing-calcs.schematic')==='1'; }catch(e){}
 function renderBoard(parts,Q,DT){
   const box=$('r_mix');
-  const sig=DPS.map(d=>d.id+':'+d.n+':'+(d.sz|0)).join('|')+'#'+CATS.map(c=>c.id+':'+dpOf(c)+':'+c.t+':'+c.n).join('|');
+  const sig=DPS.map(d=>d.id+':'+d.n+':'+capKey(capOf(d))).join('|')+'#'+CATS.map(c=>c.id+':'+dpOf(c)+':'+c.t+':'+c.n).join('|');
   if(sig!==boardSig||!box.querySelector('.board')){
     boardSig=sig;
     box.innerHTML=`<div class="bhead"><b>Downpipe board</b><span>Drag a catchment onto another downpipe to move it.</span><button type="button" class="schtog" id="schTog" aria-pressed="${showSch}" aria-controls="r_sch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M4 12h10M4 19h10M18 4v16M14 5h4M14 12h4M14 19h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Show schematic</button></div><div class="board">${DT.map(t=>`
@@ -1016,10 +1086,10 @@ function dpTotals(parts){ return DPS.map((d,i)=>{ const ps=parts.filter(([c])=>d
 function buildDPs(T){
   const L=$('dpList');
   if(L.children.length!==DPS.length || [...L.children].some((r,i)=>+r.dataset.id!==DPS[i].id)){
-    L.innerHTML=DPS.map((d,i)=>`<div class="dprow" data-id="${d.id}" style="--c:${DPCOL[i%DPCOL.length]}"><i></i><input value="${esc(d.n)}" aria-label="Downpipe name"><select data-sz aria-label="Size of ${esc(d.n)}">${SIZES().map((c,k)=>`<option value="${k}"${(d.sz|0)===k?' selected':''}>DN ${c[0]} · ${fmt(c[1],1)}% · ${fmt(c[2],1)} l/s</option>`).join('')}</select><button type="button" aria-label="Remove ${esc(d.n)}" ${DPS.length<2?'disabled style="opacity:.3"':''}>${ico.del}</button><div class="dpv"><div class="ubar"><span></span></div><p></p></div></div>`).join('');
+    L.innerHTML=DPS.map((d,i)=>`<div class="dprow" data-id="${d.id}" style="--c:${DPCOL[i%DPCOL.length]}"><i></i><input value="${esc(d.n)}" aria-label="Downpipe name"><select data-sz aria-label="Size of ${esc(d.n)}">${SIZES().map(c=>`<option value="${capKey(c)}"${capKey(capOf(d))===capKey(c)?' selected':''}>DN ${c[0]} · ${fmt(c[1],1)}% · ${fmt(c[2],1)} l/s</option>`).join('')}</select><button type="button" aria-label="Remove ${esc(d.n)}" ${DPS.length<2?'disabled style="opacity:.3"':''}>${ico.del}</button><div class="dpv"><div class="ubar"><span></span></div><p></p></div></div>`).join('');
     L.querySelectorAll('.dprow').forEach(r=>{ const d=DPS.find(x=>x.id==r.dataset.id);
       r.querySelector('input').oninput=e=>{ d.n=e.target.value||'DP'; $('r_list').querySelectorAll('select[data-dp]').forEach(sl=>{ const o=sl.querySelector(`option[value="${d.id}"]`); if(o) o.textContent=d.n; }); run(); writeHash(); };
-      r.querySelector('[data-sz]').onchange=e=>{ d.sz=+e.target.value; run(); writeHash(); };
+      r.querySelector('[data-sz]').onchange=e=>{ d.key=e.target.value; run(); writeHash(); };
       r.querySelector('button').onclick=()=>{ if(DPS.length<2) return; DPS=DPS.filter(x=>x!==d); CATS.forEach(c=>{ if(c.dp===d.id) c.dp=DPS[0].id; }); buildDPs(); buildList(); run(); writeHash(); };
     });
   }
@@ -1029,19 +1099,51 @@ function buildDPs(T){
   // suggestion: minimum number of DN100 downpipes for everything
   const tot=(T||[]).reduce((a,t)=>a+t.Q,0), c100=SIZES().find(c=>c[0]===100), nMin=c100&&tot>0?Math.ceil(tot/c100[2]):0;
   $('dpSug').innerHTML= nMin? `Whole area: <b>${fmt(tot,2)} l/s</b> needs at least <b>${nMin} × DN 100</b> downpipe${nMin>1?'s':''} (${fmt(c100[2],1)} l/s each at ${fmt(c100[1],1)}%).${DPS.length<nMin?` <button type="button" id="dpUse">Use ${nMin} downpipes</button>`:' <span class="okt">✓ You have enough downpipes.</span>'}` : '';
-  const u=$('dpUse'); if(u) u.onclick=()=>{ while(DPS.length<nMin) DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); spreadCats(); buildDPs(); buildList(); run(); writeHash(); toast('Catchments spread across '+nMin+' downpipes: adjust any of them'); };
+  const u=$('dpUse'); if(u) u.onclick=()=>{ while(DPS.length<nMin) DPS.push({id:++did,n:'DP'+(DPS.length+1),key:'100@1'}); spreadCats(); buildDPs(); buildList(); run(); writeHash(); toast('Catchments spread across '+nMin+' downpipes: adjust any of them'); };
 }
-$('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); buildDPs(); buildList(); run(); writeHash(); $('dpList').lastElementChild.querySelector('input').select(); };
+$('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),key:'100@1'}); buildDPs(); buildList(); run(); writeHash(); $('dpList').lastElementChild.querySelector('input').select(); };
 function rain(){
   const {A,Q,parts}=rainOut(); const T=dpTotals(parts); buildDPs(T);
   $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
   renderBoard(parts,Q,T); renderSchematic(parts,Q,T);
-  $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
+  $('r_tab').tBodies[0].innerHTML=SIZES().map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
 }
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,wf:WF0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
 buildList();
 
-const TOOLS={cast,ceil,park,slope,rain};
+
+/* ---- 6. pipe flow (Colebrook-White, full bore, as the workbook: g = 9.8) ---- */
+function cwFlow(dmm,pct,kmm,nu6){ const D=dmm/1000,S=pct/100,k=kmm/1000,nu=nu6*1e-6,g=9.8;
+  if(!(D>0&&S>0&&nu>0&&k>=0)) return null;
+  const r=Math.sqrt(2*g*D*S), V=-2*r*Math.log10(k/(3.7*D)+2.51*nu/(D*r)), A=Math.PI*D*D/4;
+  return {V,A,Q:V*A,Re:V*D/nu,P:Math.PI*D,Rh:D/4}; }
+function flow(){
+  const d=num('f_d'), pct=num('f_s'), k=num('f_k'), nu=num('f_nu'), qd=num('f_q'), R=cwFlow(d,pct,k,nu);
+  $('f_sr').textContent=pct>0?'1 : '+fmt(100/pct,100/pct%1?1:0):'Enter a slope';
+  setVal('f_o_q',R?R.Q*1000:NaN,1,'l/s'); setVal('f_o_v',R?R.V:NaN,3,'m/s'); $('f_o_re').innerHTML=R?fmt(Math.round(R.Re),0)+`<small>${R.Re>4000?'turbulent':'not turbulent'}</small>`:'—';
+  $('f_props').tBodies[0].innerHTML=[['Flow area',R?fmt(R.A*1e6,0)+' mm²':'—'],['Wetted perimeter',R?fmt(R.P*1000,0)+' mm':'—'],['Hydraulic radius',R?fmt(R.Rh*1000,1)+' mm':'—'],['Flow',R?fmt(R.Q,3)+' m³/s':'—']].map(([a,b])=>`<tr><td>${a}</td><td class="mono">${b}</td></tr>`).join('');
+  $('f_rough').querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('hit',k>=+tr.dataset.lo-1e-9&&k<=+tr.dataset.hi+1e-9));
+  // drawing
+  const cx=150, cy=150, rr=Math.max(22,Math.min(112,d/450*112)), wall=Math.max(4,rr*.09);
+  let g=`<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb6ff"/><stop offset="1" stop-color="#1679d4"/></linearGradient></defs>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${rr+wall/2}" fill="none" stroke="#123a73" stroke-width="${wall}"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#hw)" opacity=".9"/>`;
+  g+=arrowH(cx-rr,cx+rr,cy,'#fff')+T(cx,cy-8,'Ø '+fmt(d,0)+' mm','text-anchor="middle" font-size="14" font-weight="600" class="mono" style="fill:#fff"');
+  g+=T(cx,cy+rr+wall+24,'Section, full bore','text-anchor="middle" font-size="12.5" style="fill:var(--muted)"');
+  // side view (slope exaggerated)
+  const x0=300,x1=650,h=Math.max(16,Math.min(46,rr*.42)), y0=98, drop=Math.min(44,8+pct*12), y1=y0+drop;
+  g+=`<path d="M${x0} ${y0-h/2}L${x1} ${y1-h/2}L${x1} ${y1+h/2}L${x0} ${y0+h/2}Z" fill="url(#hw)" opacity=".9"/><path d="M${x0} ${y0-h/2-3}L${x1} ${y1-h/2-3}M${x0} ${y0+h/2+3}L${x1} ${y1+h/2+3}" stroke="#123a73" stroke-width="6" fill="none"/>`;
+  g+=`<line class="pflow" x1="${x0+8}" y1="${y0}" x2="${x1-8}" y2="${y1}" style="stroke:#fff;opacity:.85"/>`;
+  g+=`<path d="M${x1+4} ${y1-9}l16 9-16 9z" fill="var(--blue)"/>`;
+  g+=T(x0,y0-h/2-16,'Side view, slope exaggerated','font-size="12.5" style="fill:var(--muted)"');
+  g+=T(x0,y1+h/2+40,R?`V = ${fmt(R.V,3)} m/s`:'Enter a diameter and slope','font-size="17" font-weight="600" class="mono"');
+  g+=T(x0,y1+h/2+66,R?`Q = ${fmt(R.Q*1000,1)} l/s at ${pct>0?'1 : '+fmt(100/pct,100/pct%1?1:0):'—'}, k ${fmt(k,3)} mm`:'','font-size="14" style="fill:var(--muted)"');
+  // design flow check
+  if(R&&qd>0){ const u=qd/(R.Q*1000), bx=x0, bw=x1-x0, by=258, col=u>1?'var(--bad)':u>.85?'var(--warn)':'var(--ok)', txt=u>1?'Overloaded':u>.85?'Near capacity':u<.25?'Lightly used':'Within capacity';
+    g+=`<rect x="${bx}" y="${by}" width="${bw}" height="12" rx="6" fill="var(--line)"/><rect x="${bx}" y="${by}" width="${Math.min(1,u)*bw}" height="12" rx="6" fill="${col}"/>`;
+    g+=T(bx,by-8,`${fmt(qd,1)} l/s to carry = ${fmt(u*100,0)}% of capacity · ${txt}`,`font-size="13.5" font-weight="600" style="fill:${col}"`); }
+  S($('f_svg'),g);
+}
+const TOOLS={cast,ceil,park,slope,rain,flow};
 let onRun=null, LAST={}, tw=0;
 const numIds=()=>[...document.querySelectorAll('.tool input[type=number]')].map(i=>i.id);
 const runTools=()=>{ for(const [n,f] of Object.entries(TOOLS)){ try{ f(); }catch(err){ console.error('['+n+']',err); } } };
@@ -1069,6 +1171,8 @@ document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{ show('t-'+c.da
 tabs.forEach((t,i)=>{ t.onclick=()=>{show(t.getAttribute('aria-controls'));writeHash();}; t.onkeydown=e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(d){ const n=tabs[(i+d+tabs.length)%tabs.length]; show(n.getAttribute('aria-controls'),true); writeHash(); } }; });
 document.querySelectorAll('.tool input, .tool select').forEach(i=>i.addEventListener('input',()=>{ if(['s_r','s_pct','s_mm'].includes(i.id)) sFrom=i.id; run();writeHash();}));
 function syncPresets(){ document.querySelectorAll('.presets').forEach(g=>{ const v=$(g.dataset.for).value; g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v))); }); }
+$('f_rough').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ $('f_k').value=b.dataset.k; run(); writeHash(); });
+$('f_rain').onclick=()=>{ $('f_q').value=String(+(((rainOut()||{}).Q)||0).toFixed(2)); run(); writeHash(); };
 document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{ const i=$(b.closest('.presets').dataset.for); i.value=b.dataset.v; if(i.id==='s_r') sFrom='s_r'; run(); writeHash(); });
 document.querySelectorAll('#t-cast .seg button').forEach(b=>b.onclick=()=>{ midThird=b.dataset.v; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); run(); writeHash(); });
 let tt; const toast=m=>{ $('toast').textContent=m; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),2200); };
@@ -1076,20 +1180,20 @@ function writeHash(){
   const sec=document.querySelector('.tool.on'); const q=new URLSearchParams(); q.set('t',sec.dataset.tool);
   sec.querySelectorAll('input,select').forEach(i=>{ if(i.value!==DEF[i.id]) q.set(i.id,i.value); });
   if(sec.dataset.tool==='cast'&&midThird==='YES') q.set('mt','1');
-  if(sec.dataset.tool==='rain') q.set('rc',CATS.map(c=>[c.t[0],c.a,c.k,c.p,c.c,c.wa||0,dpOf(c),encodeURIComponent(c.n)].join('~')).join('_')); q.set('dp',DPS.map(d=>d.id+'~'+encodeURIComponent(d.n)+'~'+(d.sz|0)).join('_'));
+  if(sec.dataset.tool==='rain') q.set('rc',CATS.map(c=>[c.t[0],c.a,c.k,c.p,c.c,c.wa||0,dpOf(c),encodeURIComponent(c.n),wfOf(c)].join('~')).join('_')); q.set('dp',DPS.map(d=>d.id+'~'+encodeURIComponent(d.n)+'~'+encodeURIComponent(capKey(capOf(d)))).join('_'));
   history.replaceState(null,'','#'+q.toString());
 }
 function readHash(){
   const h=location.hash.slice(1); if(!h||!h.includes('t=')) return;
   const q=new URLSearchParams(h); const t=q.get('t'); const sec=document.querySelector(`.tool[data-tool="${CSS.escape(t||'')}"]`); if(!sec) return;
   show(sec.id); for(const [k,v] of q){ const el=$(k); if(el&&sec.contains(el)&&/^[\w.\-]*$/.test(v)) el.value=v; }
-  if(q.get('rc')){ try{ const T={r:'roof',t:'terrace',b:'balcony'}; if(q.get('dp')){ const D=q.get('dp').split('_').filter(Boolean).slice(0,30).map(x=>{const v=x.split('~'); return {id:Math.max(1,+v[0]||1),n:decodeURIComponent(v[1]||'DP').slice(0,40),sz:+v[2]||0};}); if(D.length){ DPS=D; did=Math.max(...D.map(d=>d.id)); } } const L=q.get('rc').split('_').filter(Boolean).slice(0,60).map(x=>{const v=x.split('~'); return {id:++rid,t:T[v[0]]||'roof',a:+v[1]||0,k:Math.max(1,+v[2]||1),p:+v[3]||0,c:+v[4]||0,wa:+v[5]||0,dp:+v[6]||DPS[0].id,n:decodeURIComponent(v[7]||'').slice(0,60)};}); if(L.length){ CATS=L; buildList(); } }catch(e){} }
+  if(q.get('rc')){ try{ const T={r:'roof',t:'terrace',b:'balcony'}; if(q.get('dp')){ const D=q.get('dp').split('_').filter(Boolean).slice(0,30).map(x=>{const v=x.split('~'); const z=decodeURIComponent(v[2]||''); return {id:Math.max(1,+v[0]||1),n:decodeURIComponent(v[1]||'DP').slice(0,40),...(/@/.test(z)?{key:z.slice(0,20)}:{sz:+z||0})};}); if(D.length){ DPS=D; did=Math.max(...D.map(d=>d.id)); } } const L=q.get('rc').split('_').filter(Boolean).slice(0,60).map(x=>{const v=x.split('~'); return {id:++rid,t:T[v[0]]||'roof',a:+v[1]||0,k:Math.max(1,+v[2]||1),p:+v[3]||0,c:+v[4]||0,wa:+v[5]||0,dp:+v[6]||DPS[0].id,n:decodeURIComponent(v[7]||'').slice(0,60),wf:v[8]!=null&&v[8]!==''?+v[8]||0:(q.get('r_wf')!=null?+q.get('r_wf')||0:WF0)};}); if(L.length){ CATS=L; buildList(); } }catch(e){} }
   if(q.get('mt')==='1'){ midThird='YES'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='YES'))); }
 }
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act, sec=b.closest('.tool');
   if(a==='print') window.print();
-  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-rain'){ DPS=[{id:1,n:'DP1',sz:0}]; did=1; CATS=RDEF(); CATS.forEach(c=>c.id=++rid); buildDPs(); buildList(); } if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
+  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-rain'){ DPS=[{id:1,n:'DP1',key:'100@1'}]; did=1; CATS=RDEF(); CATS.forEach(c=>c.id=++rid); buildDPs(); buildList(); } if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
   if(a==='link'){ writeHash(); try{ await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this case with your numbers'); }catch(e){ toast('Copy the address bar to share this case'); } }
 });
 /* ---- projects: save in this browser, export / import a file ---- */
@@ -1097,13 +1201,13 @@ const PKEY='plumbing-calcs.projects.v1';
 const loadP=()=>{ try{ const v=JSON.parse(localStorage.getItem(PKEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
 const storeP=a=>{ try{ localStorage.setItem(PKEY,JSON.stringify(a)); return true; }catch(e){ toast('Could not save in this browser: export a file instead'); return false; } };
 function snapshot(){ const v={}; document.querySelectorAll('.tool input:not([data-k]):not(.nm), .tool select').forEach(i=>v[i.id]=i.value);
-  return {v,mt:midThird,sf:sFrom,cats:CATS.map(({id,...c})=>c),dps:DPS.map(d=>({...d})),tab:document.querySelector('.tool.on').id}; }
+  return {v,mt:midThird,sf:sFrom,cats:CATS.map(({id,...c})=>c),dps:DPS.map(d=>({id:d.id,n:d.n,key:capKey(capOf(d))})),tab:document.querySelector('.tool.on').id}; }
 function restore(st){ if(!st||typeof st!=='object') return;
   for(const [k,val] of Object.entries(st.v||{})){ const el=$(k); if(el&&el.closest('.tool')&&!el.dataset.k&&/^[\w.\-]*$/.test(String(val))) el.value=val; }
   midThird=st.mt==='YES'?'YES':'NO'; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===midThird)));
   if(['s_r','s_pct','s_mm'].includes(st.sf)) sFrom=st.sf;
-  if(Array.isArray(st.dps)&&st.dps.length){ DPS=st.dps.slice(0,30).map(d=>({id:Math.max(1,+d.id||1),n:String(d.n||'DP').slice(0,40),sz:+d.sz||0})); did=Math.max(...DPS.map(d=>d.id)); } else { DPS=[{id:1,n:'DP1',sz:0}]; did=1; }
-  if(Array.isArray(st.cats)){ CATS=st.cats.slice(0,60).map(c=>({id:++rid,t:['roof','terrace','balcony'].includes(c.t)?c.t:'roof',n:String(c.n||'').slice(0,80),a:+c.a||0,k:Math.max(1,+c.k||1),p:+c.p||0,c:+c.c||0,wa:+c.wa||((+c.wl||0)*(+c.wh||0)),dp:+c.dp||DPS[0].id})); buildList(); }
+  if(Array.isArray(st.dps)&&st.dps.length){ DPS=st.dps.slice(0,30).map(d=>({id:Math.max(1,+d.id||1),n:String(d.n||'DP').slice(0,40),...(typeof d.key==='string'&&/^\d+@[\d.]+$/.test(d.key)?{key:d.key}:{sz:+d.sz||0})})); did=Math.max(...DPS.map(d=>d.id)); } else { DPS=[{id:1,n:'DP1',key:'100@1'}]; did=1; }
+  if(Array.isArray(st.cats)){ CATS=st.cats.slice(0,60).map(c=>({id:++rid,t:['roof','terrace','balcony'].includes(c.t)?c.t:'roof',n:String(c.n||'').slice(0,80),a:+c.a||0,k:Math.max(1,+c.k||1),p:+c.p||0,c:+c.c||0,wa:+c.wa||((+c.wl||0)*(+c.wh||0)),wf:Number.isFinite(+c.wf)&&c.wf!==''&&c.wf!=null?+c.wf:(st.v&&st.v.r_wf!=null?+st.v.r_wf||0:WF0),dp:+c.dp||DPS[0].id})); buildList(); }
   buildDPs();
   if(st.tab&&$(st.tab)) show(st.tab); LAST={}; run(); writeHash(); }
 function listP(){ const a=loadP(), L=$('pjList');
@@ -1131,9 +1235,10 @@ const PV={
   ceil:{t:'Ceiling pipe run',r:()=>[['Allowable run',$('e_run').textContent,'m'],['Ceiling void',$('e_clr').textContent,''],['Net after elbow',$('e_net').textContent,'']]},
   park:{t:'Car park headroom',r:()=>{const c=[...$('p_checks').children];return [['Headroom at the end',$('p_h2').textContent,'m'],['Accessible parking',c[0].querySelector('b').textContent,c[0].className],['Car paths',c[1].querySelector('b').textContent,c[1].className]];}},
   slope:{t:'Slope converter',r:()=>[['Ratio',$('s_o_r').textContent,'m'],['Percentage',$('s_o_p').textContent,''],['Drop per metre',$('s_o_mm').textContent,'']]},
-  rain:{t:'Rainfall flow',r:()=>[['Total flow',$('r_qt').textContent,'m'],['Catchments',$('r_n').textContent,''],['Effective area',$('r_ae').textContent,'']]}
+  rain:{t:'Rainfall flow',r:()=>[['Total flow',$('r_qt').textContent,'m'],['Catchments',$('r_n').textContent,''],['Effective area',$('r_ae').textContent,'']]},
+  flow:{t:'Pipe flow',r:()=>[['Flow, full bore',$('f_o_q').textContent,'m'],['Velocity',$('f_o_v').textContent,''],['Pipe',fmt(num('f_d'),0)+' mm at '+$('f_sr').textContent,'']]}
 };
-const ORDER=['cast','ceil','park','slope','rain'], pid={cast:'c',ceil:'e',park:'p',slope:'s',rain:'r'};
+const ORDER=['cast','ceil','park','slope','rain','flow'], pid={cast:'c',ceil:'e',park:'p',slope:'s',rain:'r',flow:'f'};
 let pcur='park', ptimer=null; const DUR=6000, win=$('hwin');
 function preview(k,anim){
   pcur=k; const src=$(pid[k]+'_svg')||$('r_mix');
