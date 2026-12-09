@@ -78,7 +78,8 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .addrow button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .addrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mix{padding:12px 14px;margin-bottom:12px;overflow-x:auto}
-.mix svg{min-width:640px}
+#r_sch svg{min-width:640px;display:block;width:100%;height:auto}
+#r_sch{overflow-x:auto}
 .bhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
 .bhead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .bhead span{font-size:13px;color:var(--muted)}
@@ -537,6 +538,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div class="main"><span>Total flow (all downpipes)</span><b id="r_qt"></b></div>
         </div>
         <div class="card mix" id="r_mix"></div>
+        <div class="card mix" id="r_sch"></div>
         <div id="r_list" class="clist"></div>
       </div>
     </div>
@@ -950,7 +952,7 @@ function renderBoard(parts,Q,DT){
   });
 }
 function renderSchematic(parts,Q,DT){
-  const box=$('r_mix');
+  const box=$('r_sch');
   if(!parts.length){ box.innerHTML='<p class="muted" style="margin:0">Add a catchment to draw the schematic.</p>'; return; }
   const ORD={roof:0,terrace:1,balcony:2};
   const rows=[...parts].sort((a,b)=>ORD[a[0].t]-ORD[b[0].t]);
@@ -1026,7 +1028,7 @@ $('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); buildD
 function rain(){
   const {A,Q,parts}=rainOut(); const T=dpTotals(parts); buildDPs(T);
   $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
-  renderSchematic(parts,Q,T);
+  renderBoard(parts,Q,T); renderSchematic(parts,Q,T);
   $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
 }
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
