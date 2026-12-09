@@ -125,12 +125,12 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:2px 7px;border-radius
         <h1>Show every shortcut <em>as you press it.</em></h1>
         <p class="lead">QuestBoard is a live keyboard, mouse and shortcut overlay for Windows. Keys light up as you type, clicks and scrolls show on a little mouse, and the combo you just pressed appears in big letters. Your viewers never ask "what did you just press?" again.</p>
         <div class="cta">
-          <a class="btn qbtn" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoardSetup-1.0.7.exe">
+          <a class="btn qbtn" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoardSetup-1.0.7.exe" data-dl="^QuestBoardSetup-.*\.exe$">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Download installer</a>
-          <a class="btn ghost" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoard-1.0.7.exe">Portable .exe</a>
+          <a class="btn ghost" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoard-1.0.7.exe" data-dl="^QuestBoard-[0-9.]+\.exe$">Portable .exe</a>
         </div>
-        <div class="meta"><span>Windows 10 &amp; 11</span><span>Version 1.0.7</span><span>No admin rights</span><span>No network code</span></div>
+        <div class="meta"><span>Windows 10 &amp; 11</span><span>Version <span data-ver>1.0.7</span></span><span>No admin rights</span><span>No network code</span></div>
       </div>
       <img class="icon" src="qb-icon.png" alt="QuestBoard app icon" width="256" height="256">
     </div>
@@ -233,11 +233,11 @@ code{font-size:.9em;background:light-dark(#eef0f7,#1b2136);padding:1px 6px;borde
 @media(max-width:760px){.dl .grid{grid-template-columns:1fr}}
 </style>
 <section class="band dl" id="download"><div class="wrap">
-  <h2>Download QuestBoard 1.0.7</h2>
+  <h2>Download QuestBoard <span data-ver>1.0.7</span></h2>
   <p class="muted">Both are the same app. Windows 10 or 11, 64-bit.</p>
   <div class="grid">
-    <div class="opt rec"><span class="tag">Recommended</span><h3>Installer</h3><p>A normal install with a Start menu entry and an uninstaller.</p><small>QuestBoardSetup-1.0.7.exe · 70.9 MB</small><a class="btn qbtn" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoardSetup-1.0.7.exe">Download installer</a></div>
-    <div class="opt"><h3>Portable</h3><p>No install. Runs from any folder or a USB stick.</p><small>QuestBoard-1.0.7.exe · 75.9 MB</small><a class="btn ghost" style="border-color:var(--line);color:inherit" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoard-1.0.7.exe">Download portable</a></div>
+    <div class="opt rec"><span class="tag">Recommended</span><h3>Installer</h3><p>A normal install with a Start menu entry and an uninstaller.</p><small data-file="^QuestBoardSetup-.*\.exe$">QuestBoardSetup-1.0.7.exe · 70.9 MB</small><a class="btn qbtn" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoardSetup-1.0.7.exe" data-dl="^QuestBoardSetup-.*\.exe$">Download installer</a></div>
+    <div class="opt"><h3>Portable</h3><p>No install. Runs from any folder or a USB stick.</p><small data-file="^QuestBoard-[0-9.]+\.exe$">QuestBoard-1.0.7.exe · 75.9 MB</small><a class="btn ghost" style="border-color:var(--line);color:inherit" href="https://github.com/abolbeil/QuestBoard-Releases/releases/download/v1.0.7/QuestBoard-1.0.7.exe" data-dl="^QuestBoard-[0-9.]+\.exe$">Download portable</a></div>
   </div>
   <div class="warn"><strong>"Windows protected your PC"?</strong> The app isn't code-signed yet, so Windows SmartScreen may warn you the first time. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</div>
   <p class="muted" style="margin-top:16px">All versions and checksums are on the <a href="https://github.com/abolbeil/QuestBoard-Releases/releases">releases page</a>.</p>
@@ -413,6 +413,17 @@ function step(){
 function stopDemo(){clearTimeout(timer);timer=null;[...held].forEach(up)}
 if(!reduce)timer=setTimeout(step,900);else push('Ctrl + Shift + S');
 }
+</script>
+<script>
+/* Always the newest release: download buttons, version number and file sizes come from GitHub;
+   if GitHub can't be asked, the 1.0.7 links above still work. */
+fetch('https://api.github.com/repos/abolbeil/QuestBoard-Releases/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+  const as=j.assets||[],find=rx=>as.find(x=>new RegExp(rx,'i').test(x.name));
+  document.querySelectorAll('a[data-dl]').forEach(a=>{const f=find(a.dataset.dl);if(f)a.href=f.browser_download_url});
+  document.querySelectorAll('[data-file]').forEach(e=>{const f=find(e.dataset.file);if(f)e.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB'});
+  const v=(j.tag_name||'').replace(/^v/,'');if(v)document.querySelectorAll('[data-ver]').forEach(e=>e.textContent=v);
+ }).catch(()=>{});
 </script>
 </body>
 </html>
