@@ -77,7 +77,8 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .addrow button svg{width:26px;height:26px}
 .addrow button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .addrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.mix{padding:12px 14px;margin-bottom:12px}
+.mix{padding:12px 14px;margin-bottom:12px;overflow-x:auto}
+.mix svg{min-width:640px}
 .bhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
 .bhead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .bhead span{font-size:13px;color:var(--muted)}
@@ -948,6 +949,51 @@ function renderBoard(parts,Q,DT){
     t.ps.forEach(([c,r])=>{ const b=col.querySelector(`.cchip[data-cid="${c.id}"] b`); if(b) b.textContent=fmt(r.Q,2); });
   });
 }
+function renderSchematic(parts,Q,DT){
+  const box=$('r_mix');
+  if(!parts.length){ box.innerHTML='<p class="muted" style="margin:0">Add a catchment to draw the schematic.</p>'; return; }
+  const ORD={roof:0,terrace:1,balcony:2};
+  const rows=[...parts].sort((a,b)=>ORD[a[0].t]-ORD[b[0].t]);
+  const nD=DT.length, rowH=58, top=104, xL=24, xP0=210, xP1=350, xO=372, xR0=470, dx=118, W=Math.max(760,xR0+(nD-1)*dx+190);
+  const rx=i=>xR0+i*dx, yRow=i=>top+i*rowH+30, yCol=top+rows.length*rowH+30, H=yCol+120;
+  const dIdx=Object.fromEntries(DT.map((t,i)=>[t.d.id,i]));
+  const sw=t=>t.cap[0]>=300?9:t.cap[0]>=225?8:t.cap[0]>=150?6.5:5;
+  const vcol=t=>VCOL[t.v[0]];
+  let g='';
+  // drawing frame + title
+  g+=`<text x="${xL}" y="24" font-size="13" font-weight="700" letter-spacing=".08em">RAINWATER SCHEMATIC</text><text x="${xL}" y="41" font-size="12" style="fill:var(--muted)">Not to scale · ${fmt(num('r_i'),0)} mm/h · ${rows.length} catchment${rows.length>1?'s':''} · ${nD} downpipe${nD>1?'s':''}</text>`;
+  // risers first (under branches)
+  DT.forEach((t,i)=>{ const x=rx(i), on=t.ps.length>0, c=on?vcol(t):'var(--muted)';
+    g+=`<rect x="${x-46}" y="${top-40}" width="92" height="38" rx="8" fill="var(--card)" stroke="${t.col}" stroke-width="1.5"/><text x="${x}" y="${top-24}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${t.col}">${esc(t.d.n)}</text><text x="${x}" y="${top-9}" text-anchor="middle" font-size="11" class="mono" style="fill:var(--muted)">DN ${t.cap[0]}</text>`;
+    g+=`<line x1="${x}" y1="${top-2}" x2="${x}" y2="${yCol}" stroke="${c}" stroke-width="${sw(t)}" stroke-linecap="round" ${on?'':'stroke-dasharray="6 6" opacity=".6"'}/>`;
+    g+=`<text x="${x}" y="${yCol+26}" text-anchor="middle" font-size="12.5" font-weight="700" class="mono" style="fill:${c}">${on?fmt(t.Q,2)+' l/s':'—'}</text><text x="${x}" y="${yCol+42}" text-anchor="middle" font-size="11" class="mono" style="fill:var(--muted)">${on?fmt(t.u*100,0)+'% full':'no catchments'}</text><text x="${x}" y="${yCol+58}" text-anchor="middle" font-size="11.5" font-weight="600" style="fill:${c}">${on?t.v[1]:''}</text>`;
+  });
+  // catchment rows + branches
+  rows.forEach(([c,r],i)=>{ const y=yRow(i), col=RCOL[c.t], t=DT[dIdx[dpOf(c)]], xr=rx(dIdx[dpOf(c)]);
+    // label
+    g+=`<text x="${xL}" y="${y-4}" font-size="14" font-weight="600">${esc(c.n||RNAME[c.t])}</text><text x="${xL}" y="${y+13}" font-size="11.5" class="mono" style="fill:var(--muted)">${fmt(r.A,1)} m² eff · ${fmt(r.Q,2)} l/s</text>`;
+    // plate (stacked for multiples), sloped for pitched roofs, wall hatch
+    const k=r.k, layers=Math.min(k,3), slope=c.t==='roof'&&c.p>0?Math.min(14,c.p/3):0;
+    for(let L=layers-1;L>=0;L--){ const o=L*5; g+=`<path d="M${xP0+o} ${y-slope-o}L${xP1+o*0} ${y-o}" stroke="${col}" stroke-width="${L?2:4}" opacity="${L?.45:1}" stroke-linecap="round"/>`; }
+    if(k>1) g+=`<text x="${xP0}" y="${y+18}" font-size="11.5" font-weight="700" style="fill:${col}">× ${k}</text>`;
+    if(c.t==='balcony'){ const cv=Math.min(100,Math.max(0,c.c)); g+=`<path d="M${xP0} ${y-26}H${xP0+(xP1-xP0)*cv/100}" stroke="var(--draw)" stroke-width="3" opacity=".5"/><text x="${xP0+4}" y="${y-31}" font-size="10.5" style="fill:var(--muted)">${fmt(cv,0)}% covered</text>`; }
+    if(c.wa>0) g+=`<rect x="${xP0-10}" y="${y-30}" width="7" height="30" fill="url(#whatch)" stroke="var(--draw)" stroke-width="1"/>`;
+    // rainwater outlet symbol + branch to the riser, hopping over risers it crosses
+    g+=`<circle cx="${xO}" cy="${y}" r="7" fill="var(--card)" stroke="var(--draw)" stroke-width="1.6"/><path d="M${xO-4} ${y-4}l8 8M${xO+4} ${y-4}l-8 8" stroke="var(--draw)" stroke-width="1.3"/><line x1="${xP1}" y1="${y}" x2="${xO-7}" y2="${y}" stroke="var(--draw)" stroke-width="1.4"/>`;
+    let d=`M${xO+7} ${y}`; for(let j=0;j<dIdx[dpOf(c)];j++){ const xj=rx(j); d+=`H${xj-7}a7 7 0 0 1 14 0`; } d+=`H${xr}`;
+    g+=`<path d="${d}" fill="none" stroke="${vcol(t)}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${xr}" cy="${y}" r="4.5" fill="${vcol(t)}"/>`;
+    g+=`<text x="${xO+12}" y="${y-7}" font-size="10.5" class="mono" style="fill:var(--muted)">${fmt(r.Q,2)} l/s</text>`;
+  });
+  // collector to stormwater
+  const xEnd=rx(nD-1)+70;
+  g+=`<line x1="${rx(0)-10}" y1="${yCol}" x2="${xEnd}" y2="${yCol}" stroke="var(--draw)" stroke-width="6" stroke-linecap="round"/><path d="M${xEnd} ${yCol-9}l14 9-14 9z" fill="var(--draw)"/>`;
+  DT.forEach((t,i)=>{ g+=`<circle cx="${rx(i)}" cy="${yCol}" r="5" fill="${t.ps.length?vcol(t):'var(--muted)'}"/>`; });
+  g+=`<text x="${xEnd+18}" y="${yCol-6}" font-size="13" font-weight="700" class="mono" style="fill:var(--blue)">${fmt(Q,2)} l/s</text><text x="${xEnd+18}" y="${yCol+10}" font-size="11.5" style="fill:var(--muted)">to stormwater</text>`;
+  // legend
+  const ly=H-10; g+=`<circle cx="${xL+6}" cy="${ly-4}" r="6" fill="none" stroke="var(--draw)" stroke-width="1.4"/><path d="M${xL+2} ${ly-8}l8 8M${xL+10} ${ly-8}l-8 8" stroke="var(--draw)" stroke-width="1.1"/><text x="${xL+18}" y="${ly}" font-size="11.5" style="fill:var(--muted)">Rainwater outlet</text>`+
+     [['var(--ok)','Within range'],['var(--warn)','Near capacity'],['light-dark(#6a4fd0,#a995ff)','Overdesigned'],['var(--bad)','Overloaded']].map(([c,n],i)=>`<line x1="${xL+140+i*120}" y1="${ly-4}" x2="${xL+160+i*120}" y2="${ly-4}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><text x="${xL+166+i*120}" y="${ly}" font-size="11.5" style="fill:var(--muted)">${n}</text>`).join('');
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rainwater schematic: ${rows.length} catchments draining to ${nD} downpipes, total ${fmt(Q,2)} litres per second"><defs><pattern id="whatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--draw)" stroke-width="1.2"/></pattern></defs>${g}</svg>`;
+}
 function smallestPipe(q){ return [...CAP].sort((a,b)=>a[2]-b[2]).find(c=>c[2]>=q); }
 function verdict(Q,n,cap){
   if(!n) return ['muted','No catchments','Assign a catchment to this downpipe.'];
@@ -980,7 +1026,7 @@ $('dpAdd').onclick=()=>{ DPS.push({id:++did,n:'DP'+(DPS.length+1),sz:0}); buildD
 function rain(){
   const {A,Q,parts}=rainOut(); const T=dpTotals(parts); buildDPs(T);
   $('r_n').textContent=CATS.length; setVal('r_ae',A,1,'m²'); setVal('r_qt',Q,2,'l/s');
-  renderBoard(parts,Q,T);
+  renderSchematic(parts,Q,T);
   $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=Q?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=Q?'<span style="color:var(--ok)">Yes</span>':'<span style="color:var(--muted)">No</span>'}</td></tr>`).join('');
 }
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const t=b.dataset.add; CATS.push({id:++rid,t,n:nextName(t),a:t==='balcony'?8:20,k:1,p:0,c:t==='balcony'?25:0,wa:0,dp:DPS[DPS.length-1].id}); buildList(); run(); writeHash(); const last=$('r_list').lastElementChild; last&&last.querySelector('.nm').focus(); });
