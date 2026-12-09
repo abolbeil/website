@@ -581,7 +581,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div><span>Velocity</span><b id="f_o_v"></b></div>
           <div><span>Reynolds number</span><b id="f_o_re"></b></div>
         </div>
-        <div class="draw"><svg id="f_svg" viewBox="0 0 680 300" role="img" aria-label="Cross-section and side view of the pipe flowing full, with its flow, velocity and the design flow check"></svg></div>
+        <div class="draw"><svg id="f_svg" viewBox="0 0 680 300" role="img" aria-label="Cross-section and one metre of the pipe at true scale, flowing full, with its flow, velocity and the design flow check"></svg></div>
         <div class="card" style="margin-top:14px">
           <h3>Section properties</h3>
           <table class="ref" id="f_props"><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody></tbody></table>
@@ -1124,23 +1124,30 @@ function flow(){
   $('f_props').tBodies[0].innerHTML=[['Flow area',R?fmt(R.A*1e6,0)+' mm²':'—'],['Wetted perimeter',R?fmt(R.P*1000,0)+' mm':'—'],['Hydraulic radius',R?fmt(R.Rh*1000,1)+' mm':'—'],['Flow',R?fmt(R.Q,3)+' m³/s':'—']].map(([a,b])=>`<tr><td>${a}</td><td class="mono">${b}</td></tr>`).join('');
   $('f_rough').querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('hit',k>=+tr.dataset.lo-1e-9&&k<=+tr.dataset.hi+1e-9));
   // drawing
-  const cx=150, cy=150, rr=Math.max(22,Math.min(112,d/450*112)), wall=Math.max(4,rr*.09);
+  // side view: 1 m of pipe at true scale (length, bore and drop all at the same scale)
+  const x0=300,x1=650,kS=(x1-x0)/1000, h=Math.max(3,d*kS), dr=pct*10*kS, top=70, y0=top+h/2, y1=y0+dr, bot=y1+h/2;
   let g=`<defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb6ff"/><stop offset="1" stop-color="#1679d4"/></linearGradient></defs>`;
-  g+=`<circle cx="${cx}" cy="${cy}" r="${rr+wall/2}" fill="none" stroke="#123a73" stroke-width="${wall}"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#hw)" opacity=".9"/>`;
-  g+=arrowH(cx-rr,cx+rr,cy,'#fff')+T(cx,cy-8,'Ø '+fmt(d,0)+' mm','text-anchor="middle" font-size="14" font-weight="600" class="mono" style="fill:#fff"');
-  g+=T(cx,cy+rr+wall+24,'Section, full bore','text-anchor="middle" font-size="12.5" style="fill:var(--muted)"');
-  // side view (slope exaggerated)
-  const x0=300,x1=650,h=Math.max(16,Math.min(46,rr*.42)), y0=98, drop=Math.min(44,8+pct*12), y1=y0+drop;
-  g+=`<path d="M${x0} ${y0-h/2}L${x1} ${y1-h/2}L${x1} ${y1+h/2}L${x0} ${y0+h/2}Z" fill="url(#hw)" opacity=".9"/><path d="M${x0} ${y0-h/2-3}L${x1} ${y1-h/2-3}M${x0} ${y0+h/2+3}L${x1} ${y1+h/2+3}" stroke="#123a73" stroke-width="6" fill="none"/>`;
-  g+=`<line class="pflow" x1="${x0+8}" y1="${y0}" x2="${x1-8}" y2="${y1}" style="stroke:#fff;opacity:.85"/>`;
-  g+=`<path d="M${x1+4} ${y1-9}l16 9-16 9z" fill="var(--blue)"/>`;
-  g+=T(x0,y0-h/2-16,'Side view, slope exaggerated','font-size="12.5" style="fill:var(--muted)"');
-  g+=T(x0,y1+h/2+40,R?`V = ${fmt(R.V,3)} m/s`:'Enter a diameter and slope','font-size="17" font-weight="600" class="mono"');
-  g+=T(x0,y1+h/2+66,R?`Q = ${fmt(R.Q*1000,1)} l/s at ${pct>0?'1 : '+fmt(100/pct,100/pct%1?1:0):'—'}, k ${fmt(k,3)} mm`:'','font-size="14" style="fill:var(--muted)"');
+  const cx=150, cy=y0, rr=Math.max(1.5,d/2*kS), wall=Math.max(2,rr*.09);
+  g+=`<circle cx="${cx}" cy="${cy}" r="${rr+wall/2}" fill="none" stroke="#123a73" stroke-width="${wall}"/><circle cx="${cx}" cy="${cy}" r="${rr}" fill="url(#hw)" opacity=".92"/>`;
+  if(rr>=60) g+=arrowH(cx-rr,cx+rr,cy,'#fff')+T(cx,cy-8,'Ø '+fmt(d,0)+' mm','text-anchor="middle" font-size="14" font-weight="600" class="mono" style="fill:#fff"');
+  else g+=arrowH(cx-rr-wall,cx+rr+wall,cy+rr+wall+16,'var(--draw)')+T(cx,cy+rr+wall+38,'Ø '+fmt(d,0)+' mm','text-anchor="middle" font-size="14" font-weight="600" class="mono"');
+  g+=T(cx,cy+rr+wall+(rr>=60?24:62),'Section at the same scale','text-anchor="middle" font-size="12.5" style="fill:var(--muted)"');
+  g+=T(x0,top-22,'1 m of pipe at true scale','font-size="13" font-weight="600"');
+  g+=`<line x1="${x0-6}" y1="${top}" x2="${x1+16}" y2="${top}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 5"/>`;
+  g+=`<path d="M${x0} ${y0-h/2}L${x1} ${y1-h/2}L${x1} ${y1+h/2}L${x0} ${y0+h/2}Z" fill="url(#hw)" opacity=".92" stroke="#123a73" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(h>=10) g+=`<line class="pflow" x1="${x0+8}" y1="${y0}" x2="${x1-8}" y2="${y1}" style="stroke:#fff;opacity:.85"/>`;
+  g+=`<path d="M${x1+5} ${y1-7}l13 7-13 7z" fill="var(--blue)"/>`;
+  g+=arrowH(x0,x1,bot+18,'var(--draw)')+T((x0+x1)/2,bot+12,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"');
+  g+=T(x1+20,top+4,`drop ${fmt(pct*10,1)} mm`,'text-anchor="end" font-size="12.5" class="mono" style="fill:var(--bad)" dy="-8"');
+  const ty=bot+56;
+  g+=T(x0,ty,R?`V = ${fmt(R.V,3)} m/s`:'Enter a diameter and slope','font-size="17" font-weight="600" class="mono"');
+  g+=T(x0,ty+26,R?`Q = ${fmt(R.Q*1000,1)} l/s at ${pct>0?'1 : '+fmt(100/pct,100/pct%1?1:0):'—'}, k ${fmt(k,3)} mm`:'','font-size="14" style="fill:var(--muted)"');
+  let H=Math.max(300,ty+44);
   // design flow check
-  if(R&&qd>0){ const u=qd/(R.Q*1000), bx=x0, bw=x1-x0, by=258, col=u>1?'var(--bad)':u>.85?'var(--warn)':'var(--ok)', txt=u>1?'Overloaded':u>.85?'Near capacity':u<.25?'Lightly used':'Within capacity';
+  if(R&&qd>0){ const u=qd/(R.Q*1000), bx=x0, bw=x1-x0, by=ty+66, col=u>1?'var(--bad)':u>.85?'var(--warn)':'var(--ok)', txt=u>1?'Overloaded':u>.85?'Near capacity':u<.25?'Lightly used':'Within capacity';
     g+=`<rect x="${bx}" y="${by}" width="${bw}" height="12" rx="6" fill="var(--line)"/><rect x="${bx}" y="${by}" width="${Math.min(1,u)*bw}" height="12" rx="6" fill="${col}"/>`;
-    g+=T(bx,by-8,`${fmt(qd,1)} l/s to carry = ${fmt(u*100,0)}% of capacity · ${txt}`,`font-size="13.5" font-weight="600" style="fill:${col}"`); }
+    g+=T(bx,by-8,`${fmt(qd,1)} l/s to carry = ${fmt(u*100,0)}% of capacity · ${txt}`,`font-size="13.5" font-weight="600" style="fill:${col}"`); H=Math.max(H,by+30); }
+  $('f_svg').setAttribute('viewBox',`0 0 680 ${Math.round(H)}`);
   S($('f_svg'),g);
 }
 const TOOLS={cast,ceil,park,slope,rain,flow};
