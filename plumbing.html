@@ -84,7 +84,7 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .bhead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .bhead span{font-size:13px;color:var(--muted)}
 .schtog{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);font:600 13px "IBM Plex Sans",sans-serif}
-.schtog svg{width:16px;height:16px}
+.bhead .schtog svg{width:16px;height:16px;flex:none;display:inline-block}
 .schtog:hover{border-color:var(--blue)}.schtog:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .schtog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}
 #r_sch[hidden]{display:none}
@@ -140,9 +140,9 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .dpadd:hover{border-color:var(--blue)}.dpadd:focus-visible{outline:2px solid var(--blue)}
 .dpsel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
 .dpsel select{background:var(--inp);border:1px solid var(--inpl);border-radius:8px;padding:5px 8px;font:600 13px "IBM Plex Sans",sans-serif;color:inherit}
-.mix svg{display:block;width:100%;height:auto}
-.mix text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
-.mix .mono{font-family:"IBM Plex Mono",monospace}
+
+#r_sch text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
+#r_sch .mono{font-family:"IBM Plex Mono",monospace}
 .mix .pflow{stroke:#ffffffb8;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
 .mixbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)}
 .mixbar i{display:block;transition:flex-grow .35s}
