@@ -66,6 +66,12 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .seg button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#06121f)}
 .seg button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .f.wide{grid-template-columns:1fr 160px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px}
+.presets button{all:unset;cursor:pointer;font:600 12.5px "IBM Plex Mono",monospace;padding:5px 9px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.presets button:hover{border-color:var(--blue);color:inherit}
+.presets button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}
+.presets button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hint2{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .ratio{display:flex;align-items:center;gap:6px}
 .ratio span{font:600 15px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap;flex:none}
 .ratio input{min-width:0}
@@ -113,6 +119,34 @@ table.ref button{all:unset;cursor:pointer;color:var(--blue);font-weight:600}
 footer{background:#08101e}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+.win{position:relative;border-radius:18px;background:light-dark(#f6f8fc,#0d172b);color:var(--ink,inherit);border:1px solid #ffffff26;box-shadow:0 40px 80px -30px #000d,0 0 0 1px #00000040,0 0 80px -20px #1f7bff66;overflow:hidden;color-scheme:inherit}
+.wbar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:light-dark(#e8edf5,#09111f);border-bottom:1px solid var(--line)}
+.wbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.wbar i:nth-child(2){background:#febc2e}.wbar i:nth-child(3){background:#28c840}
+.wbar span{margin-left:10px;font:500 13px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.wtabs{display:flex;gap:4px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none}
+.wtabs button{all:unset;cursor:pointer;position:relative;white-space:nowrap;font:600 13px "IBM Plex Sans",sans-serif;color:var(--muted);padding:7px 11px 9px;border-radius:9px}
+.wtabs button:hover{color:light-dark(#0b1424,#fff)}
+.wtabs button[aria-pressed=true]{color:light-dark(#0b1424,#fff);background:light-dark(#fff,#ffffff0f)}
+.wtabs button[aria-pressed=true]::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#1f7bff,#17b8c8);transform-origin:left;animation:prog var(--dur,6s) linear forwards}
+.win.paused .wtabs button::after{animation-play-state:paused}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.wtabs button:focus-visible{outline:2px solid #46e0d4;outline-offset:1px}
+.wbody{padding:10px 14px 14px;color:light-dark(#0b1424,#e8f0fb)}
+.wdraw{border-radius:12px;background:var(--card);border:1px solid var(--line);padding:4px;min-height:200px}
+.wdraw svg{display:block;width:100%;height:auto}
+.wdraw text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw)}
+.wdraw .mono{font-family:"IBM Plex Mono",monospace}
+.wdraw .pflow{stroke:#ffffffb0;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
+.wres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.wres div{border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:var(--card)}
+.wres span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wres b{display:block;font:600 18px "IBM Plex Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wres .m b{color:var(--blue)} .wres .ok b{color:var(--ok)} .wres .warn b{color:var(--warn)} .wres .bad b{color:var(--bad)}
+.wgo{display:inline-flex;gap:6px;margin-top:10px;font:600 14px "IBM Plex Sans",sans-serif;color:var(--blue);text-decoration:none}
+.wgo:hover{text-decoration:underline}
+.wfade{animation:wf .4s ease}
+@keyframes wf{from{opacity:0;transform:translateY(6px)}}
+
 /* ---- 2026 look ---- */
 body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%,transparent 70%),radial-gradient(50% 35% at 0% 30%,light-dark(#dff7f4,#0b2b33) 0%,transparent 70%),var(--bg);background-attachment:fixed}
 .hero{background:radial-gradient(80% 90% at 80% 10%,#123a78 0%,#0a1630 45%,#060c1a 100%)}
@@ -156,7 +190,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 .f input,.f select{transition:box-shadow .15s,border-color .15s}
 .f input:hover,.f select:hover{border-color:var(--blue)}
 .draw .pflow{stroke:#ffffffb0;stroke-width:2;stroke-dasharray:3 14;fill:none;stroke-linecap:round;animation:flow 1.3s linear infinite}
-@media (prefers-reduced-motion:reduce){.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
+@media (prefers-reduced-motion:reduce){.wtabs button::after,.wfade,.wdraw .pflow,.flow,.draw .pflow,.rain line,.chipc,.badge i,.tool.on{animation:none!important}.tabs .ind{transition:none}}
 @media print{
   nav.top,.hero,.tabs,.actions,footer,#how,.noprint{display:none!important}
   body{background:#fff;color:#000}
@@ -182,37 +216,16 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
       <div class="cta"><a class="btn pc" href="#tools">Open the tools</a><a class="btn ghost" href="#how">How it calculates</a></div>
       <div class="meta"><span>Free, in your browser</span><span>Nothing to install</span><span>Share a case with a link</span><span>Print or save as PDF</span></div>
     </div>
-    <div class="hvis" aria-label="A building section with the five checks: rain on the roof, a pipe cast in a slab, a pipe above a false ceiling, and a drain over a car park">
-      <svg viewBox="0 0 560 520" aria-hidden="true">
-        <defs>
-          <pattern id="hh" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#22324d"/><circle cx="3" cy="3" r=".9" fill="#5d7398"/><circle cx="9" cy="8" r=".7" fill="#4f6386"/></pattern>
-          <linearGradient id="hw" x1="0" x2="1"><stop offset="0" stop-color="#5aa6ff"/><stop offset="1" stop-color="#46e0d4"/></linearGradient>
-          <filter id="hg" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <g class="rain" stroke="#7fb8ff" stroke-width="2" stroke-linecap="round" opacity=".55">
-          <line x1="90" y1="8" x2="84" y2="24"/><line x1="150" y1="22" x2="144" y2="38"/><line x1="210" y1="4" x2="204" y2="20"/><line x1="270" y1="26" x2="264" y2="42"/><line x1="330" y1="10" x2="324" y2="26"/><line x1="390" y1="28" x2="384" y2="44"/><line x1="450" y1="6" x2="444" y2="22"/>
-        </g>
-        <g fill="url(#hh)" stroke="#3b5175" stroke-width="1.2">
-          <rect x="40" y="62" width="480" height="22" rx="2"/><rect x="40" y="196" width="480" height="40" rx="2"/><rect x="40" y="356" width="480" height="24" rx="2"/><rect x="40" y="500" width="480" height="14" rx="2"/>
-          <rect x="40" y="84" width="14" height="112"/><rect x="506" y="84" width="14" height="112"/><rect x="40" y="236" width="14" height="120"/><rect x="506" y="236" width="14" height="120"/>
-        </g>
-        <path d="M470 84v300" stroke="#334a6e" stroke-width="10"/>
-        <path d="M60 312h440" stroke="#8aa0c2" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="pipe" d="M96 204L456 224" stroke="url(#hw)" stroke-width="9" filter="url(#hg)"/>
-          <path class="pipe" d="M150 236v40q0 10 10 10H170L456 300" stroke="url(#hw)" stroke-width="8" filter="url(#hg)"/>
-          <path class="pipe" d="M80 394L470 410" stroke="url(#hw)" stroke-width="10" filter="url(#hg)"/>
-          <path class="pipe" d="M470 74V420" stroke="url(#hw)" stroke-width="10" filter="url(#hg)"/>
-          <path class="flow" d="M96 204L456 224"/><path class="flow" d="M150 236v40q0 10 10 10H170L456 300"/><path class="flow" d="M80 394L470 410"/><path class="flow" d="M470 74V420"/>
-        </g>
-        <g stroke="#ffbd4a" stroke-width="1.5" stroke-dasharray="6 6" opacity=".8"><line x1="60" y1="420" x2="500" y2="420"/></g>
-        <g fill="#8aa0c2" opacity=".5"><path d="M190 500v-26q0-6 6-7l40-4 26-30h88l34 30 34 4q6 1 6 7v26z"/><circle cx="240" cy="500" r="14" fill="#5d7398"/><circle cx="380" cy="500" r="14" fill="#5d7398"/></g>
-        <rect x="132" y="186" width="36" height="12" rx="3" fill="#cfe3ff" opacity=".85"/><rect x="90" y="52" width="40" height="10" rx="3" fill="#cfe3ff" opacity=".85"/>
-      </svg>
-      <button type="button" class="chipc" style="left:-2%;top:3%" data-go="rain"><span>Rainfall flow</span><b>1.38 l/s</b></button>
-      <button type="button" class="chipc" style="left:8%;top:27%" data-go="cast"><span>Run in the slab</span><b>4.00 m</b></button>
-      <button type="button" class="chipc" style="right:-2%;top:47%" data-go="ceil"><span>Run above the ceiling</span><b>8.00 m</b></button>
-      <button type="button" class="chipc warn" style="left:2%;top:66%" data-go="park"><span>Car park headroom</span><b>2.505 m · Very close</b></button>
+    <div class="win" id="hwin" aria-label="Live preview of the tools">
+      <div class="wbar"><i></i><i></i><i></i><span id="wtitle">Plumbing Calculations</span></div>
+      <div class="wtabs" role="group" aria-label="Preview a tool">
+        <button type="button" data-p="cast">Cast-in slab</button><button type="button" data-p="ceil">Ceiling run</button><button type="button" data-p="park">Car park</button><button type="button" data-p="slope">Slopes</button><button type="button" data-p="rain">Rainfall</button>
+      </div>
+      <div class="wbody">
+        <div class="wdraw" id="wdraw"></div>
+        <div class="wres" id="wres"></div>
+        <a class="wgo" id="wgo" href="#tools">Open this tool <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </div>
 </header>
@@ -234,6 +247,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         <h3>Pipe</h3>
         <div class="grp">
           <div class="f"><label for="c_slope">Slope</label><div class="ratio"><span>1 :</span><input id="c_slope" type="number" min="1" step="1" value="100" inputmode="decimal"></div><span class="u"></span></div>
+          <div class="presets" role="group" aria-label="Common slopes" data-for="c_slope"><button type="button" data-v="40">1:40</button><button type="button" data-v="60">1:60</button><button type="button" data-v="80">1:80</button><button type="button" data-v="100">1:100</button><button type="button" data-v="150">1:150</button><button type="button" data-v="200">1:200</button></div>
           <div class="f"><label for="c_dn">Pipe size (DN)</label><select id="c_dn"></select><span class="u">mm</span></div>
           <div class="f"><label>Outside diameter</label><span class="calc" id="c_od">—</span><span class="u">mm</span></div>
           <div class="f"><label for="c_ins">Pipe insulation</label><input id="c_ins" type="number" min="0" step="1" value="6" inputmode="decimal"><span class="u">mm</span></div>
@@ -244,7 +258,6 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div class="f wide"><label id="c_mt_l">Where the pipe runs<small>Middle third, or your own covers</small></label><div class="seg" role="group" aria-labelledby="c_mt_l"><button type="button" data-v="NO" aria-pressed="true">Custom cover</button><button type="button" data-v="YES" aria-pressed="false">Middle third</button></div></div>
           <div class="f covers"><label for="c_top">Top minimum cover</label><input id="c_top" type="number" min="0" step="1" value="56" inputmode="decimal"><span class="u">mm</span></div>
           <div class="f covers"><label for="c_bot">Bottom minimum cover</label><input id="c_bot" type="number" min="0" step="1" value="56" inputmode="decimal"><span class="u">mm</span></div>
-          <div class="f"><label for="c_len">Length for the drop</label><input id="c_len" type="number" min="0" step="0.5" value="1" inputmode="decimal"><span class="u">m</span></div>
         </div>
       </div>
       <div>
@@ -252,7 +265,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         <div class="res">
           <div class="main"><span>Allowable pipe run</span><b id="c_run"></b></div>
           <div><span>Allowable thickness</span><b id="c_thk"></b></div>
-          <div><span>Drop over <span id="c_lenl"></span></span><b id="c_drop"></b></div>
+          <div><span>Drop per metre</span><b id="c_drop"></b></div>
         </div>
         <div class="draw"><svg id="c_svg" viewBox="0 0 680 300" role="img" aria-label="Section through the slab showing the covers, the allowable thickness and the sloping pipe"></svg></div>
       </div>
@@ -281,6 +294,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         <h3>Pipe</h3>
         <div class="grp">
           <div class="f"><label for="e_slope">Slope</label><div class="ratio"><span>1 :</span><input id="e_slope" type="number" min="1" step="1" value="100" inputmode="decimal"></div><span class="u"></span></div>
+          <div class="presets" role="group" aria-label="Common slopes" data-for="e_slope"><button type="button" data-v="40">1:40</button><button type="button" data-v="60">1:60</button><button type="button" data-v="80">1:80</button><button type="button" data-v="100">1:100</button><button type="button" data-v="150">1:150</button><button type="button" data-v="200">1:200</button></div>
           <div class="f"><label for="e_dn">Pipe size (DN)</label><select id="e_dn"></select><span class="u">mm</span></div>
           <div class="f"><label>Outside diameter</label><span class="calc" id="e_od">—</span><span class="u">mm</span></div>
           <div class="f"><label for="e_ins">Pipe insulation</label><input id="e_ins" type="number" min="0" step="1" value="25" inputmode="decimal"><span class="u">mm</span></div>
@@ -315,6 +329,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
         <h3>Pipe</h3>
         <div class="grp">
           <div class="f"><label for="p_slope">Slope</label><div class="ratio"><span>1 :</span><input id="p_slope" type="number" min="1" step="1" value="100" inputmode="decimal"></div><span class="u"></span></div>
+          <div class="presets" role="group" aria-label="Common slopes" data-for="p_slope"><button type="button" data-v="40">1:40</button><button type="button" data-v="60">1:60</button><button type="button" data-v="80">1:80</button><button type="button" data-v="100">1:100</button><button type="button" data-v="150">1:150</button><button type="button" data-v="200">1:200</button></div>
           <div class="f"><label for="p_len">Pipe run</label><input id="p_len" type="number" min="0" step="0.5" value="10" inputmode="decimal"><span class="u">m</span></div>
           <div class="f"><label for="p_dn">Pipe size (DN)</label><select id="p_dn"></select><span class="u">mm</span></div>
           <div class="f"><label>Outside diameter</label><span class="calc" id="p_od">—</span><span class="u">mm</span></div>
@@ -342,28 +357,31 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 
   <!-- 4. SLOPE -->
   <section class="tool" id="t-slope" role="tabpanel" aria-labelledby="tab-slope" data-tool="slope">
-    <header><div><h2>Slope converter</h2><p>Percent to ratio and back, with the drop you get for every metre of pipe.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
+    <header><div><h2>Slope converter</h2><p>Type the slope any way you have it: as a ratio, a percentage or the drop per metre. The others follow.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
     <div class="tgrid">
       <div class="card">
-        <h3>Percentage to ratio</h3>
+        <h3>Slope</h3>
         <div class="grp">
-          <div class="f"><label for="s_pct">Slope</label><input id="s_pct" type="number" min="0" step="0.05" value="1.25" inputmode="decimal"><span class="u">%</span></div>
-          <div class="f"><label>Ratio<small>Rounded down, as on site</small></label><span class="calc" id="s_ratio">—</span><span class="u"></span></div>
-          <div class="f"><label>Drop every 1 m</label><span class="calc" id="s_drop1">—</span><span class="u">cm</span></div>
+          <div class="f"><label for="s_r">Ratio</label><div class="ratio"><span>1 :</span><input id="s_r" type="number" min="1" step="1" value="80" inputmode="decimal"></div><span class="u"></span></div>
+          <div class="f"><label for="s_pct">Percentage</label><input id="s_pct" type="number" min="0" step="0.05" value="1.25" inputmode="decimal"><span class="u">%</span></div>
+          <div class="f"><label for="s_mm">Drop per metre</label><input id="s_mm" type="number" min="0" step="0.5" value="12.5" inputmode="decimal"><span class="u">mm</span></div>
+          <div class="presets" role="group" aria-label="Common slopes" data-for="s_r"><button type="button" data-v="40">1:40</button><button type="button" data-v="60">1:60</button><button type="button" data-v="80">1:80</button><button type="button" data-v="100">1:100</button><button type="button" data-v="150">1:150</button><button type="button" data-v="200">1:200</button></div>
+          <p class="hint2" id="s_note"></p>
         </div>
-        <h3>Ratio to percentage</h3>
+        <h3>Fall over a run</h3>
         <div class="grp">
-          <div class="f"><label for="s_r">Slope</label><div class="ratio"><span>1 :</span><input id="s_r" type="number" min="1" step="1" value="40" inputmode="decimal"></div><span class="u"></span></div>
-          <div class="f"><label>Percentage</label><span class="calc" id="s_pct2">—</span><span class="u">%</span></div>
-          <div class="f"><label>Drop every 1 m</label><span class="calc" id="s_drop2">—</span><span class="u">cm</span></div>
+          <div class="f"><label for="s_len">Pipe length</label><input id="s_len" type="number" min="0" step="0.5" value="10" inputmode="decimal"><span class="u">m</span></div>
         </div>
       </div>
       <div>
-        <div class="draw"><svg id="s_svg" viewBox="0 0 680 230" role="img" aria-label="A pipe falling over one metre at the chosen ratio, drawn with the drop exaggerated"></svg></div>
-        <div class="card" style="margin-top:14px">
-          <h3>Common drainage slopes</h3>
-          <table class="ref" id="s_tab"><thead><tr><th>Ratio</th><th>Drop every 1 m</th><th>Percentage</th><th><span class="sr">Use</span></th></tr></thead><tbody></tbody></table>
+        <div class="res">
+          <div class="main"><span>Ratio</span><b id="s_o_r"></b></div>
+          <div><span>Percentage</span><b id="s_o_p"></b></div>
+          <div><span>Drop per metre</span><b id="s_o_mm"></b></div>
+          <div><span>Angle</span><b id="s_o_deg"></b></div>
+          <div><span>Fall over <span id="s_o_l"></span></span><b id="s_o_fall"></b></div>
         </div>
+        <div class="draw"><svg id="s_svg" viewBox="0 0 680 280" role="img" aria-label="One metre of pipe at the chosen slope, at true scale, with a magnified view of the drop"></svg></div>
       </div>
     </div>
   </section>
@@ -378,11 +396,11 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div class="f"><label for="r_a1">Area</label><input id="r_a1" type="number" min="0" step="1" value="15" inputmode="decimal"><span class="u">m²</span></div>
           <div class="f"><label for="r_i1">Rainfall intensity</label><input id="r_i1" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
         </div>
-        <h3>Balconies (covered)</h3>
+        <h3>Balconies</h3>
         <div class="grp">
           <div class="f"><label for="r_a2">Area</label><input id="r_a2" type="number" min="0" step="1" value="10" inputmode="decimal"><span class="u">m²</span></div>
           <div class="f"><label for="r_i2">Rainfall intensity</label><input id="r_i2" type="number" min="0" step="5" value="220" inputmode="decimal"><span class="u">mm/h</span></div>
-          <div class="f"><label for="r_k">Covered-area factor</label><input id="r_k" type="number" min="0" max="1" step="0.05" value="0.75" inputmode="decimal"><span class="u">×</span></div>
+          <div class="f"><label for="r_c">Covered by the slab above<small>Share of the balcony depth under cover</small></label><input id="r_c" type="number" min="0" max="100" step="5" value="25" inputmode="decimal"><span class="u">%</span></div>
         </div>
       </div>
       <div>
@@ -391,7 +409,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div><span>Balconies</span><b id="r_q2"></b></div>
           <div class="main"><span>Total flow</span><b id="r_qt"></b></div>
         </div>
-        <div class="draw"><svg id="r_svg" viewBox="0 0 680 250" role="img" aria-label="Rain on an open terrace and a covered balcony, with the flow from each"></svg></div>
+        <div class="draw"><svg id="r_svg" viewBox="0 0 680 300" role="img" aria-label="Section through an open roof and a balcony partly covered by the slab above, with wind-driven rain and the flow from each"></svg></div>
         <div class="card" style="margin-top:14px">
           <h3>Pipe capacity reference</h3>
           <table class="ref" id="r_tab"><thead><tr><th>Pipe (DN)</th><th>Slope</th><th>Capacity</th><th>Carries the total?</th></tr></thead><tbody></tbody></table>
@@ -414,10 +432,11 @@ run (m) = (net − insulation) ÷ drop per metre</code></div>
     <div><h3>Car park headroom</h3><p>The pipe starts under the slab with the clearance for its size, then falls along the run. Headroom passes with at least 50 mm to spare, is “very close” within 50 mm, and fails below the minimum.</p><code>IL1 = SSL above − (slab + clearance) ÷ 1000
 IL2 = IL1 − run ÷ slope
 headroom = IL − SSL of the car park</code></div>
-    <div><h3>Slopes and rainfall</h3><p>A slope of 1 : R drops 100 ÷ R cm every metre. Rainfall flow uses the rational method with full run-off for open areas and a reduced factor for covered balconies.</p><code>ratio = 1 : ⌊100 ÷ %⌋     % = 100 ÷ R
+    <div><h3>Slopes and rainfall</h3><p>A slope of 1 : R drops 100 ÷ R cm every metre. Rainfall flow uses the rational method with full run-off for open areas and a reduced factor for covered balconies.</p><code>ratio = 1 : ⌊100 ÷ %⌋   % = 100 ÷ R   mm/m = % × 10
 Q (l/s) = area (m²) × intensity (mm/h) ÷ 3600
-covered: × 0.75</code></div>
+balcony: × (1 − covered %)   (25 % covered = × 0.75)</code></div>
   </div>
+  <p class="muted" style="font-size:14px;margin-top:14px">Fittings in the drawings use Vinidex PVC DWV (AS/NZS 1260) bend dimensions: socket depth and centre-to-end length for each size.</p>
   <p class="note" style="margin-top:18px">These tools help with quick checks and early design. Always confirm the final design against your local plumbing code, the structural engineer's limits for openings in slabs, and the manufacturer's data for your pipes.</p>
 </div></section>
 
@@ -467,14 +486,27 @@ const arrowH=(x1,x2,y,col)=>`<g stroke="${col}" fill="${col}" stroke-width="1.5"
 const HATCH=id=>`<defs><pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="var(--conc)"/><circle cx="3" cy="4" r="1" fill="var(--muted)" opacity=".45"/><circle cx="10" cy="9" r=".8" fill="var(--muted)" opacity=".4"/><path d="M6 12l2-1.5 1 1.8z" fill="var(--muted)" opacity=".35"/></pattern></defs>`;
 
 /* ---- 1. cast-in ---- */
+const pipeSeg=(xa,ya,xb,yb,c,core,outer)=>`${outer>core?`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${c}" stroke-width="${outer}" opacity=".3"/>`:''}<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${c}" stroke-width="${core}"/>`;
+const PXM=480;
+/* Vinidex PVC DWV (AS/NZS 1260) solvent-cement bends: L = socket depth, A = centreline to socket end, mm.
+   DN40–150 are 88° bends F-F; DN225–375 are 90° bends F-F (DN50 A from the 88° M-F bend). */
+const VIN={40:{L:27,A:54.5,ang:88},50:{L:30,A:67.9,ang:88},65:{L:38,A:81.4,ang:88},80:{L:44,A:98.1,ang:88},100:{L:50,A:117,ang:88},150:{L:76,A:199,ang:88},225:{L:110,A:295,ang:90},300:{L:175,A:596,ang:90},375:{L:200,A:638,ang:90}};
+function bend(cx,cy,dn,od,k,col,ins=0){                  // bend: socket up, socket to the right; (cx,cy) = centreline corner
+  const v=VIN[dn]||VIN[100], A=v.A*k, L=v.L*k, hub=od*1.12*k, body=od*1.04*k, Rb=Math.max(0,(v.A-v.L))*k;
+  return {G:A,dep:L,hub,svg:`<g>
+   <path d="M${cx} ${cy-A}V${cy-Rb}Q${cx} ${cy} ${cx+Rb} ${cy}H${cx+A}" fill="none" stroke="${col}" stroke-width="${ins}" opacity=".3"/>
+   <path d="M${cx} ${cy-A+L}V${cy-Rb}Q${cx} ${cy} ${cx+Rb} ${cy}H${cx+A-L}" fill="none" stroke="${col}" stroke-width="${body}" opacity=".92"/>
+   <rect x="${cx-hub/2}" y="${cy-A}" width="${hub}" height="${L}" rx="2" fill="${col}" stroke="var(--draw)" stroke-width="1"/>
+   <rect x="${cx+A-L}" y="${cy-hub/2}" width="${L}" height="${hub}" rx="2" fill="${col}" stroke="var(--draw)" stroke-width="1"/>
+   <path d="M${cx} ${cy-A}V${cy}H${cx+A}" fill="none" stroke="#ffffff70" stroke-width="1" stroke-dasharray="4 3"/></g>`,name:`DN${dn} ${v.ang}° bend`};
+}
 function cast(){
-  const S1=num('c_slope')||1, dn=+$('c_dn').value, od=odOf(dn), ins=num('c_ins'), slab=num('c_slab'), top=num('c_top'), bot=num('c_bot'), L=num('c_len');
-  const drop=L*100/S1;                                     // cm over L
+  const S1=num('c_slope')||1, dn=+$('c_dn').value, od=odOf(dn), ins=num('c_ins'), slab=num('c_slab'), top=num('c_top'), bot=num('c_bot');
+  const dropMm=1000/S1;
   const thk=midThird==='YES'? slab*0.333333-od-ins*2 : slab-top-bot-od-ins*2;
-  const perM=100/S1;                                       // cm per metre
-  const run=thk>0? (thk/10)/perM : 0;
-  $('c_od').textContent=od; $('c_lenl').textContent=fmt(L,L%1?1:0)+' m';
-  setVal('c_run',Math.max(0,run),2,'m'); setVal('c_thk',thk,0,'mm'); setVal('c_drop',drop,2,'cm');
+  const run=thk>0? thk/dropMm : 0;
+  $('c_od').textContent=od;
+  setVal('c_run',Math.max(0,run),2,'m'); setVal('c_thk',thk,0,'mm'); setVal('c_drop',dropMm/10,2,'cm');
   document.querySelectorAll('#t-cast .covers').forEach(e=>e.style.display=midThird==='YES'?'none':'');
   let cls='ok', msg;
   if(midThird==='NO'&&(top===0||bot===0)){cls='warn';msg='Missing concrete cover values';}
@@ -482,24 +514,30 @@ function cast(){
   else if(run<0.5){cls='warn';msg='Short cast-in only (under 0.5 m)';}
   else msg=midThird==='YES'?'Fits: the pipe runs in the middle third of the slab':'Fits: the pipe runs within your concrete covers';
   const st=$('c_status'); st.className='status '+cls; st.textContent=msg;
-  // drawing
-  const x0=110,x1=600,y0=50,H=150,k=H/Math.max(slab,1);
+  // 1 m of pipe at true scale (thick slabs are scaled down as a whole)
+  const k=Math.min(PXM/1000,230/Math.max(slab,1)), W=1000*k, x0=120+(PXM-W)/2, x1=x0+W, y0=46, H=slab*k;
   const zt= midThird==='YES'? y0+H/3 : y0+top*k, zb= midThird==='YES'? y0+2*H/3 : y0+H-bot*k;
-  const pipeH=Math.max(3,(od+2*ins)*k), fits=thk>0;
-  const pa=zt+pipeH/2, pb=fits? zb-pipeH/2 : zt+pipeH/2+6;
-  const col=fits?'var(--blue)':'var(--bad)';
-  S($('c_svg'),HATCH('hc')+`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${H}" fill="url(#hc)" stroke="var(--draw)" stroke-width="1.6"/>
-   <rect x="${x0}" y="${Math.min(zt,zb)}" width="${x1-x0}" height="${Math.abs(zb-zt)}" fill="var(--blue)" opacity=".08"/>
-   <g stroke="var(--draw)" stroke-dasharray="5 5" stroke-width="1.2" opacity=".8"><line x1="${x0}" y1="${zt}" x2="${x1}" y2="${zt}"/><line x1="${x0}" y1="${zb}" x2="${x1}" y2="${zb}"/></g>
-   <line x1="${x0+6}" y1="${pa}" x2="${x1-6}" y2="${pb}" stroke="${col}" stroke-width="${pipeH}" stroke-linecap="butt" opacity=".9"/>
-   ${ins>0?`<line x1="${x0+6}" y1="${pa}" x2="${x1-6}" y2="${pb}" stroke="${fits?'#0a3f80':'#7a0c1c'}" stroke-width="${Math.max(1.5,od*k)}" opacity=".55"/>`:''}${fits?flowLine(x0+10,pa,x1-10,pb):''}
-   ${dimV(x0-16,y0,zt)}${dimV(x0-16,zt,zb,'var(--bad)')}${dimV(x0-16,zb,y0+H)}
+  const outer=Math.max(3,(od+2*ins)*k), core=Math.max(2,od*k);
+  const ya=zt+outer/2, dPx=dropMm*k, yb=ya+dPx, fits=thk>0;
+  let pipe;
+  if(!fits) pipe=pipeSeg(x0,ya,x1,yb,'var(--bad)',core,outer);
+  else if(run<1){ const xh=x0+run*W, yh=ya+run*dPx; pipe=pipeSeg(x0,ya,xh,yh,'var(--blue)',core,outer)+pipeSeg(xh,yh,x1,yb,'var(--bad)',core,outer)+flowLine(x0+4,ya,xh-4,yh)+`<circle cx="${xh}" cy="${yh}" r="7" fill="none" stroke="var(--bad)" stroke-width="2"/>`; }
+  else pipe=pipeSeg(x0,ya,x1,yb,'var(--blue)',core,outer)+flowLine(x0+4,ya,x1-4,yb);
+  const yEnd=y0+H;
+  S($('c_svg'),HATCH('hc')+`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="url(#hc)" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${x0}" y="${Math.min(zt,zb)}" width="${W}" height="${Math.abs(zb-zt)}" fill="var(--blue)" opacity=".07"/>
+   <g stroke="var(--draw)" stroke-dasharray="5 5" stroke-width="1.1" opacity=".75"><line x1="${x0}" y1="${zt}" x2="${x1}" y2="${zt}"/><line x1="${x0}" y1="${zb}" x2="${x1}" y2="${zb}"/></g>
+   ${pipe}
+   ${dimV(x0-16,y0,zt)}${dimV(x0-16,zt,zb,'var(--bad)')}${dimV(x0-16,zb,yEnd)}
    ${T(x0-24,(y0+zt)/2+4,midThird==='YES'?'Top third':'Top cover','text-anchor="end" font-size="13"')}
-   ${T(x0-24,(zt+zb)/2+4,'Allowable','text-anchor="end" font-size="13" style="fill:var(--bad)"')}
-   ${T(x0-24,(zb+y0+H)/2+4,midThird==='YES'?'Bottom third':'Bottom cover','text-anchor="end" font-size="13"')}
-   ${dimV(x1+16,pa,pb,'var(--draw)')}${T(x1+24,(pa+pb)/2+4,'Drop','font-size="13"')}
-   ${T(x1,y0-14,'Slab '+fmt(slab,0)+' mm','text-anchor="end" font-size="13" class="mono"')}
-   ${arrowH(x0,x1,y0+H+30,'var(--blue)')}${T((x0+x1)/2,y0+H+56,fits?`Allowable run in the slab: ${fmt(run,2)} m at 1:${fmt(S1,0)}`:'The pipe does not fit in this slab','text-anchor="middle" font-size="15" font-weight="600"')}`);
+   ${T(x0-24,(zt+zb)/2,'Allowable','text-anchor="end" font-size="13" style="fill:var(--bad)"')}${T(x0-24,(zt+zb)/2+15,fmt(Math.max(thk,0),0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--bad)"')}
+   ${T(x0-24,(zb+yEnd)/2+4,midThird==='YES'?'Bottom third':'Bottom cover','text-anchor="end" font-size="13"')}
+   ${T(x1+12,yb+4,'↓ '+fmt(dropMm,1)+' mm','font-size="12.5" class="mono" style="fill:var(--blue)"')}
+   ${T(x0,y0-14,'1 m of pipe at 1:'+fmt(S1,0)+' · slab '+fmt(slab,0)+' mm','font-size="13" font-weight="600"')}
+   ${T(x1,y0-14,k<PXM/1000?'scale 1:'+fmt(1/k,0)+' px':'true scale','text-anchor="end" font-size="12" style="fill:var(--muted)"')}
+   ${arrowH(x0,x1,yEnd+26,'var(--draw)')}${T((x0+x1)/2,yEnd+20,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"')}
+   ${T((x0+x1)/2,yEnd+56,!fits?'The pipe does not fit in this slab':run<1?`It reaches the bottom limit after ${fmt(run,2)} m`:`Keeps falling ${fmt(dropMm,1)} mm per metre: allowable run ${fmt(run,2)} m`,'text-anchor="middle" font-size="15" font-weight="600"')}`);
+  $('c_svg').setAttribute('viewBox',`0 0 680 ${Math.ceil(yEnd+72)}`);
 }
 
 /* ---- 2. ceiling ---- */
@@ -511,35 +549,44 @@ function ceil(){
   const cF= ff>0? ff-f1/1000-slab/1000-fc/1000-(fr+gy)/1000 : 0;
   const cS= ss>0? ss-f2/1000-slab/1000-fc/1000-(fr+gy)/1000 : 0;
   const clr=(cF>0?cF:cS)*1000, net=clr-(elb-fit);
-  const perMmm=1000/S1, run=(net-ins)/perMmm;
+  const dropMm=1000/S1, run=(net-ins)/dropMm;
   $('e_od').textContent=od; $('e_elb').textContent=elb;
-  setVal('e_run',Math.max(0,run),2,'m'); setVal('e_clr',clr,0,'mm'); setVal('e_net',net,0,'mm'); $('e_fin').innerHTML=fmt(f1,0)+' / '+fmt(f2,0)+'<small>mm</small>';
+  setVal('e_run',Math.max(0,run),2,'m'); setVal('e_clr',clr,0,'mm'); setVal('e_net',net,0,'mm');
+  $('e_fin').innerHTML=fmt(f1,0)+' / '+fmt(f2,0)+'<small>mm</small>';
   const st=$('e_status');
   if(clr<=0){st.className='status bad';st.textContent='No ceiling void: check the levels and the room height';}
   else if(run<=0){st.className='status bad';st.textContent='No room to fall: the elbow alone reaches the false ceiling';}
   else if(run<1){st.className='status warn';st.textContent='Very short run: under 1 m before the false ceiling';}
   else {st.className='status ok';st.textContent=`The pipe can run ${fmt(run,2)} m before it reaches the false ceiling`;}
-  // drawing: floor finish, slab, void, false ceiling
-  const x0=130,x1=640, yF=40, k=0.45; // px per mm for vertical items, clamped
-  const fin=Math.max(6,Math.min(26,f1*k)), sl=Math.max(30,Math.min(80,slab*0.3)), voidH=Math.max(60,Math.min(170,clr*0.7));
-  const ySlab=yF+fin, ySoff=ySlab+sl, yCeil=ySoff+voidH;
-  const eDrop=Math.max(10,Math.min(voidH-4,(elb-fit)*0.7)), pipe=Math.max(6,Math.min(16,od*0.12));
-  const xe=x0+40, yA=ySoff+eDrop, ok=run>0;
-  const yB=ok? yCeil-4-pipe/2 : yA, xB= ok? x1-10 : xe+60;
-  S($('e_svg'),HATCH('he')+`<rect x="${x0}" y="${yF}" width="${x1-x0}" height="${fin}" fill="var(--draw)" opacity=".16" stroke="var(--draw)" stroke-width=".8"/>
-   <rect x="${x0}" y="${ySlab}" width="${x1-x0}" height="${sl}" fill="url(#he)" stroke="var(--draw)" stroke-width="1.4"/>
-   <rect x="${x0}" y="${yCeil}" width="${x1-x0}" height="6" fill="var(--draw)" opacity=".7"/>
-   ${T(x1,yCeil+24,'False ceiling','text-anchor="end" font-size="13"')}
-   <path d="M${x1-30} ${yF-14}l9 12 9-12z" fill="var(--blue)"/>${T(x1-36,yF-6,'FFL '+fmt(ffl1,2),'text-anchor="end" font-size="13" class="mono"')}
-   <path d="M${x1-30} ${ySlab-1}l9 12 9-12z" fill="var(--bad)" opacity=".85" transform="translate(0,${-12})"/>
-   <rect x="${xe-12}" y="${yF-2}" width="24" height="${fin+sl}" fill="var(--card)" stroke="var(--draw)" stroke-dasharray="3 3"/>
-   <path d="M${xe} ${yF+4}V${yA-10}q0 10 10 10H${xe+16}" fill="none" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="${pipe}" stroke-linecap="round"/>
-   <line x1="${xe+14}" y1="${yA}" x2="${xB}" y2="${yB}" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="${pipe}" stroke-linecap="round"/>${ok?flowLine(xe+14,yA,xB,yB):''}
-   ${dimV(x0-14,yF,ySlab,'#7a3fd6')}${T(x0-22,yF+fin/2+4,'Finish','text-anchor="end" font-size="12.5"')}
-   ${dimV(x0-14,ySlab,ySoff)}${T(x0-22,(ySlab+ySoff)/2+4,'Slab','text-anchor="end" font-size="12.5"')}
-   ${dimV(x0-14,ySoff,yA,'var(--bad)')}${T(x0-22,(ySoff+yA)/2+4,'Elbow','text-anchor="end" font-size="12.5" style="fill:var(--bad)"')}
-   ${dimV(x0-40,ySoff,yCeil,'var(--blue)')}${T(x0-48,(ySoff+yCeil)/2+18,'Void','text-anchor="end" font-size="12.5" style="fill:var(--blue)"')}${T(x0-48,(ySoff+yCeil)/2+34,fmt(clr,0)+' mm','text-anchor="end" font-size="12" class="mono" style="fill:var(--blue)"')}
-   ${arrowH(xe,x1-10,yCeil+44,'#d9760a')}${T((xe+x1)/2,yCeil+68,ok?`Allowable run before the false ceiling: ${fmt(run,2)} m`:'No run possible above this ceiling','text-anchor="middle" font-size="15" font-weight="600"')}`);
+  // true scale: the first metre of pipe after the elbow
+  const total=Math.max(f1,0)+slab+Math.max(clr,0)+fr+gy;
+  const k=Math.min(0.42,260/Math.max(total,1)), x0=140, x1=660;
+  const yF=50, yS=yF+Math.max(f1,0)*k, yO=yS+slab*k, yC=yO+Math.max(clr,0)*k, yFr=yC+fr*k, yG=yFr+gy*k;
+  const core=Math.max(3,od*k), outer=Math.max(core,(od+2*ins)*k);
+  const xe=x0+30+outer/2;
+  const yInv=yO+(elb-fit)*k;                 // bottom of the elbow outlet
+  const yc=yInv-core/2, ok=run>0;
+  const B=bend(xe,yc,dn,od,k,ok?'var(--blue)':'var(--bad)',outer), xs=xe+B.G;
+  const pxRun=1000*k, ycEnd=yc+dropMm*k, col=ok?'var(--blue)':'var(--bad)';
+  const clipRun=Math.min(1,Math.max(run,0)), xh=xs+clipRun*pxRun;
+  S($('e_svg'),HATCH('he')+`<rect x="${x0}" y="${yF}" width="${x1-x0}" height="${yS-yF}" fill="var(--draw)" opacity=".16"/>
+   <rect x="${x0}" y="${yS}" width="${x1-x0}" height="${yO-yS}" fill="url(#he)" stroke="var(--draw)" stroke-width="1.4"/>
+   <rect x="${x0}" y="${yC}" width="${x1-x0}" height="${Math.max(1,yFr-yC)}" fill="var(--muted)" opacity=".5"/>
+   <rect x="${x0}" y="${yFr}" width="${x1-x0}" height="${Math.max(2,yG-yFr)}" fill="var(--draw)" opacity=".75"/>
+   <line x1="${xe}" y1="${yF-6}" x2="${xe}" y2="${yc-B.G-B.dep*0.3}" stroke="${col}" stroke-width="${core}"/>
+   ${pipeSeg(xs-B.dep,yc,xs+pxRun,ycEnd,col,core,outer)}${ok?flowLine(xs+2,yc,xs+pxRun-4,ycEnd):''}
+   ${B.svg}
+   <line x1="${xs}" y1="${yc}" x2="${xs+pxRun}" y2="${yc}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/>
+   ${T(xs+pxRun,ycEnd+outer/2+16,'↓ '+fmt(dropMm,1)+' mm in 1 m','text-anchor="end" font-size="12.5" class="mono" style="fill:var(--blue)"')}
+   <path d="M${x1-24} ${yF-14}l9 12 9-12z" fill="var(--blue)"/>${T(x1-30,yF-5,'FFL '+fmt(ffl1,2),'text-anchor="end" font-size="12.5" class="mono"')}
+   ${dimV(x0-14,yF,yS,'#7a3fd6')}${T(x0-22,(yF+yS)/2+4,'Finish','text-anchor="end" font-size="12.5"')}
+   ${dimV(x0-14,yS,yO)}${T(x0-22,(yS+yO)/2+4,'Slab '+fmt(slab,0),'text-anchor="end" font-size="12.5"')}
+   ${dimV(x0-14,yO,yInv,'var(--bad)')}${T(x0-22,(yO+yInv)/2+4,'Elbow '+fmt(elb-fit,0),'text-anchor="end" font-size="12.5" style="fill:var(--bad)"')}
+   ${dimV(x0-14,yInv,yC,'var(--blue)')}${T(x0-22,(yInv+yC)/2+4,'Net '+fmt(net,0),'text-anchor="end" font-size="12.5" style="fill:var(--blue)"')}
+   ${T(x1,yG+18,'False ceiling','text-anchor="end" font-size="12.5"')}${T(x0,yG+18,'Vinidex PVC DWV '+B.name+' · true scale','font-size="12" style="fill:var(--muted)"')}
+   ${arrowH(xs,xs+pxRun,yG+40,'var(--draw)')}${T(xs+pxRun/2,yG+34,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"')}
+   ${T(340,yG+70,ok?`The pipe reaches the false ceiling after ${fmt(run,2)} m`:'No run possible above this ceiling','text-anchor="middle" font-size="15" font-weight="600"')}`);
+  $('e_svg').setAttribute('viewBox',`0 0 680 ${Math.ceil(yG+86)}`);
 }
 
 /* ---- 3. car park ---- */
@@ -577,38 +624,76 @@ function park(){
 }
 
 /* ---- 4. slope ---- */
+let sFrom='s_r';                                   // which field the person typed in last
 function slope(){
-  const p=num('s_pct'), r=num('s_r');
-  const ratio=p>0?Math.floor(100/p):NaN, pct=r>0?100/r:NaN;
-  $('s_ratio').textContent=Number.isFinite(ratio)?'1 : '+ratio:'—'; $('s_drop1').textContent=fmt(p,2);
-  $('s_pct2').textContent=fmt(pct,2); $('s_drop2').textContent=fmt(pct,2);
-  const tb=$('s_tab').tBodies[0];
-  tb.innerHTML=SLOPES.map(R=>`<tr class="${R===r?'hit':''}"><td class="mono">1 : ${R}</td><td class="mono">${fmt(100/R,2)} cm</td><td class="mono">${fmt(100/R,2)} %</td><td><button type="button" data-r="${R}">Use</button></td></tr>`).join('');
-  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('s_r').value=b.dataset.r; run(); });
-  const x0=70,x1=600,y0=60, d=Number.isFinite(pct)?pct:0, h=Math.min(120,d*28);
-  S($('s_svg'),`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="var(--draw)" stroke-dasharray="5 5" stroke-width="1.2"/>
-   <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0+h}" stroke="var(--blue)" stroke-width="14" stroke-linecap="round"/>${flowLine(x0,y0,x1,y0+h)}
-   ${dimV(x1+22,y0,y0+h,'var(--bad)')}${T(x1+30,y0+h/2+5,fmt(d,2)+' cm','font-size="14" class="mono" style="fill:var(--bad)"')}
-   ${arrowH(x0,x1,y0+h+40,'var(--draw)')}${T((x0+x1)/2,y0+h+64,'1 m of pipe · slope 1 : '+fmt(r,0)+' = '+fmt(pct,2)+' %','text-anchor="middle" font-size="15" font-weight="600"')}
-   ${T(x0,30,'Drop drawn 10× larger so it can be seen','font-size="12.5" style="fill:var(--muted)"')}`);
+  let pct;
+  if(sFrom==='s_pct') pct=num('s_pct'); else if(sFrom==='s_mm') pct=num('s_mm')/10; else { const r=num('s_r'); pct=r>0?100/r:0; }
+  const ok=pct>0, ratioExact=ok?100/pct:NaN, ratioDown=ok?Math.floor(ratioExact):NaN, mm=pct*10, deg=Math.atan(pct/100)*180/Math.PI, L=num('s_len');
+  if(sFrom!=='s_r') $('s_r').value=ok?String(ratioDown):'';
+  if(sFrom!=='s_pct') $('s_pct').value=ok?String(+pct.toFixed(3)):'';
+  if(sFrom!=='s_mm') $('s_mm').value=ok?String(+mm.toFixed(2)):'';
+  $('s_note').textContent= ok&&sFrom!=='s_r'&&Math.abs(ratioExact-ratioDown)>1e-9 ? `Exact ratio 1 : ${fmt(ratioExact,1)}, rounded down to 1 : ${ratioDown} as on site (a steeper fall, never a flatter one).` : '';
+  $('s_o_r').innerHTML=ok?'1 : '+(sFrom==='s_r'?fmt(num('s_r'),0):ratioDown):'—';
+  setVal('s_o_p',pct,2,'%'); setVal('s_o_mm',mm,1,'mm'); setVal('s_o_deg',deg,2,'°'); setVal('s_o_fall',pct/100*L*100,1,'cm'); $('s_o_l').textContent=fmt(L,L%1?1:0)+' m';
+  // 1 m of pipe at true scale + an even ×M magnifier on the drop
+  const x0=60,W=PXM,x1=x0+W,y0=70,k=W/1000,dy=mm*k;
+  const M=Math.max(2,Math.min(14,Math.round(80/Math.max(dy,0.5)))), cx=590,cy=176,R=74, ex=x1, ey=y0+dy/2;
+  const lx=x=>cx+(x-ex)*M, ly=y=>cy+(y-ey)*M, yEnd=y0+dy;
+  S($('s_svg'),`<defs><clipPath id="slens"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>
+   <line x1="${x0}" y1="${y0}" x2="${x1+14}" y2="${y0}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 5"/>
+   <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${yEnd}" stroke="var(--blue)" stroke-width="7" stroke-linecap="round"/>${flowLine(x0+4,y0,x1-4,yEnd)}
+   ${T(x0,y0-18,'1 m of pipe at true scale','font-size="13" font-weight="600"')}
+   ${arrowH(x0,x1,y0+42,'var(--draw)')}${T((x0+x1)/2,y0+36,'1.00 m','text-anchor="middle" font-size="12.5" class="mono"')}
+   <circle cx="${ex}" cy="${ey}" r="13" fill="none" stroke="var(--warn)" stroke-width="1.5"/>
+   <line x1="${ex-6}" y1="${ey+12}" x2="${cx-R*0.62}" y2="${cy-R*0.78}" stroke="var(--warn)" stroke-width="1.2"/>
+   <circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--card)" stroke="var(--warn)" stroke-width="2"/>
+   <g clip-path="url(#slens)">
+     <line x1="${cx-R}" y1="${ly(y0)}" x2="${cx+R}" y2="${ly(y0)}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 5"/>
+     <line x1="${lx(x0)}" y1="${ly(y0)}" x2="${cx}" y2="${ly(yEnd)}" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>
+     ${dimV(cx+34,ly(y0),ly(yEnd),'var(--bad)')}
+     ${T(cx+26,(ly(y0)+ly(yEnd))/2+5,fmt(mm,1)+' mm','text-anchor="end" font-size="14" font-weight="600" class="mono" style="fill:var(--bad)"')}
+   </g>
+   ${T(cx,cy+R+20,'Drop at 1 m, magnified ×'+M,'text-anchor="middle" font-size="12.5" style="fill:var(--muted)"')}
+   ${T(x0,y0+92,ok?`1 : ${sFrom==='s_r'?fmt(num('s_r'),0):ratioDown}  =  ${fmt(pct,2)} %  =  ${fmt(mm,1)} mm/m`:'Enter a slope','font-size="17" font-weight="600" class="mono"')}
+   ${T(x0,y0+118,ok?`${fmt(deg,2)}° · over ${fmt(L,L%1?1:0)} m the pipe falls ${fmt(pct/100*L*100,1)} cm`:'','font-size="14" style="fill:var(--muted)"')}`);
 }
 
 /* ---- 5. rain ---- */
 function rain(){
-  const a1=num('r_a1'),i1=num('r_i1'),a2=num('r_a2'),i2=num('r_i2'),kk=num('r_k');
-  const q1=a1*i1/3600, q2=a2*kk*i2/3600, qt=q1+q2;
+  const a1=num('r_a1'),i1=num('r_i1'),a2=num('r_a2'),i2=num('r_i2'),c=Math.min(100,Math.max(0,num('r_c')));
+  const open2=1-c/100, q1=a1*i1/3600, q2=a2*open2*i2/3600, qt=q1+q2;
   setVal('r_q1',q1,2,'l/s'); setVal('r_q2',q2,2,'l/s'); setVal('r_qt',qt,2,'l/s');
-  $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,s,c])=>`<tr class="${c>=qt?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(s,1)} %</td><td class="mono">${fmt(c,1)} l/s</td><td>${c>=qt?'Yes':'No'}</td></tr>`).join('');
-  const drops=(x,w,n,y)=>Array.from({length:n},(_,j)=>{const xx=x+((j*53)%w), yy=y+((j*37)%60);return `<line x1="${xx}" y1="${yy}" x2="${xx-6}" y2="${yy+16}" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;}).join('');
-  S($('r_svg'),`${drops(60,260,Math.min(28,4+Math.round(i1/12)),20)}${drops(400,220,Math.min(18,2+Math.round(i2*kk/14)),70)}
-   <path d="M380 58h260" stroke="var(--draw)" stroke-width="8" stroke-linecap="round"/>${T(510,48,'Cover','text-anchor="middle" font-size="12.5" style="fill:var(--muted)"')}
-   <rect x="40" y="150" width="300" height="14" fill="var(--draw)" opacity=".35"/><rect x="380" y="150" width="260" height="14" fill="var(--draw)" opacity=".35"/>
-   ${T(190,190,'Terrace / roof · '+fmt(a1,0)+' m²','text-anchor="middle" font-size="14"')}${T(510,190,'Balconies · '+fmt(a2,0)+' m²','text-anchor="middle" font-size="14"')}
-   ${T(190,220,fmt(q1,2)+' l/s','text-anchor="middle" font-size="18" font-weight="600" class="mono" style="fill:var(--blue)"')}${T(510,220,fmt(q2,2)+' l/s','text-anchor="middle" font-size="18" font-weight="600" class="mono" style="fill:var(--blue)"')}`);
+  $('r_tab').tBodies[0].innerHTML=CAP.map(([dn,sl,cp])=>`<tr class="${cp>=qt?'hit':''}"><td class="mono">DN ${dn}</td><td class="mono">${fmt(sl,1)} %</td><td class="mono">${fmt(cp,1)} l/s</td><td>${cp>=qt?'Yes':'No'}</td></tr>`).join('');
+  // rain at 45°, falling from the upper right; clipped to where it can land
+  const rainIn=(x0,x1,yTop,yBot,n,seed)=>Array.from({length:n},(_,j)=>{ const t=((j*0.618+seed)%1), x=x0+t*(x1-x0), y=yTop+((j*37)%Math.max(1,yBot-yTop-26)); return `<line x1="${x+13}" y1="${y}" x2="${x-5}" y2="${y+18}" stroke="#1e9be0" stroke-width="2.4" stroke-linecap="round"/>`; }).join('');
+  // roof / terrace
+  const R0=30,R1=290, ry=200;
+  // balcony
+  const B0=350,B1=650, wallX=B0+10, depth=B1-14-wallX, coverEnd=wallX+depth*c/100, by=200, ceilY=86;
+  const nOpen=Math.round(10+open2*16);
+  S($('r_svg'),`<defs><clipPath id="rcR"><rect x="${R0+10}" y="20" width="${R1-R0-20}" height="${ry-20}"/></clipPath>
+     <clipPath id="rcB"><polygon points="${coverEnd},${ceilY+12} ${B1+30},${ceilY-60} ${B1+30},${by} ${coverEnd},${by}"/></clipPath></defs>
+   <g clip-path="url(#rcR)">${rainIn(R0+10,R1+10,24,ry,Math.min(30,6+Math.round(i1/10)),.13)}</g>
+   <rect x="${R0}" y="${ry}" width="${R1-R0}" height="14" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${R0}" y="${ry-26}" width="10" height="26" fill="none" stroke="var(--draw)" stroke-width="1.6"/><rect x="${R1-10}" y="${ry-26}" width="10" height="26" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
+   ${T((R0+R1)/2,ry+38,'Roof / terrace · open · '+fmt(a1,0)+' m²','text-anchor="middle" font-size="13.5"')}
+   ${T((R0+R1)/2,ry+64,fmt(q1,2)+' l/s','text-anchor="middle" font-size="19" font-weight="600" class="mono" style="fill:var(--blue)"')}
+   <g clip-path="url(#rcB)">${rainIn(coverEnd-20,B1+40,ceilY-50,by,nOpen,.41)}</g>
+   <rect x="${B0}" y="${ceilY-12}" width="${wallX-B0}" height="${by-ceilY+12}" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${B0}" y="${ceilY-12}" width="${Math.max(wallX-B0, coverEnd-B0)}" height="12" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${B0}" y="${by}" width="${B1-B0}" height="12" fill="var(--draw)" opacity=".18" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${B1-14}" y="${by-34}" width="14" height="34" fill="none" stroke="var(--draw)" stroke-width="1.6"/>
+   <rect x="${wallX}" y="${by-5}" width="${Math.max(0,coverEnd-wallX)}" height="5" fill="var(--ok)" opacity=".45"/>
+   <rect x="${coverEnd}" y="${by-5}" width="${Math.max(0,B1-14-coverEnd)}" height="5" fill="#1e9be0" opacity=".55"/>
+   ${c>0?T((wallX+coverEnd)/2,by-12,'covered '+fmt(c,0)+'%','text-anchor="middle" font-size="12" style="fill:var(--ok)"'):''}
+   ${c<100?T((coverEnd+B1-14)/2,by-12,'open '+fmt(100-c,0)+'%','text-anchor="middle" font-size="12" style="fill:#1e9be0"'):''}
+   ${T((B0+B1)/2,by+38,'Balconies · '+fmt(a2,0)+' m² · '+fmt(a2*open2,1)+' m² wet','text-anchor="middle" font-size="13.5"')}
+   ${T((B0+B1)/2,by+64,fmt(q2,2)+' l/s','text-anchor="middle" font-size="19" font-weight="600" class="mono" style="fill:var(--blue)"')}`);
 }
 
 const TOOLS={cast,ceil,park,slope,rain};
-function run(){ for(const f of Object.values(TOOLS)) f(); }
+let onRun=null;
+function run(){ for(const f of Object.values(TOOLS)) f(); syncPresets(); if(onRun) onRun(); }
 
 /* ---- tabs, inputs, share, print ---- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
@@ -617,7 +702,9 @@ function show(id,focus){ tabs.forEach(t=>{const on=t.getAttribute('aria-controls
 addEventListener('resize',moveInd); document.fonts&&document.fonts.ready.then(moveInd);
 document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{ show('t-'+c.dataset.go); writeHash(); $('tools').scrollIntoView({behavior:reduce?'auto':'smooth'}); });
 tabs.forEach((t,i)=>{ t.onclick=()=>{show(t.getAttribute('aria-controls'));writeHash();}; t.onkeydown=e=>{ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(d){ const n=tabs[(i+d+tabs.length)%tabs.length]; show(n.getAttribute('aria-controls'),true); writeHash(); } }; });
-document.querySelectorAll('.tool input, .tool select').forEach(i=>i.addEventListener('input',()=>{run();writeHash();}));
+document.querySelectorAll('.tool input, .tool select').forEach(i=>i.addEventListener('input',()=>{ if(['s_r','s_pct','s_mm'].includes(i.id)) sFrom=i.id; run();writeHash();}));
+function syncPresets(){ document.querySelectorAll('.presets').forEach(g=>{ const v=$(g.dataset.for).value; g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v))); }); }
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{ const i=$(b.closest('.presets').dataset.for); i.value=b.dataset.v; if(i.id==='s_r') sFrom='s_r'; run(); writeHash(); });
 document.querySelectorAll('#t-cast .seg button').forEach(b=>b.onclick=()=>{ midThird=b.dataset.v; document.querySelectorAll('#t-cast .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); run(); writeHash(); });
 let tt; const toast=m=>{ $('toast').textContent=m; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),2200); };
 function writeHash(){
@@ -635,10 +722,37 @@ function readHash(){
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act, sec=b.closest('.tool');
   if(a==='print') window.print();
-  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
+  if(a==='reset'){ sec.querySelectorAll('input,select').forEach(i=>i.value=DEF[i.id]); if(sec.id==='t-slope') sFrom='s_r'; if(sec.id==='t-cast'){ midThird='NO'; sec.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='NO'))); } run(); writeHash(); }
   if(a==='link'){ writeHash(); try{ await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this case with your numbers'); }catch(e){ toast('Copy the address bar to share this case'); } }
 });
 readHash(); run(); moveInd();
+
+/* ---- hero: live preview of the real tools ---- */
+const PV={
+  cast:{t:'Cast-in slab',r:()=>[['Allowable run',$('c_run').textContent,'m'],['Allowable thickness',$('c_thk').textContent,''],['Result',$('c_status').textContent.split(':')[0],$('c_status').classList.contains('ok')?'ok':$('c_status').classList.contains('bad')?'bad':'warn']]},
+  ceil:{t:'Ceiling pipe run',r:()=>[['Allowable run',$('e_run').textContent,'m'],['Ceiling void',$('e_clr').textContent,''],['Net after elbow',$('e_net').textContent,'']]},
+  park:{t:'Car park headroom',r:()=>{const c=[...$('p_checks').children];return [['Headroom at the end',$('p_h2').textContent,'m'],['Accessible parking',c[0].querySelector('b').textContent,c[0].className],['Car paths',c[1].querySelector('b').textContent,c[1].className]];}},
+  slope:{t:'Slope converter',r:()=>[['Ratio',$('s_o_r').textContent,'m'],['Percentage',$('s_o_p').textContent,''],['Drop per metre',$('s_o_mm').textContent,'']]},
+  rain:{t:'Rainfall flow',r:()=>[['Total flow',$('r_qt').textContent,'m'],['Terrace / roof',$('r_q1').textContent,''],['Balconies',$('r_q2').textContent,'']]}
+};
+const ORDER=['cast','ceil','park','slope','rain'], pid={cast:'c',ceil:'e',park:'p',slope:'s',rain:'r'};
+let pcur='park', ptimer=null; const DUR=6000, win=$('hwin');
+function preview(k,anim){
+  pcur=k; const src=$(pid[k]+'_svg');
+  const html=src.outerHTML.replace(/\sid="([a-z]_svg)"/,' aria-hidden="true"').replace(/id="(h[a-z])"/g,'id="$1-pv"').replace(/url\(#(h[a-z])\)/g,'url(#$1-pv)');
+  const d=$('wdraw'); d.innerHTML=html; $('wtitle').textContent='Plumbing Calculations · '+PV[k].t;
+  $('wres').innerHTML=PV[k].r().map(([a,b,c])=>`<div class="${c==='m'?'m':c}"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  if(anim&&!reduce){ d.classList.remove('wfade'); $('wres').classList.remove('wfade'); void d.offsetWidth; d.classList.add('wfade'); $('wres').classList.add('wfade'); }
+  document.querySelectorAll('.wtabs button').forEach(b=>{ const on=b.dataset.p===k; b.setAttribute('aria-pressed',String(on)); if(on) b.style.setProperty("--dur",DUR+"ms"); });
+  // restart the progress animation
+  const a=document.querySelector(`.wtabs button[data-p="${k}"]`); a.style.animation='none'; void a.offsetWidth; a.style.animation='';
+}
+function cycle(){ clearInterval(ptimer); if(reduce) return; ptimer=setInterval(()=>{ if(win.classList.contains('paused')) return; preview(ORDER[(ORDER.indexOf(pcur)+1)%ORDER.length],true); },DUR); }
+document.querySelectorAll('.wtabs button').forEach(b=>b.onclick=()=>{ preview(b.dataset.p,true); cycle(); });
+win.addEventListener('mouseenter',()=>win.classList.add('paused')); win.addEventListener('mouseleave',()=>win.classList.remove('paused'));
+win.addEventListener('focusin',()=>win.classList.add('paused')); win.addEventListener('focusout',()=>win.classList.remove('paused'));
+$('wgo').onclick=e=>{ e.preventDefault(); show('t-'+pcur); writeHash(); $('tools').scrollIntoView({behavior:reduce?'auto':'smooth'}); };
+preview('park'); cycle(); onRun=()=>preview(pcur,false);
 }
 </script>
 </body>
