@@ -83,6 +83,11 @@ nav.top .brand{font-weight:600;font-family:"IBM Plex Sans",Inter,sans-serif}
 .bhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
 .bhead b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .bhead span{font-size:13px;color:var(--muted)}
+.schtog{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);font:600 13px "IBM Plex Sans",sans-serif}
+.schtog svg{width:16px;height:16px}
+.schtog:hover{border-color:var(--blue)}.schtog:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.schtog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}
+#r_sch[hidden]{display:none}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
 .dpcol{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--v,var(--line)) 6%,transparent);transition:border-color .2s,background .2s,transform .2s}
 .dpcol.over{border-color:var(--blue);border-style:dashed;transform:scale(1.015);background:color-mix(in srgb,var(--blue) 10%,transparent)}
@@ -538,7 +543,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
           <div class="main"><span>Total flow (all downpipes)</span><b id="r_qt"></b></div>
         </div>
         <div class="card mix" id="r_mix"></div>
-        <div class="card mix" id="r_sch"></div>
+        <div class="card mix" id="r_sch" hidden></div>
         <div id="r_list" class="clist"></div>
       </div>
     </div>
@@ -919,18 +924,19 @@ function flowSvg(parts,Q,DT){
 function spreadCats(){ const I=num('r_i'), wf=num('r_wf'); const load=Object.fromEntries(DPS.map(d=>[d.id,0]));
   [...CATS].sort((a,b)=>catCalc(b,I,wf).Q-catCalc(a,I,wf).Q).forEach(c=>{ const d=DPS.reduce((m,x)=>load[x.id]<load[m.id]?x:m,DPS[0]); c.dp=d.id; load[d.id]+=catCalc(c,I,wf).Q; }); }
 const VCOL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',info:'light-dark(#6a4fd0,#a995ff)',muted:'var(--muted)'};
-let boardSig='';
+let boardSig=''; let showSch=false; try{ showSch=localStorage.getItem('plumbing-calcs.schematic')==='1'; }catch(e){}
 function renderBoard(parts,Q,DT){
   const box=$('r_mix');
   const sig=DPS.map(d=>d.id+':'+d.n+':'+(d.sz|0)).join('|')+'#'+CATS.map(c=>c.id+':'+dpOf(c)+':'+c.t+':'+c.n).join('|');
   if(sig!==boardSig||!box.querySelector('.board')){
     boardSig=sig;
-    box.innerHTML=`<div class="bhead"><b>Downpipe board</b><span>Drag a catchment onto another downpipe to move it.</span></div><div class="board">${DT.map(t=>`
+    box.innerHTML=`<div class="bhead"><b>Downpipe board</b><span>Drag a catchment onto another downpipe to move it.</span><button type="button" class="schtog" id="schTog" aria-pressed="${showSch}" aria-controls="r_sch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M4 12h10M4 19h10M18 4v16M14 5h4M14 12h4M14 19h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Show schematic</button></div><div class="board">${DT.map(t=>`
       <div class="dpcol" data-id="${t.d.id}" style="--c:${t.col}">
         <div class="gauge" aria-hidden="true"><div class="cap"></div><div class="water"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg><svg class="wave w2" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg></div><span class="pct"></span></div>
         <div class="dpinfo"><div class="dpn"><i></i>${esc(t.d.n)}</div><div class="dpsz">DN ${t.cap[0]} · max ${fmt(t.cap[2],1)} l/s</div><div class="dpq"></div><div class="dpvd"></div></div>
         <div class="chips">${t.ps.map(([c])=>`<button type="button" class="cchip" draggable="true" data-cid="${c.id}" style="--t:${RCOL[c.t]}" aria-label="${esc(c.n||RNAME[c.t])}, drains to ${esc(t.d.n)}. Use the Drains to list on its card to move it."><span>${esc(c.n||RNAME[c.t])}</span><b></b></button>`).join('')||'<p class="empty">Drop catchments here</p>'}</div>
       </div>`).join('')}</div>`;
+    box.querySelector('#schTog').onclick=e=>{ showSch=!showSch; try{ localStorage.setItem('plumbing-calcs.schematic',showSch?'1':'0'); }catch(err){} e.currentTarget.setAttribute('aria-pressed',String(showSch)); run(); if(showSch) $('r_sch').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'}); };
     box.querySelectorAll('.cchip').forEach(ch=>{
       ch.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',ch.dataset.cid); e.dataTransfer.effectAllowed='move'; ch.classList.add('drag'); });
       ch.addEventListener('dragend',()=>ch.classList.remove('drag'));
@@ -952,7 +958,7 @@ function renderBoard(parts,Q,DT){
   });
 }
 function renderSchematic(parts,Q,DT){
-  const box=$('r_sch');
+  const box=$('r_sch'); box.hidden=!showSch; if(!showSch) return;
   if(!parts.length){ box.innerHTML='<p class="muted" style="margin:0">Add a catchment to draw the schematic.</p>'; return; }
   const ORD={roof:0,terrace:1,balcony:2};
   const rows=[...parts].sort((a,b)=>ORD[a[0].t]-ORD[b[0].t]);
