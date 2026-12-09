@@ -25,7 +25,7 @@ nav.top{background:color-mix(in srgb,var(--teal) 95%,transparent)}
 <nav class="top"><div class="wrap">
   <a class="brand" href="./" style="font-family:Outfit,sans-serif"><img src="taskdeck-icon.svg" alt="" width="30" height="30" style="border-radius:8px"> TaskDeck</a>
   <div class="links"><a href="#features">Features</a><a href="#widget">Widget</a><a href="#privacy">Privacy</a><a href="#install">Install</a></div>
-  <a class="btn mint" href="https://github.com/abolbeil/TaskDeck/releases/latest" style="min-height:40px;padding:8px 18px">Download</a>
+  <a class="btn mint" href="https://github.com/abolbeil/TaskDeck/releases/latest" data-dl="\.apk$" style="min-height:40px;padding:8px 18px">Download</a>
 </div></nav>
 
 <style>
@@ -75,7 +75,7 @@ nav.top{background:color-mix(in srgb,var(--teal) 95%,transparent)}
       <h1><span>Android app · free</span>Never miss the gas cylinder again</h1>
       <p class="lead">TaskDeck turns the things you keep forgetting — gas cylinders, water filters, bills, rent, groceries, car service, medicine — into picture cards on a calendar. Swipe through what's due today, this week and this month, and tick them off from your home screen.</p>
       <div class="cta">
-        <a class="btn mint" href="https://github.com/abolbeil/TaskDeck/releases/latest">
+        <a class="btn mint" href="https://github.com/abolbeil/TaskDeck/releases/latest" data-dl="\.apk$">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.65-.38l-1.86 3.22A11.5 11.5 0 0 0 12 8.08c-1.77 0-3.43.4-4.93 1.06L5.2 5.92a.38.38 0 0 0-.65.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
           Download the APK</a>
         <a class="btn ghost" href="https://github.com/abolbeil/TaskDeck">Source on GitHub</a>
@@ -172,7 +172,7 @@ nav.top{background:color-mix(in srgb,var(--teal) 95%,transparent)}
     <li>Tap <strong>Install</strong>, then open TaskDeck and add your first card.</li>
     <li>To add the widget: long-press your home screen → <strong>Widgets</strong> → <strong>TaskDeck card</strong>.</li>
   </ol>
-  <p style="margin-top:26px"><a class="btn" style="background:var(--teal);color:#fff" href="https://github.com/abolbeil/TaskDeck/releases/latest">Download TaskDeck 1.2.0</a></p>
+  <p style="margin-top:26px"><a class="btn" style="background:var(--teal);color:#fff" href="https://github.com/abolbeil/TaskDeck/releases/latest" data-dl="\.apk$">Download TaskDeck 1.2.0</a></p>
   <div class="note">New versions install over the old one and keep your tasks and photos. Each release lists the APK's SHA-256 so you can check what you downloaded.</div>
 </div></section>
 
@@ -218,6 +218,18 @@ let sx=null;$('deck').addEventListener('pointerdown',e=>{sx=[e.clientX,e.clientY
 $('deck').addEventListener('pointerup',e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(dy<-60&&Math.abs(dy)>Math.abs(dx))$('dn').click();else if(dx<-40){i++;draw()}else if(dx>40){i--;draw()}});
 chips();draw();
 }
+</script>
+<script>
+/* Download buttons: fetch the newest release's file straight away; if GitHub can't be asked, the link stays on the release page. */
+document.querySelectorAll('a[data-dl]').forEach(a=>{
+ const m=a.href.match(/github\.com\/([^/]+\/[^/]+)\/releases/);if(!m)return;
+ const key='dl:'+m[1];
+ const use=j=>{const f=(j.assets||[]).find(x=>new RegExp(a.dataset.dl,'i').test(x.name));if(f)a.href=f.browser_download_url};
+ let c=null;try{c=JSON.parse(sessionStorage.getItem(key))}catch(e){}
+ if(c){use(c);return}
+ (window[key]=window[key]||fetch('https://api.github.com/repos/'+m[1]+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{try{sessionStorage.setItem(key,JSON.stringify({assets:j.assets}))}catch(e){}return j}))
+  .then(use).catch(()=>{});
+});
 </script>
 </body>
 </html>
