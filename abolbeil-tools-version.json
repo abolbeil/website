@@ -1,6 +1,6 @@
 {
  "version": "2.6.0",
- "zip": "https://abolbeil.com/Abolbeil-Tools.extension.zip",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.6.0.zip",
  "sha256": "eb487a7b26e009274f5722bce3e1217751dd9257bb9333d449d56644b6a452f1",
  "notes": [
   "Updates now wait until Revit is ready, plus 1 minute, and never run during start-up.",
