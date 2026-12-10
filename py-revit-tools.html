@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abolbeil Tools for pyRevit</title>
-<meta name="description" content="A free pyRevit extension of MEP tools for Revit 2023 to 2026: Change Pipe Type, Multi Pipe Draw and Fix Level, with more to come. Skip-and-report transactions, one Undo per run.">
+<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Fix Level, plus Macros and Link Down / Up in beta. Skip-and-report transactions, one Undo per run.">
 <meta property="og:title" content="Abolbeil Tools — MEP tools for pyRevit">
-<meta property="og:description" content="Change pipe types, draw parallel pipe runs and fix reference levels without moving anything.">
+<meta property="og:description" content="Change pipe types, draw parallel pipe runs, fix reference levels, run your own macros with one key, and step a linked model one level up or down.">
 <link rel="icon" href="at-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -69,6 +69,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <div>
       <h1><span>Free pyRevit extension · Revit 2023–2026</span>MEP tools on their own Revit tab.</h1>
       <p class="lead">Change pipe types without losing fittings, draw a whole bank of parallel pipes in one go, and change the reference level of the families you select without moving them. Each tool skips what it can't do safely and tells you exactly which elements, by ID.</p>
+      <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> record or build macros you run with one key, and step a linked model's view one level down or up.</p>
       <div class="cta">
         <a class="btn ac" href="Abolbeil-Tools.extension.zip" download>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -88,6 +89,15 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <div class="pnl"><div class="btns">
             <button type="button" data-tip="fl"><img src="at-fl.png" alt="" width="40" height="40">Fix<br>Level</button>
           </div><div class="pt">Levels</div></div>
+          <div class="pnl sm"><div class="btns">
+            <button type="button" data-tip="rec" data-go="t-mac"><img src="at-rec.png" alt="" width="40" height="40">Record<br>Macro</button>
+            <button type="button" data-tip="mb" data-go="t-mac"><img src="at-mb.png" alt="" width="40" height="40">Macro<br>Builder</button>
+            <button type="button" data-tip="mac" data-go="t-mac"><img src="at-mac.png" alt="" width="40" height="40">Macros</button>
+          </div><div class="pt">Macros · beta</div></div>
+          <div class="pnl sm"><div class="btns">
+            <button type="button" data-tip="ld" data-go="t-lnk"><img src="at-ld.png" alt="" width="40" height="40">Link<br>Down</button>
+            <button type="button" data-tip="lu" data-go="t-lnk"><img src="at-lu.png" alt="" width="40" height="40">Link<br>Up</button>
+          </div><div class="pt">Links · beta</div></div>
         </div>
         <p class="tip" id="tip" aria-live="polite"><b>Abolbeil tab.</b> Point at a button to see what it does. Click it to jump to its demo.</p>
       </div>
@@ -142,9 +152,24 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 @media(max-width:900px){.tool{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pdraw{animation:none;stroke-dashoffset:0}.ripple,.pulse,.rep.on{animation:none}.pp{transition:none}}
 </style>
+<style>
+/* Macros + Links (beta) */
+.rib .body{flex-wrap:wrap;row-gap:8px}
+.rib .sm button{width:68px}
+.beta{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;font:700 11px Inter,sans-serif;letter-spacing:.04em;vertical-align:middle;background:light-dark(#fff1d6,#4a3416);color:light-dark(#8a4b00,#ffc27a);border:1px solid light-dark(#f5c27a,#9a6a2a)}
+.run[disabled]{background:light-dark(#c9d1da,#2a3442);color:light-dark(#7a8696,#6c7a8c);cursor:not-allowed}
+.run.alt{background:light-dark(#e8edf2,#1c2636);color:var(--ink)}
+.mcSteps{list-style:none;margin:0;padding:10px 14px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:14px}
+.mcSteps label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.mcSteps input{accent-color:var(--acc);width:17px;height:17px}
+.mcSteps small{color:var(--muted)}
+#lkSvg.tmp{outline:4px solid #8e44ad;outline-offset:-4px}
+#lkSvg text,#mcSvg text{font-family:Inter,sans-serif}
+.kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:light-dark(#f2f5f8,#1c2636)}
+</style>
 <section class="band" id="tools"><div class="wrap">
   <h2>What's on the tab</h2>
-  <p class="muted">More tools are on the way. Each demo below runs the same steps the tool does in Revit, on a small example. Press <b>Run</b>.</p>
+  <p class="muted">Macros and Link Down / Up are in beta: try them on a copy of a model first. Each demo below runs the same steps the tool does in Revit, on a small example. Press <b>Run</b>.</p>
   <div class="tools">
 
     <article class="tool" id="t-cpt">
@@ -212,6 +237,52 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
       </div>
     </article>
 
+    <article class="tool" id="t-mac">
+      <div>
+        <div class="hd"><img src="at-rec.png" alt="" width="48" height="48"><h3>Macros<span class="beta">BETA</span><small>Macros panel · Record, Play Quick, Macro Keys, Macro Builder, Macros</small></h3></div>
+        <p>Record what you do once, or build it step by step, then run it again with one keyboard shortcut. The recorder saves what changed in the model, not your mouse clicks, so a macro works in any view and at any zoom.</p>
+        <ul>
+          <li><b>Records the result:</b> parameter and type changes, view properties and Visibility/Graphics, meaning categories on or off, overrides, filters, and the model/annotation toggles.</li>
+          <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
+          <li><b>Macro Builder:</b> switch steps on or off, change values, reorder, or add steps from a list without recording.</li>
+          <li><b>Five Macro Keys</b> plus Play Quick, each with its own shortcut. Import and export macros to share them with your team.</li>
+          <li><b>Template-safe.</b> In Temporary View Properties, changes go to the view only, never to its template.</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="bar">
+          <label>Macro <span class="seg" role="group" aria-label="Macro on Key 1" id="mcPick"><button type="button" data-m="mech" aria-pressed="true">Mech Equip</button><button type="button" data-m="coord" aria-pressed="false">Coordination</button></span></label>
+          <button type="button" class="run" id="mcRun"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10h1M11 10h2M16 10h1M8 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Press Key 1</button>
+        </div>
+        <svg id="mcSvg" viewBox="0 0 640 300" role="img" aria-label="Plan with pipes and mechanical equipment; the macro hides the equipment, halftones the pipes and sets the detail level"></svg>
+        <ul class="mcSteps" id="mcSteps" aria-label="Steps of the macro, as in the Macro Builder"></ul>
+        <div class="stat mono" id="mcStat" aria-live="polite">Key 1 runs “Mech Equip”, a toggle. Press it twice.</div>
+      </div>
+    </article>
+
+    <article class="tool" id="t-lnk">
+      <div>
+        <div class="hd"><img src="at-ld.png" alt="" width="48" height="48"><h3>Link Down / Link Up<span class="beta">BETA</span><small>Links panel · Revit 2024+</small></h3></div>
+        <p>Instead of opening VV › Revit Links › By linked view and picking the plan below or above, press one button. Choose the linked models once per project, and say whether the project is in or out of strata.</p>
+        <ul>
+          <li><b>Locked to one step.</b> Out of strata can show this level or one level down. In strata can show this level or one level up. The locked button greys out.</li>
+          <li><b>HOME is your level.</b> The linked plan with the same level number as your view, for example LEVEL 10 → A10.</li>
+          <li><b>One building at a time.</b> If a link holds several buildings (A10, B10…), it follows the one you chose and never jumps to the other.</li>
+          <li><b>Inside Temporary View Properties.</b> The template is never touched, and Restore View Properties puts the view back.</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="bar">
+          <label>Project <span class="seg" role="group" aria-label="Strata" id="lkMode"><button type="button" data-s="out" aria-pressed="false">Out of strata</button><button type="button" data-s="in" aria-pressed="true">In strata</button></span></label>
+          <button type="button" class="run" id="lkDown"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Link Down</button>
+          <button type="button" class="run" id="lkUp" style="margin-inline-start:0"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Link Up</button>
+          <button type="button" class="run alt" id="lkReset" style="margin-inline-start:0">Restore View Properties</button>
+        </div>
+        <svg id="lkSvg" viewBox="0 0 640 320" role="img" aria-label="Section through the AR link: levels of building A and building B; the linked plan moves one level within building A and the locked direction greys out"></svg>
+        <div class="stat mono" id="lkStat" aria-live="polite">Your view: LEVEL 10. AR link shows A10 (HOME).</div>
+      </div>
+    </article>
+
   </div>
 </div></section>
 
@@ -228,9 +299,10 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <ol>
     <li><h3>Install pyRevit</h3><p>If you don't have it yet, get it from <a href="https://github.com/pyrevitlabs/pyRevit/releases">pyRevit's releases</a>. Abolbeil Tools runs on top of it.</p></li>
     <li><h3>Unzip into Extensions</h3><p>Unzip so the <code>Abolbeil Tools.extension</code> folder sits in <code>%APPDATA%\pyRevit\Extensions\</code>, or in any folder listed in pyRevit › Settings › Custom Extension Directories.</p></li>
-    <li><h3>Reload</h3><p>In Revit, click <b>pyRevit › Reload</b>. The <b>Abolbeil</b> tab appears with the Piping and Levels panels.</p></li>
+    <li><h3>Reload</h3><p>In Revit, click <b>pyRevit › Reload</b>. The <b>Abolbeil</b> tab appears with the Piping, Levels, Macros and Links panels.</p></li>
   </ol>
   <div class="warn"><strong>Keep the .extension folder name.</strong> pyRevit only loads folders that end in <code>.extension</code>. If you unzip into a new folder, move <code>Abolbeil Tools.extension</code> itself into Extensions, not the folder around it.</div>
+  <div class="warn" style="margin-top:12px"><strong>Shortcuts for the new tools:</strong> View › User Interface › Keyboard Shortcuts, search <em>Play Quick</em>, <em>Macro Key 1</em>…<em>5</em> or <em>Link</em>. Your macros are saved in <code>%APPDATA%\pyRevit\AbolbeilMacros\</code>, so updating the extension keeps them.</div>
 </div></section>
 
 <style>
@@ -247,6 +319,8 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <li><strong>One Undo per run.</strong> Every change from a run is grouped, so a single Ctrl+Z takes it all back.</li>
     <li><strong>No surprise fittings.</strong> Change Pipe Type only touches fittings connected to the pipes it converts, and only the types you map.</li>
     <li><strong>Nothing moves in Fix Level.</strong> Each element's height is checked after the change and rolled back if it shifted.</li>
+    <li><strong>Templates stay untouched.</strong> In Temporary View Properties, macros change only the view, and Link Down / Up always work inside that mode, so Restore View Properties puts everything back.</li>
+    <li><strong>Macros never record themselves.</strong> Playback is ignored by the recorder, Undo while recording removes the step, and a leftover recording after a crash is offered to save or discard.</li>
     <li><strong>Plain, readable Python.</strong> Every tool is a <code>script.py</code> you can open and read.</li>
   </ul>
 </div></section>
@@ -263,6 +337,10 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <details><summary>Why was a tee skipped in Change Pipe Type?</summary><p>When the target fitting is in a different family, the tool removes the old one and reconnects the two pipes so Revit inserts the new fitting. That works for elbows and couplings. A tee joins three pipes, so it's reported for you to replace by hand.</p></details>
   <details><summary>Which Revit versions are supported?</summary><p>Revit 2023 to 2026, with pyRevit's IronPython engine (2023 and 2024) or its CPython engine (2025 and 2026).</p></details>
   <details><summary>Where does Multi Pipe Draw keep my settings?</summary><p>In a small <code>_prefs.json</code> next to the tool's script, inside the extension folder. Delete it to start from the defaults.</p></details>
+  <details><summary>Do macros record my mouse clicks?</summary><p>No. They record what changed: parameters, types, view properties and Visibility/Graphics. That's why a macro works in any view and at any zoom. Drawing, moving and deleting aren't recorded, and the summary after recording lists what was skipped.</p></details>
+  <details><summary>Which Revit versions do Macros and Link Down / Up support?</summary><p>They're in beta, built and tested for Revit 2024 with pyRevit's IronPython engine. Link Down / Up needs Revit 2024 or later, because it uses Revit's link display settings in the API.</p></details>
+  <details><summary>Why is Link Up greyed out?</summary><p>It's locked. In strata, the link can show your level or one level up, and out of strata your level or one level down. Shift+Click the other button to change the strata choice, the linked models or the building.</p></details>
+  <details><summary>Can I share my macros?</summary><p>Yes. Macros › Export saves them in one .json file, and Macros › Import loads them on another PC. Key slots stay personal.</p></details>
   <details><summary>Should I save first?</summary><p>Yes. Save or sync before running a tool on a whole project. Every run is one Undo step, but a saved model is the best safety net.</p></details>
 </div></section>
 
@@ -281,11 +359,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- ribbon tooltips ---------- */
 const TIPS={cpt:'<b>Change Pipe Type.</b> Converts pipes and their connected fittings to another pipe type. Problem elements are skipped and reported with their IDs.',
  mpd:'<b>Multi Pipe Draw.</b> Draws several parallel pipes continuously, with elbows at the corners. Click segments, Esc to finish.',
- fl:'<b>Fix Level.</b> Changes the reference level of selected families without moving them.'};
+ fl:'<b>Fix Level.</b> Changes the reference level of selected families without moving them.',
+ rec:'<b>Record Macro.</b> Click, work normally, click again. Saves what changed, not your clicks, as a macro you can run with one key.',
+ mb:'<b>Macro Builder.</b> Build or edit a macro step by step: switch steps on or off, change values, reorder, add steps from a list.',
+ mac:'<b>Macros.</b> Play, edit, assign to Macro Keys 1–5, make a toggle, import and export.',
+ ld:'<b>Link Down.</b> Switches the chosen links one level down, inside Temporary View Properties. Greys out when locked.',
+ lu:'<b>Link Up.</b> Switches the chosen links one level up, with the in / out of strata lock.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
-  b.addEventListener('click',()=>{ $('t-'+b.dataset.tip).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); });
+  b.addEventListener('click',()=>{ $(b.dataset.go||('t-'+b.dataset.tip)).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); });
 });
 
 /* ---------- 1. Change Pipe Type ---------- */
@@ -423,6 +506,136 @@ async function flRun(){
   rep.className='rep on'; flBusy=false;
 }
 $('flRun').onclick=flRun; $('flLv').value='0'; flDraw(false);
+}
+</script>
+<script>
+/* ---------- Macros + Link Up/Down demos (beta) ---------- */
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const AR=document.documentElement.lang==='ar';
+const T=AR?{
+ st:{hide:'إخفاء Mechanical Equipment',half:'جعل Pipes باهتة (Halftone)',fine:'مستوى التفاصيل = Fine'},
+ fineNote:'(تبقى عند الرجوع بالتبديل)',
+ ap:{hide:'المعدات مخفية',half:'المواسير باهتة',fine:'التفاصيل Fine'},
+ done:(n,l)=>`المفتاح 1 › ${n}: ${l} · خطوة تراجع واحدة`,
+ back:n=>`المفتاح 1 › ${n} مرة أخرى: رجوع (تبديل) · خطوة تراجع واحدة`,
+ none:'كل الخطوات متوقفة. فعّل خطوة كما في منشئ الماكرو.',
+ pick:n=>`المفتاح 1 يشغّل الآن «${n}». ألغِ تحديد خطوة لإيقافها.`,
+ detail:'مستوى التفاصيل', med:'Medium', fine:'Fine',
+ bA:'الملف المعماري · المبنى A', bB:'المبنى B · يُتجاهل', you:'منظورك', allowed:'المسموح', linked:'المنظور المرتبط',
+ mode:{in:'In strata',out:'Out of strata'},
+ moved:(f,t,m,g)=>`AR: ${f} ← ${t} · ${m} · داخل Temporary View Properties${g?' · الزر '+g+' أصبح رماديًا':''}`,
+ modeMsg:(m,lo,hi)=>`${m}: المسموح ${lo} و ${hi}. الزر المقفل رمادي.`,
+ restore:'Restore View Properties: المنظور يعود إلى قالبه (A10).',
+ out:'خارج المسموح: الضغطة التالية تعيد إلى الأساس A10.',
+ temp:'Temporary View Properties'
+}:{
+ st:{hide:'Hide Mechanical Equipment',half:'Halftone Pipes ON',fine:'Detail Level = Fine'},
+ fineNote:'(stays when the toggle turns back)',
+ ap:{hide:'Mechanical Equipment hidden',half:'Pipes halftone',fine:'Detail Level Fine'},
+ done:(n,l)=>`Key 1 › ${n}: ${l} · one Undo`,
+ back:n=>`Key 1 › ${n} again: turned back (toggle) · one Undo`,
+ none:'All steps are switched off. Tick a step, like in the Macro Builder.',
+ pick:n=>`Key 1 now runs “${n}”. Untick a step to switch it off.`,
+ detail:'Detail Level', med:'Medium', fine:'Fine',
+ bA:'AR link · building A', bB:'building B · ignored', you:'your view', allowed:'allowed', linked:'linked view',
+ mode:{in:'In strata',out:'Out of strata'},
+ moved:(f,t,m,g)=>`AR: ${f} → ${t} · ${m} · inside Temporary View Properties${g?' · '+g+' greyed out':''}`,
+ modeMsg:(m,lo,hi)=>`${m}: ${lo} and ${hi} allowed. The locked button is greyed out.`,
+ restore:'Restore View Properties: the view shows its template again (A10).',
+ out:'Outside the allowed range: the next press goes back to HOME (A10).',
+ temp:'Temporary View Properties'
+};
+function el(tag,at,parent,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;}
+const TX={'text-anchor':'middle',direction:'ltr'};
+const tx=(o)=>Object.assign({},TX,o);
+
+/* ===== Macros ===== */
+const MAC={mech:{name:'Mech Equip',steps:[{k:'hide',on:true}]},
+ coord:{name:'Coordination',steps:[{k:'hide',on:true},{k:'half',on:true},{k:'fine',on:true}]}};
+let mk='mech'; const V={hide:false,half:false,fine:false};
+const mc=$('mcSvg'); const R={};
+if(mc){
+  el('rect',{x:0,y:0,width:640,height:300,style:'fill:light-dark(#fbfcfd,#0f1620)'},mc);
+  R.title=el('text',tx({x:320,y:26,'font-size':13,'font-weight':600,style:'fill:var(--muted)'}),mc,'');
+  el('rect',{x:30,y:40,width:580,height:236,rx:4,style:'fill:none;stroke:var(--muted);stroke-width:3;opacity:.55'},mc);
+  [170,330,490].forEach(x=>el('line',{x1:x,y1:40,x2:x,y2:276,style:'stroke:var(--line);stroke-dasharray:6 6'},mc));
+  const pipes=[['M30 158H610','#2f6fd6'],['M30 182H610','#d0473f'],['M120 158V138','#2f6fd6'],['M300 182V214','#d0473f'],['M520 158V138','#2f6fd6'],['M545 182V138','#d0473f']];
+  R.pipes=pipes.map(([d,c])=>{const g=el('g',{},mc);const o=el('path',{d,fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round',style:'transition:stroke .4s,stroke-width .4s,opacity .4s'},g);const i=el('path',{d,fill:'none',stroke:'#fff','stroke-width':0,'stroke-linecap':'round',style:'transition:stroke-width .4s'},g);return {o,i,c};});
+  R.eq=[[70,78,100,60,'AHU-01'],[260,214,80,48,'PUMP-01'],[470,78,110,60,'HWU-01']].map(([x,y,w,h,n])=>{const g=el('g',{style:'transition:opacity .4s'},mc);el('rect',{x,y,width:w,height:h,rx:6,fill:'#f0a24a',stroke:'#b9671a','stroke-width':2},g);el('text',tx({x:x+w/2,y:y+h/2+5,'font-size':13,'font-weight':700,fill:'#3a2408'}),g,n);return g;});
+}
+function mcRender(){
+  if(!mc)return;
+  R.title.textContent=`GS_1014_LEVEL 10 · ${T.detail}: ${V.fine?T.fine:T.med}`;
+  R.eq.forEach(g=>g.style.opacity=V.hide?0:1);
+  R.pipes.forEach(p=>{p.o.setAttribute('stroke',V.half?'#9aa4b1':p.c);p.o.style.opacity=V.half?.6:1;p.o.setAttribute('stroke-width',V.fine?9:4);p.i.setAttribute('stroke-width',V.fine?3:0);});
+}
+function mcList(){
+  const ul=$('mcSteps'); if(!ul)return; ul.innerHTML='';
+  MAC[mk].steps.forEach((s,i)=>{const li=document.createElement('li');const lb=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=s.on;cb.addEventListener('change',()=>{s.on=cb.checked;});lb.append(cb,document.createTextNode(`${i+1}. ${T.st[s.k]} `));if(s.k==='fine'){const sm=document.createElement('small');sm.textContent=T.fineNote;lb.append(sm);}li.append(lb);ul.append(li);});
+}
+if(mc){
+  document.querySelectorAll('#mcPick button').forEach(b=>b.addEventListener('click',()=>{
+    mk=b.dataset.m; document.querySelectorAll('#mcPick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    mcList(); $('mcStat').textContent=T.pick(MAC[mk].name);}));
+  $('mcRun').addEventListener('click',()=>{
+    const m=MAC[mk], on=m.steps.filter(s=>s.on);
+    if(!on.length){$('mcStat').textContent=T.none;return;}
+    const inv=on.filter(s=>s.k!=='fine');
+    if(inv.length&&inv.every(s=>V[s.k])){inv.forEach(s=>V[s.k]=false);mcRender();$('mcStat').textContent=T.back(m.name);return;}
+    on.forEach(s=>V[s.k]=true); mcRender();
+    $('mcStat').textContent=T.done(m.name,on.map(s=>T.ap[s.k]).join(' · '));
+  });
+  mcList(); mcRender();
+}
+
+/* ===== Link Up / Down ===== */
+const lk=$('lkSvg'); const HOME=10, RANGE={in:[0,1],out:[-1,0]};
+let mode='in', cur=HOME, tmp=false;
+const yA=n=>174-(n-HOME)*58, yB=n=>yA(n)-26;
+const canMove=(off,st)=>{const [lo,hi]=RANGE[mode];return (off<lo||off>hi)?true:(off+st>=lo&&off+st<=hi);};
+function lkRender(){
+  if(!lk)return; lk.innerHTML=''; lk.classList.toggle('tmp',tmp);
+  el('rect',{x:0,y:0,width:640,height:320,style:'fill:light-dark(#fbfcfd,#0f1620)'},lk);
+  const [lo,hi]=RANGE[mode];
+  el('rect',{x:96,y:yA(HOME+hi)-16,width:250,height:yA(HOME+lo)-yA(HOME+hi)+32,rx:10,style:'fill:var(--acc);opacity:.13'},lk);
+  el('text',tx({x:221,y:yA(HOME+lo)+31,'font-size':12,'font-weight':700,style:'fill:var(--acct)'}),lk,T.allowed);
+  el('text',tx({x:221,y:312,'font-size':12.5,'font-weight':600,style:'fill:var(--muted)'}),lk,T.bA);
+  el('text',tx({x:500,y:312,'font-size':12.5,style:'fill:var(--muted)'}),lk,T.bB);
+  for(let n=8;n<=12;n++){
+    el('line',{x1:110,y1:yA(n),x2:332,y2:yA(n),style:'stroke:var(--ink);stroke-width:2;opacity:.55'},lk);
+    el('text',tx({x:360,y:yA(n)+4,'font-size':12.5,'font-weight':600,style:'fill:var(--ink)'}),lk,'A'+n);
+    el('line',{x1:400,y1:yB(n),x2:600,y2:yB(n),style:'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5;opacity:.6'},lk);
+    el('text',tx({x:500,y:yB(n)-5,'font-size':11,style:'fill:var(--muted)'}),lk,'B'+n);
+  }
+  // your view
+  el('rect',{x:8,y:yA(HOME)-13,width:80,height:26,rx:6,style:'fill:#e8c26a'},lk);
+  el('text',tx({x:48,y:yA(HOME)+4,'font-size':11.5,'font-weight':700,fill:'#3a2a05'}),lk,'LEVEL 10');
+  el('text',tx({x:48,y:yA(HOME)+30,'font-size':10.5,style:'fill:var(--muted)'}),lk,T.you);
+  // linked view
+  el('line',{x1:110,y1:yA(cur),x2:332,y2:yA(cur),style:'stroke:var(--acc);stroke-width:9;stroke-linecap:round'},lk);
+  el('text',tx({x:221,y:yA(cur)-10,'font-size':11.5,'font-weight':700,style:'fill:var(--acct)'}),lk,`${T.linked}: XA_LEVEL A${cur}`);
+  if(tmp) el('text',tx({x:221,y:22,'font-size':12,'font-weight':700,fill:'#8e44ad'}),lk,T.temp);
+  const off=cur-HOME;
+  $('lkDown').disabled=!canMove(off,-1); $('lkUp').disabled=!canMove(off,1);
+}
+function lkMove(st){
+  const [lo,hi]=RANGE[mode], off=cur-HOME, from='A'+cur;
+  if(off<lo||off>hi) cur=HOME; else if(canMove(off,st)) cur+=st; else return;
+  tmp=true; lkRender();
+  const g=$('lkUp').disabled?'Link Up':($('lkDown').disabled?'Link Down':'');
+  $('lkStat').textContent=T.moved(from,'A'+cur,T.mode[mode],g);
+}
+if(lk){
+  $('lkDown').addEventListener('click',()=>lkMove(-1));
+  $('lkUp').addEventListener('click',()=>lkMove(1));
+  $('lkReset').addEventListener('click',()=>{cur=HOME;tmp=false;lkRender();$('lkStat').textContent=T.restore;});
+  document.querySelectorAll('#lkMode button').forEach(b=>b.addEventListener('click',()=>{
+    mode=b.dataset.s; document.querySelectorAll('#lkMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    lkRender(); const [lo,hi]=RANGE[mode], off=cur-HOME;
+    $('lkStat').textContent=(off<lo||off>hi)?T.out:T.modeMsg(T.mode[mode],'A'+(HOME+lo),'A'+(HOME+hi));}));
+  lkRender();
+}
 }
 </script>
 </body>

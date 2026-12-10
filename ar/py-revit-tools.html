@@ -5,9 +5,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>أدوات Abolbeil لبرنامج pyRevit — أدوات MEP مجانية لبرنامج Revit</title>
-<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit 2023 حتى 2026: تغيير نوع الماسورة، ورسم مواسير متعددة، وتصحيح المنسوب، والمزيد قادم. معاملات تتخطى وتُبلغ، وتراجع واحد لكل تشغيل." name="description"/>
+<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتصحيح المنسوب، إضافةً إلى الماكرو و Link Down / Up بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
 <meta content="أدوات Abolbeil — أدوات MEP لبرنامج pyRevit" property="og:title"/>
-<meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية دون تحريك أي شيء." property="og:description"/>
+<meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية، وشغّل ماكرو خاصًا بك بمفتاح واحد، وانقل الملف المرتبط منسوبًا واحدًا لأعلى أو لأسفل." property="og:description"/>
 <link href="../at-icon.svg" rel="icon"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=Marcellus&amp;display=swap" rel="stylesheet"/>
@@ -78,6 +78,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div>
 <h1><span>إضافة pyRevit مجانية · Revit 2023–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
 <p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
+<p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> سجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى.</p>
 <div class="cta">
 <a class="btn ac" download="" href="../Abolbeil-Tools.extension.zip">
 <svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg> تنزيل Abolbeil-Tools.extension.zip</a>
@@ -96,6 +97,15 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div class="pnl"><div class="btns">
 <button data-tip="fl" type="button"><img alt="" height="40" src="../at-fl.png" width="40"/>Fix<br/>Level</button>
 </div><div class="pt">Levels</div></div>
+<div class="pnl sm"><div class="btns">
+<button data-go="t-mac" data-tip="rec" type="button"><img alt="" height="40" src="../at-rec.png" width="40"/>Record<br/>Macro</button>
+<button data-go="t-mac" data-tip="mb" type="button"><img alt="" height="40" src="../at-mb.png" width="40"/>Macro<br/>Builder</button>
+<button data-go="t-mac" data-tip="mac" type="button"><img alt="" height="40" src="../at-mac.png" width="40"/>Macros</button>
+</div><div class="pt">Macros · beta</div></div>
+<div class="pnl sm"><div class="btns">
+<button data-go="t-lnk" data-tip="ld" type="button"><img alt="" height="40" src="../at-ld.png" width="40"/>Link<br/>Down</button>
+<button data-go="t-lnk" data-tip="lu" type="button"><img alt="" height="40" src="../at-lu.png" width="40"/>Link<br/>Up</button>
+</div><div class="pt">Links · beta</div></div>
 </div>
 <p aria-live="polite" class="tip" id="tip"><b>تبويب Abolbeil.</b> أشر إلى أي زر لترى ما يفعله، وانقره للانتقال إلى عرضه التجريبي.</p>
 </div>
@@ -149,9 +159,24 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 @media(max-width:900px){.tool{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.pdraw{animation:none;stroke-dashoffset:0}.ripple,.pulse,.rep.on{animation:none}.pp{transition:none}}
 </style>
+<style>
+/* Macros + Links (beta) */
+.rib .body{flex-wrap:wrap;row-gap:8px}
+.rib .sm button{width:68px}
+.beta{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;font:700 11px Inter,sans-serif;letter-spacing:.04em;vertical-align:middle;background:light-dark(#fff1d6,#4a3416);color:light-dark(#8a4b00,#ffc27a);border:1px solid light-dark(#f5c27a,#9a6a2a)}
+.run[disabled]{background:light-dark(#c9d1da,#2a3442);color:light-dark(#7a8696,#6c7a8c);cursor:not-allowed}
+.run.alt{background:light-dark(#e8edf2,#1c2636);color:var(--ink)}
+.mcSteps{list-style:none;margin:0;padding:10px 14px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:14px}
+.mcSteps label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.mcSteps input{accent-color:var(--acc);width:17px;height:17px}
+.mcSteps small{color:var(--muted)}
+#lkSvg.tmp{outline:4px solid #8e44ad;outline-offset:-4px}
+#lkSvg text,#mcSvg text{font-family:Inter,sans-serif}
+.kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:light-dark(#f2f5f8,#1c2636)}
+</style>
 <section class="band" id="tools"><div class="wrap">
 <h2>ماذا يوجد في التبويب</h2>
-<p class="muted">والمزيد من الأدوات في الطريق. كل عرض تجريبي في الأسفل ينفّذ الخطوات نفسها التي تنفذها الأداة في Revit، على مثال صغير. اضغط <b>تشغيل</b>.</p>
+<p class="muted">الماكرو و Link Down / Up بنسخة تجريبية: جرّبهما أولًا على نسخة من النموذج. والمزيد من الأدوات في الطريق. كل عرض تجريبي في الأسفل ينفّذ الخطوات نفسها التي تنفذها الأداة في Revit، على مثال صغير. اضغط <b>تشغيل</b>.</p>
 <div class="tools">
 <article class="tool" id="t-cpt">
 <div>
@@ -215,6 +240,50 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div class="rep" id="flRep"></div>
 </div>
 </article>
+<article class="tool" id="t-mac">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-rec.png" width="48"/><h3>الماكرو<span class="beta">تجريبي</span><small>لوحة Macros · <bdi>Record، Play Quick، Macro Keys، Macro Builder، Macros</bdi></small></h3></div>
+<p>سجّل ما تفعله مرة واحدة، أو ابنِه خطوة بخطوة، ثم أعد تشغيله باختصار لوحة مفاتيح واحد. المسجّل يحفظ ما تغيّر في النموذج لا نقرات الفأرة، لذلك يعمل الماكرو في أي منظور وبأي تكبير.</p>
+<ul>
+<li><b>يسجّل النتيجة:</b> تغييرات المعاملات والأنواع، وخصائص المنظور، وإعدادات <bdi>Visibility/Graphics</bdi>، أي الفئات المعروضة أو المخفية، والتجاوزات، والفلاتر، ومفاتيح النموذج والتعليقات.</li>
+<li><b>مفاتيح تبديل.</b> مفتاح واحد يخفي <bdi>Mechanical Equipment</bdi>، والمفتاح نفسه يعيد إظهارها.</li>
+<li><b>منشئ الماكرو:</b> شغّل الخطوات أو أوقفها، وغيّر القيم، وأعد الترتيب، وأضف خطوات من قائمة دون تسجيل.</li>
+<li><b>خمسة مفاتيح ماكرو</b> إضافةً إلى <bdi>Play Quick</bdi>، لكل منها اختصاره الخاص. صدّر الماكرو واستورده لمشاركته مع فريقك.</li>
+<li><b>آمن على القوالب.</b> في وضع <bdi>Temporary View Properties</bdi> تذهب التغييرات إلى المنظور فقط، ولا تمسّ قالبه أبدًا.</li>
+</ul>
+</div>
+<div class="demo">
+<div class="bar">
+<label>الماكرو <span aria-label="الماكرو على المفتاح 1" class="seg" id="mcPick" role="group"><button aria-pressed="true" data-m="mech" type="button">Mech Equip</button><button aria-pressed="false" data-m="coord" type="button">Coordination</button></span></label>
+<button class="run" id="mcRun" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><rect fill="none" height="12" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="6"></rect><path d="M7 10h1M11 10h2M16 10h1M8 14h8" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg>اضغط المفتاح 1</button>
+</div>
+<svg aria-label="مسقط فيه مواسير ومعدات ميكانيكية؛ يخفي الماكرو المعدات ويجعل المواسير باهتة ويضبط مستوى التفاصيل" id="mcSvg" role="img" viewbox="0 0 640 300"></svg>
+<ul aria-label="خطوات الماكرو كما تظهر في منشئ الماكرو" class="mcSteps" id="mcSteps"></ul>
+<div aria-live="polite" class="stat mono" id="mcStat">المفتاح 1 يشغّل «Mech Equip»، وهو ماكرو تبديل. اضغطه مرتين.</div>
+</div>
+</article>
+<article class="tool" id="t-lnk">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Link Down / Link Up<span class="beta">تجريبي</span><small>لوحة Links · Revit 2024 وما بعده</small></h3></div>
+<p>بدلًا من فتح <bdi>VV › Revit Links › By linked view</bdi> واختيار المسقط الأدنى أو الأعلى، اضغط زرًا واحدًا. اختر الملفات المرتبطة مرة واحدة لكل مشروع، وحدّد هل المشروع <bdi>In strata</bdi> أم <bdi>Out of strata</bdi>.</p>
+<ul>
+<li><b>مقفل على خطوة واحدة.</b> في <bdi>Out of strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أدنى. وفي <bdi>In strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أعلى. ويصبح الزر المقفل رماديًا.</li>
+<li><b>الأساس (HOME) هو منسوبك.</b> المسقط المرتبط الذي يحمل رقم منسوب منظورك نفسه، مثلًا <bdi>LEVEL 10 → A10</bdi>.</li>
+<li><b>مبنى واحد في كل مرة.</b> إن احتوى الملف المرتبط على عدة مبانٍ (A10 و B10…) فإنه يتبع المبنى الذي اخترته ولا يقفز إلى غيره.</li>
+<li><b>داخل <bdi>Temporary View Properties</bdi>.</b> لا يُمسّ القالب أبدًا، و<bdi>Restore View Properties</bdi> يعيد المنظور كما كان.</li>
+</ul>
+</div>
+<div class="demo">
+<div class="bar">
+<label>المشروع <span aria-label="Strata" class="seg" id="lkMode" role="group"><button aria-pressed="false" data-s="out" type="button">Out of strata</button><button aria-pressed="true" data-s="in" type="button">In strata</button></span></label>
+<button class="run" id="lkDown" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>Link Down</button>
+<button class="run" id="lkUp" style="margin-inline-start:0" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><path d="M12 20V6m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>Link Up</button>
+<button class="run alt" id="lkReset" style="margin-inline-start:0" type="button">Restore View Properties</button>
+</div>
+<svg aria-label="مقطع في الملف المعماري المرتبط: مناسيب المبنى A والمبنى B؛ ينتقل المسقط المرتبط منسوبًا واحدًا داخل المبنى A ويصبح الاتجاه المقفل رماديًا" id="lkSvg" role="img" viewbox="0 0 640 320"></svg>
+<div aria-live="polite" class="stat mono" id="lkStat">منظورك: LEVEL 10. الملف المعماري المرتبط يعرض A10 (الأساس).</div>
+</div>
+</article>
 </div>
 </div></section>
 <style>
@@ -230,9 +299,10 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <ol>
 <li><h3>ثبّت pyRevit</h3><p>إن لم يكن لديك بعد، فنزّله من <a href="https://github.com/pyrevitlabs/pyRevit/releases">صفحة إصدارات pyRevit</a>. تعمل أدوات Abolbeil فوقه.</p></li>
 <li><h3>فكّ الضغط في مجلد Extensions</h3><p>فكّ الضغط بحيث يكون المجلد <code>Abolbeil Tools.extension</code> داخل <code>%APPDATA%\pyRevit\Extensions\</code>، أو في أي مجلد مذكور في <bdi>pyRevit › Settings › Custom Extension Directories</bdi>.</p></li>
-<li><h3>أعد التحميل</h3><p>في Revit انقر <b><bdi>pyRevit › Reload</bdi></b>. يظهر تبويب <b>Abolbeil</b> مع لوحتي Piping و Levels.</p></li>
+<li><h3>أعد التحميل</h3><p>في Revit انقر <b><bdi>pyRevit › Reload</bdi></b>. يظهر تبويب <b>Abolbeil</b> مع لوحات Piping و Levels و Macros و Links.</p></li>
 </ol>
 <div class="warn"><strong>احتفظ باسم المجلد .extension.</strong> لا يحمّل pyRevit إلا المجلدات التي ينتهي اسمها بـ <code>.extension</code>. إذا فككت الضغط داخل مجلد جديد، فانقل <code>Abolbeil Tools.extension</code> نفسه إلى Extensions، لا المجلد الذي يحتويه.</div>
+<div class="warn" style="margin-top:12px"><strong>اختصارات الأدوات الجديدة:</strong> <bdi>View › User Interface › Keyboard Shortcuts</bdi>، وابحث عن <em>Play Quick</em> أو <em>Macro Key 1</em>…<em>5</em> أو <em>Link</em>. يُحفظ الماكرو في <code>%APPDATA%\pyRevit\AbolbeilMacros\</code>، لذلك يبقى عند تحديث الإضافة.</div>
 </div></section>
 <style>
 .safe .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
@@ -248,6 +318,8 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><strong>تراجع واحد لكل تشغيل.</strong> كل تغييرات التشغيل الواحد مجمّعة، فضغطة <span dir="ltr">Ctrl+Z</span> واحدة تعيدها كلها.</li>
 <li><strong>لا قطع وصل مفاجئة.</strong> أداة تغيير نوع الماسورة لا تمس إلا قطع الوصل المتصلة بالمواسير التي تحوّلها، وفقط الأنواع التي تطابقها.</li>
 <li><strong>لا شيء يتحرك في تصحيح المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
+<li><strong>القوالب لا تُمسّ.</strong> في وضع <bdi>Temporary View Properties</bdi> يغيّر الماكرو المنظور فقط، و Link Down / Up يعملان دائمًا داخل هذا الوضع، فيعيد <bdi>Restore View Properties</bdi> كل شيء كما كان.</li>
+<li><strong>الماكرو لا يسجّل نفسه.</strong> المسجّل يتجاهل التشغيل، والتراجع أثناء التسجيل يحذف الخطوة، والتسجيل المتبقي بعد انهيار البرنامج يُعرض للحفظ أو الحذف.</li>
 <li><strong>كود Python واضح ومقروء.</strong> كل أداة ملف <code>script.py</code> يمكنك فتحه وقراءته.</li>
 </ul>
 </div></section>
@@ -263,6 +335,10 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <details><summary>لماذا تم تخطي وصلة T في أداة تغيير نوع الماسورة؟</summary><p>حين تكون القطعة المستهدفة في عائلة مختلفة، تزيل الأداة القديمة وتعيد وصل الماسورتين ليُدخل Revit القطعة الجديدة. هذا ينجح مع الأكواع والجلب (Couplings). أما وصلة T فتربط ثلاث مواسير، لذلك تُذكر في التقرير لتستبدلها يدويًا.</p></details>
 <details><summary>ما إصدارات Revit المدعومة؟</summary><p>Revit 2023 حتى 2026، مع محرك IronPython في pyRevit (2023 و 2024) أو محرك CPython (2025 و 2026).</p></details>
 <details><summary>أين تحفظ أداة رسم المواسير المتعددة إعداداتي؟</summary><p>في ملف صغير <code>_prefs.json</code> بجانب سكربت الأداة داخل مجلد الإضافة. احذفه لتبدأ من الإعدادات الافتراضية.</p></details>
+<details><summary>هل يسجّل الماكرو نقرات الفأرة؟</summary><p>لا. يسجّل ما تغيّر: المعاملات، والأنواع، وخصائص المنظور، وإعدادات <bdi>Visibility/Graphics</bdi>. لهذا يعمل الماكرو في أي منظور وبأي تكبير. الرسم والتحريك والحذف لا تُسجّل، وملخص ما بعد التسجيل يذكر ما تم تخطيه.</p></details>
+<details><summary>ما إصدارات Revit التي يدعمها الماكرو و Link Down / Up؟</summary><p>هي بنسخة تجريبية، بُنيت واختُبرت على Revit 2024 مع محرك IronPython في pyRevit. تحتاج Link Down / Up إلى Revit 2024 أو أحدث لأنها تستخدم إعدادات عرض الملفات المرتبطة في واجهة البرمجة.</p></details>
+<details><summary>لماذا زر Link Up رمادي؟</summary><p>لأنه مقفل. في <bdi>In strata</bdi> يعرض الملف المرتبط منسوبك أو منسوبًا واحدًا أعلى، وفي <bdi>Out of strata</bdi> منسوبك أو منسوبًا واحدًا أدنى. انقر الزر الآخر مع <bdi>Shift</bdi> لتغيير الخيار أو الملفات المرتبطة أو المبنى.</p></details>
+<details><summary>هل يمكنني مشاركة الماكرو؟</summary><p>نعم. <bdi>Macros › Export</bdi> يحفظها في ملف .json واحد، و <bdi>Macros › Import</bdi> يحمّلها على جهاز آخر. مفاتيح الماكرو تبقى خاصة بكل مستخدم.</p></details>
 <details><summary>هل أحفظ أولًا؟</summary><p>نعم. احفظ أو زامن قبل تشغيل أي أداة على مشروع كامل. كل تشغيل خطوة تراجع واحدة، لكن النموذج المحفوظ هو أفضل شبكة أمان.</p></details>
 </div></section>
 <footer style="background:#0c1722"><div class="wrap">
@@ -279,11 +355,16 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- ribbon tooltips ---------- */
 const TIPS={cpt:'<b>تغيير نوع الماسورة.</b> تحوّل المواسير وقطع الوصل المتصلة بها إلى نوع ماسورة آخر. العناصر المتعذرة تُتخطى ويُبلغ عنها بأرقامها.',
  mpd:'<b>رسم مواسير متعددة.</b> ترسم عدة مواسير متوازية بشكل متصل، مع أكواع عند الزوايا. انقر المقاطع، و Esc للإنهاء.',
- fl:'<b>تصحيح المنسوب.</b> تغيّر المنسوب المرجعي للعائلات المحددة دون تحريكها.'};
+ fl:'<b>تصحيح المنسوب.</b> تغيّر المنسوب المرجعي للعائلات المحددة دون تحريكها.',
+ rec:'<b>تسجيل ماكرو.</b> انقر، واعمل كالمعتاد، ثم انقر مرة أخرى. يحفظ ما تغيّر لا نقراتك، كماكرو تشغّله بمفتاح واحد.',
+ mb:'<b>منشئ الماكرو.</b> ابنِ ماكرو أو عدّله خطوة بخطوة: شغّل الخطوات أو أوقفها، وغيّر القيم، وأعد الترتيب، وأضف خطوات من قائمة.',
+ mac:'<b>الماكرو.</b> تشغيل، وتعديل، وتعيين إلى Macro Keys 1–5، وجعله تبديلًا، واستيراد وتصدير.',
+ ld:'<b>Link Down.</b> تنقل الملفات المرتبطة المختارة منسوبًا واحدًا لأسفل داخل Temporary View Properties. يصبح الزر رماديًا عند القفل.',
+ lu:'<b>Link Up.</b> تنقل الملفات المرتبطة المختارة منسوبًا واحدًا لأعلى، مع قفل In / Out of strata.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
-  b.addEventListener('click',()=>{ $('t-'+b.dataset.tip).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); });
+  b.addEventListener('click',()=>{ $(b.dataset.go||('t-'+b.dataset.tip)).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); });
 });
 
 /* ---------- 1. Change Pipe Type ---------- */
@@ -421,6 +502,136 @@ async function flRun(){
   rep.className='rep on'; flBusy=false;
 }
 $('flRun').onclick=flRun; $('flLv').value='0'; flDraw(false);
+}
+</script>
+<script>
+/* ---------- Macros + Link Up/Down demos (beta) ---------- */
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const AR=document.documentElement.lang==='ar';
+const T=AR?{
+ st:{hide:'إخفاء Mechanical Equipment',half:'جعل Pipes باهتة (Halftone)',fine:'مستوى التفاصيل = Fine'},
+ fineNote:'(تبقى عند الرجوع بالتبديل)',
+ ap:{hide:'المعدات مخفية',half:'المواسير باهتة',fine:'التفاصيل Fine'},
+ done:(n,l)=>`المفتاح 1 › ${n}: ${l} · خطوة تراجع واحدة`,
+ back:n=>`المفتاح 1 › ${n} مرة أخرى: رجوع (تبديل) · خطوة تراجع واحدة`,
+ none:'كل الخطوات متوقفة. فعّل خطوة كما في منشئ الماكرو.',
+ pick:n=>`المفتاح 1 يشغّل الآن «${n}». ألغِ تحديد خطوة لإيقافها.`,
+ detail:'مستوى التفاصيل', med:'Medium', fine:'Fine',
+ bA:'الملف المعماري · المبنى A', bB:'المبنى B · يُتجاهل', you:'منظورك', allowed:'المسموح', linked:'المنظور المرتبط',
+ mode:{in:'In strata',out:'Out of strata'},
+ moved:(f,t,m,g)=>`AR: ${f} ← ${t} · ${m} · داخل Temporary View Properties${g?' · الزر '+g+' أصبح رماديًا':''}`,
+ modeMsg:(m,lo,hi)=>`${m}: المسموح ${lo} و ${hi}. الزر المقفل رمادي.`,
+ restore:'Restore View Properties: المنظور يعود إلى قالبه (A10).',
+ out:'خارج المسموح: الضغطة التالية تعيد إلى الأساس A10.',
+ temp:'Temporary View Properties'
+}:{
+ st:{hide:'Hide Mechanical Equipment',half:'Halftone Pipes ON',fine:'Detail Level = Fine'},
+ fineNote:'(stays when the toggle turns back)',
+ ap:{hide:'Mechanical Equipment hidden',half:'Pipes halftone',fine:'Detail Level Fine'},
+ done:(n,l)=>`Key 1 › ${n}: ${l} · one Undo`,
+ back:n=>`Key 1 › ${n} again: turned back (toggle) · one Undo`,
+ none:'All steps are switched off. Tick a step, like in the Macro Builder.',
+ pick:n=>`Key 1 now runs “${n}”. Untick a step to switch it off.`,
+ detail:'Detail Level', med:'Medium', fine:'Fine',
+ bA:'AR link · building A', bB:'building B · ignored', you:'your view', allowed:'allowed', linked:'linked view',
+ mode:{in:'In strata',out:'Out of strata'},
+ moved:(f,t,m,g)=>`AR: ${f} → ${t} · ${m} · inside Temporary View Properties${g?' · '+g+' greyed out':''}`,
+ modeMsg:(m,lo,hi)=>`${m}: ${lo} and ${hi} allowed. The locked button is greyed out.`,
+ restore:'Restore View Properties: the view shows its template again (A10).',
+ out:'Outside the allowed range: the next press goes back to HOME (A10).',
+ temp:'Temporary View Properties'
+};
+function el(tag,at,parent,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;}
+const TX={'text-anchor':'middle',direction:'ltr'};
+const tx=(o)=>Object.assign({},TX,o);
+
+/* ===== Macros ===== */
+const MAC={mech:{name:'Mech Equip',steps:[{k:'hide',on:true}]},
+ coord:{name:'Coordination',steps:[{k:'hide',on:true},{k:'half',on:true},{k:'fine',on:true}]}};
+let mk='mech'; const V={hide:false,half:false,fine:false};
+const mc=$('mcSvg'); const R={};
+if(mc){
+  el('rect',{x:0,y:0,width:640,height:300,style:'fill:light-dark(#fbfcfd,#0f1620)'},mc);
+  R.title=el('text',tx({x:320,y:26,'font-size':13,'font-weight':600,style:'fill:var(--muted)'}),mc,'');
+  el('rect',{x:30,y:40,width:580,height:236,rx:4,style:'fill:none;stroke:var(--muted);stroke-width:3;opacity:.55'},mc);
+  [170,330,490].forEach(x=>el('line',{x1:x,y1:40,x2:x,y2:276,style:'stroke:var(--line);stroke-dasharray:6 6'},mc));
+  const pipes=[['M30 158H610','#2f6fd6'],['M30 182H610','#d0473f'],['M120 158V138','#2f6fd6'],['M300 182V214','#d0473f'],['M520 158V138','#2f6fd6'],['M545 182V138','#d0473f']];
+  R.pipes=pipes.map(([d,c])=>{const g=el('g',{},mc);const o=el('path',{d,fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round',style:'transition:stroke .4s,stroke-width .4s,opacity .4s'},g);const i=el('path',{d,fill:'none',stroke:'#fff','stroke-width':0,'stroke-linecap':'round',style:'transition:stroke-width .4s'},g);return {o,i,c};});
+  R.eq=[[70,78,100,60,'AHU-01'],[260,214,80,48,'PUMP-01'],[470,78,110,60,'HWU-01']].map(([x,y,w,h,n])=>{const g=el('g',{style:'transition:opacity .4s'},mc);el('rect',{x,y,width:w,height:h,rx:6,fill:'#f0a24a',stroke:'#b9671a','stroke-width':2},g);el('text',tx({x:x+w/2,y:y+h/2+5,'font-size':13,'font-weight':700,fill:'#3a2408'}),g,n);return g;});
+}
+function mcRender(){
+  if(!mc)return;
+  R.title.textContent=`GS_1014_LEVEL 10 · ${T.detail}: ${V.fine?T.fine:T.med}`;
+  R.eq.forEach(g=>g.style.opacity=V.hide?0:1);
+  R.pipes.forEach(p=>{p.o.setAttribute('stroke',V.half?'#9aa4b1':p.c);p.o.style.opacity=V.half?.6:1;p.o.setAttribute('stroke-width',V.fine?9:4);p.i.setAttribute('stroke-width',V.fine?3:0);});
+}
+function mcList(){
+  const ul=$('mcSteps'); if(!ul)return; ul.innerHTML='';
+  MAC[mk].steps.forEach((s,i)=>{const li=document.createElement('li');const lb=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=s.on;cb.addEventListener('change',()=>{s.on=cb.checked;});lb.append(cb,document.createTextNode(`${i+1}. ${T.st[s.k]} `));if(s.k==='fine'){const sm=document.createElement('small');sm.textContent=T.fineNote;lb.append(sm);}li.append(lb);ul.append(li);});
+}
+if(mc){
+  document.querySelectorAll('#mcPick button').forEach(b=>b.addEventListener('click',()=>{
+    mk=b.dataset.m; document.querySelectorAll('#mcPick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    mcList(); $('mcStat').textContent=T.pick(MAC[mk].name);}));
+  $('mcRun').addEventListener('click',()=>{
+    const m=MAC[mk], on=m.steps.filter(s=>s.on);
+    if(!on.length){$('mcStat').textContent=T.none;return;}
+    const inv=on.filter(s=>s.k!=='fine');
+    if(inv.length&&inv.every(s=>V[s.k])){inv.forEach(s=>V[s.k]=false);mcRender();$('mcStat').textContent=T.back(m.name);return;}
+    on.forEach(s=>V[s.k]=true); mcRender();
+    $('mcStat').textContent=T.done(m.name,on.map(s=>T.ap[s.k]).join(' · '));
+  });
+  mcList(); mcRender();
+}
+
+/* ===== Link Up / Down ===== */
+const lk=$('lkSvg'); const HOME=10, RANGE={in:[0,1],out:[-1,0]};
+let mode='in', cur=HOME, tmp=false;
+const yA=n=>174-(n-HOME)*58, yB=n=>yA(n)-26;
+const canMove=(off,st)=>{const [lo,hi]=RANGE[mode];return (off<lo||off>hi)?true:(off+st>=lo&&off+st<=hi);};
+function lkRender(){
+  if(!lk)return; lk.innerHTML=''; lk.classList.toggle('tmp',tmp);
+  el('rect',{x:0,y:0,width:640,height:320,style:'fill:light-dark(#fbfcfd,#0f1620)'},lk);
+  const [lo,hi]=RANGE[mode];
+  el('rect',{x:96,y:yA(HOME+hi)-16,width:250,height:yA(HOME+lo)-yA(HOME+hi)+32,rx:10,style:'fill:var(--acc);opacity:.13'},lk);
+  el('text',tx({x:221,y:yA(HOME+lo)+31,'font-size':12,'font-weight':700,style:'fill:var(--acct)'}),lk,T.allowed);
+  el('text',tx({x:221,y:312,'font-size':12.5,'font-weight':600,style:'fill:var(--muted)'}),lk,T.bA);
+  el('text',tx({x:500,y:312,'font-size':12.5,style:'fill:var(--muted)'}),lk,T.bB);
+  for(let n=8;n<=12;n++){
+    el('line',{x1:110,y1:yA(n),x2:332,y2:yA(n),style:'stroke:var(--ink);stroke-width:2;opacity:.55'},lk);
+    el('text',tx({x:360,y:yA(n)+4,'font-size':12.5,'font-weight':600,style:'fill:var(--ink)'}),lk,'A'+n);
+    el('line',{x1:400,y1:yB(n),x2:600,y2:yB(n),style:'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5;opacity:.6'},lk);
+    el('text',tx({x:500,y:yB(n)-5,'font-size':11,style:'fill:var(--muted)'}),lk,'B'+n);
+  }
+  // your view
+  el('rect',{x:8,y:yA(HOME)-13,width:80,height:26,rx:6,style:'fill:#e8c26a'},lk);
+  el('text',tx({x:48,y:yA(HOME)+4,'font-size':11.5,'font-weight':700,fill:'#3a2a05'}),lk,'LEVEL 10');
+  el('text',tx({x:48,y:yA(HOME)+30,'font-size':10.5,style:'fill:var(--muted)'}),lk,T.you);
+  // linked view
+  el('line',{x1:110,y1:yA(cur),x2:332,y2:yA(cur),style:'stroke:var(--acc);stroke-width:9;stroke-linecap:round'},lk);
+  el('text',tx({x:221,y:yA(cur)-10,'font-size':11.5,'font-weight':700,style:'fill:var(--acct)'}),lk,`${T.linked}: XA_LEVEL A${cur}`);
+  if(tmp) el('text',tx({x:221,y:22,'font-size':12,'font-weight':700,fill:'#8e44ad'}),lk,T.temp);
+  const off=cur-HOME;
+  $('lkDown').disabled=!canMove(off,-1); $('lkUp').disabled=!canMove(off,1);
+}
+function lkMove(st){
+  const [lo,hi]=RANGE[mode], off=cur-HOME, from='A'+cur;
+  if(off<lo||off>hi) cur=HOME; else if(canMove(off,st)) cur+=st; else return;
+  tmp=true; lkRender();
+  const g=$('lkUp').disabled?'Link Up':($('lkDown').disabled?'Link Down':'');
+  $('lkStat').textContent=T.moved(from,'A'+cur,T.mode[mode],g);
+}
+if(lk){
+  $('lkDown').addEventListener('click',()=>lkMove(-1));
+  $('lkUp').addEventListener('click',()=>lkMove(1));
+  $('lkReset').addEventListener('click',()=>{cur=HOME;tmp=false;lkRender();$('lkStat').textContent=T.restore;});
+  document.querySelectorAll('#lkMode button').forEach(b=>b.addEventListener('click',()=>{
+    mode=b.dataset.s; document.querySelectorAll('#lkMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    lkRender(); const [lo,hi]=RANGE[mode], off=cur-HOME;
+    $('lkStat').textContent=(off<lo||off>hi)?T.out:T.modeMsg(T.mode[mode],'A'+(HOME+lo),'A'+(HOME+hi));}));
+  lkRender();
+}
 }
 </script>
 </body>
