@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEP Overlay QA — every discipline on your gravity sheet</title>
-<meta name="description" content="MEP Overlay QA finds the latest AR, RCP, structure, concrete setout and services sheets for your gravity or hydraulic print, overlays them for this level and the levels above and below, aligns them on the grids, and sends a tinted composite to Bluebeam Revu. Windows, offline.">
+<meta name="description" content="MEP Overlay QA finds the latest AR, RCP, structure, concrete setout and services sheets for your base sheet — a gravity print, pressure services, a penetration layout or any discipline you choose — overlays them for this level and the levels above and below, aligns them on the grids, and sends a tinted composite to Bluebeam Revu. Windows, offline.">
 <meta property="og:title" content="MEP Overlay QA — every discipline on your gravity sheet, aligned">
 <meta property="og:description" content="The latest AR, STR, CSP and services sheets on your gravity print, aligned on the grids, in one click — then straight to Bluebeam Revu.">
 <link rel="icon" href="mq-icon.png">
@@ -68,7 +68,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
     <div class="top">
       <div>
         <h1>Every discipline on your gravity sheet. <em>Aligned.</em></h1>
-        <p class="lead">Pick your gravity or hydraulic print and MEP Overlay QA finds the latest architecture, RCP, structure, concrete setout, wall and services sheets for it — for this level and the levels above and below — and lays them over it, aligned on the grids. Flip through every level and sheet in seconds, then send one tinted composite, a layer per discipline, to Bluebeam Revu.</p>
+        <p class="lead">Pick your base sheet — a gravity print, pressure services, a penetration layout or whichever discipline your project QAs — and MEP Overlay QA finds the latest architecture, RCP, structure, concrete setout, wall and services sheets for it — for this level and the levels above and below — and lays them over it, aligned on the grids. Flip through every level and sheet in seconds, then send one tinted composite, a layer per discipline, to Bluebeam Revu.</p>
       </div>
       <div>
         <div class="cta">
@@ -115,9 +115,10 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
   <h2>Hours of sheet-hunting, done in a click</h2>
   <p class="muted">Everything you'd do by hand in Revu with Overlay Pages — finding, matching, aligning, cropping, tinting — done for you, for every level.</p>
   <div class="grid">
-    <div class="c"><h3>Every level at a glance</h3><p>The level matrix lists, for every floor, the latest sheet of each discipline. For any gravity sheet it loads the right floors by strata rules — the slab above for STR, CSP and penetrations, the floor under for walls, RCP and services — and you can fix any mis-filed sheet by dragging it to its row.</p></div>
+    <div class="c"><h3>Every level at a glance</h3><p>The level matrix lists, for every floor, the latest sheet of each discipline. For any base sheet it loads the right floors by strata rules — the slab above for STR, CSP and penetrations, the floor under for walls, RCP and services — and you can fix any mis-filed sheet by dragging it to its row.</p></div>
+    <div class="c"><h3>Your choice of base sheet</h3><p>Each project states its base sheets — gravity, pressure services (PS), penetration layouts, mechanical… — and everything else aligns to them. When the base isn't gravity, the gravity sheet comes in as an overlay (GS) at the right level.</p></div>
     <div class="c"><h3>Finds the latest sheets</h3><p>Point it at your folders once. The folder decides the discipline; it reads sheet number, level and revision from the title block or file name, keeps only the newest revision and skips Superseded folders.</p></div>
-    <div class="c"><h3>In-Strata or Out-of-Strata</h3><p>Swap the architecture between the ceiling void the pipes run in and the floor the fixtures stand on — or load both, one on, one off.</p></div>
+    <div class="c"><h3>In-Strata or Out-of-Strata</h3><p>Swap the architecture between the ceiling void the pipes run in and the floor the fixtures stand on. If the gravity print already shows one of them in its background, the other is added; if not, both load, one on and one off — and Open in Revu asks: In-Strata, Out-of-Strata or both.</p></div>
     <div class="c"><h3>Aligned on the grids</h3><p>Overlays snap to the base sheet's grid bubbles — different scales, rotated or oblique wings included — or by title-block origin, page size or two clicked points.</p></div>
     <div class="c"><h3>Organize &amp; auto-crop</h3><p>One click picks the underlays whose grids fit, aligns them and crops overall plans to your zone, hiding their title blocks and notes.</p></div>
     <div class="c"><h3>Full control of every layer</h3><p>Tint, opacity, blend mode and order per discipline; dim the base; swipe to compare; keys 1–9 toggle layers; measure at the sheet scale.</p></div>
@@ -125,7 +126,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
     <div class="c"><h3>Straight into Bluebeam Revu</h3><p>One tinted composite with a Revu layer per discipline, or separate aligned layers for Overlay Pages.</p></div>
     <div class="c"><h3>Batch a whole set</h3><p>Pick the sheets or a level range, approve each one with <kbd>Enter</kbd>, and get one combined PDF with shared layers.</p></div>
   </div>
-  <div class="beta"><b class="tag">BETA</b><h3>QA checks are being tested</h3><p>Early automatic checks — ceiling voids, pipes vs beams, set-downs, concrete setout, penetrations and fire collars — are in the app to try, and improving with each release. Treat their results as hints, not sign-off.</p></div>
+  <div class="beta"><b class="tag">BETA</b><h3>QA checks are being tested</h3><p>Early automatic checks — ceiling voids, pipes vs beams, set-downs, concrete setout, fire collars, and penetrations matched by their drawn symbols against the penetration layout or CSP, within 100 mm — are in the app to try, and improving with each release. Treat their results as hints, not sign-off.</p></div>
 </div></section>
 
 <style>
@@ -139,7 +140,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
   <h2>From project folders to a layered Revu PDF</h2>
   <ol>
     <li><h3>Point it at your folders</h3><p>The latest folder for each drawing type — on a server, a mapped drive or an Aconex export. New revisions are picked up automatically.</p></li>
-    <li><h3>Pick the gravity sheet</h3><p>Overlays for that level and the levels above and below load and align on the grid bubbles. In-Strata or Out-of-Strata in one click.</p></li>
+    <li><h3>Pick the base sheet</h3><p>Choose the project's base sheets once — gravity, PS, penetration layouts… Overlays for that level and the levels above and below load and align on the grid bubbles. In-Strata or Out-of-Strata in one click.</p></li>
     <li><h3>Flip and compare</h3><p>Step through sheets and levels with <kbd>PgUp</kbd> / <kbd>PgDn</kbd>, toggle disciplines, swipe between layers, and try the QA checks (beta).</p></li>
     <li><h3>Open in Revu</h3><p>A tinted composite with one layer per discipline, ready to mark up. Or Batch a whole set into one combined PDF.</p></li>
   </ol>
@@ -196,7 +197,7 @@ kbd{font:600 .86em ui-monospace,Consolas,monospace;padding:1px 6px;border-radius
 /* --- tour hotspots on the real screenshot (positions in % of the 1600×980 window) --- */
 const H=[
  [11,40,'Layer stack','Every sheet that was found for this level and the ones above and below: AR in-strata and out-of-strata, RCP, walls, fire walls, services, structure, CSP and penetrations. Eye, colour, opacity and blend per layer; keys 1–9 toggle them.'],
- [17.5,4.8,'Base sheet','The gravity or hydraulic print you are checking. The app reads discipline, level, sheet number and revision from the title block or file name, and keeps only the latest revision.'],
+ [17.5,4.8,'Base sheet','The sheet you are checking: a gravity print by default, or the base sheets you chose for the project (pressure services, penetration layouts, mechanical…). The app reads discipline, level, sheet number and revision from the title block or file name, and keeps only the latest revision.'],
  [40,4.8,'In-Strata / Out-of-Strata','Swap the architecture between the floor under the slab (the ceiling void the pipes run in) and the floor the fixtures stand on. Structure and CSP always come from the slab level.'],
  [63.7,4.8,'Organize','One click picks the right underlays by grid geometry, aligns them on the grid bubbles and crops them to the base sheet’s grids.'],
  [40,50,'Aligned on the grids','Structure (pink) and architecture sit exactly on the gravity sheet’s grid, even when the sheets were printed at different scales or rotated.'],
