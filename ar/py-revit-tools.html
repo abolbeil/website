@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>أدوات Abolbeil لبرنامج pyRevit — أدوات MEP مجانية لبرنامج Revit</title>
+<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit 2023 حتى 2026: تغيير نوع الماسورة، ورسم مواسير متعددة، وتصحيح المنسوب، والمزيد قادم. معاملات تتخطى وتُبلغ، وتراجع واحد لكل تشغيل." name="description"/>
+<meta content="أدوات Abolbeil — أدوات MEP لبرنامج pyRevit" property="og:title"/>
+<meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية دون تحريك أي شيء." property="og:description"/>
+<link href="../at-icon.svg" rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=Marcellus&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
+<style>
+/* Abolbeil Tools: a Revit ribbon world — slate panels, a teal tool accent, pipe-system colours */
+:root{--acc:#0e7383;--acc2:#0b5f6c;--acct:light-dark(#0b6d7c,#5fd4e4);--bg:light-dark(#f3f6f9,#0c121b);--card:light-dark(#ffffff,#141c28);--line:light-dark(#dce3ea,#243041);--muted:light-dark(#4f5b6b,#a3afc0);--ink:light-dark(#142033,#e8eef6)}
+h1,h2,h3{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
+nav.top{background:color-mix(in srgb,#0f1a26 94%,transparent)}
+.btn.ac{background:var(--acc);color:#fff}
+.btn.ac:hover{background:var(--acc2)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+.warn{margin-top:20px;padding:16px 20px;border-radius:16px;background:light-dark(#ffe9c7,#4a3416);border:1px solid light-dark(#f5c27a,#9a6a2a);font-size:15px;color:inherit}
+.warn strong,.warn b,.warn em{color:light-dark(#8a3d00,#ffc27a)}
+code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+</style>
+<link href="https://abolbeil.com/ar/py-revit-tools" rel="canonical"/><link href="https://abolbeil.com/py-revit-tools" hreflang="en" rel="alternate"/><link href="https://abolbeil.com/ar/py-revit-tools" hreflang="ar" rel="alternate"/><link href="https://abolbeil.com/py-revit-tools" hreflang="x-default" rel="alternate"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><style id="ar-rtl">
+html[lang=ar] body,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] h4,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] .btn{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.3}
+html[lang=ar] code,html[lang=ar] kbd,html[lang=ar] .mono,html[lang=ar] pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+html[lang=ar] svg,html[lang=ar] canvas{direction:ltr}
+html[lang=ar] svg text,html[lang=ar] svg text.mono,html[lang=ar] svg .mono{unicode-bidi:plaintext;direction:ltr}
+html[lang=ar] input[type=number],html[lang=ar] input[type=range]{direction:ltr}
+.lang-sw{font-weight:600}
+html[lang=ar] [dir=ltr]{unicode-bidi:isolate}
+/* key combinations read left to right (W A S D, Ctrl+Shift+P) */
+html[lang=ar] :has(> kbd ~ kbd){direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang=ar] .en-sub{display:block;font-size:.62em;font-weight:500;opacity:.75;margin-top:2px}
+/* software illustrations keep the software's own left-to-right layout */
+html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .atrib,html[lang=ar] .rvba{direction:ltr}
+</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script><style id="ar-page">html[lang=ar] .demo .stat{unicode-bidi:plaintext;font-family:inherit;direction:rtl} html[lang=ar] .rep{direction:ltr;text-align:left}</style></head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="./"><img alt="" height="28" src="../at-icon.svg" width="28"/> Abolbeil Tools</a>
+<div class="links"><a href="#tools">الأدوات</a><a href="#install">التثبيت</a><a href="#safe">آمنة بالتصميم</a></div><a class="lang-sw" href="../py-revit-tools" hreflang="en" lang="en" style="font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap">English</a>
+<a class="btn ac" download="" href="../Abolbeil-Tools.extension.zip" style="min-height:40px;padding:8px 18px">تنزيل</a>
+</div></nav>
+<style>
+.hero{background:radial-gradient(90% 110% at 85% 0%,#1d5a74 0%,#123246 45%,#0a1520 100%);color:#e9f2f8}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(38px,5vw,58px);margin:0 0 .3em;line-height:1.05}
+.hero h1 span{display:block;color:#8fd8e4;font-size:.4em;font-weight:600;margin-bottom:.55em;letter-spacing:0}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#c5d6e3;max-width:32em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
+.hero .btn.ghost{border:1px solid #ffffff40;color:#e9f2f8;background:#ffffff10}
+.hero .meta{font-size:14px;color:#98b3c6;display:flex;gap:8px 18px;flex-wrap:wrap}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fd0e0;margin-inline-end:8px;vertical-align:middle}
+/* Revit ribbon mock */
+.rib{border-radius:14px;overflow:hidden;box-shadow:0 30px 70px -30px #000d;font:12.5px/1.25 "Segoe UI",Inter,sans-serif;background:#2c3340;color:#e7ebf1;border:1px solid #445064}
+.rib .tabs{display:flex;gap:2px;padding:6px 8px 0;background:#232934;overflow:hidden;white-space:nowrap}
+.rib .tabs span{padding:6px 11px;border-radius:6px 6px 0 0;color:#b9c2cf}
+.rib .tabs span.on{background:#2c3340;color:#fff;font-weight:600;box-shadow:inset 0 2px 0 var(--acc)}
+.rib .body{display:flex;gap:0;padding:10px 6px 0;min-height:150px}
+.rib .pnl{display:flex;flex-direction:column;border-right:1px solid #47526380;padding:0 8px}
+.rib .pnl:last-child{border-right:0}
+.rib .btns{display:flex;gap:4px;flex:1}
+.rib button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;padding:8px 4px;border-radius:6px;text-align:center;color:#e7ebf1;position:relative}
+.rib button:hover,.rib button:focus-visible{background:#3a4556;outline:1px solid #5b6b82}
+.rib button img{width:40px;height:40px;border-radius:6px;background:#fff;padding:2px}
+.rib .pt{text-align:center;color:#9aa6b6;font-size:12px;padding:6px 0 7px;border-top:1px solid #47526380;margin-top:8px}
+.rib .tip{margin:0;padding:12px 14px;background:#1d232d;border-top:1px solid #445064;color:#c9d3de;min-height:62px;font-size:13px}
+.rib .tip b{color:#fff}
+.illu{text-align:center;font-size:12.5px;color:#89a3b6;margin-top:10px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero band">
+<div class="wrap">
+<div>
+<h1><span>إضافة pyRevit مجانية · Revit 2023–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
+<p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
+<div class="cta">
+<a class="btn ac" download="" href="../Abolbeil-Tools.extension.zip">
+<svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg> تنزيل Abolbeil-Tools.extension.zip</a>
+<a class="btn ghost" href="#tools">شاهد الأدوات</a>
+</div>
+<div class="meta"><span>Revit 2023–2026</span><span>تراجع واحد لكل تشغيل</span><span>مجانية</span></div>
+</div>
+<div>
+<div aria-label="رسم توضيحي لتبويب Abolbeil في شريط Revit" class="rib">
+<div aria-hidden="true" class="tabs"><span>File</span><span>Architecture</span><span>Systems</span><span>Insert</span><span>Annotate</span><span>Manage</span><span>pyRevit</span><span class="on">Abolbeil</span></div>
+<div class="body">
+<div class="pnl"><div class="btns">
+<button data-tip="cpt" type="button"><img alt="" height="40" src="../at-cpt.png" width="40"/>Change<br/>Pipe Type</button>
+<button data-tip="mpd" type="button"><img alt="" height="40" src="../at-mpd.png" width="40"/>Multi Pipe<br/>Draw</button>
+</div><div class="pt">Piping</div></div>
+<div class="pnl"><div class="btns">
+<button data-tip="fl" type="button"><img alt="" height="40" src="../at-fl.png" width="40"/>Fix<br/>Level</button>
+</div><div class="pt">Levels</div></div>
+</div>
+<p aria-live="polite" class="tip" id="tip"><b>تبويب Abolbeil.</b> أشر إلى أي زر لترى ما يفعله، وانقره للانتقال إلى عرضه التجريبي.</p>
+</div>
+<p class="illu">رسم توضيحي للشريط. تعمل الأدوات داخل Revit عبر pyRevit.</p>
+</div>
+</div>
+</header>
+<style>
+.tools{display:grid;gap:clamp(40px,6vw,72px);margin-top:30px}
+.tool{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(22px,4vw,48px);align-items:start;scroll-margin-top:80px}
+.tool .hd{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.tool .hd img{width:48px;height:48px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:3px}
+.tool h3{font-size:clamp(22px,2.4vw,28px);margin:0}
+.tool h3 small{display:block;font:600 13px Inter,sans-serif;color:var(--acct);letter-spacing:0;margin-top:2px}
+.tool p{color:var(--muted)}
+.tool ul{margin:12px 0 0;padding-inline-start:20px;color:var(--muted);display:grid;gap:6px}
+.tool ul b{color:var(--ink)}
+.demo{border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 50px -36px #0007}
+.demo .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:light-dark(#f7f9fb,#111823)}
+.demo .bar label{display:flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:light-dark(#e8edf2,#0b1119);border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--muted);font:600 13px Inter,sans-serif;padding:6px 11px;border-radius:7px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
+.run svg{flex:none}
+.run{margin-inline-start:auto;border:0;background:var(--acc);color:#fff;font:700 13.5px Inter,sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;min-height:36px;display:inline-flex;gap:7px;align-items:center}
+.run:hover{background:var(--acc2)}
+.run:focus-visible,.seg button:focus-visible,.demo select:focus-visible,.demo input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.demo select{font:600 13px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:32px}
+.demo input[type=range]{accent-color:var(--acc);width:110px}
+.demo>svg{display:block;width:100%;height:auto;background:light-dark(#fbfcfd,#0f1620)}
+.demo>svg text{font-family:Inter,sans-serif;fill:var(--muted)}
+.demo .stat{padding:10px 14px;border-top:1px solid var(--line);font:500 13px "IBM Plex Mono",monospace;color:var(--muted);min-height:20px}
+.rep{margin:0;padding:12px 14px;border-top:1px solid var(--line);display:none;gap:8px;font-size:14px}
+.rep.on{display:grid;animation:rin .35s ease}
+@keyframes rin{from{opacity:0;transform:translateY(6px)}}
+.rep .sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600;color:var(--ink)}
+.rep .sum span b{color:var(--acct)}
+.rep table{border-collapse:collapse;width:100%;font-size:13px}
+.rep td,.rep th{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.rep th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rep .bad{color:light-dark(#b42318,#ff8a80);font-weight:600}
+.rep .okc{color:light-dark(#157f3b,#5ee08a);font-weight:600}
+.rep .cp{justify-self:start;border:0;background:light-dark(#b45309,#d97706);color:#fff;font:700 13px Inter,sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer;min-height:34px}
+.pp{transition:stroke .45s ease}
+.pdraw{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:pd .5s ease forwards}
+@keyframes pd{to{stroke-dashoffset:0}}
+.ripple{animation:rp .6s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes rp{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.pulse{animation:pl 1.4s ease-in-out 2}
+@keyframes pl{50%{opacity:.35}}
+@media(max-width:900px){.tool{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pdraw{animation:none;stroke-dashoffset:0}.ripple,.pulse,.rep.on{animation:none}.pp{transition:none}}
+</style>
+<section class="band" id="tools"><div class="wrap">
+<h2>ماذا يوجد في التبويب</h2>
+<p class="muted">والمزيد من الأدوات في الطريق. كل عرض تجريبي في الأسفل ينفّذ الخطوات نفسها التي تنفذها الأداة في Revit، على مثال صغير. اضغط <b>تشغيل</b>.</p>
+<div class="tools">
+<article class="tool" id="t-cpt">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-cpt.png" width="48"/><h3>تغيير نوع الماسورة <span dir="ltr" lang="en">(Change Pipe Type)</span><small>لوحة Piping</small></h3></div>
+<p>تحوّل المواسير من نوع إلى آخر، للمشروع كله أو لما حددته فقط، وتطابق قطع الوصل المتصلة بها.</p>
+<ul>
+<li><b>كل عنصر في معاملة (Transaction) خاصة به.</b> إذا رفض Revit عنصرًا، يُلغى ذلك العنصر وحده ويستمر الباقي.</li>
+<li><b>قطع الوصل تتبع مواسيرها.</b> لا تُمسّ إلا قطع الوصل المتصلة بالمواسير المحوّلة، ولا يتغير شيء ما لم تختر له نوعًا مستهدفًا.</li>
+<li><b>العائلات الأخرى يُعاد وصلها، ولا تُكرَّر.</b> تُزال القطعة القديمة ويُدخل Revit القطعة الصحيحة من تفضيلات التوجيه (Routing Preferences) للنوع الجديد.</li>
+<li><b>تقرير بما تم تخطيه</b>، مع أرقام العناصر جاهزة لأداة <bdi>Manage › Select by ID</bdi>.</li>
+</ul>
+</div>
+<div class="demo">
+<div class="bar">
+<label>النطاق <span aria-label="النطاق" class="seg" role="group"><button aria-pressed="true" data-scope="all" type="button">المشروع كله</button><button aria-pressed="false" data-scope="sel" type="button">التحديد</button></span></label>
+<button class="run" id="cptRun" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg>تشغيل</button>
+</div>
+<svg aria-label="مسقط لشبكة مواسير تتحوّل من النحاس إلى الفولاذ المقاوم للصدأ، مع تخطي وصلة T واحدة" id="cptSvg" role="img" viewbox="0 0 640 330"></svg>
+<div aria-live="polite" class="stat mono" id="cptStat">نحاس ← فولاذ مقاوم للصدأ. اضغط تشغيل.</div>
+<div class="rep" id="cptRep"></div>
+</div>
+</article>
+<article class="tool" id="t-mpd">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-mpd.png" width="48"/><h3>رسم مواسير متعددة <span dir="ltr" lang="en">(Multi Pipe Draw)</span><small>لوحة Piping</small></h3></div>
+<p>ترسم عدة مواسير متوازية دفعة واحدة، نقرة بعد نقرة. حدّد لكل ماسورة نظامها وقطرها والمسافة بين المحاور، ثم انقر مسارك واضغط Esc.</p>
+<ul>
+<li><b>تظهر المواسير مع كل نقرة</b>، مقطعًا بعد مقطع.</li>
+<li><b>زوايا نظيفة.</b> تلتقي كل ماسورة بمقطعها التالي على منصِّف الزاوية تمامًا، ويأتي الكوع من تفضيلات التوجيه لنوع الماسورة.</li>
+<li><b>جنبًا إلى جنب أو فوق بعضها</b>، مع ميل اختياري يستمر عبر المقاطع.</li>
+<li><b>الالتقاط</b> حر، أو متعامد، أو متعامد مع 45°. تعمل داخل Edit Group، وتتذكر إعداداتك الأخيرة.</li>
+</ul>
+</div>
+<div class="demo">
+<div class="bar">
+<label>المواسير <span aria-label="عدد المواسير" class="seg" id="mpdN" role="group"><button aria-pressed="false" data-n="2" type="button">2</button><button aria-pressed="true" data-n="3" type="button">3</button><button aria-pressed="false" data-n="4" type="button">4</button></span></label>
+<label for="mpdS">C-C <input id="mpdS" max="250" min="100" step="25" type="range" value="150"/><span class="mono" id="mpdSv">150 mm</span></label>
+<button class="run" id="mpdRun" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg>Run</button>
+</div>
+<svg aria-label="مسقط أفقي: مواسير متوازية تُرسم على مسار من النقرات، مع كوع في كل زاوية" id="mpdSvg" role="img" viewbox="0 0 640 340"></svg>
+<div aria-live="polite" class="stat mono" id="mpdStat">Click START point  |  Esc = cancel</div>
+</div>
+</article>
+<article class="tool" id="t-fl">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-fl.png" width="48"/><h3>تصحيح المنسوب <span dir="ltr" lang="en">(Fix Level)</span><small>لوحة Levels</small></h3></div>
+<p>تغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها: أطواق الحريق، والمعدات، وأي عائلة مرتبطة بمنسوب.</p>
+<ul>
+<li><b>صفِّ حسب نوع العائلة</b> قبل التطبيق.</li>
+<li><b>يبقى الارتفاع كما هو.</b> يُعاد حساب الإزاحة (Offset) من المنسوب الجديد ثم يُتحقق منها: إذا كان العنصر سيتحرك أكثر من 1 mm، يُترك دون تغيير ويُذكر في التقرير.</li>
+<li><b>تتخطى ما لا ينبغي لمسه:</b> العناصر المثبتة (Pinned)، وقطع وصل المواسير (يتبع منسوبها المواسير)، والعائلات المستضافة على الأسطح.</li>
+</ul>
+</div>
+<div class="demo">
+<div class="bar">
+<label for="flLv">المنسوب المستهدف <select id="flLv"><option value="0">Level 1   (0.000 m)</option><option value="1">Level 2   (3.600 m)</option></select></label>
+<button class="run" id="flRun" type="button"><svg aria-hidden="true" height="14" viewbox="0 0 24 24" width="14"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg>تطبيق</button>
+</div>
+<svg aria-label="مقطع: طوق حريق يبقى على الارتفاع نفسه بينما يتغير منسوبه المرجعي وإزاحته" id="flSvg" role="img" viewbox="0 0 640 320"></svg>
+<div aria-live="polite" class="stat mono" id="flStat">3 أطواق حريق مرتبطة بـ Level 2. اختر المنسوب المستهدف واضغط تطبيق.</div>
+<div class="rep" id="flRep"></div>
+</div>
+</article>
+</div>
+</div></section>
+<style>
+.inst{background:var(--card)}
+.inst ol{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.inst li{counter-increment:s;padding:24px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
+.inst li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font:700 18px Inter,sans-serif;margin-bottom:14px}
+.inst h3{font-size:19px;margin-bottom:.4em}.inst p{color:var(--muted);margin:0;font-size:15.5px}
+@media(max-width:860px){.inst ol{grid-template-columns:1fr}}
+</style>
+<section class="band inst" id="install"><div class="wrap">
+<h2>التثبيت في ثلاث خطوات</h2>
+<ol>
+<li><h3>ثبّت pyRevit</h3><p>إن لم يكن لديك بعد، فنزّله من <a href="https://github.com/pyrevitlabs/pyRevit/releases">صفحة إصدارات pyRevit</a>. تعمل أدوات Abolbeil فوقه.</p></li>
+<li><h3>فكّ الضغط في مجلد Extensions</h3><p>فكّ الضغط بحيث يكون المجلد <code>Abolbeil Tools.extension</code> داخل <code>%APPDATA%\pyRevit\Extensions\</code>، أو في أي مجلد مذكور في <bdi>pyRevit › Settings › Custom Extension Directories</bdi>.</p></li>
+<li><h3>أعد التحميل</h3><p>في Revit انقر <b><bdi>pyRevit › Reload</bdi></b>. يظهر تبويب <b>Abolbeil</b> مع لوحتي Piping و Levels.</p></li>
+</ol>
+<div class="warn"><strong>احتفظ باسم المجلد .extension.</strong> لا يحمّل pyRevit إلا المجلدات التي ينتهي اسمها بـ <code>.extension</code>. إذا فككت الضغط داخل مجلد جديد، فانقل <code>Abolbeil Tools.extension</code> نفسه إلى Extensions، لا المجلد الذي يحتويه.</div>
+</div></section>
+<style>
+.safe .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
+.safe ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.safe li{padding-inline-start:32px;position:relative}
+.safe li::before{content:"";position:absolute;inset-inline-start:0;top:2px;width:22px;height:22px;border-radius:7px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+@media(max-width:820px){.safe .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band safe" id="safe"><div class="wrap">
+<div><h2>آمنة بالتصميم</h2><p class="muted">هذه الأدوات تعدّل نموذجك، لذلك صُمّمت لتغيّر فقط ما طلبته، وتخبرك بكل ما لم تفعله.</p></div>
+<ul>
+<li><strong>تخطٍّ وتقرير، لا إجبار.</strong> العنصر الذي يرفضه Revit يُلغى وحده ويُذكر برقمه وسبب Revit.</li>
+<li><strong>تراجع واحد لكل تشغيل.</strong> كل تغييرات التشغيل الواحد مجمّعة، فضغطة <span dir="ltr">Ctrl+Z</span> واحدة تعيدها كلها.</li>
+<li><strong>لا قطع وصل مفاجئة.</strong> أداة تغيير نوع الماسورة لا تمس إلا قطع الوصل المتصلة بالمواسير التي تحوّلها، وفقط الأنواع التي تطابقها.</li>
+<li><strong>لا شيء يتحرك في تصحيح المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
+<li><strong>كود Python واضح ومقروء.</strong> كل أداة ملف <code>script.py</code> يمكنك فتحه وقراءته.</li>
+</ul>
+</div></section>
+<style>
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:32px}
+.faq summary::after{content:"+";font-size:24px;color:var(--acc)}.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--muted);margin:10px 0 0}
+</style>
+<section class="band faq" style="background:var(--card)"><div class="wrap" style="max-width:880px">
+<h2>أسئلة</h2>
+<details><summary>لم تُدخل الأكواع. لماذا؟</summary><p>تأخذ أداتا المواسير قطع الوصل من تفضيلات التوجيه لنوع الماسورة. راجعها في <bdi>Manage › MEP Settings › Mechanical Settings › Pipe Settings › Routing Preferences</bdi>. وتبقى أداة رسم المواسير المتعددة تصل المواسير، فيمكنك إضافة القطعة لاحقًا.</p></details>
+<details><summary>لماذا تم تخطي وصلة T في أداة تغيير نوع الماسورة؟</summary><p>حين تكون القطعة المستهدفة في عائلة مختلفة، تزيل الأداة القديمة وتعيد وصل الماسورتين ليُدخل Revit القطعة الجديدة. هذا ينجح مع الأكواع والجلب (Couplings). أما وصلة T فتربط ثلاث مواسير، لذلك تُذكر في التقرير لتستبدلها يدويًا.</p></details>
+<details><summary>ما إصدارات Revit المدعومة؟</summary><p>Revit 2023 حتى 2026، مع محرك IronPython في pyRevit (2023 و 2024) أو محرك CPython (2025 و 2026).</p></details>
+<details><summary>أين تحفظ أداة رسم المواسير المتعددة إعداداتي؟</summary><p>في ملف صغير <code>_prefs.json</code> بجانب سكربت الأداة داخل مجلد الإضافة. احذفه لتبدأ من الإعدادات الافتراضية.</p></details>
+<details><summary>هل أحفظ أولًا؟</summary><p>نعم. احفظ أو زامن قبل تشغيل أي أداة على مشروع كامل. كل تشغيل خطوة تراجع واحدة، لكن النموذج المحفوظ هو أفضل شبكة أمان.</p></details>
+</div></section>
+<footer style="background:#0c1722"><div class="wrap">
+<span>أدوات Abolbeil لبرنامج pyRevit · مجانية · غير تابعة لشركة Autodesk ولا معتمدة منها. Revit علامة تجارية لشركة Autodesk, Inc.</span>
+<span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- ribbon tooltips ---------- */
+const TIPS={cpt:'<b>تغيير نوع الماسورة.</b> تحوّل المواسير وقطع الوصل المتصلة بها إلى نوع ماسورة آخر. العناصر المتعذرة تُتخطى ويُبلغ عنها بأرقامها.',
+ mpd:'<b>رسم مواسير متعددة.</b> ترسم عدة مواسير متوازية بشكل متصل، مع أكواع عند الزوايا. انقر المقاطع، و Esc للإنهاء.',
+ fl:'<b>تصحيح المنسوب.</b> تغيّر المنسوب المرجعي للعائلات المحددة دون تحريكها.'};
+document.querySelectorAll('.rib button').forEach(b=>{
+  const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
+  b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
+  b.addEventListener('click',()=>{ $('t-'+b.dataset.tip).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); });
+});
+
+/* ---------- 1. Change Pipe Type ---------- */
+const CU='#c77a3a', SS='#7f9bb8', OTHER='#8b95a3';
+const CP={pipes:[ // id, x1,y1,x2,y2, in selection box
+  {id:401221,a:[40,170,300,170],sel:1},{id:401222,a:[340,170,440,170],sel:1},{id:401223,a:[480,170,610,170],sel:0},
+  {id:401224,a:[320,150,320,74],sel:1},{id:401225,a:[340,54,560,54],sel:0},
+  {id:401226,a:[460,190,460,262],sel:0},{id:401227,a:[480,282,610,282],sel:0}],
+ fits:[ // id, x,y, kind, family move
+  {id:412870,x:320,y:170,k:'tee',sel:1,res:'ok',note:'Tee'},{id:412873,x:460,y:170,k:'tee',sel:0,res:'skip',note:'Tee'},
+  {id:412871,x:320,y:54,k:'elbow',sel:1,res:'ok',note:'Elbow'},{id:412872,x:460,y:282,k:'elbow',sel:0,res:'ok',note:'Elbow'}]};
+let cpScope='all', cpBusy=false;
+function cpDraw(){
+  const s=$('cptSvg'); let g='';
+  g+=`<defs><pattern id="cpg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--line)" stroke-width=".6"/></pattern></defs><rect width="640" height="330" fill="url(#cpg)"/>`;
+  if(cpScope==='sel') g+=`<rect x="24" y="30" width="350" height="168" rx="8" fill="#1fa9bd14" stroke="#1fa9bd" stroke-width="1.6" stroke-dasharray="6 5"/><text x="32" y="24" font-size="12" font-weight="600" style="fill:var(--acct)">تحديدك</text>`;
+  // unrelated system: same type of tee, never touched
+  g+=`<line x1="40" y1="312" x2="610" y2="312" stroke="${OTHER}" stroke-width="7" stroke-linecap="round" opacity=".55"/><text x="44" y="302" font-size="12">نظام آخر ونوع ماسورة آخر: لا يُمس أبدًا</text>`;
+  for(const p of CP.pipes){ const [x1,y1,x2,y2]=p.a; g+=`<line class="pp" id="cp${p.id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${CU}" stroke-width="9" stroke-linecap="round"/>`; }
+  for(const f of CP.fits){ g+=`<g id="cf${f.id}"><circle cx="${f.x}" cy="${f.y}" r="13" fill="var(--card)" stroke="${CU}" stroke-width="4" class="pp"/><text x="${f.x}" y="${f.y+4}" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:var(--ink)">${f.k==='tee'?'T':'E'}</text></g>`; }
+  g+=`<g font-size="12.5" font-weight="600"><rect x="430" y="8" width="12" height="12" rx="3" fill="${CU}"/><text x="448" y="19">نحاس</text><rect x="512" y="8" width="12" height="12" rx="3" fill="${SS}"/><text x="530" y="19">فولاذ مقاوم للصدأ</text></g>`;
+  s.innerHTML=g; $('cptRep').className='rep'; $('cptRep').innerHTML='';
+}
+async function cpRun(){
+  if(cpBusy) return; cpBusy=true; cpDraw();
+  const inScope=x=>cpScope==='all'||x.sel, pipes=CP.pipes.filter(inScope), fits=CP.fits.filter(inScope);
+  const tot=pipes.length+fits.length; let n=0, okP=0, okF=0; const skipped=[];
+  for(const p of pipes){ n++; $('cptStat').textContent=`Pipe ${n} / ${pipes.length}  (id ${p.id})   ${Math.round(n/tot*100)}%`; $('cp'+p.id).setAttribute('stroke',SS); okP++; await sleep(260); }
+  let m=0;
+  for(const f of fits){ m++; n++; $('cptStat').textContent=`Fitting ${m} / ${fits.length}  (${f.note})   ${Math.round(n/tot*100)}%`;
+    const c=document.querySelector(`#cf${f.id} circle`);
+    if(f.res==='ok'){ c.setAttribute('stroke',SS); okF++; }
+    else { c.setAttribute('stroke','#e5484d'); c.classList.add('pulse'); skipped.push(f); }
+    await sleep(320); }
+  $('cptStat').textContent=`Done. One Undo step: "Migrate Copper -> Stainless".`;
+  const rep=$('cptRep');
+  rep.innerHTML=`<div class="sum"><span>Pipes changed <b>${okP}</b></span><span>Fittings changed <b>${okF}</b></span><span>Skipped <b class="${skipped.length?'bad':'okc'}">${skipped.length}</b></span></div>`+
+   (skipped.length?`<table><thead><tr><th>Element ID</th><th>Family | Type</th><th>Reason</th></tr></thead><tbody>${skipped.map(f=>`<tr><td class="mono bad">${f.id}</td><td>Tee | Copper</td><td>3-connector fitting is not supported for a family change. Replace manually.</td></tr>`).join('')}</tbody></table><button type="button" class="cp" id="cpCopy">Copy Skipped IDs</button>`
+   :`<p class="okc" style="margin:0">All elements converted. No manual action required.</p>`);
+  rep.className='rep on';
+  const cb=$('cpCopy'); if(cb) cb.onclick=async()=>{ const t=skipped.map(f=>f.id).join('; '); try{ await navigator.clipboard.writeText(t); cb.textContent='Copied: '+t; }catch(_){ cb.textContent='IDs: '+t; } };
+  cpBusy=false;
+}
+document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{ if(cpBusy) return; cpScope=b.dataset.scope; document.querySelectorAll('[data-scope]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); cpDraw(); $('cptStat').textContent='نحاس ← فولاذ مقاوم للصدأ. اضغط تشغيل.'; });
+$('cptRun').onclick=cpRun; cpDraw();
+
+/* ---------- 2. Multi Pipe Draw (bisector corners, like the tool) ---------- */
+const ROUTE=[[90,300],[90,120],[360,120],[360,236],[580,236]];
+const SYS=[['مياه باردة','#2f8fe0'],['مياه ساخنة','#e5484d'],['غاز طبيعي','#e0b020'],['حريق','#2bb673']];
+let mN=3, mCC=150, mBusy=false, mTok=0;
+const PX=0.12; // px per mm in this plan
+function offsetsFor(n,cc){ const cl=[0]; for(let i=1;i<n;i++) cl.push(cl[i-1]+cc); const c=cl[n-1]/2; return cl.map(v=>(v-c)*PX); }
+function perp(a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); return [-dy/L,dx/L]; }
+function offPoly(off){ // offset polyline with bisector corners (same maths as the script)
+  const pts=[];
+  for(let i=0;i<ROUTE.length;i++){
+    const P=ROUTE[i];
+    if(i===0){ const q=perp(ROUTE[0],ROUTE[1]); pts.push([P[0]+q[0]*off,P[1]+q[1]*off]); continue; }
+    if(i===ROUTE.length-1){ const q=perp(ROUTE[i-1],P); pts.push([P[0]+q[0]*off,P[1]+q[1]*off]); continue; }
+    const a=perp(ROUTE[i-1],P), b=perp(P,ROUTE[i+1]); let bx=a[0]+b[0], by=a[1]+b[1]; const bn=Math.hypot(bx,by); bx/=bn; by/=bn;
+    const ch=bx*a[0]+by*a[1], s=off/ch; pts.push([P[0]+bx*s,P[1]+by*s]);
+  }
+  return pts;
+}
+function mBase(){
+  let g=`<defs><pattern id="mg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--line)" stroke-width=".6"/></pattern></defs><rect width="640" height="340" fill="url(#mg)"/>`;
+  g+=`<polyline points="${ROUTE.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 6" opacity=".55"/>`;
+  g+=`<g id="mPipes"></g><g id="mMarks"></g><g id="mCur" opacity="0"><path d="M0 0l0 18 5-5 4 9 3-1.5-4-8.5h7z" fill="#fff" stroke="#111" stroke-width="1.2"/></g>`;
+  g+=`<g font-size="12" font-weight="600">${SYS.slice(0,mN).map((s,i)=>`<rect x="${20+i*120}" y="10" width="12" height="12" rx="3" fill="${s[1]}"/><text x="${38+i*120}" y="21">P${i+1} ${s[0]}</text>`).join('')}</g>`;
+  $('mpdSvg').innerHTML=g;
+}
+async function mRun(){
+  const tok=++mTok; mBusy=true; mBase();
+  const offs=offsetsFor(mN,mCC), polys=offs.map(offPoly), P=$('mPipes'), M=$('mMarks'), cur=$('mCur'); cur.setAttribute('opacity','1');
+  const moveCur=async(p)=>{ cur.setAttribute('transform',`translate(${p[0]},${p[1]})`); await sleep(380); };
+  const click=p=>{ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',p[0]); c.setAttribute('cy',p[1]); c.setAttribute('r','14'); c.setAttribute('fill','none'); c.setAttribute('stroke','#1fa9bd'); c.setAttribute('stroke-width','2'); c.classList.add('ripple'); M.appendChild(c); };
+  $('mpdStat').textContent='Click START point  |  Esc = cancel';
+  await moveCur(ROUTE[0]); if(tok!==mTok) return; click(ROUTE[0]); await sleep(250);
+  for(let s=1;s<ROUTE.length;s++){
+    if(tok!==mTok) return;
+    $('mpdStat').textContent=`Seg ${s} - click NEXT point  |  Ortho 0/90  |  Esc = finish`;
+    await moveCur(ROUTE[s]); if(tok!==mTok) return; click(ROUTE[s]);
+    // pipes for this segment, drawn to the bisector corner points
+    polys.forEach((pl,i)=>{ const a=pl[s-1], b=pl[s], L=Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1);
+      const ln=document.createElementNS(NS,'line'); ln.setAttribute('x1',a[0]); ln.setAttribute('y1',a[1]); ln.setAttribute('x2',b[0]); ln.setAttribute('y2',b[1]);
+      ln.setAttribute('stroke',SYS[i][1]); ln.setAttribute('stroke-width','6'); ln.setAttribute('stroke-linecap','round'); ln.style.setProperty('--L',L); if(!reduce) ln.classList.add('pdraw'); P.appendChild(ln); });
+    await sleep(520);
+    if(s>1){ // elbow at the previous corner, one per pipe
+      polys.forEach((pl,i)=>{ const c=pl[s-1], e=document.createElementNS(NS,'circle'); e.setAttribute('cx',c[0]); e.setAttribute('cy',c[1]); e.setAttribute('r','6.5'); e.setAttribute('fill','var(--card)'); e.setAttribute('stroke',SYS[i][1]); e.setAttribute('stroke-width','3'); P.appendChild(e); });
+    }
+    await sleep(200);
+  }
+  if(tok!==mTok) return;
+  cur.setAttribute('opacity','0');
+  const segs=ROUTE.length-1;
+  $('mpdStat').textContent=`Esc. ${mN*segs} pipes and ${mN*(segs-1)} elbows, one Undo step.`;
+  mBusy=false;
+}
+$('mpdN').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mN=+b.dataset.n; [...$('mpdN').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); mTok++; mBase(); $('mpdStat').textContent='Click START point  |  Esc = cancel'; };
+$('mpdS').oninput=e=>{ mCC=+e.target.value; $('mpdSv').textContent=mCC+' mm'; mTok++; mBase(); $('mpdStat').textContent='Click START point  |  Esc = cancel'; };
+$('mpdRun').onclick=mRun; mBase();
+
+/* ---------- 3. Fix Level ---------- */
+const LV=[{n:'Level 1',z:0},{n:'Level 2',z:3.6}], PXM=50, Y0=292, yOf=z=>Y0-z*PXM, SLAB=.25, CZ=3.6-SLAB-.1;
+const COLL=[{x:300},{x:410},{x:520,pin:1}];
+let flHost=1;
+function flDraw(hl){
+  const h=LV[flHost], ys=yOf(3.6), yc=yOf(CZ), off=Math.round((CZ-h.z)*1000), sgn=off>0?'+':'';
+  let g=`<rect x="150" y="${ys}" width="440" height="${SLAB*PXM}" fill="var(--line)"/>`;
+  for(const l of LV){ const y=yOf(l.z); g+=`<line x1="40" y1="${y}" x2="610" y2="${y}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="14 4 3 4"/><path d="M40 ${y}l-10 -7v14z" fill="var(--muted)"/><text x="46" y="${y-8}" font-size="13" font-weight="700" style="fill:var(--ink)">${l.n}</text><text x="46" y="${y+17}" font-size="12" class="mono">${l.z.toFixed(3)} m</text>`; }
+  for(const c of COLL){
+    g+=`<line x1="${c.x}" y1="${ys-30}" x2="${c.x}" y2="${Y0}" stroke="#7f9bb8" stroke-width="10"/>`;
+    g+=`<rect x="${c.x-16}" y="${yc-7}" width="32" height="14" rx="3" fill="#e5484d"${hl&&!c.pin?' class="pulse"':''}/>`;
+    if(c.pin) g+=`<text x="${c.x+22}" y="${yc+28}" font-size="12" font-weight="700" style="fill:light-dark(#9a6700,#e0b020)">pinned</text><path d="M${c.x+12} ${yc+10}l8 10" stroke="light-dark(#9a6700,#e0b020)" stroke-width="1.5"/>`;
+  }
+  // label above, with a leader to the first collar
+  const c0=COLL[0].x;
+  g+=`<text x="610" y="40" direction="rtl" font-size="13" font-weight="700" style="fill:var(--ink)">طوق حريق · مرتبط بـ ${h.n}، إزاحة ${sgn}${off} mm</text>`;
+  g+=`<text x="610" y="58" direction="rtl" font-size="12">الارتفاع المطلق ${CZ.toFixed(3)} m، نفسه قبل التغيير وبعده</text>`;
+  g+=`<path d="M${c0-10} 64L${c0-10} ${yc-9}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  // offset dimension from the host level to the collar
+  const yl=yOf(h.z), dx=c0-60;
+  g+=`<g stroke="var(--acct)" stroke-width="1.6"><line x1="${dx}" y1="${yl}" x2="${dx}" y2="${yc}"/><line x1="${dx-6}" y1="${yl}" x2="${dx+6}" y2="${yl}"/><line x1="${dx-6}" y1="${yc}" x2="${dx+6}" y2="${yc}"/></g>`;
+  g+=`<text x="${dx-8}" y="${Math.max((yl+yc)/2+4, Math.min(yl,yc)+16)}" text-anchor="end" font-size="12.5" font-weight="700" class="mono" style="fill:var(--acct)">${sgn}${off} mm</text>`;
+  $('flSvg').innerHTML=g;
+}
+let flBusy=false;
+async function flRun(){
+  if(flBusy) return; flBusy=true; const t=+$('flLv').value, rep=$('flRep'); rep.className='rep';
+  if(t===flHost){ $('flStat').textContent=`Already on ${LV[t].n}: nothing to change.`; flBusy=false; return; }
+  $('flStat').textContent='Processing  1 / 3'; await sleep(350); $('flStat').textContent='Processing  2 / 3'; await sleep(350); $('flStat').textContent='Processing  3 / 3'; await sleep(300);
+  flHost=t; flDraw(true);
+  $('flStat').textContent=`Done. Moved 0 mm. One Undo step: "Fix Reference Level".`;
+  rep.innerHTML=`<div class="sum"><span>Updated to "${LV[t].n}" <b>2</b></span><span>Skipped <b class="bad">1</b></span></div><table><thead><tr><th>Element ID</th><th>Family : Type</th><th>Reason</th></tr></thead><tbody><tr><td class="mono bad">530118</td><td>Fire collar : DN100</td><td>Element is pinned -- unpin first</td></tr></tbody></table>`;
+  rep.className='rep on'; flBusy=false;
+}
+$('flRun').onclick=flRun; $('flLv').value='0'; flDraw(false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Abolbeil — برامج هندسية وأدوات مجانية</title>
+<meta content="برامج هندسية مجانية من Abolbeil: مسبحة إلكترونية لنظام Windows، وأدوات Revit وNavisworks، وحسابات السباكة والصرف على الويب، وأدوات صغيرة مصنوعة بعناية." name="description"/>
+<link href="../misbaha-icon.png" rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=Inter:wght@400;600&amp;family=Marcellus&amp;family=Roboto+Condensed:wght@800&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
+<link href="https://abolbeil.com/ar/" rel="canonical"/><link href="https://abolbeil.com/" hreflang="en" rel="alternate"/><link href="https://abolbeil.com/ar/" hreflang="ar" rel="alternate"/><link href="https://abolbeil.com/" hreflang="x-default" rel="alternate"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><style id="ar-rtl">
+html[lang=ar] body,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] h4,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] .btn{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.3}
+html[lang=ar] code,html[lang=ar] kbd,html[lang=ar] .mono,html[lang=ar] pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+html[lang=ar] svg,html[lang=ar] canvas{direction:ltr}
+html[lang=ar] svg text,html[lang=ar] svg text.mono,html[lang=ar] svg .mono{unicode-bidi:plaintext;direction:ltr}
+html[lang=ar] input[type=number],html[lang=ar] input[type=range]{direction:ltr}
+.lang-sw{font-weight:600}
+html[lang=ar] [dir=ltr]{unicode-bidi:isolate}
+/* key combinations read left to right (W A S D, Ctrl+Shift+P) */
+html[lang=ar] :has(> kbd ~ kbd){direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang=ar] .en-sub{display:block;font-size:.62em;font-weight:500;opacity:.75;margin-top:2px}
+/* software illustrations keep the software's own left-to-right layout */
+html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .atrib,html[lang=ar] .rvba{direction:ltr}
+</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script></head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="./"><span aria-hidden="true" class="beads"><i></i><i></i><i></i></span> Abolbeil</a>
+<div class="links"><a href="#apps">التطبيقات</a><a href="#about">من نحن</a><a href="https://github.com/abolbeil">GitHub</a></div><a class="lang-sw" href="../" hreflang="en" lang="en" style="font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap">English</a>
+</div></nav>
+<style>
+.intro{background:radial-gradient(110% 120% at 85% 10%,#13439f 0%,var(--blue) 40%,var(--deep) 100%);color:#eef0f7;position:relative;overflow:hidden}
+.intro h1{font-size:clamp(42px,6vw,72px);max-width:12em;margin-bottom:.35em}
+.intro p{font-size:clamp(17px,1.7vw,20px);color:#d0d8ef;max-width:36em}
+.intro .ring{position:absolute;inset-inline-end:-220px;top:50%;translate:0 -50%;width:min(56vw,620px);aspect-ratio:1;opacity:1;pointer-events:none}
+.intro .ring circle{fill:#e8c26a}
+.intro .wrap{position:relative}
+@media(max-width:760px){.intro .ring{opacity:.18;inset-inline-end:-40%}}
+</style>
+<header class="intro band"><div class="wrap">
+<svg aria-hidden="true" class="ring" viewbox="-110 -110 220 220"><g id="ring"></g></svg>
+<h1>برامج صغيرة، مصنوعة بعناية</h1>
+<p>أدوات صُمّمت لتؤدي مهمة واحدة بإتقان وهدوء، ومفتوحة المصدر وخاصة ومجانية حيثما أمكن. كل تطبيق هنا حبّة في خيط المسبحة.</p>
+<p style="margin-top:26px"><a class="btn gold" href="#apps">تصفّح التطبيقات</a></p>
+</div></header>
+<style>
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:30px}
+.app{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+a.app:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px #0b2f7a88}
+a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.app .pic{background:radial-gradient(100% 100% at 50% 0%,#13439f,var(--deep));padding:6%}
+.app .pic .screen{border-radius:8px}
+.app .pic.fp{background:radial-gradient(100% 100% at 50% 0%,#173049,#0d141d)}
+.app .pic .fpv{position:absolute;inset:0;width:100%;height:100%}
+.app .pic.td{background:radial-gradient(100% 100% at 50% 0%,#2a7a64,#123a31);display:grid;place-items:center;padding:5% 0 0;overflow:hidden;aspect-ratio:1.626}
+.tdphone{width:42%;height:100%;background:#F6FBF8;border-radius:18px 18px 0 0;border:6px solid #0b0f0e;border-bottom:0;padding:8px;display:flex;flex-direction:column;gap:6px;font:600 9px Inter,sans-serif;color:#171d1a;align-self:end;margin-bottom:-2px}
+.tdbar{font:600 12px Outfit,Inter,sans-serif}
+.tdchips{display:flex;gap:4px}.tdchips i{font-style:normal;padding:2px 5px;border-radius:5px;border:1px solid #6F7974;font-size:7.5px}.tdchips i.on{background:#CDE9DC;border-color:#CDE9DC}
+.tdcard{flex:1;border-radius:12px;background:#FFE0D2;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;text-align:center}
+.tdcard svg{width:46%}.tdcard b{font:600 10px Outfit,Inter,sans-serif}.tdcard small{font:500 7px Inter,sans-serif;color:#3F4944}
+.tdbtn{background:#1F6B57;color:#fff;border-radius:10px;text-align:center;padding:5px;font-size:8.5px}
+.app .pic.atp{background:radial-gradient(100% 100% at 50% 0%,#1d5a74,#0a1520);aspect-ratio:1.626;display:grid;place-items:center;padding:0 8%}
+.atrib{width:100%;border-radius:10px;overflow:hidden;background:#2c3340;border:1px solid #445064;box-shadow:0 20px 40px -20px #000c;font:600 clamp(9px,1.1vw,12px) "Segoe UI",Inter,sans-serif;color:#b9c2cf}
+.att{display:flex;gap:2px;padding:5px 6px 0;background:#232934;white-space:nowrap;overflow:hidden}.att span{padding:4px 8px;border-radius:5px 5px 0 0}.att span.on{background:#2c3340;color:#fff;box-shadow:inset 0 2px 0 #1fa9bd}
+.atb{display:flex;padding:10px 6px 0}.atpn{display:flex;flex-direction:column;align-items:center;padding:0 10px;border-right:1px solid #47526380}.atpn:last-child{border-right:0}
+.atbs{display:flex;gap:10px}.atbs i{display:grid;place-items:center;width:clamp(34px,4.4vw,48px);aspect-ratio:1;border-radius:7px;background:#fff}.atbs img{width:80%;height:80%}
+.atpn small{display:block;font-size:.9em;color:#9aa6b6;padding:6px 0 7px;margin-top:8px;border-top:1px solid #47526380;align-self:stretch;text-align:center}
+.app .pic.rv{background:radial-gradient(100% 100% at 50% 0%,#2a4fa8,#0b1636);aspect-ratio:1.626;display:grid;place-items:center;padding:0 7%}
+.rvba{width:100%;display:grid;justify-items:center;gap:3px}
+.rvrow{width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.rvl{font:600 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fb2dd;width:46px;text-align:end}
+.rvl.af{color:#fff}
+.rvar{width:18px;height:18px;color:#9cc0ff;margin-inline-start:56px}
+.rvrow:first-child .rvbar{opacity:.78}
+.rvbar{width:100%;display:flex;justify-content:center;gap:4%;padding:2.6% 4%;border-radius:14px;background:#e9e9ecee;box-shadow:0 20px 40px -20px #000a}
+.rvbar i{flex:1;aspect-ratio:1;border-radius:22%;max-width:52px}
+.rvbar .ph{background:#cfd3da}
+.rvbar .rt{background:#fff;display:grid;place-items:center;border:1px solid #dedede}
+.rvbar .rt img{width:76%;height:auto}
+.rvbar .rt b{font:800 34cqw/1 "Roboto Condensed",Inter,sans-serif;color:#fff}
+.app .pic.mqp{background:radial-gradient(100% 100% at 50% 0%,#1d2f55,#0b0d11)}
+.screen .mqo{position:absolute;left:0;top:0;width:100%;height:95.56%;object-fit:cover;object-position:top left}
+.app .pic.ncp{background:radial-gradient(100% 100% at 50% 0%,#14357e,#050a18)}
+.screen .nco{position:absolute;left:67.4cqw;top:41.46cqw;width:27.92cqw;height:auto}
+.app .pic.pcp{aspect-ratio:16/10;position:relative;background:radial-gradient(90% 110% at 75% 0%,#1d4f9c,#0a1630 55%,#060c1a);overflow:hidden}
+.app .pic .pcw{position:absolute;left:6%;top:8%;width:112%;height:auto;border-radius:10px;box-shadow:0 18px 40px -12px #000c,0 0 0 1px #ffffff1a;transform:perspective(900px) rotateX(4deg);transform-origin:50% 0}
+.app .pic.dfp{background:radial-gradient(100% 100% at 50% 0%,#3a2470,#0f0d17)}
+.screen .dfo{position:absolute;right:1.25cqw;bottom:calc(4.44% + 2.22%);width:17.19cqw;height:auto}
+.app .pic.qbp{background:radial-gradient(100% 100% at 50% 0%,#2b3c86,#0b1024)}
+.screen .qbo{position:absolute;right:.625cqw;bottom:calc(4.44% + 1.11%);width:41.9cqw;height:auto;border-radius:.83cqw;box-shadow:0 .4cqw 1.2cqw #0006}
+.app .pic.sb{background:radial-gradient(100% 100% at 50% 0%,#1d3a7a,#0b1630)}
+.app .pic .bead{position:absolute;right:.4cqw;bottom:calc(4.44% - 1.2cqw);width:22.9cqw;height:auto;filter:drop-shadow(0 0 1.2cqw #8fc4ff88)}
+.app .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px;flex:1}
+.app .row{display:flex;align-items:center;gap:12px}
+.app .row img{border-radius:50%}
+.app h3{margin:0;font-size:24px}.app h3 .ar{font-family:"Aref Ruqaa",serif;color:var(--gold-d);font-size:.95em;margin-left:10px}
+.app p{margin:0;color:var(--muted)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.tags span{font-size:13px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.app.soon{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;padding:40px 28px;min-height:300px}
+.app.soon .beads{justify-content:center;margin-bottom:16px}.app.soon .beads i{background:var(--line);width:12px;height:12px}.app.soon .beads i:first-child{background:var(--gold)}
+</style>
+<section class="band" id="apps"><div class="wrap">
+<h2>التطبيقات</h2>
+<p class="muted">تطبيقات لنظام Windows وبرنامج Navisworks وأجهزة Android، جاهزة للتنزيل.</p>
+<div class="apps">
+<a class="app" href="misbaha">
+<div class="pic"><div class="screen"><div aria-hidden="true" class="win"><svg preserveaspectratio="xMidYMid slice" viewbox="0 0 1000 520"><defs><pattern height="20" id="gr" patternunits="userSpaceOnUse" width="20"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"></path></pattern></defs><rect fill="url(#gr)" height="520" width="1000"></rect><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"></path></g></svg></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div>
+<img alt="أداة المسبحة بحجمها الحقيقي في زاوية شاشة بدقة 1920×1080" class="wpos" height="285" src="../widget.png" width="495"/></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../misbaha-icon.png" width="40"/><h3>مسبحة <span class="en-sub" lang="en">Misbaha</span></h3></div>
+<p>عدّاد أذكار لنظام Windows لا يحتاج إلى يديك: سبّح بالأزرار الجانبية للفأرة وأنت تواصل عملك في Revit أو AutoCAD أو أي برنامج آخر.</p>
+<div class="tags"><span>Windows</span><span>مجاني</span><span>مفتوح المصدر</span><span>v1.0.3</span></div>
+</div>
+</a>
+<a class="app" href="smilebead">
+<div class="pic sb"><div class="screen"><div aria-hidden="true" class="win"><svg preserveaspectratio="xMidYMid slice" viewbox="0 0 1000 520"><defs><pattern height="20" id="gr2" patternunits="userSpaceOnUse" width="20"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"></path></pattern></defs><rect fill="url(#gr2)" height="520" width="1000"></rect><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"></path></g></svg></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div>
+<img alt="Smile Bead بأكبر حجم في زاوية شاشة بدقة 1920×1080" class="bead" height="360" src="../sb-poster-happy.webp" width="360"/></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../sb-icon.png" width="40"/><h3>Smile Bead</h3></div>
+<p>رفيق لطيف على سطح المكتب: تذكير بمزامنة ملفات Revit، ومنبّهات ومواعيد الدواء، وملاحظات لاصقة، ووصول سريع، وفواصل للتمدد، ومحادثة بالذكاء الاصطناعي، مع سبع شخصيات و21 حالة مزاجية.</p>
+<div class="tags"><span>Windows</span><span>محادثة بالذكاء الاصطناعي</span><span>للاستخدام الشخصي</span><span>v2.8.70</span></div>
+</div>
+</a>
+<a class="app" href="questboard">
+<div class="pic qbp"><div class="screen"><div aria-hidden="true" class="win"><svg preserveaspectratio="xMidYMid slice" viewbox="0 0 1000 520"><defs><pattern height="20" id="gr3" patternunits="userSpaceOnUse" width="20"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"></path></pattern></defs><rect fill="url(#gr3)" height="520" width="1000"></rect><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v400M780 60h170v130H780"></path></g></svg></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div>
+<img alt="شاشة QuestBoard بحجمها الحقيقي في زاوية شاشة بدقة 1920×1080 وهي تعرض Shift + Win + S" class="qbo" height="406" src="../qb-overlay.webp" width="1000"/></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../qb-icon.png" width="40"/><h3>QuestBoard</h3></div>
+<p>عرض مباشر للوحة المفاتيح والفأرة والاختصارات على الشاشة في Windows. تضيء المفاتيح أثناء الكتابة ويظهر الاختصار الذي تضغطه بأحرف كبيرة، مثالي للشروحات والتسجيل والبث المباشر.</p>
+<div class="tags"><span>Windows</span><span>بلا أي اتصال بالشبكة</span><span>محمول بلا تثبيت</span><span>v1.0.7</span></div>
+</div>
+</a>
+<a class="app" href="neonclock">
+<div class="pic ncp"><div class="screen"><div aria-hidden="true" class="win"><svg preserveaspectratio="xMidYMid slice" viewbox="0 0 1000 520"><defs><pattern height="20" id="gr4" patternunits="userSpaceOnUse" width="20"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"></path></pattern></defs><rect fill="url(#gr4)" height="520" width="1000"></rect><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v230M780 60h170v130H780"></path></g></svg></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div>
+<img alt="NeonClock بحجمها الحقيقي أسفل يمين شاشة بدقة 1920×1080" class="nco" height="312" src="../nc-clock.webp" width="1072"/></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../nc-icon.svg" width="40"/><h3>NeonClock</h3></div>
+<p>ساعة متوهجة تطفو على سطح المكتب: أرقام ناعمة، والتاريخ الميلادي والهجري، وشريط يمتلئ مع ساعات دوامك، وعشرة ألوان، وإمكانية النقر من خلالها.</p>
+<div class="tags"><span>Windows</span><span>بلا اتصال بالشبكة</span><span>10 ألوان</span><span>التاريخ الهجري</span></div>
+</div>
+</a>
+<a class="app" href="deepfocus">
+<div class="pic dfp"><div class="screen"><div aria-hidden="true" class="win"><svg preserveaspectratio="xMidYMid slice" viewbox="0 0 1000 520"><defs><pattern height="20" id="gr5" patternunits="userSpaceOnUse" width="20"><path d="M20 0H0V20" fill="none" stroke="#b9bcc3" stroke-width=".6"></path></pattern></defs><rect fill="url(#gr5)" height="520" width="1000"></rect><g fill="none" stroke="#8d9199" stroke-width="5"><path d="M140 70h560v330H140zM420 70v150M420 270v130M140 230h180M560 230h140M560 230v170"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="1.5"><path d="M180 110h80v60h-80zM470 300h60v60h-60zM600 270l60 60M770 60v150M780 60h170v130H780"></path></g></svg></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div>
+<img alt="أداة Deep Focus بحجمها الحقيقي أسفل يمين شاشة بدقة 1920×1080 أثناء التركيز على مهمة، مع الشريط الملوّن لليوم" class="dfo" height="172" src="../df-widget.webp" width="660"/></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../df-icon.png" width="40"/><h3>Deep Focus</h3></div>
+<p>متتبّع تركيز صغير يبقى فوق كل النوافذ. انقر للبدء وانقر للإيقاف، ويُظهر لك شريط ملوّن أين ذهب يومك فعلًا: تركيز واجتماعات واستراحات ووقت ضائع.</p>
+<div class="tags"><span>Windows</span><span>مفتوح المصدر</span><span>خاص ويعمل دون إنترنت</span><span>تقارير</span></div>
+</div>
+</a>
+<a class="app" href="firstperson">
+<div class="pic fp"><div class="screen"><svg aria-hidden="true" class="fpv" preserveaspectratio="xMidYMid slice" viewbox="0 0 160 90"><defs><lineargradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#16222f"></stop><stop offset="1" stop-color="#0b1219"></stop></lineargradient></defs><rect fill="url(#fg)" height="90" width="160"></rect><g stroke="#24384c" stroke-width=".4"><path d="M80 45 0 90M80 45 40 90M80 45 120 90M80 45 160 90M30 72H130M48 60H112M60 54H100"></path></g><g stroke="#8ea3ba" stroke-width="1.2"><path d="M14 4V86M146 4V86M44 26V64M116 26V64M62 36V54M98 36V54"></path></g><g stroke-width="1.6"><path d="M0 6 80 45" stroke="#22d3ee"></path><path d="M160 10 80 45" stroke="#f59e0b"></path></g><path d="M50 0 80 45 110 0" fill="none" stroke="#7dd3fc" stroke-width=".8"></path><g stroke="#e6fbff" stroke-width=".7"><path d="M74 45h4M82 45h4M80 39v4M80 47v4"></path></g><rect fill="#f5a524" height="6" rx="1" width="32" x="124" y="4"></rect><text fill="#1d1200" font-family="Inter,sans-serif" font-size="3.3" font-weight="700" text-anchor="middle" x="140" y="8.4">FPS MODE ON</text></svg></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../FirstPersonView_32.png" style="border-radius:8px" width="40"/><h3>First Person View</h3></div>
+<p>إضافة لبرنامج Navisworks للتنقّل بمنظور الشخص الأول بمفاتيح WASD: تجوّل داخل النموذج كأنك في لعبة، واختر العناصر بالمؤشر، وانسخ أرقام العناصر (IDs)، واقطع مستويات المقاطع بمفتاح واحد.</p>
+<div class="tags"><span>Navisworks 2024 و 2026</span><span>مجاني</span><span>مفتوح المصدر</span><span>v2.20.1</span></div>
+</div>
+</a>
+<a class="app" href="taskdeck">
+<div class="pic td"><div aria-hidden="true" class="tdphone"><div class="tdbar">TaskDeck</div><div class="tdchips"><i class="on">اليوم 3</i><i>الأسبوع 2</i></div><div class="tdcard"><svg viewbox="0 0 24 24"><path d="M10,1.5 L14,1.5 L14,4.5 L10,4.5 Z" fill="#E65100"></path><path d="M8.5,5 L15.5,5 A3.5,3.5 0 0 1 19,8.5 L19,19 A3.5,3.5 0 0 1 15.5,22.5 L8.5,22.5 A3.5,3.5 0 0 1 5,19 L5,8.5 A3.5,3.5 0 0 1 8.5,5 Z" fill="#FF7043"></path><path d="M5,11 L19,11 L19,13 L5,13 Z" fill="#FFCCBC"></path><path d="M5,16 L19,16 L19,17.5 L5,17.5 Z" fill="#FFCCBC"></path></svg><b>أسطوانة الغاز</b><small>مستحقّ اليوم · كل 30 يومًا</small></div><div class="tdbtn">✓ تم</div></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../taskdeck-icon.svg" style="border-radius:10px" width="40"/><h3>TaskDeck</h3></div>
+<p>تطبيق Android يعمل دون إنترنت لبطاقات مهام مصوّرة على التقويم: أسطوانات الغاز، وفلاتر المياه، والفواتير، والإيجار، والأدوية، مع مجموعة بطاقات تُسحب بالإصبع وأداة على الشاشة الرئيسية.</p>
+<div class="tags"><span>Android 8.0 أو أحدث</span><span>مجاني</span><span>دون إنترنت</span><span>v1.2.0</span></div>
+</div>
+</a>
+<a class="app" href="revit-icons">
+<div class="pic rv"><div aria-label="قبل: أربع أيقونات R متطابقة. بعد: R24 و R25 و R26 و R27" class="rvba"><div class="rvrow"><span class="rvl">قبل</span><div class="rvbar"><i class="rt"><img alt="" src="../rvi-rR.png"/></i><i class="rt"><img alt="" src="../rvi-rR.png"/></i><i class="rt"><img alt="" src="../rvi-rR.png"/></i><i class="rt"><img alt="" src="../rvi-rR.png"/></i></div></div><svg aria-hidden="true" class="rvar" viewbox="0 0 24 24"><path d="M12 4v14m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></path></svg><div class="rvrow"><span class="rvl af">بعد</span><div class="rvbar"><i class="rt"><img alt="" src="../rvi-r24.png"/></i><i class="rt"><img alt="" src="../rvi-r25.png"/></i><i class="rt"><img alt="" src="../rvi-r26.png"/></i><i class="rt"><img alt="" src="../rvi-r27.png"/></i></div></div></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../rvi-icon.png" width="40"/><h3>أيقونات إصدارات Revit</h3></div>
+<p>يضع رقم الإصدار، من R22 إلى R27، على أيقونات اختصار Revit لتميّز بينها في قائمة ابدأ والبحث وشريط المهام. آمن ويمكن التراجع عنه.</p>
+<div class="tags"><span>Windows</span><span>مجاني</span><span>مفتوح المصدر</span><span>Revit 2022–2027</span></div>
+</div>
+</a>
+<a class="app" href="mep-overlay-qa">
+<div class="pic mqp"><div class="screen"><img alt="MEP Overlay QA يعرض لوحة صرف بالجاذبية مع المعماري والإنشائي فوقها على المحاور" class="mqo" height="612" src="../mq-card.webp" width="1000"/>
+<div aria-hidden="true" class="tb"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../mq-icon.png" style="border-radius:9px" width="40"/><h3>MEP Overlay QA</h3></div>
+<p>يجد أحدث لوحات المعماري والأسقف المعلّقة (RCP) والإنشائي وفتحات البلاطات (CSP) والخدمات للوحة الصرف بالجاذبية لديك، لهذا الطابق وللطابقين فوقه وتحته، ثم يطابقها على المحاور ويرسل ملفًا مركّبًا متعدد الطبقات إلى Bluebeam Revu.</p>
+<div class="tags"><span>Windows</span><span>Bluebeam Revu</span><span>دون إنترنت</span><span>تحديث تلقائي</span></div>
+</div>
+</a>
+<a class="app" href="plumbing">
+<div class="pic pcp"><img alt="أداة المواسير داخل البلاطة من حسابات السباكة: مقطع بمقياس حقيقي للبلاطة مع ماسورة طولها 1 m، والغطاء الخرساني، وطول المسار المسموح 4.00 m" class="pcw" height="746" loading="lazy" src="../pc-card.webp" width="1070"/></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../pc-icon.svg" width="40"/><h3>حسابات السباكة <span class="en-sub" lang="en">Plumbing Calculations</span></h3></div>
+<p>ست أدوات تفاعلية لتصميم الصرف الصحي: مسارات المواسير داخل البلاطات وفوق الأسقف المعلّقة، وارتفاع المرور في مواقف السيارات، والميول، وتدفق مياه الأمطار، وسعة المواسير، ولكل منها رسم مقطعي.</p>
+<div class="tags"><span>على الويب</span><span>مجاني</span><span>تصميم الصرف</span><span>v1.0.0</span></div>
+</div>
+</a>
+<a class="app" href="py-revit-tools">
+<div class="pic atp"><div aria-label="تبويب Abolbeil في شريط Revit مع أزرار تغيير نوع الماسورة ورسم المواسير المتعددة وتصحيح المنسوب" class="atrib" role="img"><div class="att"><span>Systems</span><span>Manage</span><span>pyRevit</span><span class="on">Abolbeil</span></div><div class="atb"><div class="atpn"><div class="atbs"><i><img alt="" height="64" src="../at-cpt.png" width="64"/></i><i><img alt="" height="64" src="../at-mpd.png" width="64"/></i></div><small>Piping</small></div><div class="atpn"><div class="atbs"><i><img alt="" height="64" src="../at-fl.png" width="64"/></i></div><small>Levels</small></div></div></div></div>
+<div class="body">
+<div class="row"><img alt="" height="40" src="../at-icon.svg" width="40"/><h3>أدوات Abolbeil <span class="en-sub" lang="en">pyRevit extension</span></h3></div>
+<p>إضافة pyRevit تضم أدوات للأعمال الميكانيكية والكهربائية والسباكة (MEP)، والمزيد قادم: تغيير أنواع المواسير مع قطع الوصل الخاصة بها، ورسم مسارات مواسير متوازية، وتغيير المنسوب المرجعي للعائلات التي تختارها دون تحريكها.</p>
+<div class="tags"><span>Revit 2023–2026</span><span>pyRevit</span><span>مجاني</span></div>
+</div>
+</a>
+<div class="app soon">
+<div aria-hidden="true" class="beads"><i></i><i></i><i></i><i></i><i></i></div>
+<h3>المزيد قادم</h3>
+<p>تُضاف تطبيقات جديدة هنا واحدًا تلو الآخر.</p>
+</div>
+</div>
+</div></section>
+<style>
+.about{background:var(--card)}
+.about .wrap{max-width:820px}
+</style>
+<section class="about band" id="about"><div class="wrap">
+<h2>من نحن</h2>
+<p class="muted">تصنع Abolbeil برامج عملية للعمل اليومي والعبادة. كل تطبيق مصمّم ليبقى بعيدًا عن طريقك، ويحترم خصوصيتك، ويعمل بخفّة على جهازك. وجدت خطأً أو لديك فكرة؟ افتح بلاغًا (Issue) في صفحة التطبيق على GitHub.</p>
+<p><a class="btn ghost" href="https://github.com/abolbeil">تابعنا على GitHub</a></p>
+</div></section>
+<footer><div class="wrap">
+<span><span dir="ltr">© 2026 Abolbeil</span></span>
+<span><a href="misbaha">مسبحة</a> · <a href="https://github.com/abolbeil">GitHub</a></span>
+</div></footer>
+<script>
+{
+let s='';const n=33;for(let k=0;k<n;k++){const a=k/n*2*Math.PI-Math.PI/2;s+=`<circle cx="${(100*Math.cos(a)).toFixed(1)}" cy="${(100*Math.sin(a)).toFixed(1)}" r="${k%11===0?6.5:4.2}" opacity="${k%11===0?1:.75}"/>`}
+document.getElementById('ring').innerHTML=s;
+}
+</script>
+</body>
+</html>

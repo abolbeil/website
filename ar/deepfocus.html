@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Deep Focus — اعرف أين ذهب يومك فعلًا</title>
+<meta content="Deep Focus متتبع تركيز صغير يبقى فوق النوافذ في Windows. انقر للبدء وانقر للإيقاف، ويعرض شريط ملوّن يومك: تركيز، واجتماعات، واستراحات، ومقاطعات، ووقت ضائع. مجاني ومفتوح المصدر، خاص ويعمل دون إنترنت." name="description"/>
+<meta content="Deep Focus — اعرف أين ذهب يومك فعلًا" property="og:title"/>
+<meta content="متتبع تركيز صغير يبقى فوق النوافذ في Windows. مجاني ومفتوح المصدر، خاص ويعمل دون إنترنت." property="og:description"/>
+<link href="../df-icon.png" rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
+<style>
+/*
+VOICE: calm and honest, like a good coach: no hustle, no guilt.
+IDEA: the day as a coloured bar; every minute gets a colour you can read at a glance.
+PICTURE: the real Deep Focus widget, running live on a 1920×1080 screen.
+COLOUR/TYPE: night violet ground, violet→pink accent from the app; Sora headings, JetBrains Mono for figures, Inter for text.
+*/
+:root{--v:#8d74ff;--p:#ff6fb1;--night:#0f0d17;--card:light-dark(#ffffff,#171324);--line:light-dark(#e4def0,#2d2740);--muted:light-dark(#5a5470,#a9a2c0);--bg:light-dark(#f6f4fa,#0b0912)}
+body{background:var(--bg)}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
+nav.top{background:color-mix(in srgb,#0b0912 94%,transparent)}
+nav.top .brand{font-family:Sora,sans-serif;font-weight:700}
+.btn.df{background:linear-gradient(90deg,#e2559b,#6b4cf6);color:#fff;box-shadow:0 10px 30px -10px #8d74ffaa}
+.btn.ghost{color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+kbd{font:600 .86em "JetBrains Mono",ui-monospace,Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--card);white-space:nowrap}
+code{font-size:.9em;background:light-dark(#efeaf8,#211b33);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+/* hero + live demo */
+.hero{background:radial-gradient(70% 90% at 85% 0%,#3a2470 0%,#1a1230 45%,#0b0912 100%);color:#efeaff}
+.hero .top{max-width:860px;margin-bottom:clamp(26px,4vw,44px)}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.03;margin:0 0 .3em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff8ac4,#a995ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#cfc6ea;margin:0}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#a99fc9;font-size:14px}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--v);margin-inline-end:8px;vertical-align:middle}
+
+.scr{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:12px;overflow:hidden;border:clamp(4px,.6cqw,10px) solid #11101a;box-shadow:0 30px 70px -30px #000c;background:#6f747d;transition:background .4s}
+.scr .wp,.scr .tb{transition:opacity .4s}
+.scr .wp{position:absolute;inset:0;width:100%;height:100%}
+.scr .tb{position:absolute;inset:auto 0 0 0;height:4.44%;background:#2b2e35e6;display:flex;align-items:center;justify-content:center;gap:.8cqw;z-index:3}
+.scr .tb i{width:1.4cqw;height:1.4cqw;border-radius:.3cqw;background:#5d616a}
+.scr .tb i.df{background:linear-gradient(135deg,#e2559b,#6b4cf6)}
+.scr.zoom{background:radial-gradient(80% 90% at 50% 20%,#2a1f4f,#0b0912)}
+.scr.zoom .wp,.scr.zoom .tb{opacity:0}
+#dfw{position:absolute;left:0;top:0;transform-origin:0 0;z-index:4;transition:opacity .2s}
+#dfw iframe{display:block;border:0;background:transparent;width:330px;height:86px;color-scheme:normal}
+.toast{position:absolute;right:1.2cqw;bottom:calc(4.44% + 1.2cqw);z-index:6;width:min(360px,70%);background:#202022f2;color:#f3f3f3;border:1px solid #ffffff1f;border-radius:10px;padding:12px 14px;font:13px/1.45 "Segoe UI",Inter,system-ui,sans-serif;box-shadow:0 12px 30px -8px #000a;display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast img{width:20px;height:20px;border-radius:5px;flex:none}
+.toast b{display:block;font-weight:600;font-size:12px;opacity:.8}
+.menu{position:absolute;z-index:8;min-width:230px;background:light-dark(#f9f9f9,#2b2b2b);color:light-dark(#1b1b1b,#f2f2f2);border:1px solid light-dark(#0000001a,#ffffff1a);border-radius:8px;padding:4px;box-shadow:0 12px 32px -6px #0007;font:13.5px "Segoe UI",Inter,system-ui,sans-serif;color-scheme:inherit}
+.menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 12px 7px 30px;border-radius:5px;cursor:default;position:relative;white-space:nowrap}
+.menu button:hover,.menu button:focus-visible,.menu .has:hover>button{background:light-dark(#0000000d,#ffffff14)}
+.menu button[aria-checked=true]::before{content:"";position:absolute;left:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:currentColor}
+.menu button small{margin-left:auto;opacity:.6;padding-left:18px}
+.menu hr{border:0;border-top:1px solid light-dark(#0000001a,#ffffff1a);margin:4px 6px}
+.menu .has{position:relative}
+.menu .has>button::after{content:"›";margin-left:auto;opacity:.7;padding-left:18px}
+.menu .has>.menu{display:none;left:calc(100% - 6px);top:-5px}
+.menu .has:hover>.menu,.menu .has:focus-within>.menu{display:block}
+.menu.left .has>.menu{left:auto;right:calc(100% - 6px)}
+.menu .note{padding:6px 12px 6px 30px;opacity:.6;font-size:12px;white-space:normal;max-width:260px}
+
+.panel{margin-top:18px;display:grid;gap:14px}
+.prow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center}
+.prow .lbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a99fc9;margin-inline-end:4px}
+.chip{border:1px solid #ffffff26;background:#ffffff0d;color:#e6defa;font:600 13.5px Inter,sans-serif;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{border-color:#ffffff55}
+.chip:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.chip[aria-pressed=true]{border-color:var(--v);background:color-mix(in srgb,var(--v) 22%,transparent);color:#fff}
+.chip i{width:12px;height:12px;border-radius:50%;border:1px solid #ffffff55}
+.chip.go{background:linear-gradient(90deg,#e2559b,#6b4cf6);border-color:transparent;color:#fff}
+.hero input[type=range]{accent-color:var(--v);width:150px}
+.val{color:#e6defa;font:600 13px Inter;min-width:42px}
+.hint{text-align:center;color:#b3a9d3;font-size:14.5px;margin:4px 0 0}
+.hint b{color:#fff}
+.hero kbd{background:#ffffff14;color:#fff;border-color:#ffffff40}
+
+/* the colours of a day */
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.legend div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.legend i{flex:none;width:30px;height:8px;border-radius:99px;margin-top:8px}
+@media(max-width:980px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.legend,.grid{grid-template-columns:1fr}}
+.legend b{display:block;font-family:Sora,sans-serif;font-weight:600}
+.legend span{color:var(--muted);font-size:14.5px}
+.daybar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:26px 0 8px;box-shadow:inset 0 0 0 1px var(--line)}
+.daybar i{display:block}
+.dayax{display:flex;justify-content:space-between;color:var(--muted);font:500 12.5px "JetBrains Mono",monospace}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.f h3{font-size:18.5px;margin:.2em 0 .4em}
+.f p{color:var(--muted);margin:0;font-size:15.5px}
+.f .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--v) 16%,transparent);color:var(--v)}
+.f .ic svg{width:21px;height:21px}
+
+.shots{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:26px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto;border-radius:10px}
+.shots figcaption{color:var(--muted);font-size:14.5px;padding:12px 4px 2px}
+@media(max-width:760px){.shots{grid-template-columns:1fr}}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,48px);align-items:start}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:.35em;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--v) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%238d74ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.revit{background:linear-gradient(180deg,light-dark(#efeaf8,#120e1f),var(--bg))}
+.steps{counter-reset:s;display:grid;gap:14px;margin:22px 0}
+.steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 62px;position:relative}
+.steps div::before{content:counter(s);position:absolute;left:18px;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px Sora,sans-serif;color:#fff;background:linear-gradient(135deg,#e2559b,#6b4cf6)}
+.note{border-left:4px solid var(--v);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;color:var(--muted);font-size:15px}
+.warn{margin-top:20px;padding:16px 20px;border-radius:16px;background:light-dark(#ffe9c7,#4a3416);border:1px solid light-dark(#f5c27a,#9a6a2a);font-size:15px;color:inherit}
+.warn strong,.warn b,.warn em{color:light-dark(#8a3d00,#ffc27a)}
+table.keys{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.keys td{padding:11px 16px;border-top:1px solid var(--line)}
+table.keys tr:first-child td{border-top:0}
+table.keys td:first-child{white-space:nowrap;width:1%}
+.dlbox{background:linear-gradient(135deg,#251a45,#120d20);color:#efeaff;border-radius:24px;padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
+.dlbox h2{margin:0 0 .2em}
+.dlbox p{margin:0;color:#c7bde6}
+footer{background:#0b0912}
+</style>
+<link href="https://abolbeil.com/ar/deepfocus" rel="canonical"/><link href="https://abolbeil.com/deepfocus" hreflang="en" rel="alternate"/><link href="https://abolbeil.com/ar/deepfocus" hreflang="ar" rel="alternate"/><link href="https://abolbeil.com/deepfocus" hreflang="x-default" rel="alternate"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><style id="ar-rtl">
+html[lang=ar] body,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] h4,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] .btn{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.3}
+html[lang=ar] code,html[lang=ar] kbd,html[lang=ar] .mono,html[lang=ar] pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+html[lang=ar] svg,html[lang=ar] canvas{direction:ltr}
+html[lang=ar] svg text,html[lang=ar] svg text.mono,html[lang=ar] svg .mono{unicode-bidi:plaintext;direction:ltr}
+html[lang=ar] input[type=number],html[lang=ar] input[type=range]{direction:ltr}
+.lang-sw{font-weight:600}
+html[lang=ar] [dir=ltr]{unicode-bidi:isolate}
+/* key combinations read left to right (W A S D, Ctrl+Shift+P) */
+html[lang=ar] :has(> kbd ~ kbd){direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang=ar] .en-sub{display:block;font-size:.62em;font-weight:500;opacity:.75;margin-top:2px}
+/* software illustrations keep the software's own left-to-right layout */
+html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .atrib,html[lang=ar] .rvba{direction:ltr}
+</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script></head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="./"><img alt="" height="30" src="../df-icon.png" width="30"/> Deep Focus</a>
+<div class="links"><a href="#try">جرّبه</a><a href="#day">يومك</a><a href="#features">المزايا</a><a href="#revit">Revit</a><a href="#privacy">الخصوصية</a><a href="#start">ابدأ</a></div><a class="lang-sw" href="../deepfocus" hreflang="en" lang="en" style="font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap">English</a>
+<a class="btn df dl" data-dl="\.zip$" href="https://github.com/abolbeil/deep-focus/releases/latest" style="min-height:40px;padding:8px 18px">تنزيل</a>
+</div></nav>
+<header class="hero band" id="try">
+<div class="wrap">
+<div class="top">
+<h1>اعرف أين ذهب يومك <em>فعلًا.</em></h1>
+<p class="lead">Deep Focus أداة صغيرة تبقى فوق نوافذك الأخرى. انقرها حين تبدأ عملًا مركّزًا، وانقرها مرة أخرى حين تتوقف، فيمتلئ شريط ملوّن على مدار اليوم: تركيز، واجتماعات، واستراحات، ومقاطعات، والوقت الذي ضاع.</p>
+<div class="cta">
+<a class="btn df dl" data-dl="\.zip$" href="https://github.com/abolbeil/deep-focus/releases/latest"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg> تنزيل لنظام Windows</a>
+<a class="btn ghost" href="https://abolbeil.github.io/deep-focus/" rel="noopener">افتح نسخة المتصفح</a>
+</div>
+<div class="meta"><span>مجاني ومفتوح المصدر</span><span>خاص: لا شيء يغادر جهازك</span><span>يعمل دون إنترنت</span><span>بلا برنامج تثبيت، بلا حساب</span></div>
+</div>
+<div class="demo">
+<div aria-label="شاشة بدقة 1920 في 1080 عليها رسم مفتوح وأداة Deep Focus بحجمها الحقيقي في الزاوية السفلية اليمنى" class="scr" id="screen">
+<svg aria-hidden="true" class="wp" preserveaspectratio="none" viewbox="0 0 1920 1080"><rect fill="#6f747d" height="1080" width="1920"></rect><rect fill="#c9ccd2" height="954" rx="8" width="1824" x="48" y="38"></rect><rect fill="#aeb2ba" height="56" rx="8" width="1824" x="48" y="38"></rect><defs><pattern height="38" id="g1" patternunits="userSpaceOnUse" width="38"><path d="M38 0H0V38" fill="none" stroke="#b9bcc3" stroke-width="1.2"></path></pattern></defs><rect fill="url(#g1)" height="898" width="1824" x="48" y="94"></rect><g fill="none" stroke="#8d9199" stroke-width="9"><path d="M300 200h1000v600H300zM800 200v270M800 560v240M300 490h330M1050 490h250M1050 490v310"></path></g><g fill="none" stroke="#9fa3ab" stroke-width="3"><path d="M370 270h150v110H370zM890 620h110v110H890zM1130 560l110 110M1460 150v460M1480 150h320v240H1480"></path></g></svg>
+<div id="dfw"><iframe id="dff" scrolling="no" title="أداة Deep Focus تعمل مباشرة"></iframe></div>
+<div aria-live="polite" class="toast" id="toast" role="status"><img alt="" src="../df-icon.png"/><div><b>Deep Focus</b><span id="toastT"></span></div></div>
+<div aria-hidden="true" class="tb"><i></i><i></i><i class="df"></i><i></i><i></i></div>
+</div>
+<div class="panel">
+<div class="prow">
+<button class="chip go" id="bToggle" type="button">ابدأ التركيز</button>
+<button aria-pressed="false" class="chip" id="bCall" type="button">تبدأ مكالمة Teams</button>
+<button class="chip" id="bEyes" type="button">تذكير باستراحة العين</button>
+<button class="chip" id="bReset" type="button">ابدأ اليوم من جديد</button>
+</div>
+<div aria-label="اللون" class="prow" id="themes" role="group"><span class="lbl">اللون</span></div>
+<div class="prow">
+<span class="lbl">الحجم</span><span aria-label="الحجم" id="sizes" role="group" style="display:contents"></span>
+<span class="lbl" style="margin-left:10px">الشفافية</span><input aria-label="الشفافية" id="opac" max="100" min="50" step="5" type="range" value="100"/><span class="val" id="opacv">100%</span>
+</div>
+<div class="prow"><button aria-pressed="true" class="chip" data-view="real" type="button">الحجم الحقيقي على 1920×1080</button><button aria-pressed="false" class="chip" data-view="zoom" type="button">عن قرب</button></div>
+<p class="hint"><b>هذه هي الأداة الحقيقية تعمل في متصفحك.</b> انقرها للبدء أو الإيقاف، واسحبها إلى أي مكان، وانقر بالزر الأيمن للقائمة، أو اضغط <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></span>. وحين تتوقف تسألك عن السبب. يبدأ العرض بك في منتصف يوم عمل، ولا يُحفظ شيء مما تفعله هنا.</p>
+</div>
+</div>
+</div>
+</header>
+<section class="band" id="day"><div class="wrap">
+<h2>لكل دقيقة لون.</h2>
+<p class="muted" style="max-width:760px">الشريط تحت المؤقت هو يوم عملك من بدايته إلى نهايته. اقرأه بنظرة: الكثير من الأخضر يعني يومًا جيدًا. والأحمر وقت كان فيه الجهاز يعمل دون أن يُتتبَّع شيء، ولمسة على الأداة تخبرها لماذا توقفت، فيتحوّل «الضائع» إلى سجل صادق.</p>
+<div aria-hidden="true" class="daybar"><i style="flex:5;background:#c9c4d6"></i><i style="flex:28;background:#0fae5a"></i><i style="flex:5;background:#0d9488"></i><i style="flex:20;background:#0fae5a"></i><i style="flex:2;background:#d97706"></i><i style="flex:12;background:#8b3df0"></i><i style="flex:3;background:#e3263f"></i><i style="flex:14;background:#0fae5a"></i><i style="flex:4;background:#ea580c"></i><i style="flex:10;background:#0fae5a"></i><i style="flex:8;background:#7c8aa5"></i><i style="flex:10;background:#2563eb"></i></div>
+<div aria-hidden="true" class="dayax"><span>09:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00+</span></div>
+<div class="legend">
+<div><i style="background:#0fae5a"></i><p style="margin:0"><b>تركيز</b><span>عمل دون انقطاع، نحو هدفك اليومي.</span></p></div>
+<div><i style="background:#2563eb"></i><p style="margin:0"><b>عمل إضافي</b><span>تركيز خارج ساعات عملك، يُحسب منفصلًا.</span></p></div>
+<div><i style="background:#8b3df0"></i><p style="margin:0"><b>اجتماعات</b><span>مكالمات Teams و Zoom و Webex والمتصفح، تُرصد تلقائيًا.</span></p></div>
+<div><i style="background:#ea580c"></i><p style="margin:0"><b>مقاطعات</b><span>مكالمة، أو سؤال، أو مشكلة في النموذج: لمسة واحدة عند التوقف.</span></p></div>
+<div><i style="background:#0d9488"></i><p style="margin:0"><b>استراحات</b><span>قهوة، أو غداء، أو تمدد. الراحة جزء من اليوم.</span></p></div>
+<div><i style="background:#d97706"></i><p style="margin:0"><b>انتظار Revit</b><span>فتح النماذج ومزامنتها وحفظها (اختياري).</span></p></div>
+<div><i style="background:#7c8aa5"></i><p style="margin:0"><b>غياب</b><span>خمول لبضع دقائق، أو الجهاز مقفل.</span></p></div>
+<div><i style="background:#e3263f"></i><p style="margin:0"><b>ضائع</b><span>أمام الجهاز في ساعات العمل، لكن دون تركيز.</span></p></div>
+</div>
+</div></section>
+<section class="band" id="features" style="padding-top:0"><div class="wrap">
+<h2>صغير على الشاشة. صادق في وصف يومك.</h2>
+<div class="grid">
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"></path></svg></div><h3>نقرة واحدة للبدء أو الإيقاف</h3><p>أو دعه يبدأ وحده بعد دقائق من العمل المتواصل في برامج التصميم أو المستندات، ويتوقف حين تبتعد.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></div><h3>المهام</h3><p>اختر مهمة فتُحسب كل جلسة لها، مع مجموع متجدد وسجل لكل جلسة. أعد التسمية أو أنهِ المهمة أو احذفها، مع إمكانية التراجع إن أخطأت.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3>لماذا توقفت؟</h3><p>لمسة واحدة تجيب: مكالمة هاتفية، أو قهوة، أو مشكلة في النموذج، أو مساعدة زميل. ويمكنك إضافة أسبابك الخاصة.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><rect fill="none" height="16" rx="3" stroke="currentColor" stroke-width="2" width="16" x="4" y="4"></rect><path d="M8 14v2M12 10v6M16 12v4" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></div><h3>التقارير</h3><p>اليوم، أو أمس، أو أسبوع، أو شهر، أو أي تواريخ. احفظها PDF أو CSV لمديرك، أو انسخ ملخصًا قصيرًا.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path></svg></div><h3>المدرّب</h3><p>وتيرتك نحو هدف اليوم، وأفضل ساعات تركيزك، ونصائح لطيفة. بلا شعور بالذنب، ولا لوحات منافسة.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="currentColor" stroke-width="2"></path><circle cx="12" cy="12" fill="currentColor" r="2.6"></circle></svg></div><h3>التذكيرات</h3><p>استراحات العين 20-20-20، والتمدد، واستراحة بعد التركيز الطويل، وتذكيراتك الخاصة: الغداء، والدواء، وتوصيل الأولاد للمدرسة.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><circle cx="8" cy="9" fill="none" r="3" stroke="currentColor" stroke-width="2"></circle><circle cx="16" cy="9" fill="none" r="3" stroke="currentColor" stroke-width="2"></circle><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M13 15c.9-.3 1.9-.5 3-.5 2.2 0 4.2 1.5 5 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></div><h3>الاجتماعات تُرصد تلقائيًا</h3><p>حين تستخدم مكالمة الميكروفون يتحوّل لون الأداة إلى البنفسجي، ويتوقف التركيز مؤقتًا، ثم يستأنف حين تنتهي المكالمة.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" fill="none" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M12 3.5a8.5 8.5 0 000 17z" fill="currentColor"></path></svg></div><h3>ستة ألوان</h3><p>Aurora يتبع الوضع الفاتح أو الداكن في Windows، إضافة إلى Ember و Tide و Sakura و Matcha و Graphite. وثلاثة أحجام وشفافية قابلة للضبط.</p></div>
+<div class="f"><div class="ic"><svg viewbox="0 0 24 24"><rect fill="none" height="12" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect><path d="M8 20h8" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg></div><h3>لا يعيق عملك</h3><p>ثبّته فوق النوافذ، أو اجعله يسمح بالنقر من خلاله (اضغط <kbd>Ctrl</kbd> لاستخدامه)، أو اقفل موضعه، أو أخفه في شريط المهام.</p></div>
+</div>
+<div class="shots">
+<figure><img alt="لوحة متابعة Deep Focus: مؤشر التركيز، وقائمة المهام مع مجاميعها، ويوم العمل" height="1133" loading="lazy" src="../df-dash.webp" width="640"/><figcaption>لوحة المتابعة: مؤشر التركيز، ومهامك مع مجاميعها، ويوم العمل بالتفصيل.</figcaption></figure>
+<figure><img alt="تقرير تركيز شهري: التركيز العميق والاجتماعات والعمل الإضافي والوقت الضائع، مع تقويم للتركيز مقابل الهدف" height="890" loading="lazy" src="../df-report.webp" width="1000"/><figcaption>تقرير شهري جاهز للحفظ PDF: التركيز مقابل هدفك لكل يوم، وأين ذهبت الساعات.</figcaption></figure>
+</div>
+</div></section>
+<section class="band revit" id="revit"><div class="wrap split">
+<div>
+<h2>صُنع في مكتب تصميم.</h2>
+<p class="muted">يعمل Deep Focus لأي شخص أمام الحاسوب. وإن كنت تعمل على Autodesk Revit، ففعّل ميزات Revit الاختيارية لتفهم الأداة يومك بشكل أفضل.</p>
+</div>
+<ul class="ticks">
+<li><b>انتظار النموذج.</b> الوقت المستغرق في فتح النماذج ومزامنتها وحفظها وتصديرها يظهر بالكهرماني، ولا يُحسب ضائعًا.</li>
+<li><b>رصد الانهيار.</b> إغلاق Revit المفاجئ يُسجَّل من ملفات السجل (Journals)، فيكون لفترة العصر السيئة تفسير.</li>
+<li><b>مهام تتبع النموذج.</b> اربط مهمة بنموذج فتصبح المهمة الحالية حين يكون ذلك النموذج أمامك.</li>
+<li><b>يقرأ من الخارج.</b> لا شيء يعمل داخل Revit. وإضافة pyRevit اختيارية تعطي أوقات التحميل والمزامنة بدقة.</li>
+</ul>
+</div></section>
+<section class="band" id="privacy"><div class="wrap split">
+<div>
+<h2>يومك يبقى ملكك.</h2>
+<p class="muted">متتبع التركيز يرى الكثير عن طريقة عملك. ويحتفظ Deep Focus بكل ذلك على جهازك، في مجلد يمكنك فتحه أو نسخه احتياطيًا أو حذفه.</p>
+</div>
+<ul class="ticks">
+<li><b>لا حساب، ولا سحابة، ولا تتبّع.</b> يمنع التطبيق وصوله إلى الإنترنت بنفسه: لا يستطيع إرسال أي شيء إلى أي مكان.</li>
+<li><b>لا يسجل شاشتك أو ضغطات مفاتيحك أو الصوت أبدًا.</b> ينظر فقط إلى التطبيق الظاهر في المقدمة وما إذا كان الميكروفون مستخدمًا، لا أكثر.</li>
+<li><b>بياناتك ملفاتك.</b> صدّرها CSV أو PDF في أي وقت. نسخ احتياطية يومية، واستعادة، أو بداية جديدة بنقرة.</li>
+<li><b>مفتوح المصدر (MIT).</b> كل سطر على GitHub لتقرأه وتتحقق منه وتبنيه بنفسك.</li>
+</ul>
+</div></section>
+<section class="band" id="start" style="padding-top:0"><div class="wrap split">
+<div>
+<h2>ابدأ في دقيقة.</h2>
+<div class="steps">
+<div>نزّل ملف zip المسمى <b>DeepFocus-Windows-x64</b> من أحدث إصدار.</div>
+<div>فكّ ضغطه في أي مكان، مثل مجلد المستندات، وأبقِ المجلد كاملًا.</div>
+<div>انقر نقرًا مزدوجًا على <b>DeepFocus.exe</b>. ترحيب قصير يسألك عن ساعات عملك وهدفك اليومي واللون.</div>
+</div>
+<p class="warn">قد يحذّرك Windows SmartScreen لأن التطبيق غير موقَّع رقميًا. انقر <b>مزيد من المعلومات</b>، ثم <b>تشغيل على أي حال</b>. لا برنامج تثبيت ولا صلاحيات مسؤول: لإزالته احذف المجلد، ومعه <code>%APPDATA%\Deep Focus</code> إن أردت حذف سجلك أيضًا.</p>
+<p class="muted" style="margin-top:14px">لا تستخدم Windows؟ <a href="https://abolbeil.github.io/deep-focus/" rel="noopener">نسخة المتصفح</a> فيها لوحة المتابعة والمهام والتقارير، وتحفظ كل شيء في متصفحك.</p>
+</div>
+<div>
+<h3 style="margin-top:.3em">اختصارات تعمل من أي تطبيق</h3>
+<table class="keys">
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></td><td>بدء التركيز أو إيقافه</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></td><td>إنهاء المهمة الحالية</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd></td><td>بدء اجتماع</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>تفعيل النقر من خلاله أو إيقافه</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd></td><td>إظهار الأداة أو إخفاؤها</td></tr>
+<tr><td>النقر بالزر الأيمن</td><td>المهام والألوان والتذكيرات والتقارير والإعدادات</td></tr>
+</table>
+</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="dlbox">
+<div><h2 id="dlh">تنزيل Deep Focus</h2><p id="ver">Windows 10 و 11 · إصدار 64 بت · ملف zip محمول</p></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn df dl" data-dl="\.zip$" href="https://github.com/abolbeil/deep-focus/releases/latest">تنزيل لنظام Windows</a><a class="btn ghost" href="https://github.com/abolbeil/deep-focus" rel="noopener" style="color:#efeaff">الكود المصدري على GitHub</a></div>
+</div>
+</div></section>
+<footer><div class="wrap">
+<span>Deep Focus · Windows 10 و 11 · رخصة MIT</span>
+<span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
+</div></footer>
+<script>
+{
+/* ====== Live demo: the real Deep Focus widget (df-widget.html, from the app's own source) with a small
+   stand-in for the desktop bridge: dragging, menu, size, opacity, notifications, calls and reminders. ====== */
+const KEY='deepfocus.demo', W=1920, H=1080, TB=48, BW=330, BH=86;
+const $=id=>document.getElementById(id);
+const scr=$('screen'), box=$('dfw'), fr=$('dff');
+const st={x:W-BW-24,y:H-TB-BH-24,z:1,op:1,h:BH,view:innerWidth<700?'zoom':'real',theme:'dark'};
+let sc=1, drag=null, cmdCb=null, meetCb=null, remCb=null, status=null, inCall=false;
+
+function seed(){
+  const now=Date.now(), M=6e4;
+  const a=Math.floor((now-270*M)/(30*M))*30*M;           // work day started ~4½ h ago
+  const t=m=>a+m*M, hm=x=>{const d=new Date(x);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const off=Math.round((now-a)/M);
+  const S={v:3,setup:true,goal:300,sessionGoal:50,skin:'auto',askStop:true,
+    shift:{label:'Work day',start:hm(a),end:hm(a+8*36e5),days:[0,1,2,3,4,5,6],auto:false},
+    tasks:[{id:'drain2lvl',name:'مخطط تصريف الطابق 2',created:t(-3000)},{id:'roofstorm',name:'مراجعة مياه أمطار السطح',created:t(-2000)},{id:'plantroom',name:'تنسيق غرفة المعدات',created:t(-900)}],
+    currentTask:'drain2lvl',
+    sessions:[{s:t(-1500),e:t(-1440),t:'مخطط تصريف الطابق 2',k:'drain2lvl'},
+      {s:t(8),e:t(92),t:'مخطط تصريف الطابق 2',k:'drain2lvl'},{s:t(106),e:t(168),t:'مخطط تصريف الطابق 2',k:'drain2lvl'},
+      {s:t(206),e:t(246),t:'مراجعة مياه أمطار السطح',k:'roofstorm'},{s:t(258),e:t(Math.max(259,off-7)),t:'مخطط تصريف الطابق 2',k:'drain2lvl'}],
+    stops:[{s:t(92),r:'coffee',l:'Coffee / tea',c:'personal'},{s:t(246),r:'phone',l:'Phone call',c:'work'}],
+    meetings:[{s:t(168),e:t(200)}], waits:[{s:t(120),e:t(127),k:'sync',d:''}]};
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function load(){ seed(); fr.src='df-widget.html?'+Date.now(); }
+fr.addEventListener('load',()=>{ try{ const d=fr.contentDocument; d.documentElement.dataset.theme=st.theme;
+  /* the app's window is transparent; keep the frame see-through whatever the theme's colour scheme */
+  const s=d.createElement('style'); s.textContent=':root{color-scheme:normal!important}html,body{background:transparent!important}'; d.head.append(s); }catch(e){} });
+
+/* ---- placement on the 1920×1080 screen (true scale) or close-up ---- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function place(){
+  sc=scr.clientWidth/W;
+  fr.style.height=st.h+'px';
+  scr.classList.toggle('zoom',st.view==='zoom');
+  if(st.view==='zoom'){
+    const k=Math.min(2.6,scr.clientWidth*.82/BW, scr.clientHeight*.7/st.h);
+    box.style.transform=`translate(${(scr.clientWidth-BW*k)/2}px,${Math.max(8,(scr.clientHeight-BH*k)/2-(st.h-BH)*k/2)}px) scale(${k})`;
+  } else {
+    st.x=clamp(st.x,0,W-BW*st.z); st.y=clamp(st.y,0,H-TB-BH*st.z-4);
+    const y=Math.min(st.y,H-TB-st.h*st.z-4);   // like the app: grow upward when the stop question would leave the screen
+    box.style.transform=`translate(${st.x*sc}px,${y*sc}px) scale(${sc*st.z})`;
+  }
+  box.style.opacity=st.op;
+}
+new ResizeObserver(place).observe(scr);
+
+/* ---- the bridge the widget talks to (in the app this is Electron's preload) ---- */
+let tt;
+function toast(text){ $('toastT').textContent=text; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),5200); }
+window.dfDemoBridge={
+  isDesktop:true,
+  menu:()=>openMenu(),
+  dragStart:(x,y)=>{ if(st.view==='real') drag={x,y,ox:st.x,oy:Math.min(st.y,H-TB-st.h*st.z-4)}; },
+  dragMove:(x,y)=>{ if(!drag) return; st.x=drag.ox+(x-drag.x)/sc; st.y=drag.oy+(y-drag.y)/sc; place(); },
+  dragEnd:()=>{ drag=null; },
+  expand:h=>{ st.h=h?Math.max(BH,Math.min(400,h)):BH; place(); },
+  setInteractive:()=>{}, showWidget:()=>{}, backup:()=>{}, fresh:()=>{},
+  openDashboard:()=>toast('في التطبيق يفتح هذا لوحة المتابعة: المهام والإعدادات ويوم العمل كاملًا.'),
+  openReport:()=>toast('في التطبيق يفتح هذا تقريرك.'),
+  notify:(kind,text)=>toast(String(text||'')),
+  status:s=>{ status=s; sync(); },
+  onCmd:cb=>{cmdCb=cb}, onMeeting:cb=>{meetCb=cb}, onRemind:cb=>{remCb=cb},
+  onActivity:()=>{}, onWait:()=>{}, onRestore:()=>{}, onRevitClosed:()=>{}, onCfg:()=>{}
+};
+const cmd=c=>{ closeMenu(); cmdCb&&cmdCb(c); };
+
+/* ---- right-click menu, like the app's ---- */
+const SKINS=[['auto','Aurora (يتبع Windows)'],['ember','Ember'],['tide','Tide'],['sakura','Sakura'],['matcha','Matcha'],['graphite','Graphite']];
+let menuEl=null;
+function closeMenu(){ if(menuEl){menuEl.remove();menuEl=null;} }
+function openMenu(){
+  closeMenu(); if(!status) return;
+  const m=document.createElement('div'); m.className='menu'; m.setAttribute('role','menu');
+  const item=(label,fn,o={})=>{const b=document.createElement('button');b.type='button';b.setAttribute('role',o.radio!=null?'menuitemradio':'menuitem');if(o.radio!=null)b.setAttribute('aria-checked',String(!!o.radio));b.textContent=label;if(o.key){const s=document.createElement('small');s.textContent=o.key;b.append(s);}b.onclick=e=>{e.stopPropagation();fn();};return b;};
+  const sub=(label,kids)=>{const d=document.createElement('div');d.className='has';const b=item(label,()=>{});b.setAttribute('aria-haspopup','true');const s=document.createElement('div');s.className='menu';s.setAttribute('role','menu');kids.forEach(k=>s.append(k));d.append(b,s);return d;};
+  const hr=()=>document.createElement('hr');
+  const cur=(status.tasks||[]).find(t=>t.id===status.cur);
+  m.append(item(status.running?(status.task?`إيقاف: ${status.task}`:'إيقاف التركيز'):(cur?`بدء: ${cur.name}`:'ابدأ التركيز'),()=>cmd('toggle'),{key:'Ctrl+Alt+F'}), hr());
+  m.append(sub('المهام',[...(status.tasks||[]).map(t=>item(t.name,()=>cmd({task:t.id}),{radio:status.cur===t.id})),item('بلا مهمة',()=>cmd({task:null}),{radio:!status.cur})]));
+  m.append(item(status.meeting?'إنهاء الاجتماع':'بدء اجتماع',()=>cmd({meeting:!status.meeting}),{key:'Ctrl+Alt+M'}), hr());
+  m.append(sub('الأداة',[
+    sub('اللون',SKINS.map(([id,n])=>item(n,()=>setSkin(id),{radio:status.skin===id}))),
+    sub('الحجم',[['صغير',.8],['متوسط',1],['كبير',1.3]].map(([n,z])=>item(n,()=>{closeMenu();setSize(z);},{radio:st.z===z}))),
+    sub('الشفافية',[1,.9,.8,.65,.5].map(v=>item(Math.round(v*100)+'%',()=>{closeMenu();setOp(v);},{radio:Math.abs(st.op-v)<.01})))
+  ]));
+  m.append(sub('التذكيرات',[item('اعرض استراحة العين الآن',()=>{closeMenu();eyes();}),(()=>{const n=document.createElement('div');n.className='note';n.textContent='في التطبيق: استراحات العين 20-20-20، والتمدد، واستراحة بعد التركيز الطويل، وتذكيراتك الخاصة.';return n;})()]));
+  m.append(item('فتح لوحة المتابعة…',()=>{closeMenu();window.dfDemoBridge.openDashboard();}), item('التقرير…',()=>{closeMenu();window.dfDemoBridge.openReport();}));
+  scr.append(m); menuEl=m;
+  const r=box.getBoundingClientRect(), s=scr.getBoundingClientRect();
+  let x=r.left-s.left, y=r.top-s.top-m.offsetHeight-6;
+  if(y<6) y=r.bottom-s.top+6;
+  x=clamp(x,6,s.width-m.offsetWidth-6); y=clamp(y,6,Math.max(6,s.height-m.offsetHeight-6));
+  m.style.left=x+'px'; m.style.top=y+'px';
+  if(x+m.offsetWidth*2>s.width) m.classList.add('left');
+  m.querySelector('button').focus();
+}
+document.addEventListener('pointerdown',e=>{ if(menuEl&&!menuEl.contains(e.target)) closeMenu(); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeMenu();
+  if(e.ctrlKey&&e.altKey&&!e.shiftKey&&e.code==='KeyF'){ e.preventDefault(); cmd('toggle'); }
+  if(e.ctrlKey&&e.altKey&&!e.shiftKey&&e.code==='KeyM'){ e.preventDefault(); cmd({meeting:!(status&&status.meeting)}); }
+});
+
+/* ---- panel controls ---- */
+const THEMES=[['auto','light','Aurora light','#f3f1f7'],['auto','dark','Aurora dark','#0f0d17'],['ember',null,'Ember','#ff7a3d'],['tide',null,'Tide','#2fd3c3'],['sakura',null,'Sakura','#c2366a'],['matcha',null,'Matcha','#4f7a28'],['graphite',null,'Graphite','#8b9096']];
+for(const [skin,mode,name,col] of THEMES){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.skin=skin; if(mode) b.dataset.mode=mode; b.innerHTML=`<i style="background:${col}"></i>${name}`; b.onclick=()=>{ if(mode){ st.theme=mode; try{fr.contentDocument.documentElement.dataset.theme=mode}catch(e){} } setSkin(skin); }; $('themes').append(b); }
+for(const [n,z] of [['صغير',.8],['متوسط',1],['كبير',1.3]]){ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.z=z; b.textContent=n; b.onclick=()=>setSize(z); $('sizes').append(b); }
+function setSkin(id){ closeMenu(); cmdCb&&cmdCb({skin:id}); sync(); }
+function setSize(z){ st.z=z; place(); sync(); }
+function setOp(v){ st.op=v; $('opac').value=Math.round(v*100); $('opacv').textContent=Math.round(v*100)+'%'; place(); }
+function eyes(){ remCb&&remCb({label:'العين: انظر إلى مسافة 6 m',secs:20}); toast('استراحة العين: انظر إلى شيء على بُعد 6 m لمدة 20 ثانية.'); }
+$('opac').oninput=e=>setOp(e.target.value/100);
+$('bToggle').onclick=()=>cmd('toggle');
+$('bCall').onclick=()=>{ inCall=!inCall; meetCb&&meetCb({active:inCall}); if(inCall) toast('Teams يستخدم الميكروفون: وقت اجتماع، والتركيز متوقف مؤقتًا.'); sync(); };
+$('bEyes').onclick=eyes;
+$('bReset').onclick=()=>{ inCall=false; st.h=BH; load(); sync(); };
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ st.view=b.dataset.view; place(); sync(); });
+function sync(){
+  const run=!!(status&&status.running);
+  $('bToggle').textContent=run?'إيقاف التركيز':'ابدأ التركيز';
+  $('bCall').textContent=inCall?'تنتهي المكالمة':'تبدأ مكالمة Teams'; $('bCall').setAttribute('aria-pressed',String(inCall));
+  document.querySelectorAll('#themes .chip').forEach(b=>b.setAttribute('aria-pressed',String(!!status&&status.skin===b.dataset.skin&&(!b.dataset.mode||b.dataset.mode===st.theme))));
+  document.querySelectorAll('#sizes .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.z===st.z)));
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===st.view)));
+}
+load(); place(); sync();
+
+/* ---- downloads: always the latest release, straight from GitHub ---- */
+const MB=b=>(b/1048576).toFixed(0)+' MB';
+fetch('https://api.github.com/repos/abolbeil/deep-focus/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+  const v=(j.tag_name||'').replace(/^v/,''), z=(j.assets||[]).find(a=>/DeepFocus-Windows-x64.*\.zip$/i.test(a.name));
+  if(z) document.querySelectorAll('a.dl').forEach(a=>a.href=z.browser_download_url);
+  if(v){ $('dlh').textContent=`تنزيل Deep Focus ${v}`; $('ver').textContent=`Windows 10 و 11 · إصدار 64 بت · ملف zip محمول${z?' · '+MB(z.size):''}${j.published_at?' · صدر في '+new Date(j.published_at).toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'short',year:'numeric'}):''}`; }
+ }).catch(()=>{});
+}
+</script>
+<script>
+/* Download buttons: fetch the newest release's file straight away; if GitHub can't be asked, the link stays on the release page. */
+document.querySelectorAll('a[data-dl]').forEach(a=>{
+ const m=a.href.match(/github\.com\/([^/]+\/[^/]+)\/releases/);if(!m)return;
+ const key='dl:'+m[1];
+ const use=j=>{const f=(j.assets||[]).find(x=>new RegExp(a.dataset.dl,'i').test(x.name));if(f)a.href=f.browser_download_url};
+ let c=null;try{c=JSON.parse(sessionStorage.getItem(key))}catch(e){}
+ if(c){use(c);return}
+ (window[key]=window[key]||fetch('https://api.github.com/repos/'+m[1]+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{try{sessionStorage.setItem(key,JSON.stringify({assets:j.assets}))}catch(e){}return j}))
+  .then(use).catch(()=>{});
+});
+</script>
+</body>
+</html>

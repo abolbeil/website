@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>TaskDeck — بطاقات مهام لأجهزة Android</title>
+<meta content="TaskDeck تطبيق Android يعمل دون إنترنت لتذكيرك بالمهام المتكررة ببطاقات مصوّرة على التقويم: أسطوانات الغاز، وفلاتر المياه، والفواتير، والإيجار، والأدوية. مهام متكررة وتقويم وأداة على الشاشة الرئيسية، دون أي إذن إنترنت." name="description"/>
+<meta content="TaskDeck — بطاقات مهام لأجهزة Android" property="og:title"/>
+<meta content="تصفّح ما هو مستحق اليوم وهذا الأسبوع وهذا الشهر. يعمل دون إنترنت، خاص ومجاني." property="og:description"/>
+<link href="../taskdeck-icon.svg" rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&amp;family=Inter:wght@400;600&amp;family=Marcellus&amp;display=swap" rel="stylesheet"/>
+<link href="../site.css" rel="stylesheet"/>
+<style>
+/* TaskDeck: the app's own Material palette — deep teal, mint container, soft green-white surface */
+:root{--teal:#1F5C4D;--teal2:#1F6B57;--mint:#A7F2D8;--mint2:#CDE9DC;--ink2:#3F4944;
+--bg:light-dark(#F6FBF8,#0e1714);--card:light-dark(#ffffff,#16221e);--line:light-dark(#DBE5DF,#24352f);--muted:light-dark(#4b5a53,#a9bdb4)}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+nav.top{background:color-mix(in srgb,var(--teal) 95%,transparent)}
+.btn.mint{background:var(--mint);color:#002118}
+</style>
+<link href="https://abolbeil.com/ar/taskdeck" rel="canonical"/><link href="https://abolbeil.com/taskdeck" hreflang="en" rel="alternate"/><link href="https://abolbeil.com/ar/taskdeck" hreflang="ar" rel="alternate"/><link href="https://abolbeil.com/taskdeck" hreflang="x-default" rel="alternate"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><style id="ar-rtl">
+html[lang=ar] body,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] h4,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] .btn{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;line-height:1.3}
+html[lang=ar] code,html[lang=ar] kbd,html[lang=ar] .mono,html[lang=ar] pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+html[lang=ar] svg,html[lang=ar] canvas{direction:ltr}
+html[lang=ar] svg text,html[lang=ar] svg text.mono,html[lang=ar] svg .mono{unicode-bidi:plaintext;direction:ltr}
+html[lang=ar] input[type=number],html[lang=ar] input[type=range]{direction:ltr}
+.lang-sw{font-weight:600}
+html[lang=ar] [dir=ltr]{unicode-bidi:isolate}
+/* key combinations read left to right (W A S D, Ctrl+Shift+P) */
+html[lang=ar] :has(> kbd ~ kbd){direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang=ar] .en-sub{display:block;font-size:.62em;font-weight:500;opacity:.75;margin-top:2px}
+/* software illustrations keep the software's own left-to-right layout */
+html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .atrib,html[lang=ar] .rvba{direction:ltr}
+</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script></head>
+<body>
+<nav class="top"><div class="wrap">
+<a class="brand" href="./" style="font-family:Outfit,sans-serif"><img alt="" height="30" src="../taskdeck-icon.svg" style="border-radius:8px" width="30"/> TaskDeck</a>
+<div class="links"><a href="#features">المزايا</a><a href="#widget">الأداة</a><a href="#privacy">الخصوصية</a><a href="#install">التثبيت</a></div><a class="lang-sw" href="../taskdeck" hreflang="en" lang="en" style="font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap">English</a>
+<a class="btn mint" data-dl="\.apk$" href="https://github.com/abolbeil/TaskDeck/releases/latest" style="min-height:40px;padding:8px 18px">تنزيل</a>
+</div></nav>
+<style>
+.hero{background:radial-gradient(80% 90% at 80% 0%,#2a7a64 0%,var(--teal) 45%,#123a31 100%);color:#eefaf5}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,64px);margin:0 0 .3em;line-height:1.03}
+.hero h1 span{display:block;color:var(--mint);font-size:.42em;font-weight:500;margin-bottom:.5em}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:#cfe9df;max-width:32em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
+.hero .meta{font-size:14px;color:#a9d3c4;display:flex;gap:8px 18px;flex-wrap:wrap}
+.hero .meta span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-inline-end:8px;vertical-align:middle}
+/* phone */
+.phone{justify-self:center;width:min(100%,340px);aspect-ratio:9/19.2;border-radius:44px;background:#0b0f0e;padding:12px;box-shadow:0 40px 80px -30px #000c,inset 0 0 0 2px #2b3532}
+.scr{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#F6FBF8;color:#171d1a;display:flex;flex-direction:column;font:14px/1.35 Inter,sans-serif}
+.sb{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:12px;font-weight:600}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 8px}
+.bar b{font:600 22px Outfit,sans-serif}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid #6F7974;background:#fff;border-radius:9px;padding:6px 10px;font:600 12px Inter,sans-serif;color:#3F4944;cursor:pointer;min-height:32px}
+.chips button[aria-pressed=true]{background:var(--mint2);border-color:var(--mint2);color:#072019}
+.chips button em{font-style:normal;margin-inline-start:5px;background:#1F6B57;color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
+.chips button.od em{background:#BA1A1A}
+.deck{flex:1;position:relative;padding:4px 16px 0;min-height:0}
+.tc{position:absolute;inset:4px 16px 0;border-radius:28px;background:#fff;box-shadow:0 10px 30px -12px #1f5c4d66;display:flex;flex-direction:column;overflow:hidden;transition:transform .3s,opacity .3s}
+.tc .art{flex:1 1 0;display:grid;place-items:center;background:var(--hue,#e9f6f0);min-height:0}
+.tc .art svg{width:46%;height:auto;filter:drop-shadow(0 8px 14px #0002)}
+.tc .txt{padding:14px 18px 16px;flex:none}
+.tc h4{margin:0 0 2px;font:600 20px Outfit,sans-serif}
+.tc p{margin:0 0 10px;color:#3F4944;font-size:13px}
+.tc .row{display:flex;gap:6px;flex-wrap:wrap}
+.tc .row span{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:8px;background:#DBE5DF;color:#3F4944}
+.tc .row span.due{background:var(--mint);color:#002118}.tc .row span.over{background:#FFDAD6;color:#410002}
+.tc.out{transform:translateY(-120%) rotate(-4deg);opacity:0}
+.ctl{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 16px;gap:8px}
+.ctl .nav{width:44px;height:44px;border-radius:50%;border:1px solid #6F7974;background:#fff;font-size:18px;cursor:pointer;color:#1F6B57}
+.ctl .done{flex:1;height:44px;border-radius:22px;border:0;background:#1F6B57;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.ctl small{position:absolute;left:0;right:0;bottom:70px;text-align:center;color:#6F7974;font-size:12px;pointer-events:none}
+.snack{position:absolute;left:12px;right:12px;bottom:76px;background:#2b322f;color:#e6efea;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.snack.show{transform:none;opacity:1;pointer-events:auto}.snack button{border:0;background:none;color:var(--mint);font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.fab{position:absolute;right:16px;top:118px;display:none}
+.hint{font-size:13.5px;color:#a9d3c4;text-align:center;margin-top:14px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero band">
+<div class="wrap">
+<div>
+<h1><span>تطبيق Android · مجاني</span>لن تنسى أسطوانة الغاز بعد اليوم</h1>
+<p class="lead">يحوّل TaskDeck الأشياء التي تنساها دائمًا، مثل أسطوانات الغاز وفلاتر المياه والفواتير والإيجار والمشتريات وصيانة السيارة والأدوية، إلى بطاقات مصوّرة على التقويم. تصفّح ما هو مستحق اليوم وهذا الأسبوع وهذا الشهر، وأنجزه مباشرة من الشاشة الرئيسية.</p>
+<div class="cta">
+<a class="btn mint" data-dl="\.apk$" href="https://github.com/abolbeil/TaskDeck/releases/latest">
+<svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.65-.38l-1.86 3.22A11.5 11.5 0 0 0 12 8.08c-1.77 0-3.43.4-4.93 1.06L5.2 5.92a.38.38 0 0 0-.65.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" fill="currentColor"></path></svg> تنزيل ملف APK</a>
+<a class="btn ghost" href="https://github.com/abolbeil/TaskDeck">الكود المصدري على GitHub</a>
+</div>
+<div class="meta"><span>الإصدار 1.2.0</span><span>Android 8.0 أو أحدث</span><span>لا يطلب إذن الإنترنت</span><span>العربية · English</span></div>
+</div>
+<div>
+<div aria-label="عرض تفاعلي لتطبيق TaskDeck" class="phone">
+<div class="scr">
+<div class="sb"><span>9:41</span><span>▴ ● ▮</span></div>
+<div class="bar"><b>TaskDeck</b><span aria-hidden="true" style="font-size:20px;color:#3F4944">⋮</span></div>
+<div aria-label="الأقسام" class="chips" id="chips" role="group"></div>
+<div class="deck" id="deck"></div>
+<div class="ctl"><button aria-label="البطاقة السابقة" class="nav" id="pv" type="button">‹</button><button class="done" id="dn" type="button">✓ تم</button><button aria-label="البطاقة التالية" class="nav" id="nx" type="button">›</button><small id="cnt"></small></div>
+<div class="snack" id="snack"><span id="snt">تم الإنجاز</span><button id="undo" type="button">تراجع</button></div>
+</div>
+</div>
+<p class="hint">جرّبه: بدّل بين الأقسام، وتصفّح البطاقات، وأنجز واحدة، ثم اضغط تراجع.</p>
+</div>
+</div>
+</header>
+<style>
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin-top:28px}
+.f{padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.f .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mint2);margin-bottom:12px}
+.f .ic svg{width:26px;height:26px}
+.f h3{font-size:20px;margin-bottom:.35em}.f p{color:var(--muted);font-size:15.5px;margin:0}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.presets span{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.presets svg{width:26px;height:26px}
+</style>
+<section class="band" id="features"><div class="wrap">
+<h2>مجموعة بطاقات لكل ما يتكرر</h2>
+<p class="muted" style="max-width:46em">كل مهمة بطاقة لها صورة وتاريخ استحقاق وقاعدة تكرار. ابدأ من بطاقة جاهزة أو استخدم صورتك الخاصة.</p>
+<div class="presets" id="presets"></div>
+<div class="feat" id="feat"></div>
+</div></section>
+<style>
+.wid{background:linear-gradient(160deg,#1F6B57,#123a31);color:#eefaf5}
+.wid .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.home{justify-self:center;width:min(100%,400px);aspect-ratio:1;border-radius:30px;padding:22px;background:radial-gradient(120% 90% at 20% 0%,#7fb7a6,#2d5d50 60%,#1b3b33);box-shadow:0 30px 60px -30px #000b;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:14px}
+.home i{border-radius:18px;background:#ffffff30}
+.wg{grid-column:1/-1;grid-row:1/4;position:relative;border-radius:26px;overflow:hidden;background:#ffe0d2;display:grid;place-items:center}
+.wg svg.big{width:44%;height:auto}
+.wg .chip{position:absolute;left:12px;top:12px;background:#ffffffe6;color:#072019;font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:999px}
+.wg .chip.od{background:#FFDAD6;color:#410002}
+.wg .tt{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;background:linear-gradient(transparent,#000a);color:#fff;font:600 15px Outfit,sans-serif;display:flex;justify-content:space-between;align-items:end}
+.wg .tt small{font:500 12px Inter,sans-serif;opacity:.85}
+.wg .rb{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;border-radius:50%;background:#ffffffd9;display:grid;place-items:center;color:#1F6B57;font-size:20px;border:0}
+.wg .rb.l{left:8px}.wg .rb.r{right:8px}
+.wg .ok{position:absolute;right:12px;top:10px;width:40px;height:40px;border-radius:50%;background:#1F6B57;color:#fff;display:grid;place-items:center;font-size:18px}
+@media(max-width:820px){.wid .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band wid" id="widget"><div class="wrap">
+<div><h2>على شاشتك الرئيسية مباشرة</h2>
+<p style="color:#cfe9df">أداة قابلة لتغيير الحجم تعرض بطاقات اليوم بصورة كاملة، والقسم، و<strong dir="ltr">1 / 4</strong> لتعرف كم تبقى، وأزرار ◀ ▶ دائرية، وعلامة ✓ للإنجاز. أما الحجم الصغير 2×2 فيحتفظ بزر «التالي» كبير.</p>
+<p style="color:#cfe9df">لا يمكن سحب أدوات Android بالإصبع، لذلك يستخدم TaskDeck الأزرار فيها، أما داخل التطبيق فاسحب فقط.</p></div>
+<div aria-label="رسم توضيحي لأداة TaskDeck على الشاشة الرئيسية" class="home">
+<div class="wg"><span class="chip od">اليوم · متأخرة يومين</span><span class="ok">✓</span><svg aria-hidden="true" class="big" id="wgi" viewbox="0 0 24 24"></svg><span class="rb l">‹</span><span class="rb r">›</span><div class="tt"><span>أسطوانة الغاز</span><small>1 / 4</small></div></div>
+<i></i><i></i><i></i><i></i>
+</div>
+</div></section>
+<style>
+.priv .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
+.priv ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.priv li{padding-inline-start:30px;position:relative}.priv li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--mint);color:#002118;font:700 13px/22px Inter,sans-serif;text-align:center}
+@media(max-width:820px){.priv .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band priv" id="privacy" style="background:var(--card)"><div class="wrap">
+<div><h2>مهامك لا تغادر هاتفك أبدًا</h2><p class="muted">لا يطلب TaskDeck حتى إذن الوصول إلى الإنترنت، لذلك لا يستطيع فعليًا إرسال أي شيء إلى أي مكان.</p></div>
+<ul>
+<li><strong>لا إذن إنترنت</strong>، ويُتحقق من ذلك تلقائيًا في كل إصدار.</li>
+<li><strong>لا حساب، ولا إعلانات، ولا تتبّع.</strong></li>
+<li><strong>نسخ احتياطية بيدك:</strong> القائمة ⋮ ← تصدير نسخة احتياطية يكتب ملف ZIP واحدًا (المهام والصور) في المكان الذي تختاره، والاستيراد يدمج أو يستبدل.</li>
+<li><strong>سهل الوصول:</strong> إجراءات TalkBack، وملخصات منطوقة للتقويم، ومناطق لمس كبيرة.</li>
+<li><strong>العربية والإنجليزية</strong>، مع دعم كامل للكتابة من اليمين إلى اليسار، واختيار لغة التطبيق على Android 13 وما بعده.</li>
+</ul>
+</div></section>
+<style>
+.inst ol{margin:24px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:16px;max-width:720px}
+.inst li{counter-increment:s;padding-inline-start:48px;position:relative;font-size:16.5px}
+.inst li::before{content:counter(s);position:absolute;inset-inline-start:0;top:-3px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--teal);color:var(--mint);font:600 16px Outfit,sans-serif}
+.note{margin-top:22px;padding:16px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--muted);max-width:720px}
+</style>
+<section class="band inst" id="install"><div class="wrap">
+<h2>التثبيت في دقيقة</h2>
+<ol>
+<li>على هاتف Android اضغط <strong>تنزيل ملف APK</strong> لتحصل على <strong>TaskDeck-1.2.0.apk</strong>.</li>
+<li>افتح الملف الذي نزّلته. إذا طلب Android ذلك، فاسمح لمتصفحك بخيار <strong>تثبيت التطبيقات غير المعروفة</strong>.</li>
+<li>اضغط <strong>تثبيت</strong>، ثم افتح TaskDeck وأضف أول بطاقة.</li>
+<li>لإضافة الأداة: اضغط مطولًا على الشاشة الرئيسية ← <strong>الأدوات (Widgets)</strong> ← <strong>TaskDeck card</strong>.</li>
+</ol>
+<p style="margin-top:26px"><a class="btn" data-dl="\.apk$" href="https://github.com/abolbeil/TaskDeck/releases/latest" style="background:var(--teal);color:#fff">تنزيل TaskDeck 1.2.0</a></p>
+<div class="note">تُثبَّت الإصدارات الجديدة فوق القديمة مع الاحتفاظ بمهامك وصورك. وكل إصدار يذكر بصمة SHA-256 لملف APK لتتحقق مما نزّلته.</div>
+</div></section>
+<footer style="background:var(--teal)"><div class="wrap">
+<span>TaskDeck · Android 8.0+ · Android علامة تجارية لشركة Google LLC.</span>
+<span><a href="./" style="color:var(--mint)">تطبيقات أخرى من Abolbeil</a> · <a href="https://github.com/abolbeil/TaskDeck" style="color:var(--mint)">GitHub</a></span>
+</div></footer>
+<script>
+{
+const IC={electricity:'<path d="M13.5,1.5 L4,13.5 L11,13.5 L10,22.5 L20,9.5 L13,9.5 Z" fill="#FFC107"/>',gas:'<path d="M10,1.5 L14,1.5 L14,4.5 L10,4.5 Z" fill="#E65100"/><path d="M8.5,5 L15.5,5 A3.5,3.5 0 0 1 19,8.5 L19,19 A3.5,3.5 0 0 1 15.5,22.5 L8.5,22.5 A3.5,3.5 0 0 1 5,19 L5,8.5 A3.5,3.5 0 0 1 8.5,5 Z" fill="#FF7043"/><path d="M5,11 L19,11 L19,13 L5,13 Z" fill="#FFCCBC"/><path d="M5,16 L19,16 L19,17.5 L5,17.5 Z" fill="#FFCCBC"/>',generic:'<path d="M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z" fill="#7E57C2"/><path d="M7.5,12.5 L10.5,15.5 L16.5,9" fill="#000000" fill-opacity="0.00" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',groceries:'<path d="M5,8 L19,8 L20.5,22 L3.5,22 Z" fill="#43A047"/><path d="M8.5,10.5 L8.5,6 A3.5,3.5 0 0 1 15.5,6 L15.5,10.5" fill="#000000" fill-opacity="0.00" stroke="#2E7D32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',medicine:'<path d="M9,2 L15,2 L15,9 L22,9 L22,15 L15,15 L15,22 L9,22 L9,15 L2,15 L2,9 L9,9 Z" fill="#E53935"/>',rent:'<path d="M12,2.5 L1.5,12 L5,12 L5,21.5 L10,21.5 L10,15 L14,15 L14,21.5 L19,21.5 L19,12 L22.5,12 Z" fill="#5C6BC0"/>',vehicle:'<path d="M6.5,5 L17.5,5 L20,11 L21.5,11 L21.5,18 L2.5,18 L2.5,11 L4,11 Z" fill="#546E7A"/><path d="M7.5,6.8 L16.5,6.8 L18,10.5 L6,10.5 Z" fill="#CFD8DC"/><path d="M4.5,17 L8.5,17 L8.5,21 L4.5,21 Z" fill="#263238"/><path d="M15.5,17 L19.5,17 L19.5,21 L15.5,21 Z" fill="#263238"/><path d="M4,13 L7,13 L7,15 L4,15 Z" fill="#FFF59D"/><path d="M17,13 L20,13 L20,15 L17,15 Z" fill="#FFF59D"/>',water_bill:'<path d="M5,2 L19,2 L19,22 L16.5,20.5 L14,22 L12,20.5 L10,22 L7.5,20.5 L5,22 Z" fill="#26A69A"/><path d="M12,6 C12,6 8.5,10 8.5,12.5 A3.5,3.5 0 0 0 15.5,12.5 C15.5,10 12,6 12,6 Z" fill="#FFFFFF"/><path d="M8,17 L16,17 L16,18.2 L8,18.2 Z" fill="#B2DFDB"/>',water_filter:'<path d="M12,2 C12,2 5,10 5,15 A7,7 0 0 0 19,15 C19,10 12,2 12,2 Z" fill="#0288D1"/><path d="M8.5,14 L15.5,14 L15.5,15.5 L8.5,15.5 Z" fill="#B3E5FC"/><path d="M9.5,17 L14.5,17 L14.5,18.5 L9.5,18.5 Z" fill="#B3E5FC"/>'};
+const svg=(k,cls='')=>`<svg viewBox="0 0 24 24" ${cls} aria-hidden="true">${IC[k]}</svg>`;
+const PRE=[['gas','أسطوانة الغاز'],['water_filter','فلتر المياه'],['electricity','فاتورة الكهرباء'],['water_bill','فاتورة المياه'],['rent','الإيجار'],['groceries','المشتريات'],['vehicle','صيانة السيارة'],['medicine','الدواء'],['generic','عام']];
+document.getElementById('presets').innerHTML=PRE.map(([k,n])=>`<span>${svg(k)}${n}</span>`).join('');
+document.getElementById('wgi').innerHTML=IC.gas;
+const FE=[['vehicle','تصفّح بطاقاتك بالسحب','تُجمَّع البطاقات في: متأخرة، واليوم، وهذا الأسبوع، وهذا الشهر، والشهر القادم، ولاحقًا، ولكل قسم عدّاد مباشر.'],
+['generic','أنجز مع إمكانية التراجع','اضغط «تم» أو اسحب البطاقة للأعلى: اهتزاز خفيف وشريط تراجع، تحسّبًا لو كانت البطاقة الخطأ.'],
+['rent','تكرار مضبوط','مرة واحدة، أو يوميًا، أو أسبوعيًا، أو شهريًا، أو سنويًا، أو كل N يوم. موعد 31 يناير ينتقل إلى 28/29 فبراير ثم يعود إلى 31 مارس.'],
+['water_bill','تقويم لكل يوم','اعرض أي يوم، وأضف إليه مهام أو أعد جدولة إحداها. تبقى البطاقات المنجزة ظاهرة باللون الرمادي مع علامة ✓.'],
+['medicine','المتأخرات تحت السيطرة','أنجزها، أو انقلها إلى اليوم، أو أعد جدولتها، أو تخطَّ مرة واحدة، أو أرشفها. ويمكن استعادة البطاقات المؤرشفة.'],
+['groceries','صورك الخاصة','استخدم أيقونة جاهزة أو صورة من معرض الصور، لتبدو البطاقة مثل الشيء الحقيقي.']];
+document.getElementById('feat').innerHTML=FE.map(([k,t,p])=>`<div class="f"><div class="ic">${svg(k)}</div><h3>${t}</h3><p>${p}</p></div>`).join('');
+
+/* sample deck (illustration) */
+const HUE={gas:'#FFE0D2',water_filter:'#D8F1F8',electricity:'#FFF3C4',water_bill:'#D6E9FF',rent:'#E8E0FF',groceries:'#E2F4D8',vehicle:'#E3E7EC',medicine:'#FFE0EA',generic:'#ECE4FA'};
+const T={Overdue:[['electricity','فاتورة الكهرباء','ادفع عبر الإنترنت قبل 5 مساءً','over','متأخرة · يومان','شهريًا']],
+Today:[['gas','أسطوانة الغاز','اتصل بالمورّد واستبدل الفارغة','due','مستحقة اليوم','كل 30 يومًا'],['medicine','الدواء','فيتامين د بعد الإفطار','due','مستحقة اليوم','يوميًا'],['water_filter','فلتر المياه','صنبور المطبخ: استبدال الخرطوشة','due','مستحقة اليوم','كل 90 يومًا']],
+Week:[['groceries','المشتريات','أرز، زيت زيتون، تمر','','مستحقة بعد يومين','أسبوعيًا'],['rent','الإيجار','تحويل للمالك','','مستحقة بعد 4 أيام','شهريًا']],
+Month:[['water_bill','فاتورة المياه','','','مستحقة بعد 12 يومًا','شهريًا'],['vehicle','صيانة السيارة','تغيير الزيت والإطارات','','مستحقة بعد 20 يومًا','سنويًا']]};
+const NAMES={Overdue:'متأخرة',Today:'اليوم',Week:'هذا الأسبوع',Month:'هذا الشهر'};
+let sec='Today',i=0,last=null;const $=id=>document.getElementById(id);
+const chips=()=>{$('chips').innerHTML=Object.keys(T).map(k=>`<button type="button" class="${k==='Overdue'?'od':''}" data-s="${k}" aria-pressed="${k===sec}">${NAMES[k]}<em>${T[k].length}</em></button>`).join('')};
+const draw=()=>{const L=T[sec];if(!L.length){$('deck').innerHTML='<div class="tc"><div class="art" style="--hue:#e9f6f0">'+svg('generic')+'</div><div class="txt"><h4>أُنجز كل شيء</h4><p>لم يبقَ شيء في هذا القسم.</p></div></div>';$('cnt').textContent='';return}
+ i=(i+L.length)%L.length;const[k,t,n,cls,due,rep]=L[i];
+ $('deck').innerHTML=`<div class="tc" style="--hue:${HUE[k]}"><div class="art">${svg(k)}</div><div class="txt"><h4>${t}</h4><p>${n||'&nbsp;'}</p><div class="row"><span class="${cls==='over'?'over':cls?'due':''}">${due}</span><span>${rep}</span></div></div></div>`;
+ $('cnt').dir='ltr';$('cnt').textContent=`${i+1} / ${L.length}`};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sec=b.dataset.s;i=0;chips();draw()}});
+$('pv').onclick=()=>{i--;draw()};$('nx').onclick=()=>{i++;draw()};
+$('dn').onclick=()=>{const L=T[sec];if(!L.length)return;const c=$('deck').firstElementChild;c.classList.add('out');last=[sec,i,L[i]];
+ setTimeout(()=>{L.splice(i,1);chips();draw();$('snt').textContent=`تم إنجاز: ${last[2][1]}`;$('snack').classList.add('show');clearTimeout(window._st);window._st=setTimeout(()=>$('snack').classList.remove('show'),4000)},280)};
+$('undo').onclick=()=>{if(!last)return;const[s,j,c]=last;T[s].splice(j,0,c);sec=s;i=j;last=null;$('snack').classList.remove('show');chips();draw()};
+let sx=null;$('deck').addEventListener('pointerdown',e=>{sx=[e.clientX,e.clientY]});
+$('deck').addEventListener('pointerup',e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(dy<-60&&Math.abs(dy)>Math.abs(dx))$('dn').click();else if(dx<-40){i++;draw()}else if(dx>40){i--;draw()}});
+chips();draw();
+}
+</script>
+<script>
+/* Download buttons: fetch the newest release's file straight away; if GitHub can't be asked, the link stays on the release page. */
+document.querySelectorAll('a[data-dl]').forEach(a=>{
+ const m=a.href.match(/github\.com\/([^/]+\/[^/]+)\/releases/);if(!m)return;
+ const key='dl:'+m[1];
+ const use=j=>{const f=(j.assets||[]).find(x=>new RegExp(a.dataset.dl,'i').test(x.name));if(f)a.href=f.browser_download_url};
+ let c=null;try{c=JSON.parse(sessionStorage.getItem(key))}catch(e){}
+ if(c){use(c);return}
+ (window[key]=window[key]||fetch('https://api.github.com/repos/'+m[1]+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{try{sessionStorage.setItem(key,JSON.stringify({assets:j.assets}))}catch(e){}return j}))
+  .then(use).catch(()=>{});
+});
+</script>
+</body>
+</html>
