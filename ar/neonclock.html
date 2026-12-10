@@ -374,7 +374,7 @@ function neonGlyph(text,sz,neon,gr,strength,coreMix){
   const mk=new OffscreenCanvas(w,h),mx=mk.getContext('2d');mx.font=fontStr(sz);mx.fillStyle='#fff';mx.fillText(text,ox,oy);
   const M=mx.getImageData(0,0,w,h).data;
   const sw=Math.max(1,Math.round(sz*.014));
-  const rc=new OffscreenCanvas(w,h),rx=rc.getContext('2d');rx.font=fontStr(sz);rx.lineJoin='round';rx.lineWidth=sw*2;rx.strokeStyle='#fff';rx.fillStyle='#fff';rx.strokeText(text,ox,oy);rx.fillText(text,ox,oy);
+  const rc=new OffscreenCanvas(w,h),rx=rc.getContext('2d');if(strength>0){rx.font=fontStr(sz);rx.lineJoin='round';rx.lineWidth=sw*2;rx.strokeStyle='#fff';rx.fillStyle='#fff';rx.strokeText(text,ox,oy);rx.fillText(text,ox,oy)} // plain text lines: no rim, stays crisp
   const RM=rx.getImageData(0,0,w,h).data;
   let A=null,B=null,C=null;
   if(gr>0){A=blurA(mk,w,h,gr*.95);B=blurA(mk,w,h,gr*.40);C=blurA(mk,w,h,Math.max(.8,gr*.14))}
@@ -453,7 +453,7 @@ function paint(cv,k){
   cv.style.width=W*k+'px';cv.style.height=H*k+'px';
   const p=cv.getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,cv.width,cv.height);p.setTransform(dpr,0,0,dpr,0,0);
   for(const it of L.items){
-    if(it.t==='g'){const g=neonGlyph(...it.g);p.globalAlpha=it.a;p.drawImage(g.c,it.x-g.ax/dpr,it.y-g.ay/dpr,g.w/dpr,g.h/dpr);p.globalAlpha=1}
+    if(it.t==='g'){const g=neonGlyph(...it.g);p.globalAlpha=it.a;p.drawImage(g.c,Math.round(it.x*dpr-g.ax)/dpr,Math.round(it.y*dpr-g.ay)/dpr,g.w/dpr,g.h/dpr);p.globalAlpha=1}
     else if(it.t==='rr')rrect(p,it);else bar(p,it);
   }
   return{W,H};
