@@ -73,6 +73,10 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 .chip input[type=color]{width:22px;height:18px;border:0;padding:0;background:none}
 .hero select{background:#0d1a20;color:#d7eef3;border:1px solid #ffffff26;border-radius:10px;padding:8px 10px;font:600 13.5px Inter,sans-serif;min-height:38px}
 .hero input[type=range]{accent-color:var(--neon);width:150px}
+.dlrow{justify-content:center}
+.chip.dlb{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,transparent);color:#fff}
+.dlrow .note{color:#8fb0b8;font-size:13.5px}
+.idea .dl{margin-top:14px;margin-inline-start:6px;color:inherit;border-color:var(--line);background:var(--card)}
 .hint{text-align:center;color:#8fb0b8;font-size:14.5px;margin:4px 0 0}
 .hint b{color:#e9fbff}
 </style>
@@ -85,7 +89,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <a class="btn nc" href="https://github.com/abolbeil/NeonClock/releases/latest/download/NeonClock.exe"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>تنزيل NeonClock.exe</a>
 <a class="btn ghost" href="#ideas">شاهد الأفكار</a>
 </div>
-<div class="meta"><span>الإصدار 2.0.3</span><span>Windows 10 و 11</span><span>لا تحتاج صلاحيات المسؤول</span><span>بلا اتصال بالشبكة</span><span>10 ألوان</span></div>
+<div class="meta"><span>الإصدار 2.0.4</span><span>Windows 10 و 11</span><span>لا تحتاج صلاحيات المسؤول</span><span>بلا اتصال بالشبكة</span><span>10 ألوان</span></div>
 </div>
 <div class="demo" id="demo">
 <div aria-label="شاشة بدقة 1920 في 1080 عليها رسم مفتوح و NeonClock بحجمها الحقيقي أسفل اليمين، تعرض وقتك الحالي" class="scr" id="screen">
@@ -116,6 +120,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <span class="lbl" style="margin-left:10px">التثبيت</span><button class="chip" data-snap="tl" type="button">↖</button><button class="chip" data-snap="tr" type="button">↗</button><button class="chip" data-snap="bl" type="button">↙</button><button class="chip" data-snap="br" type="button">↘</button>
 </div>
 <div class="prow"><button aria-pressed="true" class="chip" data-view="real" type="button">الحجم الحقيقي على 1920×1080</button><button aria-pressed="false" class="chip" data-view="zoom" type="button">عن قرب</button></div>
+<div class="prow dlrow"><button type="button" class="chip dlb" id="dlsetup">⬇ تنزيل هذا الإعداد</button><span class="note">ثم أفلت الملف على الساعة، أو انقر عليها بالزر الأيمن ← <strong><span dir="ltr">Load setup file…</span></strong> (يتطلب <bdi>NeonClock 2.0.4</bdi> أو أحدث)</span></div>
 <p class="hint"><b>هذا وقتك الحقيقي.</b> اسحب الساعة على الشاشة، ومرّر العجلة فوقها لتغيير حجمها، و<span dir="ltr">Shift + scroll</span> لتغيير شفافيتها، تمامًا كما في التطبيق. أو اختر إحدى الأفكار في الأسفل واضغط <b>جرّب هذا الإعداد مباشرة</b>.</p>
 </div>
 </div>
@@ -296,7 +301,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 @media(max-width:860px){.inst ol{grid-template-columns:1fr}}
 </style>
 <section class="band inst" id="install"><div class="wrap">
-<h2>تنزيل NeonClock 2.0.3</h2>
+<h2>تنزيل NeonClock 2.0.4</h2>
 <p class="muted">Windows 10 أو 11. لا صلاحيات مسؤول، ولا برنامج تثبيت.</p>
 <div class="dlg">
 <div class="opt rec"><span class="tag">موصى به</span><h3>NeonClock.exe</h3><p>نزّله وانقر عليه نقرًا مزدوجًا فقط. لا تحتاج Python. انقر الساعة بالزر الأيمن وفعّل «<bdi>Start with Windows</bdi>» لتبقى معك.</p><a class="btn nc" href="https://github.com/abolbeil/NeonClock/releases/latest/download/NeonClock.exe">تنزيل NeonClock.exe</a></div>
@@ -314,6 +319,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <section class="band faq" style="background:var(--card)"><div class="wrap" style="max-width:880px">
 <h2>أسئلة</h2>
 <details><summary>فعّلت النقر من خلالها ولا أستطيع الإمساك بالساعة</summary><p>اضغط <span dir="ltr"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></span> لإيقافه، أو استخدم قائمة أيقونة شريط المهام.</p></details>
+<details><summary>كيف أستخدم إعدادًا من هذه الصفحة؟</summary><p>اضغط <strong>تنزيل هذا الإعداد</strong> تحت الساعة الحية (يحفظ ما ضبطته هناك تمامًا)، أو <strong>تنزيل الإعداد</strong> في أي فكرة. ثم أفلت ملف <code>.json</code> على الساعة، أو انقر عليها بالزر الأيمن ← <strong><span dir="ltr">Load setup file…</span></strong>. يتغير المظهر فقط، وتبقى الساعة في مكانها. ولمشاركة إعدادك، انقر بالزر الأيمن ← <strong><span dir="ltr">Save setup file…</span></strong>. يتطلب <bdi>NeonClock 2.0.4</bdi> أو أحدث.</p></details>
 <details><summary>التاريخ الهجري متقدم أو متأخر يومًا</summary><p>لأنه محسوب، فقد يختلف عن رؤية الهلال المحلية. انقر بالزر الأيمن ← <strong>Hijri day adjustment</strong> ← <bdi>−1</bdi> أو <bdi>+1</bdi>.</p></details>
 <details><summary>اختصار لا يعمل</summary><p>تطبيق آخر يستخدمه بالفعل. تخبرك NeonClock أي الاختصارات تعذّر تسجيلها عند التشغيل، وكل شيء موجود أيضًا في قائمة الزر الأيمن.</p></details>
 <details><summary>كيف أعيد ضبطها أو أزيلها؟</summary><p>انقر بالزر الأيمن ← <strong>Reset settings</strong>. ولإزالتها، ألغِ «<bdi>Start with Windows</bdi>»، واخرج، واحذف ملف exe (أو السكربت) والمجلد <code>%APPDATA%\NeonClock\</code>.</p></details>
@@ -523,6 +529,26 @@ for(const b of document.querySelectorAll('.try'))b.addEventListener('click',()=>
   if(zoom)document.querySelector('[data-view=real]').click();
   want=pr.snap?{snap:pr.snap}:pr.at;syncUI();
   $('try').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+
+const DL_IDEA="⬇ تنزيل الإعداد",DL_IDEA_ARIA="تنزيل إعداد:";
+/* setup files: "Download this setup" -> drop it on the app or right-click -> Load setup file… (2.0.4+) */
+const SETUP_KEYS=["seconds","ms","ms_digits","h24","ampm","pulse","fade","bar_mode","bar_start","bar_end","date","hijri","hijri_offset","tz_label","bar","bar_color","glow","glow_size","card","theme","custom","tz","scale","opacity"];
+const BASE=Object.assign({},cfg);
+const IDEA_FILES=["wallpaper","corner","recording","workday","ramadan","other-timezone","wall-clock"];
+function saveSetup(c,name,snapTo){
+  const o={app:"NeonClock",setup:1};for(const k of SETUP_KEYS)o[k]=c[k];
+  o.scale=Math.round(o.scale*100)/100;o.opacity=Math.round(o.opacity*100)/100;o.glow_size=Math.round(o.glow_size*100)/100;
+  if(snapTo)o.snap=snapTo;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)+'\n'],{type:'application/json'}));
+  a.download='neonclock-'+name+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+$('dlsetup').addEventListener('click',()=>saveSetup(cfg,'my-setup'));
+document.querySelectorAll('.try').forEach((b,i)=>{
+  const d=document.createElement('button');d.type='button';d.className='chip dl';d.textContent=DL_IDEA;
+  const h=b.closest('div').querySelector('h3');if(h)d.setAttribute('aria-label',DL_IDEA_ARIA+' '+h.textContent);
+  d.addEventListener('click',()=>{const pr=JSON.parse(b.dataset.p);saveSetup(Object.assign({},BASE,{bar_color:''},pr.c),IDEA_FILES[i]||('idea-'+(i+1)),pr.snap)});
+  b.after(d);
 });
 
 /* bar colour, like "Bar colour: follow theme / choose…" in the app's menu */
