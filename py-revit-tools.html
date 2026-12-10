@@ -244,7 +244,13 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
         <ul>
           <li><b>Records the result:</b> parameter and type changes, view properties and Visibility/Graphics, meaning categories on or off, overrides, filters, and the model/annotation toggles.</li>
           <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
-          <li><b>Macro Builder:</b> switch steps on or off, change values, reorder, or add steps from a list without recording.</li>
+          <li><b>Macro Builder with 36 step types:</b> switch steps on or off, change values, reorder, or add steps without recording.
+            <ul>
+              <li><b>VV:</b> categories, filters, worksets and whole links; line colour and weight, fill colour, transparency.</li>
+              <li><b>View:</b> detail level, visual style, crop, templates and temporary isolate.</li>
+              <li><b>Elements:</b> select all of a category, then tag, move, copy, pin, hide, change type or workset, or copy one parameter into another.</li>
+              <li><b>Run:</b> another macro, or one Revit command such as Thin Lines or Synchronize.</li>
+            </ul></li>
           <li><b>Five Macro Keys</b> plus Play Quick, each with its own shortcut. Import and export macros to share them with your team.</li>
           <li><b>Template-safe.</b> In Temporary View Properties, changes go to the view only, never to its template.</li>
         </ul>
@@ -340,6 +346,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <details><summary>Do macros record my mouse clicks?</summary><p>No. They record what changed: parameters, types, view properties and Visibility/Graphics. That's why a macro works in any view and at any zoom. Drawing, moving and deleting aren't recorded, and the summary after recording lists what was skipped.</p></details>
   <details><summary>Which Revit versions do Macros and Link Down / Up support?</summary><p>They're in beta, built and tested for Revit 2024 with pyRevit's IronPython engine. Link Down / Up needs Revit 2024 or later, because it uses Revit's link display settings in the API.</p></details>
   <details><summary>Why is Link Up greyed out?</summary><p>It's locked. In strata, the link can show your level or one level up, and out of strata your level or one level down. Shift+Click the other button to change the strata choice, the linked models or the building.</p></details>
+  <details><summary>In what order do a macro's steps run?</summary><p>Opening a view runs first. Then view and VV steps, then element steps, then Link Down / Up, then zoom and other macros. A Revit command always runs last, and only one per macro, because Revit runs a posted command after the tool has finished.</p></details>
   <details><summary>Can I share my macros?</summary><p>Yes. Macros › Export saves them in one .json file, and Macros › Import loads them on another PC. Key slots stay personal.</p></details>
   <details><summary>Should I save first?</summary><p>Yes. Save or sync before running a tool on a whole project. Every run is one Undo step, but a saved model is the best safety net.</p></details>
 </div></section>
