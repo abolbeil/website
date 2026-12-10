@@ -1,0 +1,10 @@
+{
+ "version": "2.5.0",
+ "zip": "https://abolbeil.com/Abolbeil-Tools.extension.zip",
+ "sha256": "25240391be7a17e8ae3d3bb9deac04000f66409685ce5ecf2a326443f1c094d6",
+ "notes": [
+  "Abolbeil Tools now updates itself, with a Check Updates button.",
+  "Link Up / Down greys the right button in every case.",
+  "Macro Builder library: 36 step types."
+ ]
+}
