@@ -29,7 +29,7 @@
 .intro .ring circle{fill:#e8c26a}
 .intro .wrap{position:relative}
 @media(max-width:760px){.intro .ring{opacity:.18;inset-inline-end:-40%}}
-</style>
+.pic .ptags{position:absolute;bottom:14px;inset-inline-start:14px;z-index:2;display:flex;gap:8px}.pic .newtag{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;background:#16c47f;color:#03140c;font:700 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;box-shadow:0 6px 18px -6px #000a,0 0 0 2px #fff6}.pic .newtag:lang(ar){font:700 14px/1 "IBM Plex Sans Arabic","IBM Plex Sans",sans-serif;letter-spacing:0}.pic .betatag{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:#ffb020;color:#1a1200;font:700 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;box-shadow:0 6px 18px -6px #000a,0 0 0 2px #fff6}.pic .betatag::before{content:"";width:7px;height:7px;border-radius:50%;background:#1a1200}</style>
 <header class="intro band"><div class="wrap">
   <svg class="ring" viewBox="-110 -110 220 220" aria-hidden="true"><g id="ring"></g></svg>
   <h1>Small, careful software</h1>
@@ -190,7 +190,7 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
       </div>
     </a>
     <a class="app" href="PressureSimulator">
-      <div class="pic pcp"><img class="pcw" src="ps-card.webp" alt="PressureSimulator: a seven-floor water supply drawn to true scale, with a booster pump and the pressure in kPa shown above every fixture" width="1070" height="746" loading="lazy"></div>
+      <div class="pic pcp"><span class="ptags"><span class="newtag">NEW</span><span class="betatag">BETA</span></span><img src="ps-card.webp" alt="PressureSimulator: a glowing water riser feeding four floors, each with its pressure in kPa, beside a large pressure gauge" width="1280" height="800" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
       <div class="body">
         <div class="row"><img src="ps-icon.svg" alt="" width="40" height="40"><h3>PressureSimulator</h3></div>
         <p>Draw a building's water supply to true scale: mains, tanks, pumps, valves and fixtures. See the pressure at every fixture, the static pressure and each pipe's velocity as you work, checked against the IPC.</p>

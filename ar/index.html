@@ -24,7 +24,7 @@ html[lang=ar] :has(> kbd ~ kbd){direction:ltr;unicode-bidi:isolate;text-align:ri
 html[lang=ar] .en-sub{display:block;font-size:.62em;font-weight:500;opacity:.75;margin-top:2px}
 /* software illustrations keep the software's own left-to-right layout */
 html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .atrib,html[lang=ar] .rvba{direction:ltr}
-</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script></head>
+.pic .ptags{position:absolute;bottom:14px;inset-inline-start:14px;z-index:2;display:flex;gap:8px}.pic .newtag{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;background:#16c47f;color:#03140c;font:700 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;box-shadow:0 6px 18px -6px #000a,0 0 0 2px #fff6}.pic .newtag:lang(ar){font:700 14px/1 "IBM Plex Sans Arabic","IBM Plex Sans",sans-serif;letter-spacing:0}.pic .betatag{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:#ffb020;color:#1a1200;font:700 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;box-shadow:0 6px 18px -6px #000a,0 0 0 2px #fff6}.pic .betatag::before{content:"";width:7px;height:7px;border-radius:50%;background:#1a1200}</style><script id="ar-canvas">/* canvas text keeps left-to-right unless a page sets otherwise (off-screen canvases follow the page's rtl) */[window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D].forEach(function(C){if(!C)return;var P=C.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=P[f];P[f]=function(){if(this.direction==='inherit')this.direction='ltr';return o.apply(this,arguments)}})});</script></head>
 <body>
 <nav class="top"><div class="wrap">
 <a class="brand" href="./"><span aria-hidden="true" class="beads"><i></i><i></i><i></i></span> Abolbeil</a>
@@ -198,7 +198,7 @@ a.app:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 </div>
 </a>
 <a class="app" href="PressureSimulator">
-<div class="pic pcp"><img alt="محاكي ضغط الماء: شبكة تغذية مياه لمبنى من سبعة طوابق بمقياس حقيقي، مع مضخة تقوية والضغط بوحدة kPa فوق كل جهاز صحي" class="pcw" height="746" loading="lazy" src="../ps-card.webp" width="1070"/></div>
+<div class="pic pcp"><span class="ptags"><span class="newtag" lang="ar">جديد</span><span class="betatag" lang="en" dir="ltr">BETA</span></span><img src="../ps-card.webp" alt="محاكي ضغط الماء: صاعد مياه مضيء يغذي أربعة طوابق، ولكل طابق ضغطه بوحدة kPa، بجانب عدّاد ضغط كبير" width="1280" height="800" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
 <div class="body">
 <div class="row"><img alt="" height="40" src="../ps-icon.svg" width="40"/><h3>محاكي ضغط الماء <span class="en-sub" lang="en">PressureSimulator</span></h3></div>
 <p>ارسم شبكة تغذية المبنى بالمياه بمقياس حقيقي: الخط العمومي والخزانات والمضخات والمحابس والأجهزة الصحية. وشاهد الضغط عند كل جهاز، والضغط الساكن، وسرعة كل ماسورة أثناء العمل، مع الفحص وفق IPC.</p>
