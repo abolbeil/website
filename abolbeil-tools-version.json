@@ -1,9 +1,8 @@
 {
- "version": "2.8.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.8.0.zip",
- "sha256": "b367e7930de9dda7249cd09381991bf49450bd2578a08c332f0f853d13ccce2a",
+ "version": "2.9.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.0.zip",
+ "sha256": "3a51326e43eb06d3a5e917395a835eac6531c363a95073b41b248213b62313c2",
  "notes": [
-  "Macros never change view templates: they use Temporary View Properties instead.",
-  "Recording captures Temporary View Properties ON / OFF."
+  "Macro Builder: 57 step types. New: MEP (slope, size, insulation, system type, connected run), annotation, views & sheets, export & checks."
  ]
 }
