@@ -154,7 +154,7 @@ function solve(st){
 
   // which fixture-unit column each fixture adds
   const fuOf = n=>{
-    const f = FIX[n.ft]||FIX.lav, row = set.occ==='pub' ? f.pub : f.priv, qty = Math.max(0, +n.n||0);
+    const f = FIX[n.ft]||FIX.lav, row = set.occ==='pub' ? f.pub : f.priv, qty = Math.max(0, num(n.n,1));
     let conn = n.conn||'auto';
     if(conn==='auto') conn = hot.get(n.id) ? 'hot' : (anyHeater ? 'cold' : 'both');
     const v = conn==='hot' ? row[1] : conn==='cold' ? row[0] : row[2];
@@ -170,7 +170,7 @@ function solve(st){
   const agg = new Map();
   for(let i=order.length-1;i>=0;i--){
     const id=order[i], n=N.get(id); let fu=0, cont=0, qmax=0, nfix=0;
-    if(n.k==='fix'){ const r=fuOf(n); fu+=r.fu; qmax=Math.max(qmax, fixFlow(n)); nfix+=Math.max(0,+n.n||0); }
+    if(n.k==='fix'){ const r=fuOf(n); fu+=r.fu; qmax=Math.max(qmax, fixFlow(n)); nfix+=Math.max(0,num(n.n,1)); }
     if(n.k==='hose'){ cont+=Math.max(0,+n.q||0); }
     for(const c of kids.get(id)){ const a=agg.get(c); fu+=a.fu; cont+=a.cont; qmax=Math.max(qmax,a.qmax); nfix+=a.nfix; }
     agg.set(id,{fu,cont,qmax,nfix});
@@ -390,7 +390,7 @@ en:{
   s_occ:'Fixture units', s_priv:'Private (dwellings)', s_pub:'Public', s_curve:'Demand curve', s_auto:'Automatic', s_tank:'Mainly flush tanks', s_valve:'Mainly flush valves',
   s_tc:'Cold water', s_th:'Hot water', s_vc:'Max velocity, cold', s_vh:'Max velocity, hot', s_vhh:'Max velocity, copper above 60 °C', s_pmax:'Max static at outlets', s_div:'Demand factor',
   s_divn:'1 uses the table as printed', floors:'Add floor levels', fl_n:'Floors', fl_h:'Floor to floor', fl_b:'Ground level', fl_go:'Add levels',
-  label:'Name', x:'Position along', z:'Level', type:'Type', qty:'Quantity', conn:'Connection', c_auto:'Automatic', c_cold:'Cold', c_hot:'Hot', c_both:'Cold and hot (one feed)',
+  label:'Name', x:'Horizontal position (x)', z:'Level (z)', type:'Type', qty:'Quantity', conn:'Connection', c_auto:'Automatic', c_cold:'Cold', c_hot:'Hot', c_both:'Cold and hot (one feed)',
   req:'Required pressure', reqn:'Blank uses the IPC Table 604.3 value', qo:'Outlet flow', qon:'Blank uses the IPC Table 604.3 value',
   p_min:'Main pressure, minimum', p_minn:'Lowest pressure the main gives at peak hour: used for design', p_max:'Main pressure, maximum', p_maxn:'Highest static pressure: used for the 552 kPa check',
   pm:'Pump setting', pm_boost:'Adds a fixed pressure', pm_head:'From its head', pm_out:'Holds an outlet pressure', boost:'Pressure added', head:'Pump head', outp:'Outlet pressure',
@@ -447,7 +447,7 @@ ar:{
   s_occ:'وحدات التحميل', s_priv:'خاص (مساكن)', s_pub:'عام', s_curve:'منحنى الطلب', s_auto:'تلقائي', s_tank:'غالبًا صناديق طرد', s_valve:'غالبًا محابس طرد',
   s_tc:'المياه الباردة', s_th:'المياه الساخنة', s_vc:'أقصى سرعة، بارد', s_vh:'أقصى سرعة، ساخن', s_vhh:'أقصى سرعة، نحاس فوق 60 °C', s_pmax:'أقصى ضغط ساكن عند المخارج', s_div:'معامل الطلب',
   s_divn:'القيمة 1 تستخدم الجدول كما هو', floors:'إضافة مناسيب الطوابق', fl_n:'عدد الطوابق', fl_h:'ارتفاع الطابق', fl_b:'منسوب الأرضي', fl_go:'إضافة المناسيب',
-  label:'الاسم', x:'الموضع الأفقي', z:'المنسوب', type:'النوع', qty:'العدد', conn:'التوصيل', c_auto:'تلقائي', c_cold:'بارد', c_hot:'ساخن', c_both:'بارد وساخن (تغذية واحدة)',
+  label:'الاسم', x:'الموضع الأفقي (x)', z:'المنسوب (z)', type:'النوع', qty:'العدد', conn:'التوصيل', c_auto:'تلقائي', c_cold:'بارد', c_hot:'ساخن', c_both:'بارد وساخن (تغذية واحدة)',
   req:'الضغط المطلوب', reqn:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3', qo:'تدفق المخرج', qon:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3',
   p_min:'ضغط الخط العمومي، الأدنى', p_minn:'أقل ضغط وقت الذروة: يُستخدم للتصميم', p_max:'ضغط الخط العمومي، الأقصى', p_maxn:'أعلى ضغط ساكن: يُستخدم لفحص 552 kPa',
   pm:'تشغيل المضخة', pm_boost:'تضيف ضغطًا ثابتًا', pm_head:'من رفعها (Head)', pm_out:'تثبّت ضغط الخروج', boost:'الضغط المضاف', head:'رفع المضخة', outp:'ضغط الخروج',
@@ -532,9 +532,10 @@ const css = `
 #wp .wpprops .f.w2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 #wp .wpprops .f.w2 select{text-align:start;text-align-last:auto;font:600 13.5px "IBM Plex Sans",sans-serif}
 #wp .wpprops .f input[type=text]{text-align:start;font-family:"IBM Plex Sans",sans-serif}
-#wp .wpprops .ro{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
+#wp .wpprops .ro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
 #wp .wpprops .ro span{color:var(--muted)}
-#wp .wpprops .ro b{font:600 14px "IBM Plex Mono",monospace;text-align:end}
+#wp .wpprops .ro b{font:600 14px "IBM Plex Mono",monospace;text-align:end;overflow-wrap:anywhere;max-width:100%;direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 #wp .wpprops .ro b.ok{color:var(--ok)} #wp .wpprops .ro b.bad{color:var(--bad)} #wp .wpprops .ro b.warn{color:var(--warn)}
 #wp .wpprops .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #wp .wpprops details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -621,6 +622,28 @@ function sym(n){
   }
   return `<circle r="6" ${SW}/>`;
 }
+/* fittings follow their pipes: bends and tees are drawn along the connected pipes, valves lie on the pipe axis,
+   pumps, check valves and reducers point the way the water flows. A manual Rotate still wins for valves and pumps. */
+const DV = {r:[1,0], l:[-1,0], u:[0,-1], d:[0,1]}, ANG = {r:0, d:90, l:180, u:270}, OPP = {r:'l', l:'r', u:'d', d:'u'};
+function symAuto(n, pd){
+  const dirs = pd ? pd.dirs : [];
+  if((n.k==='el90'||n.k==='el45'||n.k==='tee'||n.k==='jn') && dirs.length>=2){
+    const L=13, end=d=>[DV[d][0]*L, DV[d][1]*L], SF='stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+    let path='';
+    if(n.k!=='tee' && dirs.length===2 && OPP[dirs[0]]!==dirs[1]){ const a=end(dirs[0]), b=end(dirs[1]); path=`<path d="M${a[0]} ${a[1]} Q0 0 ${b[0]} ${b[1]}" ${SF}/>`; }
+    else path = dirs.map(d=>{ const e=end(d); return `<path d="M0 0 L${e[0]} ${e[1]}" ${SF}/>`; }).join('');
+    const dot = (n.k==='tee'||n.k==='jn'||dirs.length>2) ? `<circle r="3.2" fill="currentColor"/>` : '';
+    return `<g class="sym">${path}${dot}</g>`;
+  }
+  const flow = pd ? (pd.out || (pd.inn ? OPP[pd.inn] : null)) : null;
+  let ang = n.rot || 0;
+  if(n.rot==null && flow){
+    if(['check','pump','red','bfp','prv'].includes(n.k)) ang = ANG[flow];
+    else if(['gate','ball','globe','meter','el90','el45','tee'].includes(n.k)) ang = (flow==='u'||flow==='d') ? 90 : 0;
+  }
+  if(n.k==='prv' && (ang===180)) ang = 0;   // keep the spring on top when flow runs right to left
+  return `<g class="sym" transform="rotate(${ang})">${sym(n)}</g>`;
+}
 const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" class="sym" style="color:var(--draw)">${sym(Object.assign({k},extra||{}))}</svg>`;
 
 /* ---------- state ---------- */
@@ -658,6 +681,7 @@ function clean(d){
     if(n.ft) o.ft = E.FIX[n.ft]?n.ft:'lav';
     if(n.conn) o.conn=['auto','cold','hot','both'].includes(n.conn)?n.conn:'auto';
     if(n.hsub) o.hsub=['boiler','hwu','solar'].includes(n.hsub)?n.hsub:'boiler';
+    if(o.k==='fix' && o.n==null) o.n=1;
     if(o.k==='tank' && o.th==null){ o.z=Math.round((o.z-1)*1000)/1000; o.th=1.5; o.lw=1.0; o.hw=1.0; }   // older links: the point was the water level
     return o; });
   const ids = new Set(nodes.map(n=>n.id));
@@ -798,13 +822,16 @@ function draw(){
     if(show.lab){ const vert = Math.abs(m.dy)>Math.abs(m.dx), segL = Math.hypot(m.dx,m.dy);
       const full = `${E.sizeName(p)} · ${f(r.q||0,2)} l/s · ${f(r.v||0,2)} m/s`, short = E.sizeName(p);
       const tx = vert ? full : (segL > full.length*6.3+40 ? full : (segL > short.length*6.3+44 ? short : ''));
-      if(tx && (!vert || segL>(view.k<30?110:46))) o.push(`<text class="plab mono" x="${(m.x+(vert?8:0)).toFixed(1)}" y="${(m.y+(vert?4:15)).toFixed(1)}" text-anchor="${vert?'start':'middle'}">${esc(tx)}</text>`); }
+      if(tx && (!vert || segL>(view.k<30?110:150))) o.push(`<text class="plab mono" x="${(m.x+(vert?8:0)).toFixed(1)}" y="${(m.y+(vert?4:15)).toFixed(1)}" text-anchor="${vert?'start':'middle'}">${esc(tx)}</text>`); }
     o.push(`<polyline class="ph" data-p="${p.id}" points="${ptsStr(pts)}"/>`);
   }
   // pressure columns: height p/γ above each node, same scale as the drawing
   if(show.col && R){ for(const n of ST.nodes){ const r=R0.nodes.get(n.id); if(!r||!Number.isFinite(r.p)) continue; const h=r.p/E.gamma(15)*view.k; if(Math.abs(h)<1) continue;
       const x=sx(n.x), y=sy(n.z); const bad = r.margin!=null && r.margin<0; o.push(`<rect class="col${bad?' bad':''}" x="${(x-3).toFixed(1)}" y="${(h>0?y-h:y).toFixed(1)}" width="6" height="${Math.abs(h).toFixed(1)}" rx="2"/>`); } }
-  // nodes
+  // nodes: which way each connected pipe leaves the symbol (screen directions), and the flow direction
+  const PD = new Map(); const addD=(id,d,kind)=>{ if(!PD.has(id)) PD.set(id,{dirs:[],out:null,inn:null}); const e=PD.get(id); if(d && !e.dirs.includes(d)) e.dirs.push(d); if(kind==='out'&&!e.out) e.out=d; if(kind==='in'&&!e.inn) e.inn=d; };
+  const dirOf=(p0,p1)=>{ const dx=p1[0]-p0[0], dy=p1[1]-p0[1]; if(Math.abs(dx)<0.5&&Math.abs(dy)<0.5) return null; return Math.abs(dx)>=Math.abs(dy) ? (dx>0?'r':'l') : (dy>0?'d':'u'); };
+  for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; const pts=route(p); addD(p.a, dirOf(pts[0],pts[1]), 'out'); addD(p.b, dirOf(pts[pts.length-1],pts[pts.length-2]), 'in'); }
   for(const n of ST.nodes){ const x=sx(n.x), y=sy(n.z); if(x<-80||x>W+80||y<-80||y>H+80) continue;
     const r = R0.nodes.get(n.id), s = sel.has(n.id);
     if(n.k==='tank'){ drawTank(o,n,r,s); continue; }
@@ -813,7 +840,7 @@ function draw(){
     if(s) o.push(`<circle class="ring" r="21"/>`);
     if(R && R.crit===n.id && r && r.margin<0) o.push(`<circle class="crit" r="25"/>`);
     if(pipeFrom===n.id) o.push(`<circle class="ring" r="24" stroke-dasharray="4 3"/>`);
-    o.push(`<g class="sym" transform="rotate(${n.rot||0})">${sym(n)}</g>`);
+    o.push(symAuto(n, PD.get(n.id)));
     const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || n.k==='jn' || n.k==='tee' || n.k==='red';
     if(!(dense && minor && !s)) o.push(`<text class="nlab" y="30" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
     const ex = R && R.exits && R.exits.get(n.id);
@@ -966,7 +993,7 @@ function nodeRO(n){
   rows.push([tr('o_p'), f(r.p,1)+' kPa', r.margin!=null?(r.margin<0?'bad':'ok'):(r.p<0?'bad':'')]);
   rows.push([tr('o_ps'), f(r.ps,1)+' kPa', (r.req!=null && r.ps>R.set.pmax)?'warn':'']);
   if(r.req!=null){ rows.push([tr('o_req'), f(r.req,1)+' kPa']); rows.push([tr('o_marg'), (r.margin>=0?'+':'')+f(r.margin,1)+' kPa', r.margin<0?'bad':'ok']); }
-  if(n.k==='fix' && r.q!=null) rows.push([tr('qo'), f(r.q,2)+' l/s · '+f(r.fuc.fu,2)+' FU ('+tr('c_'+r.fuc.conn)+')']);
+  if(n.k==='fix' && r.q!=null){ rows.push([tr('qo'), f(r.q,2)+' l/s']); rows.push([tr('o_fu'), f(r.fuc.fu,2)+' FU']); }
   if(n.k==='tank' && r.tank){ const t=r.tank;
     rows.push([tr('o_vol'), f(t.gross,2)+' m³']); rows.push([tr('o_store'), f(t.store,2)+' m³ ('+f(t.lw/t.th*100,0)+'–'+f(t.hw/t.th*100,0)+'%)']);
     if(r.qout!=null) rows.push([tr('o_qout'), f(r.qout,2)+' l/s']);
