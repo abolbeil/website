@@ -74,15 +74,38 @@ const sizeName = p => { const m=MAT[p.mat]||MAT.cu; return m.sizes[Math.max(0,Ma
 const TYPES = {
   main:{src:1}, tank:{src:1, brk:1}, pump:{}, prv:{K:0.5},
   gate:{K:0.15}, ball:{K:0.05}, globe:{K:10}, check:{K:2.0},
-  el90:{K:0.75}, el45:{K:0.4}, teer:{K:0.4}, teeb:{K:1.0}, red:{K:0.5},
+  el90:{K:0.75}, el45:{K:0.4}, tee:{tee:1}, red:{},
   meter:{rated:1}, bfp:{fixed:1}, jn:{K:0}, fix:{out:1}, hose:{out:1}, heat:{rated:1, hw:1}, aav:{}
 };
 const DEF = {
-  main:{p:300, ps:450}, tank:{}, pump:{mode:'boost', boost:200, head:20, out:400},
+  main:{p:300, ps:450}, tank:{th:2.0, lw:0.5, hw:1.8, tl:3, tw:2}, pump:{mode:'boost', boost:200, head:20, out:400},
   prv:{set:350}, meter:{qr:1.75, dp:63}, bfp:{dp:70}, heat:{qr:0.5, dp:15, req:100, hsub:'boiler'},
-  fix:{ft:'lav', n:1, conn:'auto'}, hose:{q:0.32, req:55}
+  fix:{ft:'lav', n:1, conn:'auto'}, hose:{q:0.32, req:55}, tee:{Kr:0.4, Kb:1.0}
 };
 const isSrc = n => !!(TYPES[n.k]||{}).src;
+/* Tank: node point = bottom outlet. th height, lw/hw low/high water depth above the outlet, tl x tw plan size (m). */
+function tankGeo(n){
+  const th = Math.max(0.2, num(n.th, DEF.tank.th));
+  let hw = Math.max(0, Math.min(th, num(n.hw, DEF.tank.hw)));
+  let lw = Math.max(0, Math.min(hw, num(n.lw, DEF.tank.lw)));
+  const tl = Math.max(0.1, num(n.tl, DEF.tank.tl)), tw = Math.max(0.1, num(n.tw, DEF.tank.tw));
+  return {th, lw, hw, tl, tw, gross: tl*tw*th, store: tl*tw*(hw-lw), bad: num(n.lw,lw)>num(n.hw,hw)+1e-9 || num(n.hw,hw)>th+1e-9};
+}
+
+/* Pipe route, shared with the drawing: straight, or across-then-up/down ('hv') or up/down-then-across ('vh') */
+function routeOf(p,a,b){
+  const dx=b.x-a.x, dz=b.z-a.z;
+  if(Math.abs(dx)<1e-6 || Math.abs(dz)<1e-6) return 'straight';
+  if(p.r==='hv'||p.r==='vh') return p.r;
+  return (isSrc(a) || a.k==='pump' || (Math.abs(dz)>Math.abs(dx) && b.k!=='fix')) ? 'vh' : 'hv';
+}
+const axisDir = (ax,v)=>[ax, v>0?1:v<0?-1:0];
+function firstDir(p,a,b){ const dx=b.x-a.x, dz=b.z-a.z, r=routeOf(p,a,b);
+  if(r==='straight') return Math.abs(dx)>=Math.abs(dz) ? axisDir('x',dx) : axisDir('z',dz);
+  return r==='vh' ? axisDir('z',dz) : axisDir('x',dx); }
+function lastDir(p,a,b){ const dx=b.x-a.x, dz=b.z-a.z, r=routeOf(p,a,b);
+  if(r==='straight') return Math.abs(dx)>=Math.abs(dz) ? axisDir('x',dx) : axisDir('z',dz);
+  return r==='vh' ? axisDir('x',dx) : axisDir('z',dz); }
 
 /* Darcy friction factor: Colebrook-White solved by iteration (laminar below Re 2300) */
 function frictionF(Re, rel){
@@ -143,6 +166,7 @@ function solve(st){
   // downstream totals (post-order over the tree)
   const kids = new Map(order.map(id=>[id,[]]));
   order.forEach(id=>{ const pa=parent.get(id); if(pa!=null) kids.get(pa).push(id); });
+  const div0 = Number.isFinite(+set.div) && +set.div>0 ? +set.div : 1;
   const agg = new Map();
   for(let i=order.length-1;i>=0;i--){
     const id=order[i], n=N.get(id); let fu=0, cont=0, qmax=0, nfix=0;
@@ -150,6 +174,12 @@ function solve(st){
     if(n.k==='hose'){ cont+=Math.max(0,+n.q||0); }
     for(const c of kids.get(id)){ const a=agg.get(c); fu+=a.fu; cont+=a.cont; qmax=Math.max(qmax,a.qmax); nfix+=a.nfix; }
     agg.set(id,{fu,cont,qmax,nfix});
+    // a tank separates the systems: pipes before it carry its fill rate, not the demand after it
+    if(n.k==='tank' && parent.get(id)!=null){
+      const fp = feed.get(id), man = fp && fp.q!=null && fp.q!=='' && Number.isFinite(+fp.q) && +fp.q>=0;
+      const fill = man ? +fp.q : Math.max(demandLps(fu, curve)*div0 + cont, qmax);
+      agg.set(id,{fu:0, cont:fill, qmax:0, nfix, tankFill:fill});
+    }
   }
 
   // pipe flows, velocities and friction
@@ -188,12 +218,47 @@ function solve(st){
     R.pipes.set(p.id, r);
   }
 
+  // losses where each pipe leaves its start node: tee run/branch, change of size, tank outlet (typical K, Crane TP-410 style)
+  const exitDp = new Map();
+  for(const id of order){
+    const n = N.get(id), fp = feed.get(id), fin = fp ? R.pipes.get(fp.id) : null;
+    const outs = (out.get(id)||[]).filter(p=>feed.get(p.b)===p);
+    if(!outs.length) continue;
+    const din = fp ? lastDir(fp, N.get(fp.a), n) : null;
+    const res0 = {exits:[]};
+    for(const p of outs){
+      const r = R.pipes.get(p.id), rho = water(r.t).rho, hv = rho*r.v*r.v/2/1000; let dp = 0; const ex = {pipe:p.id, parts:[]};
+      if(n.k==='tee'){
+        const d1 = firstDir(p, n, N.get(p.b));
+        const kind = (din && d1[0]===din[0] && d1[1]===din[1]) ? 'run' : 'branch';
+        const K = kind==='run' ? num(n.Kr, DEF.tee.Kr) : num(n.Kb, DEF.tee.Kb);
+        ex.kind = kind; ex.parts.push([kind, K, K*hv]); dp += K*hv;
+      }
+      if(n.k==='tank'){ ex.parts.push(['entr', 0.5, 0.5*hv]); dp += 0.5*hv; }
+      if(fin && n.k!=='tank' && n.k!=='main' && n.k!=='pump'){
+        const a = fin.d, b = r.d;
+        if(b < a-0.05){ const be=b/a, K=0.5*(1-be*be); ex.parts.push(['contr', K, K*hv]); dp += K*hv; }
+        else if(b > a+0.05){ const be=a/b, K=Math.pow(1-be*be,2), vs=r.q/1000/(Math.PI*Math.pow(a/1000,2)/4), h2=rho*vs*vs/2/1000; ex.parts.push(['expan', K, K*h2]); dp += K*h2; }
+      }
+      ex.dp = dp; exitDp.set(p.id, dp); r.exitDp = dp; r.exitKind = ex.kind; res0.exits.push(ex);
+    }
+    // size label: inlet × run × branches (tee), inlet × outlet (size change), inlet (elbows, valves)
+    const nm = pp => sizeName(pp);
+    if(fp){
+      if(n.k==='tee'){ const run=res0.exits.filter(e=>e.kind==='run').map(e=>nm(st.pipes.find(q=>q.id===e.pipe))); const br=res0.exits.filter(e=>e.kind==='branch').map(e=>nm(st.pipes.find(q=>q.id===e.pipe)));
+        res0.size = [nm(fp), ...(run.length?run:['—']), ...br].join(' × '); }
+      else if(outs.length===1 && Math.abs(R.pipes.get(outs[0].id).d - fin.d)>0.05) res0.size = nm(fp)+' × '+nm(outs[0]);
+      else res0.size = nm(fp);
+    }
+    R.exits = R.exits || new Map(); R.exits.set(id, res0);
+  }
+
   // pressures: residual (design flow) and static (no flow), from each source down the tree
   for(const id of order){
     const n = N.get(id), ty = TYPES[n.k]||{}, pr = parent.get(id), res = {id, hot:!!hot.get(id)};
     if(pr==null){
       if(n.k==='main'){ res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); }
-      else { res.p = 0; res.ps = 0; }
+      else { const t = tankGeo(n), g0 = gamma(set.tc); res.p = g0*t.lw; res.ps = g0*t.hw; res.tank = t; }
       R.nodes.set(id,res); continue;
     }
     const up = R.nodes.get(pr), pp = feed.get(id), pr0 = R.pipes.get(pp.id), a0 = N.get(pr);
@@ -204,14 +269,15 @@ function solve(st){
     if(n.k==='meter'){ const qr=num(n.qr,DEF.meter.qr); lossFit = qr>0 ? num(n.dp,DEF.meter.dp)*Math.pow(pr0.q/qr,2) : 0; }
     if(n.k==='heat'){ const qr=num(n.qr,DEF.heat.qr); lossFit = qr>0 ? num(n.dp,DEF.heat.dp)*Math.pow(pr0.q/qr,2) : 0; }
     if(n.k==='bfp'){ lossFit = pr0.q>0 ? num(n.dp,DEF.bfp.dp) : 0; }
-    res.pin = up.p + lift - pr0.dp;          // at the inlet, before the fitting
+    res.pin = up.p - (exitDp.get(pp.id)||0) + lift - pr0.dp;          // at the inlet, before the fitting
     res.psin = up.ps + lift;
     let p = res.pin - lossFit, ps = res.psin;
     res.fit = lossFit;
     if(n.k==='tank'){
-      res.fill = p; res.fills = ps;
-      if(p < 0) issues.push({lv:'bad', code:'tankfill', id});
-      p = 0; ps = 0;
+      const t = tankGeo(n), gt = gamma(set.tc);
+      res.fill = p - gt*t.th; res.fills = ps - gt*t.th;     // at the inlet valve, at the top of the tank
+      if(res.fill < 0) issues.push({lv:'bad', code:'tankfill', id});
+      p = gt*t.lw; ps = gt*t.hw; res.tank = t;
     }
     if(n.k==='pump'){
       const m = n.mode||'boost';
@@ -248,6 +314,11 @@ function solve(st){
       if(!crit || r.margin < R.nodes.get(crit).margin) crit = id;
     }
     if((n.k==='fix'||n.k==='hose'||n.k==='heat') && r.ps > set.pmax+0.01) issues.push({lv:'warn', code:'high', id});
+  }
+  for(const n of st.nodes){ if(n.k!=='tank') continue; const r=R.nodes.get(n.id); if(!r||!r.tank) continue;
+    let qo=0; for(const pp of out.get(n.id)){ const pr2=R.pipes.get(pp.id); if(pr2) qo+=pr2.q; }
+    r.qout=qo; r.lasts = qo>0 ? r.tank.store*1000/qo/60 : null;     // minutes from high to low water at peak demand
+    if(r.tank.bad) issues.push({lv:'warn', code:'tanklv', id:n.id});
   }
   R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
 
@@ -287,12 +358,17 @@ function autosize(st){
   return S;
 }
 
-return {G, GPM, PSI, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc};
+return {G, GPM, PSI, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc, tankGeo, routeOf};
 })();
 if(typeof module!=='undefined') module.exports = WPE;
 /* ===== Water supply pressure: text (English / Arabic). Units and digits stay Latin. ===== */
 const WPT = {
 en:{
+  zTank:'Outlet level (tank bottom)', th:'Tank height', lw:'Low water level', lwn:'Above the outlet. Used for pressures at fixtures (worst case)', hw:'High water level', hwn:'Above the outlet. Used for the static check (full tank)', tl:'Tank length', tw:'Tank width',
+  o_vol:'Tank volume', o_store:'Storage, low to high water', o_qout:'Peak outflow', o_last:'Lasts at peak demand', o_size:'Size', o_run:'Run', o_branch:'Branch', o_exit:'Loss leaving',
+  k_run:'run', k_branch:'branch', k_contr:'smaller pipe', k_expan:'larger pipe', k_entr:'tank outlet', k_tee:'Tee', Kr:'K, run (straight through)', Kb:'K, branch (90° turn)',
+  i_tanklv:'{name}: check the levels. Low water must be below high water, and high water below the tank top.',
+  fx_tank:'Raise the low water level of {name} by {head} m (a higher tank, or keep it fuller), or add a booster pump after it.',
   pal:'Symbols', palHint:'Tap to add, or drag onto the drawing. Drop a fitting on a pipe to insert it.',
   g_src:'Sources', g_fit:'Valves and fittings', g_eq:'Equipment', g_fix:'Fixtures',
   k_main:'City main', k_tank:'Tank (open)', k_pump:'Pump', k_prv:'Pressure reducing valve', k_gate:'Gate valve', k_ball:'Ball valve', k_globe:'Globe valve',
@@ -314,7 +390,7 @@ en:{
   s_occ:'Fixture units', s_priv:'Private (dwellings)', s_pub:'Public', s_curve:'Demand curve', s_auto:'Automatic', s_tank:'Mainly flush tanks', s_valve:'Mainly flush valves',
   s_tc:'Cold water', s_th:'Hot water', s_vc:'Max velocity, cold', s_vh:'Max velocity, hot', s_vhh:'Max velocity, copper above 60 °C', s_pmax:'Max static at outlets', s_div:'Demand factor',
   s_divn:'1 uses the table as printed', floors:'Add floor levels', fl_n:'Floors', fl_h:'Floor to floor', fl_b:'Ground level', fl_go:'Add levels',
-  label:'Name', x:'Position along', z:'Level', zTank:'Water level', type:'Type', qty:'Quantity', conn:'Connection', c_auto:'Automatic', c_cold:'Cold', c_hot:'Hot', c_both:'Cold and hot (one feed)',
+  label:'Name', x:'Position along', z:'Level', type:'Type', qty:'Quantity', conn:'Connection', c_auto:'Automatic', c_cold:'Cold', c_hot:'Hot', c_both:'Cold and hot (one feed)',
   req:'Required pressure', reqn:'Blank uses the IPC Table 604.3 value', qo:'Outlet flow', qon:'Blank uses the IPC Table 604.3 value',
   p_min:'Main pressure, minimum', p_minn:'Lowest pressure the main gives at peak hour: used for design', p_max:'Main pressure, maximum', p_maxn:'Highest static pressure: used for the 552 kPa check',
   pm:'Pump setting', pm_boost:'Adds a fixed pressure', pm_head:'From its head', pm_out:'Holds an outlet pressure', boost:'Pressure added', head:'Pump head', outp:'Outlet pressure',
@@ -328,8 +404,7 @@ en:{
   r_crit:'Pressure at the critical outlet', r_req:'Needed there', r_stat:'Highest static at an outlet', r_vel:'Highest velocity',
   st_ok:'Every outlet gets its pressure and flow.', st_none:'Add a source and at least one fixture to see results.',
   st_low:'{n} outlet(s) short of pressure. The critical one, {name}, needs {need} kPa more.',
-  fx_main:'Raise the minimum main pressure by {need} kPa, or add a booster pump.', fx_tank:'Raise the water level of {name} by {head} m, or add a booster pump below it.',
-  fx_prv:'Raise the set pressure of {name} by {need} kPa.', fx_pump:'Raise the outlet pressure of {name} by {need} kPa.', fx_size:'Or press “Size pipes” to cut friction where it helps.',
+  fx_main:'Raise the minimum main pressure by {need} kPa, or add a booster pump.', fx_prv:'Raise the set pressure of {name} by {need} kPa.', fx_pump:'Raise the outlet pressure of {name} by {need} kPa.', fx_size:'Or press “Size pipes” to cut friction where it helps.',
   w_head:'Checks', i_nosrc:'There is no source. Add a city main or a tank.', i_unreached:'{name} is not connected to a source.', i_loop:'Pipe {name} closes a loop. Only the first feed is used.',
   i_twofeed:'{name} has more than one pipe feeding it. Only the first is used.', i_mainfed:'{name} has a pipe flowing into it. A city main must be a starting point.',
   i_vel:'{name}: {v} m/s is above the {max} m/s limit.', i_transition:'{name}: flow is between laminar and turbulent (Re {re}); losses are less certain.',
@@ -346,6 +421,11 @@ en:{
   nm_main:'Main', nm_meter:'Meter', nm_pump:'Pump', nm_prv:'PRV', nm_tank:'Tank', nm_roof:'Roof tank', nm_break:'Break tank', nm_heat:'Heater', nm_aav:'Air vent', nm_bfp:'RPZ', nm_riser:'Riser'
 },
 ar:{
+  zTank:'منسوب المخرج (قاع الخزان)', th:'ارتفاع الخزان', lw:'منسوب الماء الأدنى', lwn:'فوق المخرج. يُستخدم لضغوط الأجهزة (أسوأ حالة)', hw:'منسوب الماء الأعلى', hwn:'فوق المخرج. يُستخدم للفحص الساكن (خزان ممتلئ)', tl:'طول الخزان', tw:'عرض الخزان',
+  o_vol:'حجم الخزان', o_store:'التخزين بين المنسوبين', o_qout:'تدفق الخروج وقت الذروة', o_last:'يكفي عند طلب الذروة', o_size:'المقاس', o_run:'المسار المستقيم', o_branch:'الفرع', o_exit:'الفقد عند الخروج',
+  k_run:'مستقيم', k_branch:'فرع', k_contr:'ماسورة أصغر', k_expan:'ماسورة أكبر', k_entr:'مخرج الخزان', k_tee:'تيه (Tee)', Kr:'K، المسار المستقيم', Kb:'K، الفرع (انعطاف 90°)',
+  i_tanklv:'{name}: راجع المناسيب. يجب أن يكون المنسوب الأدنى تحت الأعلى، والأعلى تحت سقف الخزان.',
+  fx_tank:'ارفع منسوب الماء الأدنى في {name} بمقدار {head} m (خزان أعلى أو أكثر امتلاءً)، أو أضف مضخة تقوية بعده.',
   pal:'الرموز', palHint:'اضغط للإضافة، أو اسحب إلى الرسم. أفلت قطعة على ماسورة لإدراجها فيه.',
   g_src:'المصادر', g_fit:'المحابس والقطع', g_eq:'المعدات', g_fix:'الأجهزة الصحية',
   k_main:'الخط العمومي (Main)', k_tank:'خزان مفتوح', k_pump:'مضخة', k_prv:'محبس تخفيض ضغط (PRV)', k_gate:'محبس بوابة (Gate)', k_ball:'محبس كروي (Ball)', k_globe:'محبس كروي الجسم (Globe)',
@@ -367,7 +447,7 @@ ar:{
   s_occ:'وحدات التحميل', s_priv:'خاص (مساكن)', s_pub:'عام', s_curve:'منحنى الطلب', s_auto:'تلقائي', s_tank:'غالبًا صناديق طرد', s_valve:'غالبًا محابس طرد',
   s_tc:'المياه الباردة', s_th:'المياه الساخنة', s_vc:'أقصى سرعة، بارد', s_vh:'أقصى سرعة، ساخن', s_vhh:'أقصى سرعة، نحاس فوق 60 °C', s_pmax:'أقصى ضغط ساكن عند المخارج', s_div:'معامل الطلب',
   s_divn:'القيمة 1 تستخدم الجدول كما هو', floors:'إضافة مناسيب الطوابق', fl_n:'عدد الطوابق', fl_h:'ارتفاع الطابق', fl_b:'منسوب الأرضي', fl_go:'إضافة المناسيب',
-  label:'الاسم', x:'الموضع الأفقي', z:'المنسوب', zTank:'منسوب سطح الماء', type:'النوع', qty:'العدد', conn:'التوصيل', c_auto:'تلقائي', c_cold:'بارد', c_hot:'ساخن', c_both:'بارد وساخن (تغذية واحدة)',
+  label:'الاسم', x:'الموضع الأفقي', z:'المنسوب', type:'النوع', qty:'العدد', conn:'التوصيل', c_auto:'تلقائي', c_cold:'بارد', c_hot:'ساخن', c_both:'بارد وساخن (تغذية واحدة)',
   req:'الضغط المطلوب', reqn:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3', qo:'تدفق المخرج', qon:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3',
   p_min:'ضغط الخط العمومي، الأدنى', p_minn:'أقل ضغط وقت الذروة: يُستخدم للتصميم', p_max:'ضغط الخط العمومي، الأقصى', p_maxn:'أعلى ضغط ساكن: يُستخدم لفحص 552 kPa',
   pm:'تشغيل المضخة', pm_boost:'تضيف ضغطًا ثابتًا', pm_head:'من رفعها (Head)', pm_out:'تثبّت ضغط الخروج', boost:'الضغط المضاف', head:'رفع المضخة', outp:'ضغط الخروج',
@@ -381,8 +461,7 @@ ar:{
   r_crit:'الضغط عند المخرج الحرج', r_req:'المطلوب عنده', r_stat:'أعلى ضغط ساكن عند مخرج', r_vel:'أعلى سرعة',
   st_ok:'كل المخارج تحصل على الضغط والتدفق المطلوبين.', st_none:'أضف مصدرًا وجهازًا صحيًا واحدًا على الأقل لعرض النتائج.',
   st_low:'{n} مخرج ينقصه الضغط. المخرج الحرج ({name}) يحتاج {need} kPa إضافية.',
-  fx_main:'ارفع أدنى ضغط للخط العمومي بمقدار {need} kPa، أو أضف مضخة تقوية.', fx_tank:'ارفع منسوب سطح الماء في {name} بمقدار {head} m، أو أضف مضخة تقوية بعده.',
-  fx_prv:'ارفع ضغط ضبط {name} بمقدار {need} kPa.', fx_pump:'ارفع ضغط خروج {name} بمقدار {need} kPa.', fx_size:'أو اضغط «تحجيم المواسير» لتقليل الاحتكاك حيث يفيد.',
+  fx_main:'ارفع أدنى ضغط للخط العمومي بمقدار {need} kPa، أو أضف مضخة تقوية.', fx_prv:'ارفع ضغط ضبط {name} بمقدار {need} kPa.', fx_pump:'ارفع ضغط خروج {name} بمقدار {need} kPa.', fx_size:'أو اضغط «تحجيم المواسير» لتقليل الاحتكاك حيث يفيد.',
   w_head:'الفحوص', i_nosrc:'لا يوجد مصدر. أضف خطًا عموميًا أو خزانًا.', i_unreached:'{name} غير متصل بمصدر.', i_loop:'الماسورة {name} تغلق حلقة. تُستخدم التغذية الأولى فقط.',
   i_twofeed:'{name} تغذيه أكثر من ماسورة. تُستخدم الأولى فقط.', i_mainfed:'{name} تدخل إليه ماسورة. الخط العمومي يجب أن يكون نقطة بداية.',
   i_vel:'{name}: السرعة {v} m/s أعلى من الحد {max} m/s.', i_transition:'{name}: التدفق انتقالي (Re {re})، والفقد أقل دقة.',
@@ -527,8 +606,7 @@ function sym(n){
     case 'check': return `<path d="M-11 -7 L11 7 L11 -7 L-11 7 Z" class="bg" ${SW}/><path d="M-11 -7 L0 0 L-11 7 Z" fill="currentColor"/>`;
     case 'el90': return `<path d="M-10 -11 V2 q0 8 8 8 H11" ${SW} stroke-width="3"/>`;
     case 'el45': return `<path d="M-12 8 H0 L10 -9" ${SW} stroke-width="3"/>`;
-    case 'teer': return `<path d="M-13 0 H13 M0 0 V12" ${SW} stroke-width="3"/><path d="M6 -5 l4 5 l-4 5" ${SW} stroke-width="1.4"/>`;
-    case 'teeb': return `<path d="M-13 0 H13 M0 0 V12" ${SW} stroke-width="3"/><path d="M-4 7 l4 5 l4 -5" ${SW} stroke-width="1.4"/>`;
+    case 'tee': return `<path d="M-13 0 H13 M0 0 V12" ${SW} stroke-width="3"/><circle r="2.6" fill="currentColor"/>`;
     case 'red': return `<path d="M-12 -8 L4 -4 V4 L-12 8 Z" class="bg" ${SW}/><path d="M4 0 H12" ${SW} stroke-width="3"/>`;
     case 'meter': return `<circle r="12" class="bg" ${SW}/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" style="fill:currentColor">M</text>`;
     case 'bfp': return `<rect x="-14" y="-9" width="28" height="18" rx="3" class="bg" ${SW}/><path d="M-10 -5 L-2 0 L-10 5 Z M2 -5 L10 0 L2 5 Z" fill="currentColor"/>`;
@@ -571,15 +649,16 @@ function clean(d){
   const ds = (d&&d.set)||{};
   s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
   s.tc=num(ds.tc,1,40,15); s.th=num(ds.th,30,95,55); s.vc=num(ds.vc,0.3,6,2.4); s.vh=num(ds.vh,0.3,6,1.5); s.vhh=num(ds.vhh,0.2,6,0.9); s.pmax=num(ds.pmax,100,2000,552); s.div=num(ds.div,0.1,3,1);
-  const nodes = (Array.isArray(d&&d.nodes)?d.nodes:[]).slice(0,600).filter(n=>n&&okK.includes(n.k)).map(n=>{
+  const nodes = (Array.isArray(d&&d.nodes)?d.nodes:[]).slice(0,600).map(n=>{ if(n&&(n.k==='teer'||n.k==='teeb')) return Object.assign({},n,{k:'tee',K:undefined}); return n; }).filter(n=>n&&okK.includes(n.k)).map(n=>{
     const o={id:String(n.id).slice(0,12), k:n.k, x:num(n.x,-5000,5000,0), z:num(n.z,-500,1000,0)};
     if(n.lab!=null) o.lab=String(n.lab).slice(0,60);
     if(n.rot!=null) o.rot=[0,90,180,270].includes(+n.rot)?+n.rot:0;
-    for(const key of ['p','ps','boost','head','out','set','K','qr','dp','req','q','qo','n']) if(n[key]!=null&&n[key]!=='') { const v=+n[key]; if(Number.isFinite(v)) o[key]=v; }
+    for(const key of ['p','ps','boost','head','out','set','K','qr','dp','req','q','qo','n','th','lw','hw','tl','tw','Kr','Kb']) if(n[key]!=null&&n[key]!=='') { const v=+n[key]; if(Number.isFinite(v)) o[key]=v; }
     if(n.mode) o.mode=['boost','head','out'].includes(n.mode)?n.mode:'boost';
     if(n.ft) o.ft = E.FIX[n.ft]?n.ft:'lav';
     if(n.conn) o.conn=['auto','cold','hot','both'].includes(n.conn)?n.conn:'auto';
     if(n.hsub) o.hsub=['boiler','hwu','solar'].includes(n.hsub)?n.hsub:'boiler';
+    if(o.k==='tank' && o.th==null){ o.z=Math.round((o.z-1)*1000)/1000; o.th=1.5; o.lw=1.0; o.hw=1.0; }   // older links: the point was the water level
     return o; });
   const ids = new Set(nodes.map(n=>n.id));
   const pipes = (Array.isArray(d&&d.pipes)?d.pipes:[]).slice(0,1200).filter(p=>p&&ids.has(String(p.a))&&ids.has(String(p.b))).map(p=>{
@@ -602,7 +681,7 @@ function clean(d){
 const PAL = [
   ['g_src',[['main'],['tank']]],
   ['g_eq',[['pump'],['prv'],['meter'],['bfp'],['heat',{hsub:'boiler'}],['heat',{hsub:'hwu'}],['heat',{hsub:'solar'}],['aav']]],
-  ['g_fit',[['gate'],['ball'],['globe'],['check'],['el90'],['el45'],['teer'],['teeb'],['red'],['jn']]],
+  ['g_fit',[['gate'],['ball'],['globe'],['check'],['el90'],['el45'],['tee'],['red'],['jn']]],
   ['g_fix',[['fix',{ft:'wc'}],['fix',{ft:'wcfv'}],['fix',{ft:'ur'}],['fix',{ft:'lav'}],['fix',{ft:'shr'}],['fix',{ft:'bt'}],['fix',{ft:'ks'}],['fix',{ft:'ss'}],['fix',{ft:'dw'}],['fix',{ft:'wm'}],['fix',{ft:'lt'}],['fix',{ft:'bd'}],['fix',{ft:'df'}],['hose']]]
 ];
 const palName = (k,x)=> k==='fix' ? tr('f_'+x.ft) : k==='heat' ? tr('h_'+x.hsub) : tr('k_'+k);
@@ -676,7 +755,7 @@ const wx = X => (X-view.px)/view.k, wz = Y => -(Y-view.py)/view.k;
 function route(p){
   const a=N(p.a), b=N(p.b); const A=[sx(a.x),sy(a.z)], B=[sx(b.x),sy(b.z)];
   if(Math.abs(A[0]-B[0])<0.5 || Math.abs(A[1]-B[1])<0.5) return [A,B];
-  let r = p.r; if(!r) r = (E.TYPES[a.k]||{}).src || a.k==='pump' || (Math.abs(b.z-a.z)>Math.abs(b.x-a.x) && b.k!=='fix') ? 'vh' : 'hv';
+  const r = E.routeOf(p,a,b);
   return r==='vh' ? [A,[A[0],B[1]],B] : [A,[B[0],A[1]],B];
 }
 const ptsStr = pts => pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -685,7 +764,10 @@ function midOf(pts){ let L=0; const seg=[]; for(let i=1;i<pts.length;i++){ const
   return {x:pts[0][0],y:pts[0][1],dx:1,dy:0}; }
 function distSeg(px,py,a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy; let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-a[0]-t*dx, py-a[1]-t*dy); }
 function pipeAt(X,Y,tol=9){ let best=null, bd=tol; for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; const pts=route(p); for(let i=1;i<pts.length;i++){ const d=distSeg(X,Y,pts[i-1],pts[i]); if(d<bd){ bd=d; best=p; } } } return best; }
-function nodeAt(X,Y,tol=16){ let best=null, bd=tol; for(const n of ST.nodes){ const d=Math.hypot(sx(n.x)-X, sy(n.z)-Y); if(d<bd){ bd=d; best=n; } } return best; }
+function tankBox(n){ const t=E.tankGeo(n), w=Math.max(34,t.tl*view.k), h=Math.max(26,t.th*view.k), x=sx(n.x), y=sy(n.z); return {x0:x-w/2, x1:x+w/2, y0:y-h, y1:y, w, h, t}; }
+function nodeAt(X,Y,tol=16){ let best=null, bd=tol; for(const n of ST.nodes){ let d=Math.hypot(sx(n.x)-X, sy(n.z)-Y);
+    if(n.k==='tank'){ const b=tankBox(n); if(X>=b.x0-4&&X<=b.x1+4&&Y>=b.y0-4&&Y<=b.y1+4) d=Math.min(d,1); }
+    if(d<bd){ bd=d; best=n; } } return best; }
 
 /* ---------- drawing ---------- */
 let raf = 0;
@@ -725,14 +807,17 @@ function draw(){
   // nodes
   for(const n of ST.nodes){ const x=sx(n.x), y=sy(n.z); if(x<-80||x>W+80||y<-80||y>H+80) continue;
     const r = R0.nodes.get(n.id), s = sel.has(n.id);
+    if(n.k==='tank'){ drawTank(o,n,r,s); continue; }
     o.push(`<g class="nd" data-n="${n.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`);
     o.push(`<rect x="-20" y="-20" width="40" height="40" fill="transparent"/>`);
     if(s) o.push(`<circle class="ring" r="21"/>`);
     if(R && R.crit===n.id && r && r.margin<0) o.push(`<circle class="crit" r="25"/>`);
     if(pipeFrom===n.id) o.push(`<circle class="ring" r="24" stroke-dasharray="4 3"/>`);
     o.push(`<g class="sym" transform="rotate(${n.rot||0})">${sym(n)}</g>`);
-    const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || n.k==='jn';
-    if(!(dense && minor && !s)) o.push(`<text class="nlab" y="${n.k==='tank'?32:30}" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
+    const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || n.k==='jn' || n.k==='tee' || n.k==='red';
+    if(!(dense && minor && !s)) o.push(`<text class="nlab" y="30" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
+    const ex = R && R.exits && R.exits.get(n.id);
+    if(ex && ex.size && (minor||n.k==='red') && (!dense || s)) o.push(`<text class="psv" y="43" text-anchor="middle">${esc(ex.size)}</text>`);
     if(show.p && r && Number.isFinite(r.p) && !(dense && minor && !s)){
       const c = r.margin!=null ? (r.margin<0?'bad':'ok') : (r.p<0?'bad':'');
       o.push(`<text class="pv ${c}" y="${n.k==='tank'?-12:-19}" text-anchor="middle">${dense?f(r.p,0):f(r.p,1)+' kPa'}</text>`);
@@ -749,6 +834,22 @@ function draw(){
   const bar = step*view.k, bx = W-bar-22, by = H-30;
   o.push(`<line class="sbar" x1="${bx}" x2="${bx+bar}" y1="${by}" y2="${by}"/><line class="sbar" x1="${bx}" x2="${bx}" y1="${by-5}" y2="${by+5}"/><line class="sbar" x1="${bx+bar}" x2="${bx+bar}" y1="${by-5}" y2="${by+5}"/><text class="rt mono" x="${bx+bar/2}" y="${by-8}" text-anchor="middle">${f(step,step<1?1:0)} m</text>`);
   svg.innerHTML = o.join('');
+}
+function drawTank(o,n,r,s){
+  const b = tankBox(n), t=b.t, k=b.h/t.th, xL=b.x0, xR=b.x1, yb=b.y1;
+  const yH = yb - t.hw*k, yLw = yb - t.lw*k;
+  o.push(`<g class="nd" data-n="${n.id}">`);
+  o.push(`<rect x="${xL.toFixed(1)}" y="${yH.toFixed(1)}" width="${b.w.toFixed(1)}" height="${(yb-yH).toFixed(1)}" fill="color-mix(in srgb,var(--blue) 26%,transparent)"/>`);
+  o.push(`<path d="M${xL.toFixed(1)} ${b.y0.toFixed(1)} V${yb.toFixed(1)} H${xR.toFixed(1)} V${b.y0.toFixed(1)}" fill="none" stroke="var(--draw)" stroke-width="2.2" stroke-linejoin="round"/>`);
+  o.push(`<line x1="${(xL+1).toFixed(1)}" x2="${(xR-1).toFixed(1)}" y1="${yH.toFixed(1)}" y2="${yH.toFixed(1)}" stroke="var(--blue)" stroke-width="2"/>`);
+  o.push(`<line x1="${(xL+1).toFixed(1)}" x2="${(xR-1).toFixed(1)}" y1="${yLw.toFixed(1)}" y2="${yLw.toFixed(1)}" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+  if(b.h>=60 && b.w>=60){ o.push(`<text class="psv" x="${(xR+5).toFixed(1)}" y="${(yH+4).toFixed(1)}">HWL</text><text class="psv" x="${(xR+5).toFixed(1)}" y="${(yLw+4).toFixed(1)}">LWL</text>`); }
+  o.push(`<circle cx="${sx(n.x).toFixed(1)}" cy="${yb.toFixed(1)}" r="3.5" fill="var(--draw)"/>`);
+  if(s) o.push(`<rect class="ring" x="${(xL-5).toFixed(1)}" y="${(b.y0-5).toFixed(1)}" width="${(b.w+10).toFixed(1)}" height="${(b.h+10).toFixed(1)}" rx="6"/>`);
+  const lab = n.lab || defName(n);
+  o.push(`<text class="nlab" x="${sx(n.x).toFixed(1)}" y="${(yb+17).toFixed(1)}" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
+  if(show.p && r && Number.isFinite(r.p)) o.push(`<text class="pv" x="${sx(n.x).toFixed(1)}" y="${(b.y0-7).toFixed(1)}" text-anchor="middle">${view.k<30?f(r.p,0):f(r.p,1)+' kPa'}</text>`);
+  o.push(`<title>${esc(lab)}</title></g>`);
 }
 function redraw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; draw(); }); }
 
@@ -866,11 +967,22 @@ function nodeRO(n){
   rows.push([tr('o_ps'), f(r.ps,1)+' kPa', (r.req!=null && r.ps>R.set.pmax)?'warn':'']);
   if(r.req!=null){ rows.push([tr('o_req'), f(r.req,1)+' kPa']); rows.push([tr('o_marg'), (r.margin>=0?'+':'')+f(r.margin,1)+' kPa', r.margin<0?'bad':'ok']); }
   if(n.k==='fix' && r.q!=null) rows.push([tr('qo'), f(r.q,2)+' l/s · '+f(r.fuc.fu,2)+' FU ('+tr('c_'+r.fuc.conn)+')']);
+  if(n.k==='tank' && r.tank){ const t=r.tank;
+    rows.push([tr('o_vol'), f(t.gross,2)+' m³']); rows.push([tr('o_store'), f(t.store,2)+' m³ ('+f(t.lw/t.th*100,0)+'–'+f(t.hw/t.th*100,0)+'%)']);
+    if(r.qout!=null) rows.push([tr('o_qout'), f(r.qout,2)+' l/s']);
+    if(r.lasts!=null) rows.push([tr('o_last'), r.lasts>=120 ? f(r.lasts/60,1)+' h' : f(r.lasts,0)+' min']); }
+  const ex = R.exits && R.exits.get(n.id);
+  if(ex && ex.size && n.k!=='tank' && n.k!=='main') rows.push([tr('o_size'), esc(ex.size)]);
+  if(ex) for(const e of ex.exits){ const tot=e.dp; if(!(tot>0.0005) && !e.kind) continue;
+    const lab = e.kind ? tr('o_'+e.kind) : tr('o_exit'); const ks = e.parts.map(p=>tr('k_'+p[0])+' K '+f(p[1],2)).join(' + ');
+    rows.push([lab+' → '+name(P(e.pipe)?P(e.pipe).b:''), f(tot,2)+' kPa']); if(ks) rows.push(['  '+ks,'']); }
   return ro(rows);
 }
 function nodeProps(box,n){
   const ty=n.k; let h = `<h3><span>${esc(palName(n.k,n))}</span></h3><div class="grp">${txt('wq_lab',tr('label'),n.lab,defName(n))}`;
   h += fld('wq_x',tr('x'),n.x,'m',{step:'0.25'}) + fld('wq_z', ty==='tank'?tr('zTank'):tr('z'), n.z,'m',{step:'0.05'});
+  if(ty==='tank'){ const t=E.tankGeo(n); h += fld('wq_th',tr('th'),n.th??t.th,'m',{step:'0.1',min:'0.2'}) + fld('wq_lw',tr('lw'),n.lw??t.lw,'m',{note:tr('lwn'),step:'0.05',min:'0'}) + fld('wq_hw',tr('hw'),n.hw??t.hw,'m',{note:tr('hwn'),step:'0.05',min:'0'}) + fld('wq_tl',tr('tl'),n.tl??t.tl,'m',{step:'0.1',min:'0.1'}) + fld('wq_tw',tr('tw'),n.tw??t.tw,'m',{step:'0.1',min:'0.1'}); }
+  if(ty==='tee') h += fld('wq_Kr',tr('Kr'),n.Kr??E.DEF.tee.Kr,'',{note:tr('Kn'),step:'0.05',min:'0'}) + fld('wq_Kb',tr('Kb'),n.Kb??E.DEF.tee.Kb,'',{step:'0.05',min:'0'});
   if(ty==='main') h += fld('wq_p',tr('p_min'),n.p,'kPa',{note:tr('p_minn'),step:'5'}) + fld('wq_ps',tr('p_max'),n.ps,'kPa',{note:tr('p_maxn'),step:'5'});
   if(ty==='pump'){ const m=n.mode||'boost'; h += sel_('wq_mode',tr('pm'),[['boost',tr('pm_boost')],['head',tr('pm_head')],['out',tr('pm_out')]],m);
     h += m==='head'?fld('wq_head',tr('head'),n.head,'m',{step:'0.5'}) : m==='out'?fld('wq_out',tr('outp'),n.out,'kPa',{step:'5'}) : fld('wq_boost',tr('boost'),n.boost,'kPa',{step:'5'}); }
@@ -889,6 +1001,7 @@ function nodeProps(box,n){
   const nb = (id,key,opt={})=>bind(id,v=>{ if(v===''){ if(opt.blank) delete n[key]; return; } if(Number.isFinite(+v)) n[key]=opt.int?Math.max(1,Math.round(+v)):+v; });
   bind('wq_lab',v=>{ n.lab=v.slice(0,60); if(!n.lab) delete n.lab; });
   nb('wq_x','x'); nb('wq_z','z'); nb('wq_p','p'); nb('wq_ps','ps'); nb('wq_head','head'); nb('wq_out','out'); nb('wq_boost','boost'); nb('wq_set','set');
+  nb('wq_th','th'); nb('wq_lw','lw'); nb('wq_hw','hw'); nb('wq_tl','tl'); nb('wq_tw','tw'); nb('wq_Kr','Kr'); nb('wq_Kb','Kb');
   nb('wq_K','K',{blank:1}); nb('wq_qr','qr'); nb('wq_dp','dp'); nb('wq_q','q'); nb('wq_req','req',{blank:1}); nb('wq_qo','qo',{blank:1}); nb('wq_n','n',{int:1});
   bind('wq_mode',v=>{ n.mode=v; Object.assign(n, {head:n.head??E.DEF.pump.head, out:n.out??E.DEF.pump.out, boost:n.boost??E.DEF.pump.boost}); setTimeout(renderProps); },'change');
   bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; },'change'); bind('wq_hsub',v=>{ n.hsub=v; },'change');
@@ -911,7 +1024,7 @@ function pipeProps(box,p){
     ${fld('wq_xl',tr('xl'),p.xl,'m',{note:tr('xln'),ph:'0',step:'0.5',min:'0'})}
     ${fld('wq_q',tr('qman'),p.q,'l/s',{note:tr('qmann'),ph:tr('auto'),step:'0.01',min:'0'})}
     ${sel_('wq_r',tr('route'),[['',tr('c_auto')],['hv',tr('r_hv')],['vh',tr('r_vh')]],p.r||'')}
-    ${sel_('wq_ins',tr('ins'),[['','—'],...['gate','ball','check','prv','meter','bfp','el90','teer','jn','pump'].map(k=>[k,tr('k_'+k)])],'')}
+    ${sel_('wq_ins',tr('ins'),[['','—'],...['gate','ball','check','prv','meter','bfp','el90','tee','jn','pump'].map(k=>[k,tr('k_'+k)])],'')}
     </div><div id="wq_ro">${pipeRO(p)}</div><div class="btns">${btn('wq_rev','redo',tr('rev'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
   bind('wq_mat',v=>{ const old=E.bore(p); p.mat=v; const S=E.MAT[v].sizes; let bi=0,bd=1e9; S.forEach((s,i)=>{ const d=Math.abs(s[1]-old); if(d<bd){bd=d;bi=i;} }); p.sz=bi; lastPipe={mat:p.mat,sz:p.sz}; setTimeout(renderProps); },'change');
   bind('wq_sz',v=>{ p.sz=+v|0; lastPipe={mat:p.mat,sz:p.sz}; },'change');
@@ -1136,35 +1249,35 @@ const EX = {
   1:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:350,ps:500}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), g=b.n('ball',6,0.3);
     b.p(m,mt,'pe',2); b.p(mt,g,'cu',2); let prev=g;
-    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('teer',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
+    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
       const w=b.n('fix',12,z+0.3,{ft:'wc',lab:'WC '+(i+1)}), l=b.n('fix',15,z+0.6,{ft:'lav',lab:'LAV '+(i+1)}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR '+(i+1)}), k=b.n('fix',21,z+0.6,{ft:'ks',lab:'KS '+(i+1)});
       b.p(t,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }
     b.lv(3*H,tr('roofL')); return b.out(); },
   2:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'out',out:550});
     b.p(m,mt,'pe',4); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); let prev=pu;
-    for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('teer',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
+    for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
       const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
       b.p(t,v,'cu',2); b.p(v,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
     b.lv(7*H,tr('roofL')); return b.out(); },
   3:()=>{ const b=B(); const H=3.2, top=8*H;
-    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,1.6,{lab:tr('nm_break')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'head',head:38});
-    const rt=b.n('tank',9,top+2.0,{lab:tr('nm_roof')});
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,0.4,{lab:tr('nm_break'),th:1.6,lw:0.6,hw:1.4,tl:3,tw:2}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'head',head:38});
+    const rt=b.n('tank',9,top+0.6,{lab:tr('nm_roof'),th:2.2,lw:0.5,hw:1.9,tl:3,tw:2.5});
     b.p(m,mt,'pe',4); b.p(mt,bt,'cu',3,{q:1.0}); b.p(bt,pu,'cu',5); b.p(pu,rt,'cu',4,{q:2.0});
     const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
-    const bp=b.n('pump',15,top+0.6,{lab:tr('nm_pump')+' (top)',mode:'out',out:250}); b.p(o,bp,'cu',3);
+    const bp=b.n('pump',15,top-1.2,{lab:tr('nm_pump')+' (top)',mode:'out',out:250}); b.p(o,bp,'cu',3);
     let prev=bp;
-    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('teer',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); }
+    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); }
     prev=o;
-    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('teer',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
+    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
     for(let i=0;i<=8;i++) b.lv(i*H, i===8?tr('roofL'):FL(i));
     return E.autosize(b.out()); },
   4:()=>{ const b=B();
-    const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('teer',7.5,0.3);
+    const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('tee',7.5,0.3);
     b.p(m,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
     const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,1.0,{ft:'shr',lab:'SHR',conn:'cold'});
     b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
-    const h=b.n('heat',7.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('teer',10.5,2.5);
+    const h=b.n('heat',7.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',10.5,2.5);
     b.p(t,h,'ppr',1); b.p(h,ht,'ppr',1);
     const lh=b.n('fix',23.5,0.6,{ft:'lav',lab:'LAV hot',conn:'hot'}), kh=b.n('fix',26.5,0.6,{ft:'ks',lab:'KS hot',conn:'hot'}), sh=b.n('fix',29.5,1.0,{ft:'shr',lab:'SHR hot',conn:'hot'}), ah=b.n('aav',29.5,2.5,{lab:tr('nm_aav')});
     b.p(ht,lh,'ppr',1,{r:'hv'}); b.p(lh,kh,'ppr',0); b.p(kh,sh,'ppr',0); b.p(ht,ah,'ppr',0);
