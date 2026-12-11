@@ -255,7 +255,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><b>التشغيل:</b> ماكرو آخر، أو أمر Revit واحد مثل <bdi>Thin Lines</bdi> أو <bdi>Synchronize</bdi>.</li>
 </ul></li>
 <li><b>خمسة مفاتيح ماكرو</b> إضافةً إلى <bdi>Play Quick</bdi>، لكل منها اختصاره الخاص. صدّر الماكرو واستورده لمشاركته مع فريقك.</li>
-<li><b>آمن على القوالب.</b> في وضع <bdi>Temporary View Properties</bdi> تذهب التغييرات إلى المنظور فقط، ولا تمسّ قالبه أبدًا.</li>
+<li><b>قوالب المناظير لا تتغيّر أبدًا.</b> إن كان القالب يتحكم في الإعدادات، يشغّل الماكرو وضع <bdi>Temporary View Properties</bdi> ويطبّق تغييراته فيه، ويعيد <bdi>Restore View Properties</bdi> المنظور كما كان. تغيير القوالب يحتاج إلى إذن خاص لكل ماكرو.</li>
 </ul>
 </div>
 <div class="demo">
@@ -324,7 +324,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><strong>تراجع واحد لكل تشغيل.</strong> كل تغييرات التشغيل الواحد مجمّعة، فضغطة <span dir="ltr">Ctrl+Z</span> واحدة تعيدها كلها.</li>
 <li><strong>لا قطع وصل مفاجئة.</strong> أداة تغيير نوع الماسورة لا تمس إلا قطع الوصل المتصلة بالمواسير التي تحوّلها، وفقط الأنواع التي تطابقها.</li>
 <li><strong>لا شيء يتحرك في تصحيح المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
-<li><strong>القوالب لا تُمسّ.</strong> في وضع <bdi>Temporary View Properties</bdi> يغيّر الماكرو المنظور فقط، و Link Down / Up يعملان دائمًا داخل هذا الوضع، فيعيد <bdi>Restore View Properties</bdi> كل شيء كما كان.</li>
+<li><strong>القوالب لا تُمسّ.</strong> الماكرو و Link Down / Up لا يغيّران قالب المنظور أبدًا. إن كان القالب يتحكم في الإعدادات فإنهما يعملان داخل <bdi>Temporary View Properties</bdi>، فيعيد <bdi>Restore View Properties</bdi> كل شيء كما كان. تغيير القالب إذن خاص لكل ماكرو، ويسأل في كل مرة.</li>
 <li><strong>الماكرو لا يسجّل نفسه.</strong> المسجّل يتجاهل التشغيل، والتراجع أثناء التسجيل يحذف الخطوة، والتسجيل المتبقي بعد انهيار البرنامج يُعرض للحفظ أو الحذف.</li>
 <li><strong>كود Python واضح ومقروء.</strong> كل أداة ملف <code>script.py</code> يمكنك فتحه وقراءته.</li>
 </ul>

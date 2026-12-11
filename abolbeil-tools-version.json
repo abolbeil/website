@@ -1,8 +1,9 @@
 {
- "version": "2.7.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.7.1.zip",
- "sha256": "f75aa1fd79e6192afd95422dc9bdd5903d10b0193fef421dcdb0185cef416c56",
+ "version": "2.8.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.8.0.zip",
+ "sha256": "b367e7930de9dda7249cd09381991bf49450bd2578a08c332f0f853d13ccce2a",
  "notes": [
-  "Link Up / Down reads the Sub-Discipline from the view name code: PS Pressure, PE Penetration, FCP Fire Collar Plan, GS Gravity, SC Schematics, IP Irrigation, CP Coverage Plan."
+  "Macros never change view templates: they use Temporary View Properties instead.",
+  "Recording captures Temporary View Properties ON / OFF."
  ]
 }

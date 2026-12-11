@@ -252,7 +252,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
               <li><b>Run:</b> another macro, or one Revit command such as Thin Lines or Synchronize.</li>
             </ul></li>
           <li><b>Five Macro Keys</b> plus Play Quick, each with its own shortcut. Import and export macros to share them with your team.</li>
-          <li><b>Template-safe.</b> In Temporary View Properties, changes go to the view only, never to its template.</li>
+          <li><b>View templates are never changed.</b> If a template controls the settings, the macro turns on Temporary View Properties and applies its changes there. Restore View Properties puts the view back. Changing templates needs a per-macro opt-in.</li>
         </ul>
       </div>
       <div class="demo">
@@ -325,7 +325,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <li><strong>One Undo per run.</strong> Every change from a run is grouped, so a single Ctrl+Z takes it all back.</li>
     <li><strong>No surprise fittings.</strong> Change Pipe Type only touches fittings connected to the pipes it converts, and only the types you map.</li>
     <li><strong>Nothing moves in Fix Level.</strong> Each element's height is checked after the change and rolled back if it shifted.</li>
-    <li><strong>Templates stay untouched.</strong> In Temporary View Properties, macros change only the view, and Link Down / Up always work inside that mode, so Restore View Properties puts everything back.</li>
+    <li><strong>Templates stay untouched.</strong> Macros and Link Down / Up never change a view template. When a template controls the settings, they work in Temporary View Properties, so Restore View Properties puts everything back. Changing a template is a per-macro opt-in that asks every time.</li>
     <li><strong>Macros never record themselves.</strong> Playback is ignored by the recorder, Undo while recording removes the step, and a leftover recording after a crash is offered to save or discard.</li>
     <li><strong>Plain, readable Python.</strong> Every tool is a <code>script.py</code> you can open and read.</li>
   </ul>
