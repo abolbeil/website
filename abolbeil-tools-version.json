@@ -1,8 +1,8 @@
 {
- "version": "2.9.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.0.zip",
- "sha256": "3a51326e43eb06d3a5e917395a835eac6531c363a95073b41b248213b62313c2",
+ "version": "2.9.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.1.zip",
+ "sha256": "e529f11af80d03ecc4b9415391693484b02b53665b0c2ca3bc390bdcb0fccdbd",
  "notes": [
-  "Macro Builder: 57 step types. New: MEP (slope, size, insulation, system type, connected run), annotation, views & sheets, export & checks."
+  "Fix Level is now called Change Level Reference (button, windows and Undo step). Your shortcut keeps working."
  ]
 }

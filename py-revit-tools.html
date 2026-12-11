@@ -513,7 +513,7 @@ async function flRun(){
   if(t===flHost){ $('flStat').textContent=`Already on ${LV[t].n}: nothing to change.`; flBusy=false; return; }
   $('flStat').textContent='Processing  1 / 3'; await sleep(350); $('flStat').textContent='Processing  2 / 3'; await sleep(350); $('flStat').textContent='Processing  3 / 3'; await sleep(300);
   flHost=t; flDraw(true);
-  $('flStat').textContent=`Done. Moved 0 mm. One Undo step: "Fix Reference Level".`;
+  $('flStat').textContent=`Done. Moved 0 mm. One Undo step: "Change Level Reference".`;
   rep.innerHTML=`<div class="sum"><span>Updated to "${LV[t].n}" <b>2</b></span><span>Skipped <b class="bad">1</b></span></div><table><thead><tr><th>Element ID</th><th>Family : Type</th><th>Reason</th></tr></thead><tbody><tr><td class="mono bad">530118</td><td>Fire collar : DN100</td><td>Element is pinned -- unpin first</td></tr></tbody></table>`;
   rep.className='rep on'; flBusy=false;
 }
