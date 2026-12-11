@@ -817,6 +817,8 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 .wpsvg .pp.hot{stroke:var(--hotc)}
 .wpsvg .pp.vw{stroke:var(--warn)}
 #wa_ex{max-width:min(100%,22rem);text-overflow:ellipsis}
+.wpsvg .snapp{fill:none;stroke:var(--sel);stroke-width:12;stroke-opacity:.28;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wpsvg .snapc{fill:none;stroke:var(--sel);stroke-width:2.5;pointer-events:none}
 .wpsvg .pp.ret{stroke-dasharray:1 6;stroke-width:3.6px}
 .wpsvg .ph{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
 .wpsvg .psel{fill:none;stroke:var(--sel);stroke-width:3;stroke-dasharray:5 4}
@@ -1128,6 +1130,8 @@ function draw(){
     }
     o.push(`<title>${esc(lab)}</title></g>`);
   }
+  if(dropHint && N(dropHint.p.a) && N(dropHint.p.b)){ const pts=route(dropHint.p);
+    o.push(`<polyline class="snapp" points="${ptsStr(pts)}"/><circle class="snapc" cx="${sx(dropHint.x).toFixed(1)}" cy="${sy(dropHint.z).toFixed(1)}" r="9"/>`); }
   placeLabels(o, LB, W, H);
   if(rubber) o.push(`<line class="rub" x1="${rubber.x1}" y1="${rubber.y1}" x2="${rubber.x2}" y2="${rubber.y2}"/>`);
   if(box){ const x=Math.min(box.x1,box.x2), y=Math.min(box.y1,box.y2); o.push(`<rect class="box" x="${x}" y="${y}" width="${Math.abs(box.x2-box.x1)}" height="${Math.abs(box.y2-box.y1)}"/>`); }
@@ -1451,15 +1455,37 @@ function newNode(k,x,z,extra){
   if(k==='tank' && n.lab==null) n.lab = tr('nm_tank');
   return n;
 }
-function addNode(k,x,z,extra){ pushUndo(); const n=newNode(k,x,z,extra); ST.nodes.push(n);
-  // dropped on a pipe: insert into it
-  const hit = pipeAt(sx(n.x), sy(n.z), 10);
-  if(hit && !E.isSrc(n)){ splitPipe(hit, n); }
-  sel = new Set([n.id]); changed(); }
+/* Snap to the piping: the nearest pipe within reach, and the point on it (exactly on its line, snapped along it) */
+const LEAF = new Set(['aav','relief','gauge','hammer','xtank']);
+function snapTarget(X,Y,tol,skip){
+  let best=null, bd=tol;
+  for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; if(skip && (p.a===skip||p.b===skip)) continue; const pts=route(p);
+    for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i], d=distSeg(X,Y,a,b); if(d>=bd) continue;
+      const hor = Math.abs(b[1]-a[1]) < Math.abs(b[0]-a[0]);
+      let x, z; if(hor){ z = wz(a[1]); x = snapX(wx(X)); const lo=Math.min(wx(a[0]),wx(b[0])), hi=Math.max(wx(a[0]),wx(b[0])); x=Math.max(lo,Math.min(hi,x)); }
+      else { x = wx(a[0]); z = snapZ(wz(Y)); const lo=Math.min(wz(a[1]),wz(b[1])), hi=Math.max(wz(a[1]),wz(b[1])); z=Math.max(lo,Math.min(hi,z)); }
+      const A=N(p.a), B=N(p.b); if(Math.hypot(x-A.x,z-A.z)<0.05 || Math.hypot(x-B.x,z-B.z)<0.05) continue;   // not on top of an end
+      bd=d; best={p, x:Math.round(x*1000)/1000, z:Math.round(z*1000)/1000, hor}; } }
+  return best;
+}
+let dropHint = null;   // {p, x, z} shown while dragging
+function insertAt(n, t){
+  // a branch-only part (air vent, relief valve, gauge…) goes on a short branch from a new tee
+  if(LEAF.has(n.k)){ const tee = newNode('tee', t.x, t.z); tee.x=t.x; tee.z=t.z; ST.nodes.push(tee); splitPipe(t.p, tee);
+    n.x = t.hor ? t.x : Math.round((t.x+0.8)*1000)/1000; n.z = t.hor ? Math.round((t.z+0.6)*1000)/1000 : t.z;
+    ST.pipes.push({id:nid('p'), a:tee.id, b:n.id, mat:t.p.mat, sz:0}); return; }
+  n.x=t.x; n.z=t.z; splitPipe(t.p, n);
+}
+function addNode(k,x,z,extra,t){ pushUndo(); const n=newNode(k,x,z,extra); ST.nodes.push(n);
+  if(t===undefined) t = E.isSrc(n) ? null : snapTarget(sx(n.x), sy(n.z), 12);
+  if(t && !E.isSrc(n)) insertAt(n, t);
+  sel = new Set([n.id]); dropHint=null; changed(); }
 function splitPipe(p, n){
+  const r0 = E.routeOf(p, N(p.a), N(p.b));   // keep the pipe's shape: both parts follow the same route
   const b = p.b; p.b = n.id; const q = {id:nid('p'), a:n.id, b, mat:p.mat, sz:p.sz};
+  if(p.ret) q.ret = 1; if(r0!=='straight'){ p.r = r0; q.r = r0; }
   if(p.l!=null){ const a0=N(p.a), b0=N(b); const tot=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z)||1; const s1=(Math.abs(n.x-a0.x)+Math.abs(n.z-a0.z))/tot; const L0=p.l; p.l=Math.round(L0*s1*100)/100; q.l=Math.round(L0*(1-s1)*100)/100; }
-  if(p.r) q.r=p.r; ST.pipes.push(q);
+  if(p.r && !q.r) q.r=p.r; ST.pipes.push(q);
 }
 function insertOnPipe(p,k,extra){
   const pts = route(p), m = midOf(pts);
@@ -1566,6 +1592,8 @@ svg.addEventListener('pointermove', e=>{
     if(drag.anchor){ const nx=snapX(drag.ax+ddx), nz=snapZ(drag.az+ddz); ddx=nx-drag.ax; ddz=nz-drag.az; }
     else if(drag.lz!=null){ ddz=snapZ(drag.lz+ddz)-drag.lz; ddx=0; }
     drag.start.forEach(([x,z],id)=>{ const n=N(id); n.x=Math.round((x+ddx)*1000)/1000; n.z=Math.round((z+ddz)*1000)/1000; });
+    dropHint = null;
+    if(drag.anchor && drag.start.size===1){ const n=N(drag.anchor); if(!E.isSrc(n) && !ST.pipes.some(p=>p.a===n.id||p.b===n.id)){ const t=snapTarget(X,Y,e.pointerType==='touch'?26:18,n.id); if(t){ dropHint=t; n.x=t.x; n.z=t.z; } } }
     drag.lv.forEach((z,id)=>{ const l=L(id); l.z=Math.round((z+ddz)*1000)/1000; });
     R = E.solve(ST); redraw(); scheduleLive(); return;
   }
@@ -1583,7 +1611,7 @@ function endPointer(e){
     const hp = ST.pipes.filter(p=>hit.includes(p.a)&&hit.includes(p.b)).map(p=>p.id);
     if(!box.add) sel=new Set(); [...hit,...hp].forEach(i=>sel.add(i)); box=null; renderProps(); draw(); return; }
   if(d.kind==='pan'){ if(!d.moved && d.clear){ if(sel.size){ sel.clear(); renderProps(); } pipeFrom=null; draw(); } return; }
-  if(d.kind==='move' && d.moved){ changed(); }
+  if(d.kind==='move' && d.moved){ if(dropHint && d.anchor){ const n=N(d.anchor), t=dropHint; dropHint=null; if(n && P(t.p.id)) insertAt(n, t); } dropHint=null; changed(); }
 }
 svg.addEventListener('pointerup', endPointer); svg.addEventListener('pointercancel', endPointer);
 svg.addEventListener('wheel', e=>{ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); const {X,Y}=local(e); zoomAt(X,Y, Math.exp(-e.deltaY*0.0022)); }, {passive:false});
@@ -1625,12 +1653,15 @@ host.querySelectorAll('.pi').forEach(b=>{
   b.addEventListener('pointerdown', e=>{ if(e.button!==0&&e.pointerType==='mouse') return; st={X:e.clientX,Y:e.clientY,moved:false}; b.setPointerCapture(e.pointerId); });
   b.addEventListener('pointermove', e=>{ if(!st) return; if(!st.moved && Math.hypot(e.clientX-st.X,e.clientY-st.Y)<6) return;
     if(!st.moved){ st.moved=true; ghost=document.createElement('div'); ghost.className='ghost'; ghost.innerHTML=iconFor(k,x); host.appendChild(ghost); }
-    ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; });
-  const end = e=>{ if(!st) return; const s=st; st=null; if(ghost){ ghost.remove(); ghost=null; }
+    ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
+    const r=svg.getBoundingClientRect(), inside = e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    const t = inside && !(E.TYPES[k]||{}).src ? snapTarget(e.clientX-r.left, e.clientY-r.top, e.pointerType==='touch'?26:18) : null;
+    if((t&&t.p.id)!==(dropHint&&dropHint.p.id) || (t&&dropHint&&(t.x!==dropHint.x||t.z!==dropHint.z)) || (!t)!==(!dropHint)){ dropHint=t; redraw(); } });
+  const end = e=>{ if(!st) return; const s=st; st=null; if(ghost){ ghost.remove(); ghost=null; } const hint=dropHint; if(dropHint){ dropHint=null; redraw(); }
     if(!s.moved){ if(e.type==='pointerup'){ const W=stage.clientWidth, H=stage.clientHeight; addNode(k, wx(W/2)+((ST.seq%5)-2)*0.5, wz(H/2), x); } return; }
     if(e.type!=='pointerup') return;
     const r=svg.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return;
-    addNode(k, wx(e.clientX-r.left), wz(e.clientY-r.top), x); };
+    addNode(k, wx(e.clientX-r.left), wz(e.clientY-r.top), x, hint || null); };
   b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
   b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const W=stage.clientWidth, H=stage.clientHeight; addNode(k, wx(W/2), wz(H/2), x); } });
   b.addEventListener('click', e=>e.preventDefault());
