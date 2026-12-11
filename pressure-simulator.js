@@ -1117,7 +1117,8 @@ function draw(){
     const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer'].includes(n.k);
     const outlet = n.k==='fix'||n.k==='hose'||n.k==='heat';
     const below = [];
-    if(!(dense && minor && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
+    const fitting = FITK.has(n.k) && !n.lab;   // a fitting's default name adds nothing to its symbol: shown only when selected
+    if(!(dense && minor && !s) && !(fitting && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
     const ex = R && R.exits && R.exits.get(n.id);
     if(ex && ex.size && minor && (!dense || s)) below.push({t:ex.size, cls:'psv'});
     if(below.length) LB.push({pri: outlet?3:(minor?7:5), sel:s, lines:below, cands:[[x,y+17,'middle','top'],[x+17,y+4,'start','top'],[x-17,y+4,'end','top'],[x+17,y+16,'start','top'],[x-17,y+16,'end','top'],[x,y+31,'middle','top'],[x,y+45,'middle','top'],[x+30,y+30,'start','top'],[x-30,y+30,'end','top']]});
@@ -1161,6 +1162,7 @@ function drawTank(o,n,r,s){
 }
 /* Greedy label placement: highest priority first, each label tries its candidate spots and takes the first that
    overlaps no symbol and no label already placed. Low-priority labels that fit nowhere are left out. */
+const FITK = new Set(['gate','ball','bfly','globe','check','balv','sol','flt','flex','el90','el45','tee','red','jn','strn']);
 function placeLabels(o, LB, W, H){
   const CW = {nlab:6.9, psv:6.2, plab:6.2, pv:7.1}, LH = 13;
   const boxes = [];   // obstacles: symbols, tanks, labels already placed
