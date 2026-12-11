@@ -1,9 +1,8 @@
 {
- "version": "2.6.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.6.0.zip",
- "sha256": "eb487a7b26e009274f5722bce3e1217751dd9257bb9333d449d56644b6a452f1",
+ "version": "2.7.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.7.0.zip",
+ "sha256": "d2b7b029c7961766bc8924a8bc4529b1d9386029a13291779019aea4d919e0c6",
  "notes": [
-  "Updates now wait until Revit is ready, plus 1 minute, and never run during start-up.",
-  "Download in the background, rollback if a file is locked, one Revit at a time."
+  "Link Up / Down asks in or out of strata per view Sub-Discipline."
  ]
 }
