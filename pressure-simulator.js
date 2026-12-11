@@ -16,6 +16,8 @@ function water(t){
   const l=WATER[WATER.length-1]; return {rho:l[1], nu:l[2]};
 }
 const gamma = t => water(t).rho*G/1000;      // kPa per metre of water
+const pvap = t => 0.61121*Math.exp((18.678-t/234.5)*(t/(257.14+t)));   // kPa, Buck equation
+const PATM = 101.325;
 
 /* IPC Appendix E, Table E103.3(3): demand (gpm) against water supply fixture units */
 const DEMAND_TANK = [[0,0],[1,3.0],[2,5.0],[3,6.5],[4,8.0],[5,9.4],[6,10.7],[7,11.8],[8,12.8],[9,13.7],[10,14.6],[11,15.4],[12,16.0],
@@ -78,11 +80,13 @@ const TYPES = {
   meter:{rated:1}, bfp:{fixed:1}, jn:{K:0}, fix:{out:1}, hose:{out:1}, heat:{rated:1, hw:1}, aav:{}
 };
 const DEF = {
-  main:{p:300, ps:450}, tank:{th:2.0, lw:0.5, hw:1.8, tl:3, tw:2}, pump:{mode:'boost', boost:200, head:20, out:400},
-  prv:{set:350}, meter:{qr:1.75, dp:63}, bfp:{dp:70}, heat:{qr:0.5, dp:15, req:100, hsub:'boiler'},
+  main:{p:300, ps:450, mm:'fixed', pt:350, pr:250, qt:5}, tank:{th:2.0, lw:0.5, hw:1.8, tl:3, tw:2}, pump:{mode:'curve', boost:200, head:20, out:400, p0:280, qd:1.5, pd:200, eta:60, np:1, npshr:3},
+  prv:{set:350, qr:1.5, fo:35, dmin:35}, check:{cp:3.5}, meter:{qr:1.75, dp:63, msz:2}, bfp:{dp:70}, heat:{qr:0.5, dp:15, req:100, hsub:'boiler', vol:150, rate:1035, qmin:0.04, qmax:0.32},
   fix:{ft:'lav', n:1, conn:'auto'}, hose:{q:0.32, req:55}, tee:{Kr:0.4, Kb:1.0}
 };
 const isSrc = n => !!(TYPES[n.k]||{}).src;
+const METERS = [['DN15',2.5],['DN20',4.0],['DN25',6.3],['DN32',10],['DN40',16],['DN50',25]];   // ISO 4064: Q3 in m3/h, Q4 = 1.25 Q3
+const meterQ3 = n => (n.msz!=null && n.msz!=='' && METERS[n.msz|0]) ? METERS[n.msz|0][1]/3.6 : num(n.qr, DEF.meter.qr);   // l/s
 /* Tank: node point = bottom outlet. th height, lw/hw low/high water depth above the outlet, tl x tw plan size (m). */
 function tankGeo(n){
   const th = Math.max(0.2, num(n.th, DEF.tank.th));
@@ -131,6 +135,7 @@ function solve(st){
   const roots = st.nodes.filter(n=>isSrc(n) && inn.get(n.id).length===0);
   const parent = new Map(), feed = new Map(), order = [], hot = new Map(), rootOf = new Map();
   const seen = new Set();
+  const hotT = new Map();
   roots.forEach(r=>{ seen.add(r.id); parent.set(r.id,null); hot.set(r.id,false); rootOf.set(r.id,r.id); order.push(r.id); });
   for(let i=0;i<order.length;i++){
     const id=order[i], n=N.get(id);
@@ -138,6 +143,7 @@ function solve(st){
       if(seen.has(p.b)){ if(rootOf.get(p.b)!==undefined && parent.get(p.b)!==id) issues.push({lv:'warn', code:'loop', id:p.id}); continue; }
       seen.add(p.b); parent.set(p.b,id); feed.set(p.b,p); rootOf.set(p.b,rootOf.get(id));
       hot.set(p.b, hot.get(id) || n.k==='heat');
+      hotT.set(p.b, n.k==='heat' ? num(n.ht, set.th) : hotT.get(id));
       order.push(p.b);
     }
   }
@@ -194,7 +200,7 @@ function solve(st){
     if(p.q!=null && p.q!=='' && Number.isFinite(+p.q) && +p.q>=0){ q=+p.q; r.manual=true; }
     if(!onTree) q = 0;
     r.q = q; r.hot = !!hot.get(p.a) || N.get(p.a).k==='heat';
-    const t = r.hot ? set.th : set.tc; const w = water(t); r.t=t;
+    const a1 = N.get(p.a); const t = r.hot ? (a1.k==='heat' ? num(a1.ht, set.th) : (hotT.get(p.a) ?? set.th)) : set.tc; const w = water(t); r.t=t;
     const d = bore(p)/1000, A = Math.PI*d*d/4;
     r.d = d*1000; r.v = A>0 ? q/1000/A : 0;
     const a0=N.get(p.a), b0=N.get(p.b);
@@ -257,7 +263,16 @@ function solve(st){
   for(const id of order){
     const n = N.get(id), ty = TYPES[n.k]||{}, pr = parent.get(id), res = {id, hot:!!hot.get(id)};
     if(pr==null){
-      if(n.k==='main'){ res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); }
+      if(n.k==='main'){
+        let qo=0; for(const pp of out.get(id)){ const r2=R.pipes.get(pp.id); if(r2) qo+=r2.q; }
+        res.qout = qo;
+        if((n.mm||'fixed')==='test'){   // hydrant flow test: P = Ps - (Ps - Pr)(Q/Qt)^1.85 (NFPA 291 method)
+          const Ps=num(n.pt,DEF.main.pt), Pr=Math.min(Ps,num(n.pr,DEF.main.pr)), Qt=Math.max(0.01,num(n.qt,DEF.main.qt));
+          res.p = Ps - (Ps-Pr)*Math.pow(qo/Qt,1.85);
+          if(qo > Qt*1.5) issues.push({lv:'warn', code:'mainext', id});
+          res.ps = Math.max(Ps, num(n.ps, DEF.main.ps));
+        } else { res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); }
+      }
       else { const t = tankGeo(n), g0 = gamma(set.tc); res.p = g0*t.lw; res.ps = g0*t.hw; res.tank = t; }
       R.nodes.set(id,res); continue;
     }
@@ -266,8 +281,11 @@ function solve(st){
     const vh = (pr0.t!=null) ? water(pr0.t).rho*pr0.v*pr0.v/2/1000 : 0;   // velocity head, kPa
     let lossFit = 0;
     if(ty.K) lossFit = num(n.K, ty.K)*vh;
-    if(n.k==='meter'){ const qr=num(n.qr,DEF.meter.qr); lossFit = qr>0 ? num(n.dp,DEF.meter.dp)*Math.pow(pr0.q/qr,2) : 0; }
-    if(n.k==='heat'){ const qr=num(n.qr,DEF.heat.qr); lossFit = qr>0 ? num(n.dp,DEF.heat.dp)*Math.pow(pr0.q/qr,2) : 0; }
+    if(n.k==='meter'){ const qr=meterQ3(n); res.q3=qr; lossFit = qr>0 ? num(n.dp,DEF.meter.dp)*Math.pow(pr0.q/qr,2) : 0;
+      if(pr0.q > qr*1.25+1e-9) issues.push({lv:'bad', code:'meterq4', id}); else if(pr0.q > qr+1e-9) issues.push({lv:'warn', code:'meterq3', id}); }
+    if(n.k==='check' && pr0.q>0) lossFit += Math.max(0, num(n.cp, DEF.check.cp));   // opening (cracking) pressure
+    if(n.k==='heat'){ const qr = (n.hsub==='hwu') ? num(n.qmax,DEF.heat.qmax) : num(n.qr,DEF.heat.qr);
+      lossFit = qr>0 ? num(n.dp, n.hsub==='hwu'?70:DEF.heat.dp)*Math.pow(pr0.q/qr,2) : 0; }
     if(n.k==='bfp'){ lossFit = pr0.q>0 ? num(n.dp,DEF.bfp.dp) : 0; }
     res.pin = up.p - (exitDp.get(pp.id)||0) + lift - pr0.dp;          // at the inlet, before the fitting
     res.psin = up.ps + lift;
@@ -280,19 +298,37 @@ function solve(st){
       p = gt*t.lw; ps = gt*t.hw; res.tank = t;
     }
     if(n.k==='pump'){
-      const m = n.mode||'boost';
+      const m = n.mode||'boost'; let bs = null;          // bs: pressure added with no flow, for the static check
+      const np = Math.max(1, Math.round(num(n.np, 1))), qEach = pr0.q/np;
       if(m==='head') res.boost = num(n.head, DEF.pump.head)*g;
-      else if(m==='out'){ const t=num(n.out, DEF.pump.out); res.boost = Math.max(0, t-p); if(t<p-0.01) issues.push({lv:'info', code:'pumpidle', id}); }
+      else if(m==='out'){ const t=num(n.out, DEF.pump.out); res.boost = Math.max(0, t-p); bs = Math.max(0, t-ps); if(t<p-0.01) issues.push({lv:'info', code:'pumpidle', id}); }
+      else if(m==='curve'){   // P = P0 - (P0 - Pd)(Q/Qd)^2 for each duty pump
+        const P0=num(n.p0,DEF.pump.p0), Pd=Math.min(P0,num(n.pd,DEF.pump.pd)), Qd=Math.max(0.01,num(n.qd,DEF.pump.qd));
+        res.boost = P0 - (P0-Pd)*Math.pow(qEach/Qd,2); bs = P0;
+        res.qmaxp = Pd<P0 ? Qd*Math.sqrt(P0/(P0-Pd))*np : Infinity;
+        if(res.boost <= 0) issues.push({lv:'bad', code:'pumpcap', id});
+        else if(qEach > Qd*1.2) issues.push({lv:'warn', code:'pumpright', id});
+      }
       else res.boost = num(n.boost, DEF.pump.boost);
       if(res.boost<0) res.boost = 0;
+      if(bs==null) bs = res.boost;
       if(p < 0) issues.push({lv:'warn', code:'suction', id});
-      res.suction = p;
-      p += res.boost; ps += res.boost;
+      res.suction = p; res.qEach = qEach; res.np = np; res.bs = bs;
+      // suction head available: NPSHa = (Patm + p_suction - p_vapour)/(rho g) - velocity head is small and ignored
+      res.npsha = (PATM + p - pvap(pr0.t))/g;
+      const npr = num(n.npshr, DEF.pump.npshr);
+      if(pr0.q>0 && res.npsha < npr + 0.5) issues.push({lv:'bad', code:'npsh', id});
+      const eta = Math.max(5, Math.min(95, num(n.eta, DEF.pump.eta)))/100;
+      res.kwH = pr0.q/1000*res.boost; res.kw = res.kwH/eta;   // l/s x kPa / 1000 = kW
+      p += res.boost; ps += bs;
     }
     if(n.k==='prv'){
-      const s = num(n.set, DEF.prv.set);
-      if(p < s-0.5) issues.push({lv:'info', code:'prvopen', id});
-      p = Math.min(p, s); ps = Math.min(ps, s);
+      const s = num(n.set, DEF.prv.set), qr = Math.max(0.01, num(n.qr, DEF.prv.qr)), fo = Math.max(0, num(n.fo, DEF.prv.fo)), dmin = Math.max(0, num(n.dmin, DEF.prv.dmin));
+      const target = s - fo*Math.min(pr0.q/qr, 2);         // outlet falls off as the flow rises
+      res.target = target; res.reg = p >= target + dmin;
+      if(!res.reg && pr0.q>0) issues.push({lv:'info', code:'prvopen', id});
+      if(pr0.q > qr*1.001) issues.push({lv:'warn', code:'prvcap', id});
+      p = Math.min(p, target); ps = Math.min(ps, s);
     }
     res.p = p; res.ps = ps;
     R.nodes.set(id,res);
@@ -309,16 +345,37 @@ function solve(st){
     if(n.k==='heat') req = num(n.req, DEF.heat.req);
     if(req!=null){
       r.req = req; r.margin = r.p - req;
-      if(n.k==='fix'){ r.q = fixFlow(n); r.fuc = fuOf(n); }
+      if(n.k==='fix'){ r.q = fixFlow(n); r.fuc = fuOf(n); r.qact = r.p>0 ? r.q*Math.sqrt(r.p/req) : 0; }
       if(r.margin < -0.01) issues.push({lv:'bad', code:'low', id});
       if(!crit || r.margin < R.nodes.get(crit).margin) crit = id;
     }
     if((n.k==='fix'||n.k==='hose'||n.k==='heat') && r.ps > set.pmax+0.01) issues.push({lv:'warn', code:'high', id});
+    if(n.k==='heat'){
+      const rate = num(n.rate, DEF.heat.rate); r.rate = rate;
+      if(r.ps > rate) issues.push({lv:'bad', code:'heatrate', id});
+      // a check valve, backflow preventer or PRV upstream makes the supply closed: IPC 607.3.2 thermal expansion control
+      let x = parent.get(id), closed = null; while(x!=null){ const u=N.get(x); if(['check','bfp','prv'].includes(u.k)){ closed=u.id; break; } x=parent.get(x); }
+      r.closed = closed; if(closed && n.hsub!=='hwu') issues.push({lv:'warn', code:'expansion', id});
+      const fp2 = feed.get(id), q2 = fp2 ? (R.pipes.get(fp2.id)||{}).q||0 : 0; r.qh = q2;
+      if(n.hsub==='hwu'){
+        const qmin=num(n.qmin,DEF.heat.qmin), qmax=num(n.qmax,DEF.heat.qmax), a=agg.get(id)||{};
+        if(q2 > qmax*1.001) issues.push({lv:'warn', code:'hwumax', id});
+        let smallest = Infinity; for(const fx of st.nodes){ if(fx.k!=='fix'||!hot.get(fx.id)) continue; let y=fx.id; while(y!=null&&y!==id) y=parent.get(y); if(y===id) smallest=Math.min(smallest,fixFlow(fx)); }
+        r.qsmall = smallest; if(smallest < qmin) issues.push({lv:'warn', code:'hwumin', id});
+      }
+    }
   }
   for(const n of st.nodes){ if(n.k!=='tank') continue; const r=R.nodes.get(n.id); if(!r||!r.tank) continue;
     let qo=0; for(const pp of out.get(n.id)){ const pr2=R.pipes.get(pp.id); if(pr2) qo+=pr2.q; }
     r.qout=qo; r.lasts = qo>0 ? r.tank.store*1000/qo/60 : null;     // minutes from high to low water at peak demand
     if(r.tank.bad) issues.push({lv:'warn', code:'tanklv', id:n.id});
+  }
+  // high points where air collects: the pipe rises into a fitting and every way out falls again; needs an air vent
+  for(const id of order){ const n=N.get(id); if(isSrc(n)||n.k==='fix'||n.k==='hose'||n.k==='aav'||n.k==='tank') continue;
+    const pa=parent.get(id); if(pa==null) continue; const up=N.get(pa); const ks=kids.get(id)||[]; if(!ks.length) continue;
+    if(n.z - up.z < 0.3) continue;
+    if(ks.some(c=>N.get(c).k==='aav')) continue;
+    if(ks.every(c=>N.get(c).z <= n.z-0.3)) issues.push({lv:'info', code:'novent', id});
   }
   R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
 
@@ -358,12 +415,32 @@ function autosize(st){
   return S;
 }
 
-return {G, GPM, PSI, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc, tankGeo, routeOf};
+return {G, GPM, PSI, PATM, pvap, METERS, meterQ3, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc, tankGeo, routeOf};
 })();
 if(typeof module!=='undefined') module.exports = WPE;
 /* ===== Water supply pressure: text (English / Arabic). Units and digits stay Latin. ===== */
 const WPT = {
 en:{
+  pm_curve:'Pump curve (fixed speed)', p0:'Shut-off pressure', p0n:'Pressure at zero flow, from the pump curve. Used for the static check', qd:'Duty flow', pd:'Duty pressure', eta:'Pump efficiency',
+  np:'Duty pumps in parallel', npshr:'NPSH required', npshrn:'From the pump curve at the duty flow',
+  o_qeach:'Flow per pump', o_qmaxp:'Most flow the pumps can give', o_bs:'Added with no flow (static)', o_npsha:'NPSH available / required', o_kw:'Shaft power',
+  mm:'Supply data', mm_fixed:'Fixed pressures', mm_test:'Flow test result', pt:'Static pressure at the test', ptn:'From the water authority hydrant flow test', pr:'Residual pressure', qt:'Test flow', o_qmain:'Flow taken',
+  fo:'Falloff at rated flow', fon:'How far the outlet drops at the rated flow', dmin:'Minimum difference', dminn:'The inlet must exceed the outlet by this much to regulate',
+  o_target:'Outlet at this flow', o_reg:'Regulating', yes:'Yes', no:'No, it is fully open',
+  vol:'Storage volume', ht:'Outlet temperature', rate:'Pressure rating', raten:'Working pressure on the heater plate', qmin:'Flow to switch on', qmax:'Maximum flow', dpmax:'Loss at maximum flow',
+  o_rate:'Static / rating', o_closed:'Closed by', o_qsmall:'Smallest hot tap',
+  cp:'Opening pressure', cpn:'Pressure needed to open the check valve',
+  msz:'Meter size', m_custom:'Other (enter the rated flow)', dpq3:'Loss at Q3', o_q3:'Permanent flow Q3', o_pctq3:'Design flow / Q3', o_fitloss:'Pressure loss',
+  o_qact:'Flow delivered at this pressure',
+  i_mainext:'{name}: the flow taken is far beyond the test flow, so the pressure estimate is less certain.',
+  i_pumpcap:'{name}: the flow needed is more than the pump can give.', i_pumpright:'{name}: running well past its duty flow. Check the pump curve.',
+  i_npsh:'{name}: NPSH available is {p} m, too close to the required value. Risk of cavitation.',
+  i_prvcap:'{name}: the flow is above the valve’s rated flow.',
+  i_heatrate:'{name}: the static pressure is above the heater’s rating. Add a pressure reducing valve before it.',
+  i_expansion:'{name}: a check valve, backflow preventer or PRV upstream closes the system. IPC 607.3.2 needs a thermal expansion tank.',
+  i_hwumax:'{name}: the hot water flow is above the heater’s maximum flow.', i_hwumin:'{name}: the smallest hot tap may not draw enough flow to switch the heater on.',
+  i_meterq3:'{name}: the design flow is above the meter’s permanent flow Q3.', i_meterq4:'{name}: the design flow is above the meter’s overload flow Q4. Use a larger meter.',
+  i_novent:'{name} is a high point where air collects. Add an air vent.',
   zTank:'Outlet level (tank bottom)', th:'Tank height', lw:'Low water level', lwn:'Above the outlet. Used for pressures at fixtures (worst case)', hw:'High water level', hwn:'Above the outlet. Used for the static check (full tank)', tl:'Tank length', tw:'Tank width',
   o_vol:'Tank volume', o_store:'Storage, low to high water', o_qout:'Peak outflow', o_last:'Lasts at peak demand', o_size:'Size', o_run:'Run', o_branch:'Branch', o_exit:'Loss leaving',
   k_run:'run', k_branch:'branch', k_contr:'smaller pipe', k_expan:'larger pipe', k_entr:'tank outlet', k_tee:'Tee', Kr:'K, run (straight through)', Kb:'K, branch (90° turn)',
@@ -421,6 +498,26 @@ en:{
   nm_main:'Main', nm_meter:'Meter', nm_pump:'Pump', nm_prv:'PRV', nm_tank:'Tank', nm_roof:'Roof tank', nm_break:'Break tank', nm_heat:'Heater', nm_aav:'Air vent', nm_bfp:'RPZ', nm_riser:'Riser'
 },
 ar:{
+  pm_curve:'منحنى المضخة (سرعة ثابتة)', p0:'ضغط الإغلاق', p0n:'الضغط عند تدفق صفر من منحنى المضخة. يُستخدم للفحص الساكن', qd:'تدفق التشغيل', pd:'ضغط التشغيل', eta:'كفاءة المضخة',
+  np:'عدد المضخات العاملة بالتوازي', npshr:'NPSH المطلوب', npshrn:'من منحنى المضخة عند تدفق التشغيل',
+  o_qeach:'التدفق لكل مضخة', o_qmaxp:'أقصى تدفق تعطيه المضخات', o_bs:'المضاف دون تدفق (ساكن)', o_npsha:'NPSH المتاح / المطلوب', o_kw:'قدرة العمود',
+  mm:'بيانات التغذية', mm_fixed:'ضغوط ثابتة', mm_test:'نتيجة اختبار التدفق', pt:'الضغط الساكن عند الاختبار', ptn:'من اختبار تدفق الحنفية لدى جهة المياه', pr:'الضغط المتبقي', qt:'تدفق الاختبار', o_qmain:'التدفق المسحوب',
+  fo:'هبوط الضغط عند التدفق المقنن', fon:'مقدار انخفاض ضغط الخروج عند التدفق المقنن', dmin:'أدنى فرق ضغط', dminn:'يجب أن يزيد ضغط الدخول عن الخروج بهذا المقدار ليعمل المحبس',
+  o_target:'ضغط الخروج عند هذا التدفق', o_reg:'يخفّض الضغط', yes:'نعم', no:'لا، مفتوح بالكامل',
+  vol:'سعة التخزين', ht:'درجة حرارة الخروج', rate:'الضغط المقنن', raten:'ضغط التشغيل على لوحة السخان', qmin:'تدفق التشغيل', qmax:'أقصى تدفق', dpmax:'الفقد عند أقصى تدفق',
+  o_rate:'الساكن / المقنن', o_closed:'مغلق بسبب', o_qsmall:'أصغر حنفية ساخنة',
+  cp:'ضغط الفتح', cpn:'الضغط اللازم لفتح محبس عدم الرجوع',
+  msz:'مقاس العداد', m_custom:'آخر (أدخل التدفق المقنن)', dpq3:'الفقد عند Q3', o_q3:'التدفق الدائم Q3', o_pctq3:'تدفق التصميم / Q3', o_fitloss:'فقد الضغط',
+  o_qact:'التدفق الواصل عند هذا الضغط',
+  i_mainext:'{name}: التدفق المسحوب أعلى بكثير من تدفق الاختبار، فتقدير الضغط أقل دقة.',
+  i_pumpcap:'{name}: التدفق المطلوب أكبر مما تعطيه المضخة.', i_pumpright:'{name}: تعمل بعيدًا بعد تدفق التشغيل. راجع منحنى المضخة.',
+  i_npsh:'{name}: NPSH المتاح {p} m قريب جدًا من المطلوب. خطر التكهف.',
+  i_prvcap:'{name}: التدفق أعلى من التدفق المقنن للمحبس.',
+  i_heatrate:'{name}: الضغط الساكن أعلى من الضغط المقنن للسخان. أضف محبس تخفيض ضغط قبله.',
+  i_expansion:'{name}: محبس عدم رجوع أو مانع ارتداد أو PRV قبله يجعل النظام مغلقًا. يتطلب IPC 607.3.2 خزان تمدد حراري.',
+  i_hwumax:'{name}: تدفق المياه الساخنة أعلى من أقصى تدفق للسخان.', i_hwumin:'{name}: قد لا تسحب أصغر حنفية ساخنة تدفقًا كافيًا لتشغيل السخان.',
+  i_meterq3:'{name}: تدفق التصميم أعلى من التدفق الدائم Q3 للعداد.', i_meterq4:'{name}: تدفق التصميم أعلى من تدفق الحمل الزائد Q4. استخدم عدادًا أكبر.',
+  i_novent:'{name} نقطة مرتفعة يتجمع فيها الهواء. أضف مخرج هواء.',
   zTank:'منسوب المخرج (قاع الخزان)', th:'ارتفاع الخزان', lw:'منسوب الماء الأدنى', lwn:'فوق المخرج. يُستخدم لضغوط الأجهزة (أسوأ حالة)', hw:'منسوب الماء الأعلى', hwn:'فوق المخرج. يُستخدم للفحص الساكن (خزان ممتلئ)', tl:'طول الخزان', tw:'عرض الخزان',
   o_vol:'حجم الخزان', o_store:'التخزين بين المنسوبين', o_qout:'تدفق الخروج وقت الذروة', o_last:'يكفي عند طلب الذروة', o_size:'المقاس', o_run:'المسار المستقيم', o_branch:'الفرع', o_exit:'الفقد عند الخروج',
   k_run:'مستقيم', k_branch:'فرع', k_contr:'ماسورة أصغر', k_expan:'ماسورة أكبر', k_entr:'مخرج الخزان', k_tee:'تيه (Tee)', Kr:'K، المسار المستقيم', Kb:'K، الفرع (انعطاف 90°)',
@@ -532,7 +629,7 @@ const css = `
 #wp .wpprops .f.w2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 #wp .wpprops .f.w2 select{text-align:start;text-align-last:auto;font:600 13.5px "IBM Plex Sans",sans-serif}
 #wp .wpprops .f input[type=text]{text-align:start;font-family:"IBM Plex Sans",sans-serif}
-#wp .wpprops .ro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
+#wp .wpprops .ro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
 #wp .wpprops .ro span{color:var(--muted)}
 #wp .wpprops .ro b{font:600 14px "IBM Plex Mono",monospace;text-align:end;overflow-wrap:anywhere;max-width:100%;direction:ltr;unicode-bidi:isolate}
 html[dir=rtl] #wp .wpprops .ro b{text-align:left}
@@ -588,7 +685,7 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 .wpsvg .box{fill:color-mix(in srgb,var(--sel) 10%,transparent);stroke:var(--sel);stroke-dasharray:4 3}
 .wpsvg .sbar{stroke:var(--draw);stroke-width:2}
 @media (prefers-reduced-motion:reduce){.wpsvg .pflow{animation:none;display:none}}
-@media print{#wp .wpbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}#wp .wpgrid{display:block}#wp .stage{height:auto;aspect-ratio:auto}#wp .stage svg{height:auto}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
+@media print{#wp .wpbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}#wp .wpgrid{display:block}#wp .stage{height:auto}#wp .stage svg{height:100%}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
 `;
 const sty = document.createElement('style'); sty.textContent = css; document.head.appendChild(sty);
 
@@ -676,8 +773,9 @@ function clean(d){
     const o={id:String(n.id).slice(0,12), k:n.k, x:num(n.x,-5000,5000,0), z:num(n.z,-500,1000,0)};
     if(n.lab!=null) o.lab=String(n.lab).slice(0,60);
     if(n.rot!=null) o.rot=[0,90,180,270].includes(+n.rot)?+n.rot:0;
-    for(const key of ['p','ps','boost','head','out','set','K','qr','dp','req','q','qo','n','th','lw','hw','tl','tw','Kr','Kb']) if(n[key]!=null&&n[key]!=='') { const v=+n[key]; if(Number.isFinite(v)) o[key]=v; }
-    if(n.mode) o.mode=['boost','head','out'].includes(n.mode)?n.mode:'boost';
+    for(const key of ['p','ps','boost','head','out','set','K','qr','dp','req','q','qo','n','th','lw','hw','tl','tw','Kr','Kb','pt','pr','qt','p0','qd','pd','eta','np','npshr','fo','dmin','vol','ht','rate','qmin','qmax','cp','msz']) if(n[key]!=null&&n[key]!=='') { const v=+n[key]; if(Number.isFinite(v)) o[key]=v; }
+    if(n.mode) o.mode=['boost','head','out','curve'].includes(n.mode)?n.mode:'boost';
+    if(n.mm) o.mm=n.mm==='test'?'test':'fixed';
     if(n.ft) o.ft = E.FIX[n.ft]?n.ft:'lav';
     if(n.conn) o.conn=['auto','cold','hot','both'].includes(n.conn)?n.conn:'auto';
     if(n.hsub) o.hsub=['boiler','hwu','solar'].includes(n.hsub)?n.hsub:'boiler';
@@ -796,7 +894,7 @@ function nodeAt(X,Y,tol=16){ let best=null, bd=tol; for(const n of ST.nodes){ le
 /* ---------- drawing ---------- */
 let raf = 0;
 function draw(){
-  const W = stage.clientWidth||800, H = stage.clientHeight||500;
+  const W = printFreeze ? printFreeze.W : (stage.clientWidth||800), H = printFreeze ? printFreeze.H : (stage.clientHeight||500);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const o = [];
   // grid every metre when readable
@@ -892,7 +990,7 @@ function changed(opts={}){
 function issueText(i){
   const n = i.id ? esc(name(i.id)) : '';
   const rn = i.id ? (R.nodes.get(i.id)||{}) : {}, rp = i.id ? (R.pipes.get(i.id)||{}) : {};
-  const a = {name:`<b>${n}</b>`, v:f(rp.v,2), max: i.code==='high'? f(R.set.pmax,0) : f(rp.vmax,1), re:f(rp.re,0), t:f(rp.t,0), p:f(i.code==='suction'?rn.suction:(i.code==='high'?rn.ps:rn.p),1), req:f(rn.req,1)};
+  const a = {name:`<b>${n}</b>`, v:f(rp.v,2), max: i.code==='high'? f(R.set.pmax,0) : f(rp.vmax,1), re:f(rp.re,0), t:f(rp.t,0), p:f(i.code==='suction'?rn.suction:(i.code==='high'?rn.ps:(i.code==='npsh'?rn.npsha:rn.p)),i.code==='npsh'?2:1), req:f(rn.req,1)};
   return tr('i_'+i.code, a);
 }
 let showAll = false;
@@ -988,12 +1086,24 @@ function nodeRO(n){
   const r = R.nodes.get(n.id); if(!r) return ro([[tr('o_p'),'—']]);
   const rows = [];
   if(n.k==='tank' && r.fill!=null) rows.push([tr('o_fill'), f(r.fill,1)+' kPa', r.fill<0?'bad':'']);
-  if(n.k==='pump'){ rows.push([tr('o_in'), f(r.suction,1)+' kPa', r.suction<0?'warn':'']); rows.push([tr('o_boost'), f(r.boost,1)+' kPa']); }
+  if(n.k==='main' && r.qout!=null) rows.push([tr('o_qmain'), f(r.qout,2)+' l/s']);
+  if(n.k==='pump'){ rows.push([tr('o_in'), f(r.suction,1)+' kPa', r.suction<0?'warn':'']); rows.push([tr('o_boost'), f(r.boost,1)+' kPa · '+f(r.boost/E.gamma(15),1)+' m']);
+    if(r.np>1) rows.push([tr('o_qeach'), f(r.qEach,2)+' l/s × '+r.np]);
+    if((n.mode||'boost')==='curve'){ rows.push([tr('o_bs'), f(r.bs,1)+' kPa']); if(Number.isFinite(r.qmaxp)) rows.push([tr('o_qmaxp'), f(r.qmaxp,2)+' l/s']); }
+    const nr = +(n.npshr ?? E.DEF.pump.npshr);
+    rows.push([tr('o_npsha'), f(r.npsha,2)+' m / '+f(nr,1)+' m', r.npsha<nr+0.5?'bad':'ok']);
+    rows.push([tr('o_kw'), f(r.kw,2)+' kW']); }
+  if(n.k==='prv' && r.target!=null){ rows.push([tr('o_target'), f(r.target,1)+' kPa']); rows.push([tr('o_reg'), r.reg?tr('yes'):tr('no'), r.reg?'ok':'warn']); }
+  if(n.k==='meter' && r.q3!=null){ const fp=ST.pipes.find(p=>p.b===n.id), q=fp&&R.pipes.get(fp.id)?R.pipes.get(fp.id).q:0;
+    rows.push([tr('o_q3'), f(r.q3,2)+' l/s ('+f(r.q3*3.6,1)+' m³/h)']); rows.push([tr('o_pctq3'), f(q/r.q3*100,0)+' %', q>r.q3*1.25?'bad':q>r.q3?'warn':'ok']); rows.push([tr('o_fitloss'), f(r.fit,1)+' kPa']); }
+  if(n.k==='check' && r.fit!=null) rows.push([tr('o_fitloss'), f(r.fit,2)+' kPa']);
+  if(n.k==='heat'){ if(r.qh!=null) rows.push([tr('o_q'), f(r.qh,2)+' l/s']); if(r.rate!=null) rows.push([tr('o_rate'), f(r.ps,0)+' / '+f(r.rate,0)+' kPa', r.ps>r.rate?'bad':'ok']);
+    if(r.closed) rows.push([tr('o_closed'), esc(name(r.closed)), 'warn']); if(r.qsmall!=null && Number.isFinite(r.qsmall)) rows.push([tr('o_qsmall'), f(r.qsmall,3)+' l/s']); }
   if(n.k==='prv'||n.k==='meter'||n.k==='bfp'||n.k==='heat'||(E.TYPES[n.k]||{}).K) if(r.pin!=null) rows.push([tr('o_in'), f(r.pin,1)+' kPa']);
   rows.push([tr('o_p'), f(r.p,1)+' kPa', r.margin!=null?(r.margin<0?'bad':'ok'):(r.p<0?'bad':'')]);
   rows.push([tr('o_ps'), f(r.ps,1)+' kPa', (r.req!=null && r.ps>R.set.pmax)?'warn':'']);
   if(r.req!=null){ rows.push([tr('o_req'), f(r.req,1)+' kPa']); rows.push([tr('o_marg'), (r.margin>=0?'+':'')+f(r.margin,1)+' kPa', r.margin<0?'bad':'ok']); }
-  if(n.k==='fix' && r.q!=null){ rows.push([tr('qo'), f(r.q,2)+' l/s']); rows.push([tr('o_fu'), f(r.fuc.fu,2)+' FU']); }
+  if(n.k==='fix' && r.q!=null){ rows.push([tr('qo'), f(r.q,2)+' l/s']); if(r.qact!=null) rows.push([tr('o_qact'), f(r.qact,2)+' l/s', r.qact<r.q-1e-9?'bad':'ok']); rows.push([tr('o_fu'), f(r.fuc.fu,2)+' FU']); }
   if(n.k==='tank' && r.tank){ const t=r.tank;
     rows.push([tr('o_vol'), f(t.gross,2)+' m³']); rows.push([tr('o_store'), f(t.store,2)+' m³ ('+f(t.lw/t.th*100,0)+'–'+f(t.hw/t.th*100,0)+'%)']);
     if(r.qout!=null) rows.push([tr('o_qout'), f(r.qout,2)+' l/s']);
@@ -1010,14 +1120,29 @@ function nodeProps(box,n){
   h += fld('wq_x',tr('x'),n.x,'m',{step:'0.25'}) + fld('wq_z', ty==='tank'?tr('zTank'):tr('z'), n.z,'m',{step:'0.05'});
   if(ty==='tank'){ const t=E.tankGeo(n); h += fld('wq_th',tr('th'),n.th??t.th,'m',{step:'0.1',min:'0.2'}) + fld('wq_lw',tr('lw'),n.lw??t.lw,'m',{note:tr('lwn'),step:'0.05',min:'0'}) + fld('wq_hw',tr('hw'),n.hw??t.hw,'m',{note:tr('hwn'),step:'0.05',min:'0'}) + fld('wq_tl',tr('tl'),n.tl??t.tl,'m',{step:'0.1',min:'0.1'}) + fld('wq_tw',tr('tw'),n.tw??t.tw,'m',{step:'0.1',min:'0.1'}); }
   if(ty==='tee') h += fld('wq_Kr',tr('Kr'),n.Kr??E.DEF.tee.Kr,'',{note:tr('Kn'),step:'0.05',min:'0'}) + fld('wq_Kb',tr('Kb'),n.Kb??E.DEF.tee.Kb,'',{step:'0.05',min:'0'});
-  if(ty==='main') h += fld('wq_p',tr('p_min'),n.p,'kPa',{note:tr('p_minn'),step:'5'}) + fld('wq_ps',tr('p_max'),n.ps,'kPa',{note:tr('p_maxn'),step:'5'});
-  if(ty==='pump'){ const m=n.mode||'boost'; h += sel_('wq_mode',tr('pm'),[['boost',tr('pm_boost')],['head',tr('pm_head')],['out',tr('pm_out')]],m);
-    h += m==='head'?fld('wq_head',tr('head'),n.head,'m',{step:'0.5'}) : m==='out'?fld('wq_out',tr('outp'),n.out,'kPa',{step:'5'}) : fld('wq_boost',tr('boost'),n.boost,'kPa',{step:'5'}); }
-  if(ty==='prv') h += fld('wq_set',tr('prvset'),n.set,'kPa',{step:'5'});
+  if(ty==='main'){ const mm=n.mm||'fixed'; h += sel_('wq_mm',tr('mm'),[['fixed',tr('mm_fixed')],['test',tr('mm_test')]],mm);
+    h += mm==='test' ? fld('wq_pt',tr('pt'),n.pt??E.DEF.main.pt,'kPa',{note:tr('ptn'),step:'5'}) + fld('wq_pr',tr('pr'),n.pr??E.DEF.main.pr,'kPa',{step:'5'}) + fld('wq_qt',tr('qt'),n.qt??E.DEF.main.qt,'l/s',{step:'0.5'})
+                     : fld('wq_p',tr('p_min'),n.p??E.DEF.main.p,'kPa',{note:tr('p_minn'),step:'5'});
+    h += fld('wq_ps',tr('p_max'),n.ps??E.DEF.main.ps,'kPa',{note:tr('p_maxn'),step:'5'}); }
+  if(ty==='pump'){ const m=n.mode||'boost', D=E.DEF.pump; h += sel_('wq_mode',tr('pm'),[['curve',tr('pm_curve')],['out',tr('pm_out')],['boost',tr('pm_boost')],['head',tr('pm_head')]],m);
+    h += m==='head'?fld('wq_head',tr('head'),n.head,'m',{step:'0.5'}) : m==='out'?fld('wq_out',tr('outp'),n.out,'kPa',{step:'5'})
+       : m==='curve'? fld('wq_p0',tr('p0'),n.p0??D.p0,'kPa',{note:tr('p0n'),step:'5'}) + fld('wq_qd',tr('qd'),n.qd??D.qd,'l/s',{step:'0.1'}) + fld('wq_pd',tr('pd'),n.pd??D.pd,'kPa',{step:'5'}) + fld('wq_eta',tr('eta'),n.eta??D.eta,'%',{step:'1'})
+       : fld('wq_boost',tr('boost'),n.boost,'kPa',{step:'5'});
+    h += fld('wq_np',tr('np'),n.np??1,'',{step:'1',min:'1'}) + fld('wq_npshr',tr('npshr'),n.npshr??D.npshr,'m',{note:tr('npshrn'),step:'0.5'}); }
+  if(ty==='prv'){ const D=E.DEF.prv; h += fld('wq_set',tr('prvset'),n.set,'kPa',{step:'5'}) + fld('wq_qr',tr('qr'),n.qr??D.qr,'l/s',{step:'0.1'}) + fld('wq_fo',tr('fo'),n.fo??D.fo,'kPa',{note:tr('fon'),step:'5'}) + fld('wq_dmin',tr('dmin'),n.dmin??D.dmin,'kPa',{note:tr('dminn'),step:'5'}); }
+  if(ty==='check') h += fld('wq_cp',tr('cp'),n.cp??E.DEF.check.cp,'kPa',{note:tr('cpn'),step:'0.5',min:'0'});
   if((E.TYPES[ty]||{}).K) h += fld('wq_K',tr('K'),n.K!=null?n.K:E.TYPES[ty].K,'',{note:tr('Kn'),step:'0.05',min:'0'});
-  if(ty==='meter') h += fld('wq_qr',tr('qr'),n.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp,'kPa',{step:'1',note:'ISO 4064: ≤ 63 kPa'});
+  if(ty==='meter'){ const ms = (n.msz==null||n.msz==='') ? '' : String(n.msz|0);
+    h += sel_('wq_msz',tr('msz'),[...E.METERS.map((m,i)=>[String(i),`${m[0]} · Q3 ${m[1]} m³/h`]),['',tr('m_custom')]],ms);
+    if(ms==='') h += fld('wq_qr',tr('qr'),n.qr,'l/s',{step:'0.05'});
+    h += fld('wq_dp',tr('dpq3'),n.dp,'kPa',{step:'1',note:'ISO 4064: ≤ 63 kPa'}); }
   if(ty==='bfp') h += fld('wq_dp',tr('dpf'),n.dp,'kPa',{step:'1'});
-  if(ty==='heat') h += sel_('wq_hsub',tr('hsub'),[['boiler',tr('h_boiler')],['hwu',tr('h_hwu')],['solar',tr('h_solar')]],n.hsub||'boiler') + fld('wq_qr',tr('qr'),n.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp,'kPa',{step:'1'}) + fld('wq_req',tr('hreq'),n.req,'kPa',{note:tr('hreqn'),step:'5'});
+  if(ty==='heat'){ const D=E.DEF.heat, hs=n.hsub||'boiler';
+    h += sel_('wq_hsub',tr('hsub'),[['boiler',tr('h_boiler')],['hwu',tr('h_hwu')],['solar',tr('h_solar')]],hs);
+    h += fld('wq_ht',tr('ht'),n.ht??ST.set.th,'°C',{step:'1'});
+    if(hs==='hwu') h += fld('wq_qmin',tr('qmin'),n.qmin??D.qmin,'l/s',{step:'0.01'}) + fld('wq_qmax',tr('qmax'),n.qmax??D.qmax,'l/s',{step:'0.01'}) + fld('wq_dp',tr('dpmax'),n.dp??70,'kPa',{step:'1'});
+    else h += fld('wq_vol',tr('vol'),n.vol??D.vol,'L',{step:'10'}) + fld('wq_qr',tr('qr'),n.qr??D.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp??D.dp,'kPa',{step:'1'});
+    h += fld('wq_rate',tr('rate'),n.rate??D.rate,'kPa',{note:tr('raten'),step:'5'}) + fld('wq_req',tr('hreq'),n.req??D.req,'kPa',{note:tr('hreqn'),step:'5'}); }
   if(ty==='hose') h += fld('wq_q',tr('hq'),n.q,'l/s',{step:'0.01'}) + fld('wq_req',tr('req'),n.req,'kPa',{step:'5'});
   if(ty==='fix'){ const F=E.FIX[n.ft]||E.FIX.lav;
     h += sel_('wq_ft',tr('type'),Object.keys(E.FIX).map(k=>[k,tr('f_'+k)]),n.ft) + fld('wq_n',tr('qty'),n.n,'',{step:'1',min:'1'}) +
@@ -1028,10 +1153,13 @@ function nodeProps(box,n){
   const nb = (id,key,opt={})=>bind(id,v=>{ if(v===''){ if(opt.blank) delete n[key]; return; } if(Number.isFinite(+v)) n[key]=opt.int?Math.max(1,Math.round(+v)):+v; });
   bind('wq_lab',v=>{ n.lab=v.slice(0,60); if(!n.lab) delete n.lab; });
   nb('wq_x','x'); nb('wq_z','z'); nb('wq_p','p'); nb('wq_ps','ps'); nb('wq_head','head'); nb('wq_out','out'); nb('wq_boost','boost'); nb('wq_set','set');
+  ['pt','pr','qt','p0','qd','pd','eta','np','npshr','fo','dmin','vol','ht','rate','qmin','qmax','cp'].forEach(k=>nb('wq_'+k,k));
   nb('wq_th','th'); nb('wq_lw','lw'); nb('wq_hw','hw'); nb('wq_tl','tl'); nb('wq_tw','tw'); nb('wq_Kr','Kr'); nb('wq_Kb','Kb');
   nb('wq_K','K',{blank:1}); nb('wq_qr','qr'); nb('wq_dp','dp'); nb('wq_q','q'); nb('wq_req','req',{blank:1}); nb('wq_qo','qo',{blank:1}); nb('wq_n','n',{int:1});
   bind('wq_mode',v=>{ n.mode=v; Object.assign(n, {head:n.head??E.DEF.pump.head, out:n.out??E.DEF.pump.out, boost:n.boost??E.DEF.pump.boost}); setTimeout(renderProps); },'change');
-  bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; },'change'); bind('wq_hsub',v=>{ n.hsub=v; },'change');
+  bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; },'change'); bind('wq_hsub',v=>{ n.hsub=v; setTimeout(renderProps); },'change');
+  bind('wq_mm',v=>{ n.mm=v; setTimeout(renderProps); },'change');
+  bind('wq_msz',v=>{ if(v==='') delete n.msz; else n.msz=+v; setTimeout(renderProps); },'change');
   $('wq_rot').onclick=rotate; $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel;
   refreshRO = ()=>{ const el=$('wq_ro'); if(el && N(n.id)) el.innerHTML = nodeRO(n); };
 }
@@ -1213,7 +1341,7 @@ function editLabel(id){
   inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(true); } if(e.key==='Escape'){ e.preventDefault(); fin(false); } e.stopPropagation(); };
   inp.onblur=()=>fin(true);
 }
-new ResizeObserver(()=>{ if(needFit && stage.clientWidth){ needFit=false; fitView(); } else redraw(); }).observe(stage);
+new ResizeObserver(()=>{ if(printFreeze) return; if(needFit && stage.clientWidth){ needFit=false; fitView(); } else redraw(); }).observe(stage);
 
 /* keyboard: only while the drawing or the editor has focus */
 host.addEventListener('keydown', e=>{
@@ -1284,8 +1412,9 @@ const EX = {
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'out',out:550});
     b.p(m,mt,'pe',4); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); let prev=pu;
     for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
-      const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
-      b.p(t,v,'cu',2); b.p(v,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
+      const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
+      if(i<4){ const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,v,'cu',2); b.p(v,w,'cu',1); } else b.p(t,w,'cu',2);
+      b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
     b.lv(7*H,tr('roofL')); return b.out(); },
   3:()=>{ const b=B(); const H=3.2, top=8*H;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,0.4,{lab:tr('nm_break'),th:1.6,lw:0.6,hw:1.4,tl:3,tw:2}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'head',head:38});
@@ -1337,7 +1466,9 @@ window.WPRES = {
   onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView
 };
 
-addEventListener('beforeprint', ()=>{ fitView(); });
+let printFreeze = null;   // print the view exactly as it is on screen, scaled to the paper
+addEventListener('beforeprint', ()=>{ if(printFreeze) return; printFreeze = {W:stage.clientWidth||800, H:stage.clientHeight||500}; stage.style.aspectRatio = printFreeze.W+' / '+printFreeze.H; draw(); });
+addEventListener('afterprint', ()=>{ printFreeze = null; stage.style.aspectRatio = ''; redraw(); });
 
 (async()=>{
   const q = new URLSearchParams(location.hash.slice(1)); let d=null;
