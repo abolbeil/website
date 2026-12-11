@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>أدوات Abolbeil لبرنامج pyRevit — أدوات MEP مجانية لبرنامج Revit</title>
-<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتصحيح المنسوب، إضافةً إلى الماكرو و Link Down / Up بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
+<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتغيير مرجع المنسوب، إضافةً إلى الماكرو و Link Down / Up بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
 <meta content="أدوات Abolbeil — أدوات MEP لبرنامج pyRevit" property="og:title"/>
 <meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية، وشغّل ماكرو خاصًا بك بمفتاح واحد، وانقل الملف المرتبط منسوبًا واحدًا لأعلى أو لأسفل." property="og:description"/>
 <link href="../at-icon.svg" rel="icon"/>
@@ -95,7 +95,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <button data-tip="mpd" type="button"><img alt="" height="40" src="../at-mpd.png" width="40"/>Multi Pipe<br/>Draw</button>
 </div><div class="pt">Piping</div></div>
 <div class="pnl"><div class="btns">
-<button data-tip="fl" type="button"><img alt="" height="40" src="../at-fl.png" width="40"/>Fix<br/>Level</button>
+<button data-tip="fl" type="button"><img alt="" height="40" src="../at-fl.png" width="40"/>Change<br/>Level Ref</button>
 </div><div class="pt">Levels</div></div>
 <div class="pnl sm"><div class="btns">
 <button data-go="t-mac" data-tip="rec" type="button"><img alt="" height="40" src="../at-rec.png" width="40"/>Record<br/>Macro</button>
@@ -222,7 +222,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 </article>
 <article class="tool" id="t-fl">
 <div>
-<div class="hd"><img alt="" height="48" src="../at-fl.png" width="48"/><h3>تصحيح المنسوب <span dir="ltr" lang="en">(Fix Level)</span><small>لوحة Levels</small></h3></div>
+<div class="hd"><img alt="" height="48" src="../at-fl.png" width="48"/><h3>تغيير مرجع المنسوب <span dir="ltr" lang="en">(Change Level Reference)</span><small>لوحة Levels</small></h3></div>
 <p>تغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها: أطواق الحريق، والمعدات، وأي عائلة مرتبطة بمنسوب.</p>
 <ul>
 <li><b>صفِّ حسب نوع العائلة</b> قبل التطبيق.</li>
@@ -327,7 +327,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><strong>تخطٍّ وتقرير، لا إجبار.</strong> العنصر الذي يرفضه Revit يُلغى وحده ويُذكر برقمه وسبب Revit.</li>
 <li><strong>تراجع واحد لكل تشغيل.</strong> كل تغييرات التشغيل الواحد مجمّعة، فضغطة <span dir="ltr">Ctrl+Z</span> واحدة تعيدها كلها.</li>
 <li><strong>لا قطع وصل مفاجئة.</strong> أداة تغيير نوع الماسورة لا تمس إلا قطع الوصل المتصلة بالمواسير التي تحوّلها، وفقط الأنواع التي تطابقها.</li>
-<li><strong>لا شيء يتحرك في تصحيح المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
+<li><strong>لا شيء يتحرك في تغيير مرجع المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
 <li><strong>القوالب لا تُمسّ.</strong> الماكرو و Link Down / Up لا يغيّران قالب المنظور أبدًا. إن كان القالب يتحكم في الإعدادات فإنهما يعملان داخل <bdi>Temporary View Properties</bdi>، فيعيد <bdi>Restore View Properties</bdi> كل شيء كما كان. تغيير القالب إذن خاص لكل ماكرو، ويسأل في كل مرة.</li>
 <li><strong>الماكرو لا يسجّل نفسه.</strong> المسجّل يتجاهل التشغيل، والتراجع أثناء التسجيل يحذف الخطوة، والتسجيل المتبقي بعد انهيار البرنامج يُعرض للحفظ أو الحذف.</li>
 <li><strong>كود Python واضح ومقروء.</strong> كل أداة ملف <code>script.py</code> يمكنك فتحه وقراءته.</li>
@@ -367,7 +367,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- ribbon tooltips ---------- */
 const TIPS={cpt:'<b>تغيير نوع الماسورة.</b> تحوّل المواسير وقطع الوصل المتصلة بها إلى نوع ماسورة آخر. العناصر المتعذرة تُتخطى ويُبلغ عنها بأرقامها.',
  mpd:'<b>رسم مواسير متعددة.</b> ترسم عدة مواسير متوازية بشكل متصل، مع أكواع عند الزوايا. انقر المقاطع، و Esc للإنهاء.',
- fl:'<b>تصحيح المنسوب.</b> تغيّر المنسوب المرجعي للعائلات المحددة دون تحريكها.',
+ fl:'<b>تغيير مرجع المنسوب.</b> تغيّر المنسوب المرجعي للعائلات المحددة دون تحريكها.',
  rec:'<b>تسجيل ماكرو.</b> انقر، واعمل كالمعتاد، ثم انقر مرة أخرى. يحفظ ما تغيّر لا نقراتك، كماكرو تشغّله بمفتاح واحد.',
  mb:'<b>منشئ الماكرو.</b> ابنِ ماكرو أو عدّله خطوة بخطوة: شغّل الخطوات أو أوقفها، وغيّر القيم، وأعد الترتيب، وأضف خطوات من قائمة.',
  mac:'<b>الماكرو.</b> تشغيل، وتعديل، وتعيين إلى Macro Keys 1–5، وجعله تبديلًا، واستيراد وتصدير.',
@@ -479,7 +479,7 @@ $('mpdN').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mN=+b.
 $('mpdS').oninput=e=>{ mCC=+e.target.value; $('mpdSv').textContent=mCC+' mm'; mTok++; mBase(); $('mpdStat').textContent='Click START point  |  Esc = cancel'; };
 $('mpdRun').onclick=mRun; mBase();
 
-/* ---------- 3. Fix Level ---------- */
+/* ---------- 3. Change Level Reference ---------- */
 const LV=[{n:'Level 1',z:0},{n:'Level 2',z:3.6}], PXM=50, Y0=292, yOf=z=>Y0-z*PXM, SLAB=.25, CZ=3.6-SLAB-.1;
 const COLL=[{x:300},{x:410},{x:520,pin:1}];
 let flHost=1;

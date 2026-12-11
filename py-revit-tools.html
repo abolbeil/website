@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abolbeil Tools for pyRevit</title>
-<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Fix Level, plus Macros and Link Down / Up in beta. Skip-and-report transactions, one Undo per run.">
+<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Change Level Reference, plus Macros and Link Down / Up in beta. Skip-and-report transactions, one Undo per run.">
 <meta property="og:title" content="Abolbeil Tools — MEP tools for pyRevit">
 <meta property="og:description" content="Change pipe types, draw parallel pipe runs, fix reference levels, run your own macros with one key, and step a linked model one level up or down.">
 <link rel="icon" href="at-icon.svg">
@@ -87,7 +87,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
             <button type="button" data-tip="mpd"><img src="at-mpd.png" alt="" width="40" height="40">Multi Pipe<br>Draw</button>
           </div><div class="pt">Piping</div></div>
           <div class="pnl"><div class="btns">
-            <button type="button" data-tip="fl"><img src="at-fl.png" alt="" width="40" height="40">Fix<br>Level</button>
+            <button type="button" data-tip="fl"><img src="at-fl.png" alt="" width="40" height="40">Change<br>Level Ref</button>
           </div><div class="pt">Levels</div></div>
           <div class="pnl sm"><div class="btns">
             <button type="button" data-tip="rec" data-go="t-mac"><img src="at-rec.png" alt="" width="40" height="40">Record<br>Macro</button>
@@ -218,7 +218,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 
     <article class="tool" id="t-fl">
       <div>
-        <div class="hd"><img src="at-fl.png" alt="" width="48" height="48"><h3>Fix Level<small>Levels panel</small></h3></div>
+        <div class="hd"><img src="at-fl.png" alt="" width="48" height="48"><h3>Change Level Reference<small>Levels panel</small></h3></div>
         <p>Changes the reference level of the families you select without moving them. Fire collars, equipment, any level-based family.</p>
         <ul>
           <li><b>Filter by family type</b> before applying.</li>
@@ -328,7 +328,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <li><strong>Skip and report, never force.</strong> An element Revit refuses is rolled back on its own and listed with its ID and Revit's reason.</li>
     <li><strong>One Undo per run.</strong> Every change from a run is grouped, so a single Ctrl+Z takes it all back.</li>
     <li><strong>No surprise fittings.</strong> Change Pipe Type only touches fittings connected to the pipes it converts, and only the types you map.</li>
-    <li><strong>Nothing moves in Fix Level.</strong> Each element's height is checked after the change and rolled back if it shifted.</li>
+    <li><strong>Nothing moves in Change Level Reference.</strong> Each element's height is checked after the change and rolled back if it shifted.</li>
     <li><strong>Templates stay untouched.</strong> Macros and Link Down / Up never change a view template. When a template controls the settings, they work in Temporary View Properties, so Restore View Properties puts everything back. Changing a template is a per-macro opt-in that asks every time.</li>
     <li><strong>Macros never record themselves.</strong> Playback is ignored by the recorder, Undo while recording removes the step, and a leftover recording after a crash is offered to save or discard.</li>
     <li><strong>Plain, readable Python.</strong> Every tool is a <code>script.py</code> you can open and read.</li>
@@ -371,7 +371,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- ribbon tooltips ---------- */
 const TIPS={cpt:'<b>Change Pipe Type.</b> Converts pipes and their connected fittings to another pipe type. Problem elements are skipped and reported with their IDs.',
  mpd:'<b>Multi Pipe Draw.</b> Draws several parallel pipes continuously, with elbows at the corners. Click segments, Esc to finish.',
- fl:'<b>Fix Level.</b> Changes the reference level of selected families without moving them.',
+ fl:'<b>Change Level Reference.</b> Changes the reference level of selected families without moving them.',
  rec:'<b>Record Macro.</b> Click, work normally, click again. Saves what changed, not your clicks, as a macro you can run with one key.',
  mb:'<b>Macro Builder.</b> Build or edit a macro step by step: switch steps on or off, change values, reorder, add steps from a list.',
  mac:'<b>Macros.</b> Play, edit, assign to Macro Keys 1–5, make a toggle, import and export.',
@@ -483,7 +483,7 @@ $('mpdN').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mN=+b.
 $('mpdS').oninput=e=>{ mCC=+e.target.value; $('mpdSv').textContent=mCC+' mm'; mTok++; mBase(); $('mpdStat').textContent='Click START point  |  Esc = cancel'; };
 $('mpdRun').onclick=mRun; mBase();
 
-/* ---------- 3. Fix Level ---------- */
+/* ---------- 3. Change Level Reference ---------- */
 const LV=[{n:'Level 1',z:0},{n:'Level 2',z:3.6}], PXM=50, Y0=292, yOf=z=>Y0-z*PXM, SLAB=.25, CZ=3.6-SLAB-.1;
 const COLL=[{x:300},{x:410},{x:520,pin:1}];
 let flHost=1;
