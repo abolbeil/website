@@ -1,0 +1,1207 @@
+/* ===== Water supply pressure: data and calculation engine (no DOM) ===== */
+const WPE = (()=>{
+'use strict';
+const G = 9.80665;
+const GPM = 0.0630902;           // 1 US gpm in l/s
+const PSI = 6.894757;            // 1 psi in kPa
+
+/* Water: density (kg/m3) and kinematic viscosity (m2/s) against temperature (C) */
+const WATER = [[0,999.8,1.792e-6],[5,1000.0,1.519e-6],[10,999.7,1.307e-6],[15,999.1,1.139e-6],[20,998.2,1.004e-6],
+  [25,997.0,0.893e-6],[30,995.6,0.800e-6],[40,992.2,0.658e-6],[50,988.0,0.553e-6],[60,983.2,0.474e-6],
+  [70,977.7,0.413e-6],[80,971.6,0.365e-6],[90,965.3,0.326e-6],[100,958.4,0.294e-6]];
+function water(t){
+  t = Number.isFinite(t) ? Math.max(0, Math.min(100, t)) : 15;
+  for(let i=0;i<WATER.length-1;i++){ const a=WATER[i], b=WATER[i+1];
+    if(t<=b[0]){ const f=(t-a[0])/(b[0]-a[0]); return {rho:a[1]+f*(b[1]-a[1]), nu:a[2]+f*(b[2]-a[2])}; } }
+  const l=WATER[WATER.length-1]; return {rho:l[1], nu:l[2]};
+}
+const gamma = t => water(t).rho*G/1000;      // kPa per metre of water
+
+/* IPC Appendix E, Table E103.3(3): demand (gpm) against water supply fixture units */
+const DEMAND_TANK = [[0,0],[1,3.0],[2,5.0],[3,6.5],[4,8.0],[5,9.4],[6,10.7],[7,11.8],[8,12.8],[9,13.7],[10,14.6],[11,15.4],[12,16.0],
+  [13,16.5],[14,17.0],[15,17.5],[16,18.0],[17,18.4],[18,18.8],[19,19.2],[20,19.6],[25,21.5],[30,23.3],[35,24.9],[40,26.3],
+  [45,27.7],[50,29.1],[60,32.0],[70,35.0],[80,38.0],[90,41.0],[100,43.5],[120,48.0],[140,52.5],[160,57.0],[180,61.0],
+  [200,65.0],[225,70.0],[250,75.0],[275,80.0],[300,85.0],[400,105.0],[500,124.0],[750,170.0],[1000,208.0],[1250,239.0],
+  [1500,269.0],[1750,297.0],[2000,325.0],[2500,380.0],[3000,433.0],[4000,535.0],[5000,593.0]];
+const DEMAND_VALVE = [[0,0],[5,15.0],[6,17.4],[7,19.8],[8,22.2],[9,24.6],[10,27.0],[11,27.8],[12,28.6],[13,29.4],[14,30.2],
+  [15,31.0],[16,31.8],[17,32.6],[18,33.4],[19,34.2],[20,35.0],[25,38.0],[30,42.0],[35,44.0],[40,46.0],[45,48.0],[50,50.0],
+  [60,54.0],[70,58.0],[80,61.2],[90,64.3],[100,67.5],[120,73.0],[140,77.0],[160,81.0],[180,85.5],[200,90.0],[225,95.5],
+  [250,101.0],[275,104.5],[300,108.0],[400,127.0],[500,143.0],[750,177.0],[1000,208.0],[1250,239.0],[1500,269.0],
+  [1750,297.0],[2000,325.0],[2500,380.0],[3000,433.0],[4000,535.0],[5000,593.0]];
+function demandLps(fu, curve){
+  if(!(fu>0)) return 0;
+  const T = curve==='valve' ? DEMAND_VALVE : DEMAND_TANK;
+  for(let i=1;i<T.length;i++){ if(fu<=T[i][0]){ const a=T[i-1], b=T[i]; return (a[1]+(fu-a[0])/(b[0]-a[0])*(b[1]-a[1]))*GPM; } }
+  // past the table: continue the last slope (the table ends at 5000 wsfu)
+  const a=T[T.length-2], b=T[T.length-1]; return (b[1]+(fu-b[0])*(b[1]-a[1])/(b[0]-a[0]))*GPM;
+}
+
+/* Fixtures. q = IPC Table 604.3 flow rate (gpm), p = flow pressure (psi).
+   fu = IPC Table E103.3(2) [cold, hot, total], private and public. valve: flushometer valve fixture. */
+const FIX = {
+  wc:    {ab:'WC',  q:3,    p:20, priv:[2.2,0,2.2],   pub:[5,0,5]},
+  wcft:  {ab:'WC',  q:1.6,  p:20, priv:[2,0,2],       pub:[2,0,2]},
+  wcfv:  {ab:'WC',  q:25,   p:35, priv:[6,0,6],       pub:[10,0,10], valve:1},
+  wcfvb: {ab:'WC',  q:25,   p:45, priv:[6,0,6],       pub:[10,0,10], valve:1},
+  ur:    {ab:'UR',  q:12,   p:25, priv:[5,0,5],       pub:[5,0,5],  valve:1},
+  lav:   {ab:'LAV', q:0.8,  p:8,  priv:[0.5,0.5,0.7], pub:[1.5,1.5,2], qpub:0.4},
+  shr:   {ab:'SHR', q:2.5,  p:20, priv:[1,1,1.4],     pub:[3,3,4]},
+  bt:    {ab:'BT',  q:4,    p:20, priv:[1,1,1.4],     pub:[3,3,4]},
+  ks:    {ab:'KS',  q:1.75, p:8,  priv:[1,1,1.4],     pub:[3,3,4]},
+  ss:    {ab:'SS',  q:3,    p:8,  priv:[2.25,2.25,3], pub:[2.25,2.25,3]},
+  dw:    {ab:'DW',  q:2.75, p:8,  priv:[0,1.4,1.4],   pub:[0,1.4,1.4]},
+  wm:    {ab:'WM',  q:4,    p:8,  priv:[1,1,1.4],     pub:[2.25,2.25,3], mfr:1},
+  lt:    {ab:'LT',  q:4,    p:8,  priv:[1,1,1.4],     pub:[1,1,1.4]},
+  bd:    {ab:'BD',  q:2,    p:20, priv:[1.5,1.5,2],   pub:[1.5,1.5,2]},
+  df:    {ab:'DF',  q:0.75, p:8,  priv:[0.25,0,0.25], pub:[0.25,0,0.25]},
+  cf:    {ab:'CF',  q:4,    p:8,  priv:[2.25,2.25,3], pub:[2.25,2.25,3]}
+};
+
+/* Pipe materials: bore (mm) by size, Darcy roughness (mm), Hazen-Williams C, hot water allowed */
+const MAT = {
+  cu:   {eps:0.0015, C:140, hot:1, sizes:[['1/2"',13.84],['3/4"',19.94],['1"',26.04],['1-1/4"',32.13],['1-1/2"',38.23],['2"',50.42],['2-1/2"',62.61],['3"',74.80],['4"',99.19],['6"',148.46]]},
+  ppr:  {eps:0.007, C:150, hot:1, sizes:[['20',13.2],['25',16.6],['32',21.2],['40',26.6],['50',33.4],['63',42.0],['75',50.0],['90',60.0],['110',73.4]]},
+  pex:  {eps:0.007, C:150, hot:1, sizes:[['1/2"',12.07],['3/4"',17.04],['1"',21.89],['1-1/4"',26.77],['1-1/2"',31.60],['2"',41.38]]},
+  cpvc: {eps:0.0015, C:150, hot:1, sizes:[['1/2"',12.42],['3/4"',18.16],['1"',23.39],['1-1/4"',28.58],['1-1/2"',33.76],['2"',44.17]]},
+  pvc:  {eps:0.0015, C:150, hot:0, sizes:[['1/2"',15.29],['3/4"',20.42],['1"',26.14],['1-1/4"',34.54],['1-1/2"',40.39],['2"',51.99],['2-1/2"',62.10],['3"',77.27],['4"',101.55],['6"',153.19]]},
+  pe:   {eps:0.007, C:150, hot:0, sizes:[['25',20.4],['32',26.2],['40',32.6],['50',40.8],['63',51.4],['75',61.4],['90',73.6],['110',90.0],['160',130.8]]},
+  gs:   {eps:0.15, C:120, hot:1, sizes:[['1/2"',15.80],['3/4"',20.93],['1"',26.64],['1-1/4"',35.05],['1-1/2"',40.89],['2"',52.50],['2-1/2"',62.71],['3"',77.93],['4"',102.26],['6"',154.05]]}
+};
+const bore = p => { const m=MAT[p.mat]||MAT.cu; const s=m.sizes[Math.max(0,Math.min(m.sizes.length-1, p.sz|0))]; return s[1]; };
+const sizeName = p => { const m=MAT[p.mat]||MAT.cu; return m.sizes[Math.max(0,Math.min(m.sizes.length-1, p.sz|0))][0]; };
+
+/* Node types. K: loss coefficient on the inflow velocity head (typical values; use manufacturer data). */
+const TYPES = {
+  main:{src:1}, tank:{src:1, brk:1}, pump:{}, prv:{K:0.5},
+  gate:{K:0.15}, ball:{K:0.05}, globe:{K:10}, check:{K:2.0},
+  el90:{K:0.75}, el45:{K:0.4}, teer:{K:0.4}, teeb:{K:1.0}, red:{K:0.5},
+  meter:{rated:1}, bfp:{fixed:1}, jn:{K:0}, fix:{out:1}, hose:{out:1}, heat:{rated:1, hw:1}, aav:{}
+};
+const DEF = {
+  main:{p:300, ps:450}, tank:{}, pump:{mode:'boost', boost:200, head:20, out:400},
+  prv:{set:350}, meter:{qr:1.75, dp:63}, bfp:{dp:70}, heat:{qr:0.5, dp:15, req:100, hsub:'boiler'},
+  fix:{ft:'lav', n:1, conn:'auto'}, hose:{q:0.32, req:55}
+};
+const isSrc = n => !!(TYPES[n.k]||{}).src;
+
+/* Darcy friction factor: Colebrook-White solved by iteration (laminar below Re 2300) */
+function frictionF(Re, rel){
+  if(!(Re>0)) return 0;
+  if(Re<2300) return 64/Re;
+  let f = 0.25/Math.pow(Math.log10(rel/3.7+5.74/Math.pow(Re,0.9)),2);
+  for(let i=0;i<30;i++){ const x=-2*Math.log10(rel/3.7+2.51/(Re*Math.sqrt(f))); const nf=1/(x*x); if(Math.abs(nf-f)<1e-10){ f=nf; break; } f=nf; }
+  return f;
+}
+
+/* Main solve. st = {set, nodes, pipes}. Returns results; never mutates st. */
+function solve(st){
+  const set = Object.assign({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1}, st.set||{});
+  const N = new Map(st.nodes.map(n=>[n.id,n]));
+  const pipes = st.pipes.filter(p=>N.has(p.a)&&N.has(p.b)&&p.a!==p.b);
+  const out = new Map(), inn = new Map();
+  st.nodes.forEach(n=>{ out.set(n.id,[]); inn.set(n.id,[]); });
+  pipes.forEach(p=>{ out.get(p.a).push(p); inn.get(p.b).push(p); });
+  const issues = [];   // {lv:'bad'|'warn'|'info', code, id, args}
+  const R = {nodes:new Map(), pipes:new Map(), issues, set};
+
+  // flow-path tree from every source: breadth first, first feed wins
+  const roots = st.nodes.filter(n=>isSrc(n) && inn.get(n.id).length===0);
+  const parent = new Map(), feed = new Map(), order = [], hot = new Map(), rootOf = new Map();
+  const seen = new Set();
+  roots.forEach(r=>{ seen.add(r.id); parent.set(r.id,null); hot.set(r.id,false); rootOf.set(r.id,r.id); order.push(r.id); });
+  for(let i=0;i<order.length;i++){
+    const id=order[i], n=N.get(id);
+    for(const p of out.get(id)){
+      if(seen.has(p.b)){ if(rootOf.get(p.b)!==undefined && parent.get(p.b)!==id) issues.push({lv:'warn', code:'loop', id:p.id}); continue; }
+      seen.add(p.b); parent.set(p.b,id); feed.set(p.b,p); rootOf.set(p.b,rootOf.get(id));
+      hot.set(p.b, hot.get(id) || n.k==='heat');
+      order.push(p.b);
+    }
+  }
+  if(!roots.length && st.nodes.length) issues.push({lv:'bad', code:'nosrc'});
+  st.nodes.forEach(n=>{ if(!seen.has(n.id) && !isSrc(n)) issues.push({lv:'bad', code:'unreached', id:n.id}); });
+  st.nodes.forEach(n=>{ if(inn.get(n.id).length>1) issues.push({lv:'warn', code:'twofeed', id:n.id}); });
+  st.nodes.forEach(n=>{ if(isSrc(n) && n.k==='main' && inn.get(n.id).length) issues.push({lv:'warn', code:'mainfed', id:n.id}); });
+
+  // supply curve: flushometer valves present => valve column, unless forced
+  const anyHeater = st.nodes.some(n=>n.k==='heat' && seen.has(n.id));
+  let curve = set.curve;
+  if(curve==='auto') curve = st.nodes.some(n=>n.k==='fix' && (FIX[n.ft]||{}).valve) ? 'valve' : 'tank';
+  R.curve = curve;
+
+  // which fixture-unit column each fixture adds
+  const fuOf = n=>{
+    const f = FIX[n.ft]||FIX.lav, row = set.occ==='pub' ? f.pub : f.priv, qty = Math.max(0, +n.n||0);
+    let conn = n.conn||'auto';
+    if(conn==='auto') conn = hot.get(n.id) ? 'hot' : (anyHeater ? 'cold' : 'both');
+    const v = conn==='hot' ? row[1] : conn==='cold' ? row[0] : row[2];
+    return {fu:v*qty, conn};
+  };
+  const fixFlow = n=>{ const f=FIX[n.ft]||FIX.lav; const g = (set.occ==='pub' && f.qpub) ? f.qpub : f.q; return (+n.qo>0 ? +n.qo : g*GPM); };
+  const fixReq  = n=>{ const f=FIX[n.ft]||FIX.lav; return (n.req!=null && n.req!=='' && Number.isFinite(+n.req)) ? +n.req : f.p*PSI; };
+
+  // downstream totals (post-order over the tree)
+  const kids = new Map(order.map(id=>[id,[]]));
+  order.forEach(id=>{ const pa=parent.get(id); if(pa!=null) kids.get(pa).push(id); });
+  const agg = new Map();
+  for(let i=order.length-1;i>=0;i--){
+    const id=order[i], n=N.get(id); let fu=0, cont=0, qmax=0, nfix=0;
+    if(n.k==='fix'){ const r=fuOf(n); fu+=r.fu; qmax=Math.max(qmax, fixFlow(n)); nfix+=Math.max(0,+n.n||0); }
+    if(n.k==='hose'){ cont+=Math.max(0,+n.q||0); }
+    for(const c of kids.get(id)){ const a=agg.get(c); fu+=a.fu; cont+=a.cont; qmax=Math.max(qmax,a.qmax); nfix+=a.nfix; }
+    agg.set(id,{fu,cont,qmax,nfix});
+  }
+
+  // pipe flows, velocities and friction
+  const div = Number.isFinite(+set.div) && +set.div>0 ? +set.div : 1;
+  for(const p of pipes){
+    const r = {id:p.id};
+    const onTree = feed.get(p.b)===p;
+    const a = onTree ? agg.get(p.b) : {fu:0,cont:0,qmax:0,nfix:0};
+    r.fu = a.fu; r.cont = a.cont;
+    let q = demandLps(a.fu, curve)*div + a.cont;
+    q = Math.max(q, a.qmax);                     // never less than the largest single outlet it serves
+    if(p.q!=null && p.q!=='' && Number.isFinite(+p.q) && +p.q>=0){ q=+p.q; r.manual=true; }
+    if(!onTree) q = 0;
+    r.q = q; r.hot = !!hot.get(p.a) || N.get(p.a).k==='heat';
+    const t = r.hot ? set.th : set.tc; const w = water(t); r.t=t;
+    const d = bore(p)/1000, A = Math.PI*d*d/4;
+    r.d = d*1000; r.v = A>0 ? q/1000/A : 0;
+    const a0=N.get(p.a), b0=N.get(p.b);
+    r.lauto = Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z);
+    r.l = (p.l!=null && p.l!=='' && Number.isFinite(+p.l) && +p.l>=0) ? +p.l : r.lauto;
+    r.le = r.l + Math.max(0, +p.xl||0);
+    r.re = r.v*d/w.nu;
+    r.f = frictionF(r.re, (MAT[p.mat]||MAT.cu).eps/1000/d);
+    const hfDW = r.f*(r.le/d)*r.v*r.v/(2*G);                                         // m
+    const C = (MAT[p.mat]||MAT.cu).C, Qm = q/1000;
+    const hfHW = q>0 ? 10.67*r.le*Math.pow(Qm,1.852)/(Math.pow(C,1.852)*Math.pow(d,4.8704)) : 0;  // m (SI form)
+    r.dpDW = hfDW*w.rho*G/1000; r.dpHW = hfHW*w.rho*G/1000;
+    r.dp = set.method==='hw' ? r.dpHW : r.dpDW;
+    const mat = MAT[p.mat]||MAT.cu;
+    r.vmax = r.hot ? (p.mat==='cu' && t>60 ? set.vhh : set.vh) : set.vc;
+    if(q>0 && r.v>r.vmax+1e-9) issues.push({lv:'warn', code:'vel', id:p.id});
+    if(q>0 && r.re>=2300 && r.re<4000) issues.push({lv:'info', code:'transition', id:p.id});
+    if(r.hot && !mat.hot) issues.push({lv:'bad', code:'hotmat', id:p.id});
+    if(r.hot && t>=82) issues.push({lv:'warn', code:'hotT', id:p.id});
+    if(p.l!=null && p.l!=='' && +p.l < Math.abs(b0.z-a0.z)-0.01) issues.push({lv:'warn', code:'short', id:p.id});
+    R.pipes.set(p.id, r);
+  }
+
+  // pressures: residual (design flow) and static (no flow), from each source down the tree
+  for(const id of order){
+    const n = N.get(id), ty = TYPES[n.k]||{}, pr = parent.get(id), res = {id, hot:!!hot.get(id)};
+    if(pr==null){
+      if(n.k==='main'){ res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); }
+      else { res.p = 0; res.ps = 0; }
+      R.nodes.set(id,res); continue;
+    }
+    const up = R.nodes.get(pr), pp = feed.get(id), pr0 = R.pipes.get(pp.id), a0 = N.get(pr);
+    const g = gamma(pr0.t), lift = g*(a0.z-n.z);
+    const vh = (pr0.t!=null) ? water(pr0.t).rho*pr0.v*pr0.v/2/1000 : 0;   // velocity head, kPa
+    let lossFit = 0;
+    if(ty.K) lossFit = num(n.K, ty.K)*vh;
+    if(n.k==='meter'){ const qr=num(n.qr,DEF.meter.qr); lossFit = qr>0 ? num(n.dp,DEF.meter.dp)*Math.pow(pr0.q/qr,2) : 0; }
+    if(n.k==='heat'){ const qr=num(n.qr,DEF.heat.qr); lossFit = qr>0 ? num(n.dp,DEF.heat.dp)*Math.pow(pr0.q/qr,2) : 0; }
+    if(n.k==='bfp'){ lossFit = pr0.q>0 ? num(n.dp,DEF.bfp.dp) : 0; }
+    res.pin = up.p + lift - pr0.dp;          // at the inlet, before the fitting
+    res.psin = up.ps + lift;
+    let p = res.pin - lossFit, ps = res.psin;
+    res.fit = lossFit;
+    if(n.k==='tank'){
+      res.fill = p; res.fills = ps;
+      if(p < 0) issues.push({lv:'bad', code:'tankfill', id});
+      p = 0; ps = 0;
+    }
+    if(n.k==='pump'){
+      const m = n.mode||'boost';
+      if(m==='head') res.boost = num(n.head, DEF.pump.head)*g;
+      else if(m==='out'){ const t=num(n.out, DEF.pump.out); res.boost = Math.max(0, t-p); if(t<p-0.01) issues.push({lv:'info', code:'pumpidle', id}); }
+      else res.boost = num(n.boost, DEF.pump.boost);
+      if(res.boost<0) res.boost = 0;
+      if(p < 0) issues.push({lv:'warn', code:'suction', id});
+      res.suction = p;
+      p += res.boost; ps += res.boost;
+    }
+    if(n.k==='prv'){
+      const s = num(n.set, DEF.prv.set);
+      if(p < s-0.5) issues.push({lv:'info', code:'prvopen', id});
+      p = Math.min(p, s); ps = Math.min(ps, s);
+    }
+    res.p = p; res.ps = ps;
+    R.nodes.set(id,res);
+  }
+
+  // checks at outlets, plus negative pressure anywhere
+  let crit = null;
+  for(const id of order){
+    const n=N.get(id), r=R.nodes.get(id); if(!r) continue;
+    if(r.p < -0.01 && n.k!=='tank') issues.push({lv:'bad', code:'neg', id});
+    let req = null;
+    if(n.k==='fix') req = fixReq(n);
+    if(n.k==='hose') req = num(n.req, DEF.hose.req);
+    if(n.k==='heat') req = num(n.req, DEF.heat.req);
+    if(req!=null){
+      r.req = req; r.margin = r.p - req;
+      if(n.k==='fix'){ r.q = fixFlow(n); r.fuc = fuOf(n); }
+      if(r.margin < -0.01) issues.push({lv:'bad', code:'low', id});
+      if(!crit || r.margin < R.nodes.get(crit).margin) crit = id;
+    }
+    if((n.k==='fix'||n.k==='hose'||n.k==='heat') && r.ps > set.pmax+0.01) issues.push({lv:'warn', code:'high', id});
+  }
+  R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
+
+  // what it would take to fix the critical outlet
+  if(crit){
+    const c = R.nodes.get(crit);
+    if(c.margin < 0){
+      const path = []; let x = crit; while(x!=null){ path.unshift(x); x = parent.get(x); }
+      const blocker = path.slice(1).map(id=>N.get(id)).reverse().find(n=>n.k==='prv' || n.k==='tank' || (n.k==='pump' && (n.mode||'boost')==='out'));
+      const root = N.get(path[0]);
+      R.fix = {need:-c.margin, root:root.k, blocker: blocker ? blocker.id : null, rootId: root.id,
+               head: -c.margin/gamma(R.pipes.get(feed.get(crit).id).t)};
+    }
+  }
+  return R;
+}
+const num = (v,d)=> (v!==''&&v!=null&&Number.isFinite(+v)) ? +v : d;
+
+/* Pipe sizing: smallest bore within the velocity limit, then upsize along short runs until every outlet has its pressure */
+function autosize(st){
+  const S = JSON.parse(JSON.stringify(st));
+  let R = solve(S);
+  S.pipes.forEach(p=>{ const m=MAT[p.mat]||MAT.cu, r=R.pipes.get(p.id); if(!r) return;
+    let i=0; for(;i<m.sizes.length-1;i++){ const d=m.sizes[i][1]/1000; if(r.q/1000/(Math.PI*d*d/4) <= r.vmax) break; } p.sz=i; });
+  for(let it=0; it<400; it++){
+    R = solve(S);
+    const low = [...R.nodes.entries()].filter(([id,r])=>r.margin!=null && r.margin<-0.01);
+    if(!low.length) break;
+    // worst outlet, walk its path, upsize the pipe that loses the most pressure and can still grow
+    low.sort((a,b)=>a[1].margin-b[1].margin);
+    let x = low[0][0], best=null;
+    while(x!=null){ const fp = R.feed.get(x); if(fp){ const r=R.pipes.get(fp.id), m=MAT[fp.mat]||MAT.cu;
+        if((fp.sz|0) < m.sizes.length-1 && (!best || r.dp > best.r.dp)) best={p:fp,r}; } x = R.parent.get(x); }
+    if(!best || best.r.dp < 0.05) break;
+    best.p.sz = (best.p.sz|0)+1;
+  }
+  return S;
+}
+
+return {G, GPM, PSI, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc};
+})();
+if(typeof module!=='undefined') module.exports = WPE;
+/* ===== Water supply pressure: text (English / Arabic). Units and digits stay Latin. ===== */
+const WPT = {
+en:{
+  pal:'Symbols', palHint:'Tap to add, or drag onto the drawing. Drop a fitting on a pipe to insert it.',
+  g_src:'Sources', g_fit:'Valves and fittings', g_eq:'Equipment', g_fix:'Fixtures',
+  k_main:'City main', k_tank:'Tank (open)', k_pump:'Pump', k_prv:'Pressure reducing valve', k_gate:'Gate valve', k_ball:'Ball valve', k_globe:'Globe valve',
+  k_check:'Check valve', k_el90:'Elbow 90°', k_el45:'Elbow 45°', k_teer:'Tee, run', k_teeb:'Tee, branch', k_red:'Reducer', k_meter:'Water meter',
+  k_bfp:'Backflow preventer (RPZ)', k_jn:'Junction', k_fix:'Fixture', k_hose:'Hose bibb / constant flow', k_heat:'Water heater', k_aav:'Air vent',
+  f_wc:'Water closet, flush tank', f_wcft:'Water closet, flushometer tank', f_wcfv:'Water closet, flush valve (siphonic)', f_wcfvb:'Water closet, flush valve (blowout)',
+  f_ur:'Urinal, flush valve', f_lav:'Lavatory', f_shr:'Shower (pressure-balance valve)', f_bt:'Bathtub (pressure-balance valve)', f_ks:'Kitchen sink',
+  f_ss:'Service sink', f_dw:'Dishwasher', f_wm:'Washing machine', f_lt:'Laundry tray', f_bd:'Bidet', f_df:'Drinking fountain', f_cf:'Combination fixture',
+  h_boiler:'Boiler / storage heater', h_hwu:'Instantaneous heater', h_solar:'Solar water heater',
+  m_cu:'Copper, Type L', m_ppr:'PP-R, PN20', m_pex:'PEX, SDR 9', m_cpvc:'CPVC, SDR 11', m_pvc:'PVC, Sch 40 (cold only)', m_pe:'PE100, SDR 11 (cold only)', m_gs:'Galvanised steel, Sch 40',
+  mode_sel:'Select / move', mode_pipe:'Draw pipe', mode_level:'Add level', mode_box:'Box select',
+  undo:'Undo', redo:'Redo', del:'Delete', dup:'Duplicate', rot:'Rotate', fit:'Fit', zin:'Zoom in', zout:'Zoom out', snap:'Snap', size:'Size pipes',
+  ex:'Examples', ex_pick:'Load an example…', ex1:'Direct from the main, 3 floors', ex2:'Booster pump, 7 floors', ex3:'Break tank, pump and roof tank, 8 floors', ex4:'Flat with a water heater (hot and cold)', exNew:'Empty drawing',
+  sh_p:'Pressures', sh_s:'Static', sh_lab:'Pipe labels', sh_col:'Pressure columns',
+  canvasHint:'Drag empty space to pan · Ctrl + wheel or pinch to zoom · double-click a symbol to rename it',
+  scaleNote:'Levels and lengths are drawn to true scale', vscale:'Level (m)',
+  props:'Properties', nothing:'Nothing selected. Pick a symbol, a pipe or a level line, or change the design basis below.',
+  basis:'Design basis', s_method:'Friction method', s_dw:'Darcy-Weisbach (Colebrook-White)', s_hw:'Hazen-Williams',
+  s_occ:'Fixture units', s_priv:'Private (dwellings)', s_pub:'Public', s_curve:'Demand curve', s_auto:'Automatic', s_tank:'Mainly flush tanks', s_valve:'Mainly flush valves',
+  s_tc:'Cold water', s_th:'Hot water', s_vc:'Max velocity, cold', s_vh:'Max velocity, hot', s_vhh:'Max velocity, copper above 60 °C', s_pmax:'Max static at outlets', s_div:'Demand factor',
+  s_divn:'1 uses the table as printed', floors:'Add floor levels', fl_n:'Floors', fl_h:'Floor to floor', fl_b:'Ground level', fl_go:'Add levels',
+  label:'Name', x:'Position along', z:'Level', zTank:'Water level', type:'Type', qty:'Quantity', conn:'Connection', c_auto:'Automatic', c_cold:'Cold', c_hot:'Hot', c_both:'Cold and hot (one feed)',
+  req:'Required pressure', reqn:'Blank uses the IPC Table 604.3 value', qo:'Outlet flow', qon:'Blank uses the IPC Table 604.3 value',
+  p_min:'Main pressure, minimum', p_minn:'Lowest pressure the main gives at peak hour: used for design', p_max:'Main pressure, maximum', p_maxn:'Highest static pressure: used for the 552 kPa check',
+  pm:'Pump setting', pm_boost:'Adds a fixed pressure', pm_head:'From its head', pm_out:'Holds an outlet pressure', boost:'Pressure added', head:'Pump head', outp:'Outlet pressure',
+  prvset:'Set pressure', K:'Loss coefficient K', Kn:'Typical value. Use the maker’s figure where you have it.', qr:'Rated flow', dpr:'Loss at rated flow', dpf:'Loss when flowing',
+  hsub:'Heater type', hreq:'Minimum inlet pressure', hreqn:'Maker’s figure', hq:'Constant flow',
+  mat:'Material', sz:'Size', len:'Length', lenn:'Blank uses the drawn length', xl:'Extra length for fittings', xln:'Equivalent length not drawn as symbols', qman:'Flow',
+  qmann:'Blank works it out from the fixtures downstream', route:'Route', r_hv:'Across, then up or down', r_vh:'Up or down, then across', rev:'Reverse flow direction', ins:'Insert on this pipe…',
+  lvl:'Level line', o_p:'Pressure when flowing', o_ps:'Static pressure', o_req:'Required', o_marg:'Margin', o_in:'Inlet pressure', o_boost:'Pressure added', o_fill:'Pressure arriving to fill',
+  o_bore:'Bore', o_q:'Flow', o_fu:'Fixture units', o_v:'Velocity', o_re:'Reynolds number', o_f:'Friction factor', o_dw:'Loss, Darcy-Weisbach', o_hw:'Loss, Hazen-Williams', o_t:'Water', o_l:'Drawn length',
+  hot:'hot', cold:'cold', limit:'limit', auto:'auto', of:'of', sel_n:'items selected', align_h:'Line up across', align_v:'Line up in a column',
+  r_crit:'Pressure at the critical outlet', r_req:'Needed there', r_stat:'Highest static at an outlet', r_vel:'Highest velocity',
+  st_ok:'Every outlet gets its pressure and flow.', st_none:'Add a source and at least one fixture to see results.',
+  st_low:'{n} outlet(s) short of pressure. The critical one, {name}, needs {need} kPa more.',
+  fx_main:'Raise the minimum main pressure by {need} kPa, or add a booster pump.', fx_tank:'Raise the water level of {name} by {head} m, or add a booster pump below it.',
+  fx_prv:'Raise the set pressure of {name} by {need} kPa.', fx_pump:'Raise the outlet pressure of {name} by {need} kPa.', fx_size:'Or press “Size pipes” to cut friction where it helps.',
+  w_head:'Checks', i_nosrc:'There is no source. Add a city main or a tank.', i_unreached:'{name} is not connected to a source.', i_loop:'Pipe {name} closes a loop. Only the first feed is used.',
+  i_twofeed:'{name} has more than one pipe feeding it. Only the first is used.', i_mainfed:'{name} has a pipe flowing into it. A city main must be a starting point.',
+  i_vel:'{name}: {v} m/s is above the {max} m/s limit.', i_transition:'{name}: flow is between laminar and turbulent (Re {re}); losses are less certain.',
+  i_hotmat:'{name} carries hot water but the material is for cold water only.', i_hotT:'{name}: hot water at {t} °C. Check the pipe’s rating.',
+  i_short:'{name}: the length typed is shorter than the rise or fall it spans.', i_tankfill:'{name} cannot fill: the pressure arriving is below zero at the fill flow.',
+  i_suction:'{name} has {p} kPa at its inlet (suction lift). Check NPSH with the pump maker.', i_pumpidle:'{name} is set below its inlet pressure, so it adds nothing.',
+  i_prvopen:'{name} gets less than its set pressure, so it does not regulate.', i_neg:'{name} is below atmospheric pressure ({p} kPa).',
+  i_low:'{name}: {p} kPa, needs {req} kPa.', i_high:'{name}: static {p} kPa is above {max} kPa. IPC 604.8 needs a pressure reducing valve.',
+  t_out:'Outlets', t_pipes:'Pipes', c_name:'Name', c_lvl:'Level', c_p:'Flowing', c_ps:'Static', c_req:'Needs', c_res:'Result', c_from:'From → to', c_sz:'Size', c_l:'Length', c_q:'Flow', c_v:'Velocity', c_dp:'Loss',
+  ok:'OK', short:'Short', high:'Too high', more:'Show all {n} checks', less:'Show fewer',
+  conf_new:'Clear the drawing? You can undo this.', conf_ex:'Replace the drawing with this example? You can undo this.',
+  sized:'Pipes sized: smallest bore within the velocity limit, then larger where an outlet was short.',
+  floorL:'Floor', gfL:'Ground', roofL:'Roof',
+  nm_main:'Main', nm_meter:'Meter', nm_pump:'Pump', nm_prv:'PRV', nm_tank:'Tank', nm_roof:'Roof tank', nm_break:'Break tank', nm_heat:'Heater', nm_aav:'Air vent', nm_bfp:'RPZ', nm_riser:'Riser'
+},
+ar:{
+  pal:'الرموز', palHint:'اضغط للإضافة، أو اسحب إلى الرسم. أفلت قطعة على ماسورة لإدراجها فيه.',
+  g_src:'المصادر', g_fit:'المحابس والقطع', g_eq:'المعدات', g_fix:'الأجهزة الصحية',
+  k_main:'الخط العمومي (Main)', k_tank:'خزان مفتوح', k_pump:'مضخة', k_prv:'محبس تخفيض ضغط (PRV)', k_gate:'محبس بوابة (Gate)', k_ball:'محبس كروي (Ball)', k_globe:'محبس كروي الجسم (Globe)',
+  k_check:'محبس عدم رجوع (Check)', k_el90:'كوع 90°', k_el45:'كوع 45°', k_teer:'تيه، مسار مستقيم', k_teeb:'تيه، فرع', k_red:'مسلوب (Reducer)', k_meter:'عداد مياه',
+  k_bfp:'مانع ارتداد (RPZ)', k_jn:'نقطة تفرع', k_fix:'جهاز صحي', k_hose:'حنفية خارجية / تدفق ثابت', k_heat:'سخان مياه', k_aav:'مخرج هواء (AAV)',
+  f_wc:'مرحاض بصندوق طرد', f_wcft:'مرحاض بصندوق طرد مضغوط', f_wcfv:'مرحاض بمحبس طرد (Siphonic)', f_wcfvb:'مرحاض بمحبس طرد (Blowout)',
+  f_ur:'مبولة بمحبس طرد', f_lav:'مغسلة', f_shr:'دش (خلاط موازنة ضغط)', f_bt:'بانيو (خلاط موازنة ضغط)', f_ks:'حوض مطبخ',
+  f_ss:'حوض خدمة', f_dw:'غسالة صحون', f_wm:'غسالة ملابس', f_lt:'حوض غسيل', f_bd:'شطاف (Bidet)', f_df:'مشرب مياه', f_cf:'جهاز مركّب',
+  h_boiler:'سخان بخزان', h_hwu:'سخان فوري', h_solar:'سخان شمسي',
+  m_cu:'نحاس Type L', m_ppr:'PP-R، PN20', m_pex:'PEX، SDR 9', m_cpvc:'CPVC، SDR 11', m_pvc:'PVC، Sch 40 (بارد فقط)', m_pe:'PE100، SDR 11 (بارد فقط)', m_gs:'حديد مجلفن Sch 40',
+  mode_sel:'تحديد / تحريك', mode_pipe:'رسم ماسورة', mode_level:'إضافة منسوب', mode_box:'تحديد بمستطيل',
+  undo:'تراجع', redo:'إعادة', del:'حذف', dup:'تكرار', rot:'تدوير', fit:'ملاءمة', zin:'تكبير', zout:'تصغير', snap:'محاذاة للشبكة', size:'تحجيم المواسير',
+  ex:'أمثلة', ex_pick:'تحميل مثال…', ex1:'تغذية مباشرة من الخط العمومي، 3 طوابق', ex2:'مضخة تقوية، 7 طوابق', ex3:'خزان أرضي ومضخة وخزان علوي، 8 طوابق', ex4:'شقة بسخان مياه (بارد وساخن)', exNew:'رسم فارغ',
+  sh_p:'الضغوط', sh_s:'الضغط الساكن', sh_lab:'بيانات المواسير', sh_col:'أعمدة الضغط',
+  canvasHint:'اسحب المساحة الفارغة للتحريك · Ctrl مع عجلة الفأرة أو القرص بإصبعين للتكبير · انقر نقرًا مزدوجًا على رمز لتغيير اسمه',
+  scaleNote:'المناسيب والأطوال مرسومة بمقياس حقيقي', vscale:'المنسوب (m)',
+  props:'الخصائص', nothing:'لا شيء محدد. اختر رمزًا أو ماسورة أو خط منسوب، أو عدّل أسس التصميم أدناه.',
+  basis:'أسس التصميم', s_method:'طريقة حساب الاحتكاك', s_dw:'Darcy-Weisbach (Colebrook-White)', s_hw:'Hazen-Williams',
+  s_occ:'وحدات التحميل', s_priv:'خاص (مساكن)', s_pub:'عام', s_curve:'منحنى الطلب', s_auto:'تلقائي', s_tank:'غالبًا صناديق طرد', s_valve:'غالبًا محابس طرد',
+  s_tc:'المياه الباردة', s_th:'المياه الساخنة', s_vc:'أقصى سرعة، بارد', s_vh:'أقصى سرعة، ساخن', s_vhh:'أقصى سرعة، نحاس فوق 60 °C', s_pmax:'أقصى ضغط ساكن عند المخارج', s_div:'معامل الطلب',
+  s_divn:'القيمة 1 تستخدم الجدول كما هو', floors:'إضافة مناسيب الطوابق', fl_n:'عدد الطوابق', fl_h:'ارتفاع الطابق', fl_b:'منسوب الأرضي', fl_go:'إضافة المناسيب',
+  label:'الاسم', x:'الموضع الأفقي', z:'المنسوب', zTank:'منسوب سطح الماء', type:'النوع', qty:'العدد', conn:'التوصيل', c_auto:'تلقائي', c_cold:'بارد', c_hot:'ساخن', c_both:'بارد وساخن (تغذية واحدة)',
+  req:'الضغط المطلوب', reqn:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3', qo:'تدفق المخرج', qon:'اتركه فارغًا لاستخدام قيمة جدول IPC 604.3',
+  p_min:'ضغط الخط العمومي، الأدنى', p_minn:'أقل ضغط وقت الذروة: يُستخدم للتصميم', p_max:'ضغط الخط العمومي، الأقصى', p_maxn:'أعلى ضغط ساكن: يُستخدم لفحص 552 kPa',
+  pm:'تشغيل المضخة', pm_boost:'تضيف ضغطًا ثابتًا', pm_head:'من رفعها (Head)', pm_out:'تثبّت ضغط الخروج', boost:'الضغط المضاف', head:'رفع المضخة', outp:'ضغط الخروج',
+  prvset:'ضغط الضبط', K:'معامل الفقد K', Kn:'قيمة نموذجية. استخدم قيمة المصنّع إن توفرت.', qr:'التدفق المقنن', dpr:'الفقد عند التدفق المقنن', dpf:'الفقد أثناء التدفق',
+  hsub:'نوع السخان', hreq:'أدنى ضغط دخول', hreqn:'قيمة المصنّع', hq:'تدفق ثابت',
+  mat:'المادة', sz:'المقاس', len:'الطول', lenn:'اتركه فارغًا لاستخدام الطول المرسوم', xl:'طول إضافي للقطع', xln:'طول مكافئ لقطع غير مرسومة', qman:'التدفق',
+  qmann:'اتركه فارغًا ليُحسب من الأجهزة بعده', route:'المسار', r_hv:'أفقي ثم رأسي', r_vh:'رأسي ثم أفقي', rev:'عكس اتجاه التدفق', ins:'إدراج على هذه الماسورة…',
+  lvl:'خط منسوب', o_p:'الضغط أثناء التدفق', o_ps:'الضغط الساكن', o_req:'المطلوب', o_marg:'الفائض', o_in:'ضغط الدخول', o_boost:'الضغط المضاف', o_fill:'الضغط الواصل للتعبئة',
+  o_bore:'القطر الداخلي', o_q:'التدفق', o_fu:'وحدات التحميل', o_v:'السرعة', o_re:'رقم رينولدز', o_f:'معامل الاحتكاك', o_dw:'الفقد، Darcy-Weisbach', o_hw:'الفقد، Hazen-Williams', o_t:'المياه', o_l:'الطول المرسوم',
+  hot:'ساخن', cold:'بارد', limit:'الحد', auto:'تلقائي', of:'من', sel_n:'عناصر محددة', align_h:'محاذاة أفقية', align_v:'محاذاة رأسية',
+  r_crit:'الضغط عند المخرج الحرج', r_req:'المطلوب عنده', r_stat:'أعلى ضغط ساكن عند مخرج', r_vel:'أعلى سرعة',
+  st_ok:'كل المخارج تحصل على الضغط والتدفق المطلوبين.', st_none:'أضف مصدرًا وجهازًا صحيًا واحدًا على الأقل لعرض النتائج.',
+  st_low:'{n} مخرج ينقصه الضغط. المخرج الحرج ({name}) يحتاج {need} kPa إضافية.',
+  fx_main:'ارفع أدنى ضغط للخط العمومي بمقدار {need} kPa، أو أضف مضخة تقوية.', fx_tank:'ارفع منسوب سطح الماء في {name} بمقدار {head} m، أو أضف مضخة تقوية بعده.',
+  fx_prv:'ارفع ضغط ضبط {name} بمقدار {need} kPa.', fx_pump:'ارفع ضغط خروج {name} بمقدار {need} kPa.', fx_size:'أو اضغط «تحجيم المواسير» لتقليل الاحتكاك حيث يفيد.',
+  w_head:'الفحوص', i_nosrc:'لا يوجد مصدر. أضف خطًا عموميًا أو خزانًا.', i_unreached:'{name} غير متصل بمصدر.', i_loop:'الماسورة {name} تغلق حلقة. تُستخدم التغذية الأولى فقط.',
+  i_twofeed:'{name} تغذيه أكثر من ماسورة. تُستخدم الأولى فقط.', i_mainfed:'{name} تدخل إليه ماسورة. الخط العمومي يجب أن يكون نقطة بداية.',
+  i_vel:'{name}: السرعة {v} m/s أعلى من الحد {max} m/s.', i_transition:'{name}: التدفق انتقالي (Re {re})، والفقد أقل دقة.',
+  i_hotmat:'{name} ينقل مياهًا ساخنة لكن مادته للمياه الباردة فقط.', i_hotT:'{name}: مياه ساخنة عند {t} °C. تحقق من تصنيف الماسورة.',
+  i_short:'{name}: الطول المُدخل أقصر من فرق المنسوب الذي يقطعه.', i_tankfill:'{name} لا يمتلئ: الضغط الواصل أقل من صفر عند تدفق التعبئة.',
+  i_suction:'{name} عند دخوله {p} kPa (سحب). تحقق من NPSH مع مصنّع المضخة.', i_pumpidle:'{name} مضبوطة على أقل من ضغط دخولها، فلا تضيف شيئًا.',
+  i_prvopen:'{name} يصله أقل من ضغط ضبطه، فلا يخفّض الضغط.', i_neg:'{name} تحت الضغط الجوي ({p} kPa).',
+  i_low:'{name}: {p} kPa، والمطلوب {req} kPa.', i_high:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب IPC 604.8 محبس تخفيض ضغط.',
+  t_out:'المخارج', t_pipes:'المواسير', c_name:'الاسم', c_lvl:'المنسوب', c_p:'أثناء التدفق', c_ps:'ساكن', c_req:'المطلوب', c_res:'النتيجة', c_from:'من ← إلى', c_sz:'المقاس', c_l:'الطول', c_q:'التدفق', c_v:'السرعة', c_dp:'الفقد',
+  ok:'مقبول', short:'ناقص', high:'مرتفع', more:'عرض كل الفحوص ({n})', less:'عرض أقل',
+  conf_new:'مسح الرسم؟ يمكنك التراجع.', conf_ex:'استبدال الرسم بهذا المثال؟ يمكنك التراجع.',
+  sized:'تم تحجيم المواسير: أصغر قطر ضمن حد السرعة، ثم أكبر حيث نقص الضغط عند مخرج.',
+  floorL:'الطابق', gfL:'الأرضي', roofL:'السطح',
+  nm_main:'الخط العمومي', nm_meter:'العداد', nm_pump:'مضخة', nm_prv:'PRV', nm_tank:'خزان', nm_roof:'الخزان العلوي', nm_break:'الخزان الأرضي', nm_heat:'سخان', nm_aav:'مخرج هواء', nm_bfp:'RPZ', nm_riser:'الصاعد'
+}};
+/* ===== Water supply pressure: editor (true-scale elevation drawing) ===== */
+(()=>{
+'use strict';
+const host = document.getElementById('wp'); if(!host) return;
+const E = WPE, LANG = (document.documentElement.lang||'en').slice(0,2)==='ar' ? 'ar' : 'en', T = WPT[LANG];
+const tr = (k,o)=>{ let s = T[k]!=null ? T[k] : (WPT.en[k]!=null ? WPT.en[k] : k); if(o) for(const x in o) s = s.split('{'+x+'}').join(o[x]); return s; };
+const f = (v,d)=> Number.isFinite(v) ? v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+const esc = s=> String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- styles (scoped) ---------- */
+const css = `
+#wp{--hotc:light-dark(#c62828,#ff7a7a);--cold:var(--blue);--sel:light-dark(#e07800,#ffb020)}
+#wp .wpbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+#wp .wpbar .grp{display:flex;gap:4px;margin:0;padding:0}
+#wp .wpbar .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+#wp .ib{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:600 13.5px "IBM Plex Sans",sans-serif;white-space:nowrap}
+#wp .ib svg{width:17px;height:17px;flex:none}
+#wp .ib:hover{border-color:var(--blue)}
+#wp .ib:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#wp .ib[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}
+#wp .ib[disabled]{opacity:.4;pointer-events:none}
+#wp .ib.icon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#wp select.ib{appearance:auto;padding:6px 8px}
+#wp .wpgrid{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:1180px){#wp .wpgrid{grid-template-columns:180px minmax(0,1fr)}#wp .wpprops{grid-column:1/-1}}
+@media(max-width:760px){#wp .wpgrid{grid-template-columns:1fr}}
+#wp .wppal{padding:12px;max-height:calc(clamp(420px,66vh,720px) + 44px);overflow-y:auto;scrollbar-width:thin}
+@media(max-width:760px){#wp .wppal{max-height:none}}
+#wp .wppal h4{margin:12px 2px 6px;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#wp .wppal h4:first-of-type{margin-top:2px}
+#wp .pl{display:grid;gap:3px}
+#wp .pi{all:unset;cursor:grab;display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:13.5px;line-height:1.2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#wp .pi:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+#wp .pi:focus-visible{outline:2px solid var(--blue)}
+#wp .pi svg{width:28px;height:28px;flex:none;overflow:visible}
+#wp .hint2{font-size:12.5px}
+@media(max-width:760px){#wp .pl{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:4px}#wp .pi{flex-direction:column;gap:3px;font-size:11.5px;max-width:86px;text-align:center;white-space:normal;touch-action:pan-x}}
+#wp .wpcv{position:relative;padding:0}
+#wp .wpcv .toggles{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+#wp .wpcv .toggles label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+#wp .wpcv .toggles input{accent-color:var(--blue);width:16px;height:16px}
+#wp .stage{position:relative;height:clamp(420px,66vh,720px);overflow:hidden;border-radius:0 0 16px 16px}
+#wp .stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+#wp .stage.m-pipe svg,#wp .stage.m-level svg{cursor:crosshair}
+#wp .stage .cvhint{position:absolute;left:10px;bottom:8px;right:10px;font-size:12px;color:var(--muted);pointer-events:none;text-align:start}
+#wp .stage input.lbl{position:absolute;z-index:3;font:600 13px "IBM Plex Sans",sans-serif;padding:3px 6px;border:2px solid var(--blue);border-radius:7px;background:var(--card);color:inherit;width:160px;transform:translate(-50%,0)}
+#wp .ghost{position:fixed;z-index:50;pointer-events:none;width:34px;height:34px;transform:translate(-50%,-50%);opacity:.85}
+#wp .wpprops{padding:14px 16px}
+#wp .wpprops h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#wp .wpprops .f{grid-template-columns:1fr 112px 40px}
+#wp .wpprops .f.w2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+#wp .wpprops .f.w2 select{text-align:start;text-align-last:auto;font:600 13.5px "IBM Plex Sans",sans-serif}
+#wp .wpprops .f input[type=text]{text-align:start;font-family:"IBM Plex Sans",sans-serif}
+#wp .wpprops .ro{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
+#wp .wpprops .ro span{color:var(--muted)}
+#wp .wpprops .ro b{font:600 14px "IBM Plex Mono",monospace;text-align:end}
+#wp .wpprops .ro b.ok{color:var(--ok)} #wp .wpprops .ro b.bad{color:var(--bad)} #wp .wpprops .ro b.warn{color:var(--warn)}
+#wp .wpprops .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#wp .wpprops details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+#wp .wpprops summary{cursor:pointer;font-weight:600;font-size:14px}
+#wp .ib.danger{color:var(--bad)}
+#wp .wpres{margin-top:14px}
+#wp .status small{display:block;font-weight:500;color:inherit;opacity:.9;margin-top:2px}
+#wp .status{align-items:flex-start}
+#wp .status::before{margin-top:5px}
+#wp .wpwarn{display:grid;gap:6px;margin-bottom:12px}
+#wp .wpwarn .status{margin:0;font-weight:500;font-size:14px;padding:8px 12px;cursor:pointer}
+#wp .wpwarn .status b{font-weight:600}
+#wp .wpwarn button.more{all:unset;cursor:pointer;color:var(--blue);font-weight:600;font-size:13.5px;justify-self:start}
+#wp .wptab{overflow-x:auto}
+#wp .wptab table{min-width:520px}
+#wp table.ref td.mono{white-space:nowrap}
+#wp table.ref td.ok{color:var(--ok);font-weight:600} #wp table.ref td.bad{color:var(--bad);font-weight:600} #wp table.ref td.warn{color:var(--warn);font-weight:600}
+#wp table.ref tbody tr{cursor:pointer}
+#wp table.ref tbody tr:hover td{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+#wp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
+.wpsvg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.wpsvg .sym text{stroke:none}
+.wpsvg .mono{font-family:"IBM Plex Mono",monospace}
+.wpsvg .grid{stroke:var(--line);stroke-width:1;opacity:.55}
+.wpsvg .ruler{stroke:var(--muted);stroke-width:1}
+.wpsvg .rt{fill:var(--muted);font-size:11px}
+.wpsvg .lv{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:7 5}
+.wpsvg .lv.sel{stroke:var(--sel);stroke-width:2}
+.wpsvg .lvt{font-size:12px;font-weight:600;fill:var(--muted)}
+.wpsvg .pp{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--cold)}
+.wpsvg .pp.hot{stroke:var(--hotc)}
+.wpsvg .pp.vw{stroke:var(--warn)}
+.wpsvg .ph{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.wpsvg .psel{fill:none;stroke:var(--sel);stroke-width:3;stroke-dasharray:5 4}
+.wpsvg .pflow{fill:none;stroke:#ffffffc0;stroke-width:1.6;stroke-dasharray:2 12;stroke-linecap:round;animation:wpflow 1.1s linear infinite;pointer-events:none}
+@keyframes wpflow{to{stroke-dashoffset:-28}}
+.wpsvg .plab{font-size:10.5px;fill:var(--muted)}
+.wpsvg .sym{color:var(--draw)}
+.wpsvg .sym .bg{fill:var(--card)}
+.wpsvg .nd{cursor:move}
+.wpsvg .ring{fill:none;stroke:var(--sel);stroke-width:2.4}
+.wpsvg .crit{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:3 3}
+.wpsvg .nlab{font-size:11.5px;font-weight:600}
+.wpsvg .pv{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600}
+.wpsvg .pv.ok{fill:var(--ok)} .wpsvg .pv.bad{fill:var(--bad)} .wpsvg .pv.warn{fill:var(--warn)}
+.wpsvg .psv{font-family:"IBM Plex Mono",monospace;font-size:10.5px;fill:var(--muted)}
+.wpsvg .col{fill:color-mix(in srgb,var(--blue) 22%,transparent);stroke:var(--blue);stroke-width:1}
+.wpsvg .col.bad{fill:color-mix(in srgb,var(--bad) 20%,transparent);stroke:var(--bad)}
+.wpsvg .rub{stroke:var(--sel);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.wpsvg .box{fill:color-mix(in srgb,var(--sel) 10%,transparent);stroke:var(--sel);stroke-dasharray:4 3}
+.wpsvg .sbar{stroke:var(--draw);stroke-width:2}
+@media (prefers-reduced-motion:reduce){.wpsvg .pflow{animation:none;display:none}}
+@media print{#wp .wpbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}#wp .wpgrid{display:block}#wp .stage{height:auto;aspect-ratio:auto}#wp .stage svg{height:auto}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
+`;
+const sty = document.createElement('style'); sty.textContent = css; document.head.appendChild(sty);
+
+/* ---------- symbols (centred at 0,0, about 26 px) ---------- */
+const SW = 'stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"';
+const bow = (extra='')=>`<path d="M-11 -7 L11 7 L11 -7 L-11 7 Z" class="bg" ${SW}/>${extra}`;
+function sym(n){
+  switch(n.k){
+    case 'main': return `<rect x="-13" y="-9" width="26" height="18" rx="3" class="bg" ${SW}/><path d="M-8 -2 q2 -3 4 0 t4 0 t4 0 t4 0 M-8 4 q2 -3 4 0 t4 0 t4 0 t4 0" ${SW} stroke-width="1.4"/>`;
+    case 'tank': return `<path d="M-14 -6 V16 H14 V-6" class="bg" ${SW}/><rect x="-12.5" y="0" width="25" height="14.5" fill="color-mix(in srgb,var(--blue) 30%,transparent)" stroke="none"/><path d="M-12.5 0 H12.5" stroke="var(--blue)" stroke-width="1.6"/><path d="M-4 -4 l4 4 l4 -4" stroke="var(--blue)" stroke-width="1.3" fill="none"/>`;
+    case 'pump': return `<circle r="12" class="bg" ${SW}/><path d="M-6 -8 L10 0 L-6 8" ${SW}/>`;
+    case 'prv': return bow(`<path d="M0 0 V-14 M-5 -14 H5" ${SW}/><path d="M-9 9 L9 -9 M3 -9 H9 V-3" ${SW} stroke-width="1.4"/>`);
+    case 'gate': return bow(`<path d="M0 0 V-14 M-5 -14 H5" ${SW}/>`);
+    case 'ball': return bow(`<circle r="4" fill="currentColor"/>`);
+    case 'globe': return bow(`<circle r="4.5" class="bg" ${SW}/><circle r="1.6" fill="currentColor"/>`);
+    case 'check': return `<path d="M-11 -7 L11 7 L11 -7 L-11 7 Z" class="bg" ${SW}/><path d="M-11 -7 L0 0 L-11 7 Z" fill="currentColor"/>`;
+    case 'el90': return `<path d="M-10 -11 V2 q0 8 8 8 H11" ${SW} stroke-width="3"/>`;
+    case 'el45': return `<path d="M-12 8 H0 L10 -9" ${SW} stroke-width="3"/>`;
+    case 'teer': return `<path d="M-13 0 H13 M0 0 V12" ${SW} stroke-width="3"/><path d="M6 -5 l4 5 l-4 5" ${SW} stroke-width="1.4"/>`;
+    case 'teeb': return `<path d="M-13 0 H13 M0 0 V12" ${SW} stroke-width="3"/><path d="M-4 7 l4 5 l4 -5" ${SW} stroke-width="1.4"/>`;
+    case 'red': return `<path d="M-12 -8 L4 -4 V4 L-12 8 Z" class="bg" ${SW}/><path d="M4 0 H12" ${SW} stroke-width="3"/>`;
+    case 'meter': return `<circle r="12" class="bg" ${SW}/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" style="fill:currentColor">M</text>`;
+    case 'bfp': return `<rect x="-14" y="-9" width="28" height="18" rx="3" class="bg" ${SW}/><path d="M-10 -5 L-2 0 L-10 5 Z M2 -5 L10 0 L2 5 Z" fill="currentColor"/>`;
+    case 'jn': return `<circle r="4.5" fill="currentColor"/>`;
+    case 'fix': { const a=(E.FIX[n.ft]||E.FIX.lav).ab; return `<rect x="-15" y="-10" width="30" height="20" rx="6" class="bg" ${SW}/><text y="4" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:currentColor" class="mono">${a}</text>`; }
+    case 'hose': return `<path d="M-12 -4 H2 V6 M-2 6 H6" ${SW} stroke-width="2.4"/><path d="M-6 -4 V-10 M-10 -10 H-2" ${SW}/><path d="M2 10 v3 M5 11 v3" stroke="var(--blue)" stroke-width="1.6"/>`;
+    case 'heat': { const s=n.hsub||'boiler';
+      if(s==='solar') return `<path d="M-14 -2 L6 -12 L10 -6 L-10 4 Z" class="bg" ${SW}/><rect x="2" y="0" width="12" height="14" rx="3" class="bg" ${SW}/><path d="M8 3 v8" stroke="var(--hotc)" stroke-width="1.6"/>`;
+      if(s==='hwu') return `<rect x="-10" y="-12" width="20" height="24" rx="3" class="bg" ${SW}/><path d="M-4 6 l4 -10 l4 10 Z" fill="var(--hotc)" stroke="none"/>`;
+      return `<rect x="-10" y="-14" width="20" height="28" rx="9" class="bg" ${SW}/><path d="M-4 -6 q4 4 0 8 q4 4 0 8 M4 -6 q4 4 0 8 q4 4 0 8" stroke="var(--hotc)" stroke-width="1.5" fill="none"/>`; }
+    case 'aav': return `<circle r="10" class="bg" ${SW}/><path d="M0 6 V-6 M-4 -2 L0 -6 L4 -2" ${SW}/><path d="M0 10 V14" ${SW}/>`;
+  }
+  return `<circle r="6" ${SW}/>`;
+}
+const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" class="sym" style="color:var(--draw)">${sym(Object.assign({k},extra||{}))}</svg>`;
+
+/* ---------- state ---------- */
+const SET0 = ()=>({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1});
+let ST = {set:SET0(), nodes:[], pipes:[], levels:[], seq:1};
+let R = null, sel = new Set(), mode = 'sel', snap = true, view = {k:34, px:90, py:420};
+let show = {p:true, s:false, lab:true, col:false};
+let pipeFrom = null, rubber = null, box = null, undoS = [], redoS = [], lastPipe = {mat:'cu', sz:1};
+const nid = p => p + (ST.seq++);
+const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===id), L = id => ST.levels.find(l=>l.id===id);
+const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
+const snapZ = v => snap ? Math.round(v/0.05)*0.05 : Math.round(v*1000)/1000;
+const name = id => { const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
+function defName(n){ if(n.k==='fix') return (E.FIX[n.ft]||E.FIX.lav).ab; return tr('k_'+n.k); }
+
+function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, seq:ST.seq}); }
+function pushUndo(){ undoS.push(snapshot()); if(undoS.length>120) undoS.shift(); redoS = []; }
+function loadSnap(s){ const d = JSON.parse(s); ST = {set:Object.assign(SET0(), d.set||{}), nodes:d.nodes||[], pipes:d.pipes||[], levels:d.levels||[], seq:d.seq||1}; }
+function undo(){ if(!undoS.length) return; redoS.push(snapshot()); loadSnap(undoS.pop()); sel.clear(); changed(); }
+function redo(){ if(!redoS.length) return; undoS.push(snapshot()); loadSnap(redoS.pop()); sel.clear(); changed(); }
+
+/* sanitise anything that comes from a link, a project or a file */
+function clean(d){
+  const okK = Object.keys(E.TYPES), num=(v,a,b,def)=>{ v=+v; return Number.isFinite(v)?Math.max(a,Math.min(b,v)):def; };
+  const s = Object.assign(SET0(), {});
+  const ds = (d&&d.set)||{};
+  s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
+  s.tc=num(ds.tc,1,40,15); s.th=num(ds.th,30,95,55); s.vc=num(ds.vc,0.3,6,2.4); s.vh=num(ds.vh,0.3,6,1.5); s.vhh=num(ds.vhh,0.2,6,0.9); s.pmax=num(ds.pmax,100,2000,552); s.div=num(ds.div,0.1,3,1);
+  const nodes = (Array.isArray(d&&d.nodes)?d.nodes:[]).slice(0,600).filter(n=>n&&okK.includes(n.k)).map(n=>{
+    const o={id:String(n.id).slice(0,12), k:n.k, x:num(n.x,-5000,5000,0), z:num(n.z,-500,1000,0)};
+    if(n.lab!=null) o.lab=String(n.lab).slice(0,60);
+    if(n.rot!=null) o.rot=[0,90,180,270].includes(+n.rot)?+n.rot:0;
+    for(const key of ['p','ps','boost','head','out','set','K','qr','dp','req','q','qo','n']) if(n[key]!=null&&n[key]!=='') { const v=+n[key]; if(Number.isFinite(v)) o[key]=v; }
+    if(n.mode) o.mode=['boost','head','out'].includes(n.mode)?n.mode:'boost';
+    if(n.ft) o.ft = E.FIX[n.ft]?n.ft:'lav';
+    if(n.conn) o.conn=['auto','cold','hot','both'].includes(n.conn)?n.conn:'auto';
+    if(n.hsub) o.hsub=['boiler','hwu','solar'].includes(n.hsub)?n.hsub:'boiler';
+    return o; });
+  const ids = new Set(nodes.map(n=>n.id));
+  const pipes = (Array.isArray(d&&d.pipes)?d.pipes:[]).slice(0,1200).filter(p=>p&&ids.has(String(p.a))&&ids.has(String(p.b))).map(p=>{
+    const o={id:String(p.id).slice(0,12), a:String(p.a), b:String(p.b), mat:E.MAT[p.mat]?p.mat:'cu'};
+    o.sz=Math.max(0,Math.min(E.MAT[o.mat].sizes.length-1, p.sz|0));
+    if(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)) o.l=Math.max(0,+p.l);
+    if(p.xl!=null&&Number.isFinite(+p.xl)) o.xl=Math.max(0,+p.xl);
+    if(p.q!=null&&p.q!==''&&Number.isFinite(+p.q)) o.q=Math.max(0,+p.q);
+    if(p.r==='hv'||p.r==='vh') o.r=p.r;
+    return o; });
+  const levels = (Array.isArray(d&&d.levels)?d.levels:[]).slice(0,200).map(l=>({id:String(l.id).slice(0,12), z:num(l.z,-500,1000,0), lab:String(l.lab||'').slice(0,40)}));
+  const all=[...nodes,...pipes,...levels].map(o=>o.id); let seq = Math.max(1, num(d&&d.seq,1,1e7,1));
+  all.forEach(id=>{ const m=/^[a-z]+(\d+)$/.exec(id); if(m) seq=Math.max(seq, +m[1]+1); });
+  // ids must be unique
+  const u=new Set(); for(const o of [...nodes,...pipes,...levels]){ if(u.has(o.id)) o.id='d'+(seq++); u.add(o.id); }
+  return {set:s, nodes, pipes, levels, seq};
+}
+
+/* ---------- layout ---------- */
+const PAL = [
+  ['g_src',[['main'],['tank']]],
+  ['g_eq',[['pump'],['prv'],['meter'],['bfp'],['heat',{hsub:'boiler'}],['heat',{hsub:'hwu'}],['heat',{hsub:'solar'}],['aav']]],
+  ['g_fit',[['gate'],['ball'],['globe'],['check'],['el90'],['el45'],['teer'],['teeb'],['red'],['jn']]],
+  ['g_fix',[['fix',{ft:'wc'}],['fix',{ft:'wcfv'}],['fix',{ft:'ur'}],['fix',{ft:'lav'}],['fix',{ft:'shr'}],['fix',{ft:'bt'}],['fix',{ft:'ks'}],['fix',{ft:'ss'}],['fix',{ft:'dw'}],['fix',{ft:'wm'}],['fix',{ft:'lt'}],['fix',{ft:'bd'}],['fix',{ft:'df'}],['hose']]]
+];
+const palName = (k,x)=> k==='fix' ? tr('f_'+x.ft) : k==='heat' ? tr('h_'+x.hsub) : tr('k_'+k);
+const I = {
+  sel:'<path d="M5 3l14 8-6 2-2 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  pipe:'<path d="M4 18V9a3 3 0 013-3h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/>',
+  level:'<path d="M3 13h18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M12 4v6m-3-3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  box:'<rect x="4" y="5" width="16" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',
+  undo:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(0 -4)"/>',
+  redo:'<path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(0 -4)"/>',
+  del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  dup:'<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 00-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/>',
+  rot:'<path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  fit:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  zin:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5M7 10h6M10 7v6" stroke="currentColor" stroke-width="2"/>',
+  zout:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5M7 10h6" stroke="currentColor" stroke-width="2"/>',
+  snap:'<path d="M4 4h16v16H4zM4 12h16M12 4v16" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  size:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/>'
+};
+const ib = (id,ic,label,extra='')=>`<button type="button" class="ib${extra.includes('icon')?' icon':''}" id="${id}" title="${esc(label)}" aria-label="${esc(label)}" ${extra.replace('icon','')}><svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg><span>${esc(label)}</span></button>`;
+
+host.innerHTML = `
+<div class="wpbar" role="toolbar" aria-label="Drawing tools">
+  <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}</div>
+  <span class="sep"></span>
+  <div class="grp">${ib('wa_undo','undo',tr('undo'),'icon')}${ib('wa_redo','redo',tr('redo'),'icon')}${ib('wa_dup','dup',tr('dup'),'icon')}${ib('wa_rot','rot',tr('rot'),'icon')}${ib('wa_del','del',tr('del'),'icon')}</div>
+  <span class="sep"></span>
+  <div class="grp">${ib('wa_zout','zout',tr('zout'),'icon')}${ib('wa_zin','zin',tr('zin'),'icon')}${ib('wa_fit','fit',tr('fit'),'icon')}${ib('wa_snap','snap',tr('snap'),'aria-pressed="true" icon')}</div>
+  <span class="sep"></span>
+  ${ib('wa_size','size',tr('size'))}
+  <select class="ib" id="wa_ex" aria-label="${esc(tr('ex'))}"><option value="">${esc(tr('ex_pick'))}</option><option value="1">${esc(tr('ex1'))}</option><option value="2">${esc(tr('ex2'))}</option><option value="3">${esc(tr('ex3'))}</option><option value="4">${esc(tr('ex4'))}</option><option value="0">${esc(tr('exNew'))}</option></select>
+</div>
+<div class="wpgrid">
+  <div class="card wppal"><h3>${esc(tr('pal'))}</h3><p class="hint2" style="margin:0 0 6px">${esc(tr('palHint'))}</p>
+    ${PAL.map(([g,items])=>`<h4>${esc(tr(g))}</h4><div class="pl">${items.map(([k,x])=>`<button type="button" class="pi" data-k="${k}" data-x='${esc(JSON.stringify(x||{}))}'>${iconFor(k,x)}<span>${esc(palName(k,x||{}))}</span></button>`).join('')}</div>`).join('')}
+  </div>
+  <div>
+    <div class="card wpcv">
+      <div class="toggles">
+        <label><input type="checkbox" id="wt_p" checked> ${esc(tr('sh_p'))}</label>
+        <label><input type="checkbox" id="wt_s"> ${esc(tr('sh_s'))}</label>
+        <label><input type="checkbox" id="wt_lab" checked> ${esc(tr('sh_lab'))}</label>
+        <label><input type="checkbox" id="wt_col"> ${esc(tr('sh_col'))}</label>
+        <span style="margin-inline-start:auto">${esc(tr('scaleNote'))}</span>
+      </div>
+      <div class="stage" id="wstage" dir="ltr"><svg id="w_svg" class="wpsvg" role="img" aria-label="${esc(tr('scaleNote'))}" tabindex="0"></svg><div class="cvhint">${esc(tr('canvasHint'))}</div></div>
+    </div>
+    <div class="wpres">
+      <div class="res">
+        <div class="main"><span>${esc(tr('r_crit'))}</span><b id="wp_o_p">—</b></div>
+        <div><span>${esc(tr('r_req'))}</span><b id="wp_o_r">—</b></div>
+        <div><span>${esc(tr('r_stat'))}</span><b id="wp_o_s">—</b></div>
+        <div><span>${esc(tr('r_vel'))}</span><b id="wp_o_v">—</b></div>
+      </div>
+      <div class="status" id="wp_status"></div>
+      <div class="wpwarn" id="wp_warn"></div>
+    </div>
+  </div>
+  <div class="card wpprops" id="wp_props" aria-live="polite"></div>
+</div>
+<div class="two">
+  <div class="card wptab"><h3>${esc(tr('t_out'))}</h3><table class="ref" id="wp_tout"><thead><tr><th scope="col">${esc(tr('c_name'))}</th><th scope="col">${esc(tr('c_lvl'))}</th><th scope="col">${esc(tr('c_p'))}</th><th scope="col">${esc(tr('c_ps'))}</th><th scope="col">${esc(tr('c_req'))}</th><th scope="col">${esc(tr('c_res'))}</th></tr></thead><tbody></tbody></table></div>
+  <div class="card wptab"><h3>${esc(tr('t_pipes'))}</h3><table class="ref" id="wp_tpipe"><thead><tr><th scope="col">${esc(tr('c_from'))}</th><th scope="col">${esc(tr('c_sz'))}</th><th scope="col">${esc(tr('c_l'))}</th><th scope="col">${esc(tr('c_q'))}</th><th scope="col">${esc(tr('c_v'))}</th><th scope="col">${esc(tr('c_dp'))}</th></tr></thead><tbody></tbody></table></div>
+</div>`;
+
+const svg = $('w_svg'), stage = $('wstage');
+
+/* ---------- geometry ---------- */
+const sx = x => x*view.k + view.px, sy = z => -z*view.k + view.py;
+const wx = X => (X-view.px)/view.k, wz = Y => -(Y-view.py)/view.k;
+function route(p){
+  const a=N(p.a), b=N(p.b); const A=[sx(a.x),sy(a.z)], B=[sx(b.x),sy(b.z)];
+  if(Math.abs(A[0]-B[0])<0.5 || Math.abs(A[1]-B[1])<0.5) return [A,B];
+  let r = p.r; if(!r) r = (E.TYPES[a.k]||{}).src || a.k==='pump' || (Math.abs(b.z-a.z)>Math.abs(b.x-a.x) && b.k!=='fix') ? 'vh' : 'hv';
+  return r==='vh' ? [A,[A[0],B[1]],B] : [A,[B[0],A[1]],B];
+}
+const ptsStr = pts => pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function midOf(pts){ let L=0; const seg=[]; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); seg.push(d); L+=d; }
+  let h=L/2; for(let i=1;i<pts.length;i++){ if(h<=seg[i-1]){ const t=seg[i-1]?h/seg[i-1]:0; return {x:pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t, y:pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t, dx:pts[i][0]-pts[i-1][0], dy:pts[i][1]-pts[i-1][1]}; } h-=seg[i-1]; }
+  return {x:pts[0][0],y:pts[0][1],dx:1,dy:0}; }
+function distSeg(px,py,a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy; let t=l?((px-a[0])*dx+(py-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-a[0]-t*dx, py-a[1]-t*dy); }
+function pipeAt(X,Y,tol=9){ let best=null, bd=tol; for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; const pts=route(p); for(let i=1;i<pts.length;i++){ const d=distSeg(X,Y,pts[i-1],pts[i]); if(d<bd){ bd=d; best=p; } } } return best; }
+function nodeAt(X,Y,tol=16){ let best=null, bd=tol; for(const n of ST.nodes){ const d=Math.hypot(sx(n.x)-X, sy(n.z)-Y); if(d<bd){ bd=d; best=n; } } return best; }
+
+/* ---------- drawing ---------- */
+let raf = 0;
+function draw(){
+  const W = stage.clientWidth||800, H = stage.clientHeight||500;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const o = [];
+  // grid every metre when readable
+  const step = [0.5,1,2,5,10,20,50].find(s=>s*view.k>=34) || 100;
+  if(view.k>=14){ const g=view.k>=30?1:(view.k>=14?2:5);
+    for(let x=Math.ceil(wx(0)/g)*g; x<=wx(W); x+=g) o.push(`<line class="grid" x1="${sx(x).toFixed(1)}" y1="0" x2="${sx(x).toFixed(1)}" y2="${H}"/>`);
+    for(let z=Math.ceil(wz(H)/g)*g; z<=wz(0); z+=g) o.push(`<line class="grid" x1="0" y1="${sy(z).toFixed(1)}" x2="${W}" y2="${sy(z).toFixed(1)}"/>`); }
+  // levels
+  for(const l of ST.levels){ const y=sy(l.z); if(y<-20||y>H+20) continue; const s=sel.has(l.id);
+    o.push(`<g data-l="${l.id}" style="cursor:ns-resize"><line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="transparent" stroke-width="14"/><line class="lv${s?' sel':''}" x1="56" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`+
+      `<text class="lvt mono" x="60" y="${(y-5).toFixed(1)}" direction="ltr">${l.z>=0?'+':''}${f(l.z,2)} m</text><text class="lvt" x="128" y="${(y-5).toFixed(1)}" text-anchor="start">${esc(l.lab||tr('lvl'))}</text></g>`); }
+  // pipes
+  const R0 = R || {pipes:new Map(), nodes:new Map(), issues:[]};
+  const vw = new Set(R0.issues.filter(i=>i.code==='vel').map(i=>i.id));
+  for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue;
+    const r = R0.pipes.get(p.id)||{}, pts=route(p), w = Math.max(2.2, Math.min(7, E.bore(p)/9));
+    const cls = 'pp'+(r.hot?' hot':'')+(vw.has(p.id)?' vw':'');
+    if(sel.has(p.id)) o.push(`<polyline class="psel" points="${ptsStr(pts)}" stroke-width="${w+6}"/>`);
+    o.push(`<polyline class="${cls}" points="${ptsStr(pts)}" stroke-width="${w.toFixed(1)}"/>`);
+    if(r.q>0 && !reduce) o.push(`<polyline class="pflow" points="${ptsStr(pts)}"/>`);
+    const m = midOf(pts), ang = Math.atan2(m.dy,m.dx)*180/Math.PI;
+    o.push(`<path d="M-5 -4.5 L3 0 L-5 4.5" transform="translate(${m.x.toFixed(1)},${m.y.toFixed(1)}) rotate(${ang.toFixed(0)})" fill="none" stroke="var(--card)" stroke-width="2.2"/>`);
+    if(show.lab){ const vert = Math.abs(m.dy)>Math.abs(m.dx), segL = Math.hypot(m.dx,m.dy);
+      const full = `${E.sizeName(p)} · ${f(r.q||0,2)} l/s · ${f(r.v||0,2)} m/s`, short = E.sizeName(p);
+      const tx = vert ? full : (segL > full.length*6.3+40 ? full : (segL > short.length*6.3+44 ? short : ''));
+      if(tx && (!vert || segL>(view.k<30?110:46))) o.push(`<text class="plab mono" x="${(m.x+(vert?8:0)).toFixed(1)}" y="${(m.y+(vert?4:15)).toFixed(1)}" text-anchor="${vert?'start':'middle'}">${esc(tx)}</text>`); }
+    o.push(`<polyline class="ph" data-p="${p.id}" points="${ptsStr(pts)}"/>`);
+  }
+  // pressure columns: height p/γ above each node, same scale as the drawing
+  if(show.col && R){ for(const n of ST.nodes){ const r=R0.nodes.get(n.id); if(!r||!Number.isFinite(r.p)) continue; const h=r.p/E.gamma(15)*view.k; if(Math.abs(h)<1) continue;
+      const x=sx(n.x), y=sy(n.z); const bad = r.margin!=null && r.margin<0; o.push(`<rect class="col${bad?' bad':''}" x="${(x-3).toFixed(1)}" y="${(h>0?y-h:y).toFixed(1)}" width="6" height="${Math.abs(h).toFixed(1)}" rx="2"/>`); } }
+  // nodes
+  for(const n of ST.nodes){ const x=sx(n.x), y=sy(n.z); if(x<-80||x>W+80||y<-80||y>H+80) continue;
+    const r = R0.nodes.get(n.id), s = sel.has(n.id);
+    o.push(`<g class="nd" data-n="${n.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">`);
+    o.push(`<rect x="-20" y="-20" width="40" height="40" fill="transparent"/>`);
+    if(s) o.push(`<circle class="ring" r="21"/>`);
+    if(R && R.crit===n.id && r && r.margin<0) o.push(`<circle class="crit" r="25"/>`);
+    if(pipeFrom===n.id) o.push(`<circle class="ring" r="24" stroke-dasharray="4 3"/>`);
+    o.push(`<g class="sym" transform="rotate(${n.rot||0})">${sym(n)}</g>`);
+    const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || n.k==='jn';
+    if(!(dense && minor && !s)) o.push(`<text class="nlab" y="${n.k==='tank'?32:30}" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
+    if(show.p && r && Number.isFinite(r.p) && !(dense && minor && !s)){
+      const c = r.margin!=null ? (r.margin<0?'bad':'ok') : (r.p<0?'bad':'');
+      o.push(`<text class="pv ${c}" y="${n.k==='tank'?-12:-19}" text-anchor="middle">${dense?f(r.p,0):f(r.p,1)+' kPa'}</text>`);
+      if(show.s) o.push(`<text class="psv" y="${n.k==='tank'?-24:-31}" text-anchor="middle">${dense?f(r.ps,0):f(r.ps,1)+' kPa'}</text>`);
+    }
+    o.push(`<title>${esc(lab)}</title></g>`);
+  }
+  if(rubber) o.push(`<line class="rub" x1="${rubber.x1}" y1="${rubber.y1}" x2="${rubber.x2}" y2="${rubber.y2}"/>`);
+  if(box){ const x=Math.min(box.x1,box.x2), y=Math.min(box.y1,box.y2); o.push(`<rect class="box" x="${x}" y="${y}" width="${Math.abs(box.x2-box.x1)}" height="${Math.abs(box.y2-box.y1)}"/>`); }
+  // elevation ruler (left) and scale bar (bottom)
+  o.push(`<rect x="0" y="0" width="52" height="${H}" fill="var(--card)" opacity=".88"/><line class="ruler" x1="52" y1="0" x2="52" y2="${H}"/>`);
+  for(let z=Math.ceil(wz(H)/step)*step; z<=wz(0); z+=step){ const y=sy(z); if(y<24) continue; o.push(`<line class="ruler" x1="44" x2="52" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="rt mono" x="42" y="${(y+4).toFixed(1)}" text-anchor="end">${f(z,step<1?1:0)}</text>`); }
+  o.push(`<text class="rt" x="6" y="14">${esc(tr('vscale'))}</text>`);
+  const bar = step*view.k, bx = W-bar-22, by = H-30;
+  o.push(`<line class="sbar" x1="${bx}" x2="${bx+bar}" y1="${by}" y2="${by}"/><line class="sbar" x1="${bx}" x2="${bx}" y1="${by-5}" y2="${by+5}"/><line class="sbar" x1="${bx+bar}" x2="${bx+bar}" y1="${by-5}" y2="${by+5}"/><text class="rt mono" x="${bx+bar/2}" y="${by-8}" text-anchor="middle">${f(step,step<1?1:0)} m</text>`);
+  svg.innerHTML = o.join('');
+}
+function redraw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; draw(); }); }
+
+/* ---------- recompute + panels ---------- */
+let hashT = 0;
+function changed(opts={}){
+  R = E.solve(ST);
+  draw(); renderResults(); if(!opts.keepProps) renderProps();
+  clearTimeout(hashT); hashT = setTimeout(saveHash, 300);
+  if(window.WPRES && WPRES.onRun) try{ WPRES.onRun(); }catch(e){}
+}
+
+function issueText(i){
+  const n = i.id ? esc(name(i.id)) : '';
+  const rn = i.id ? (R.nodes.get(i.id)||{}) : {}, rp = i.id ? (R.pipes.get(i.id)||{}) : {};
+  const a = {name:`<b>${n}</b>`, v:f(rp.v,2), max: i.code==='high'? f(R.set.pmax,0) : f(rp.vmax,1), re:f(rp.re,0), t:f(rp.t,0), p:f(i.code==='suction'?rn.suction:(i.code==='high'?rn.ps:rn.p),1), req:f(rn.req,1)};
+  return tr('i_'+i.code, a);
+}
+let showAll = false;
+function renderResults(){
+  const outs = ST.nodes.filter(n=>{ const r=R.nodes.get(n.id); return r && r.req!=null; });
+  const c = R.crit ? R.nodes.get(R.crit) : null;
+  const setV = (id,v,u,cls)=>{ const el=$(id); el.innerHTML = v + (u?`<small>${u}</small>`:''); el.style.color = cls?`var(--${cls})`:''; };
+  if(c){ setV('wp_o_p', f(c.p,1),'kPa', c.margin<0?'bad':null); setV('wp_o_r', f(c.req,1), 'kPa · '+esc(name(R.crit))); }
+  else { setV('wp_o_p','—'); setV('wp_o_r','—'); }
+  let ms=null; outs.forEach(n=>{ const r=R.nodes.get(n.id); if(ms==null||r.ps>ms) ms=r.ps; });
+  setV('wp_o_s', ms==null?'—':f(ms,1), ms==null?'':'kPa', ms!=null&&ms>R.set.pmax?'warn':null);
+  let mv=0, mvr=null; R.pipes.forEach(r=>{ if(r.v>mv){ mv=r.v; mvr=r; } });
+  setV('wp_o_v', f(mv,2), 'm/s', mvr && mv>mvr.vmax ? 'warn':null);
+  const stt = $('wp_status');
+  const low = R.issues.filter(i=>i.code==='low');
+  if(!outs.length || !ST.nodes.some(E.isSrc)){ stt.className='status warn'; stt.textContent = tr('st_none'); }
+  else if(low.length){
+    let fx = '';
+    if(R.fix){ const nm=esc(name(R.fix.blocker||R.fix.rootId)), need=f(R.fix.need,1), head=f(R.fix.head,2); const b = R.fix.blocker ? N(R.fix.blocker) : null;
+      fx = b ? (b.k==='prv'?tr('fx_prv',{name:nm,need}) : b.k==='tank'?tr('fx_tank',{name:nm,head}) : tr('fx_pump',{name:nm,need}))
+             : (R.fix.root==='main'?tr('fx_main',{need}) : tr('fx_tank',{name:nm,head}));
+      fx += ' ' + tr('fx_size'); }
+    stt.className='status bad'; stt.innerHTML = `<div>${tr('st_low',{n:low.length,name:esc(name(R.crit)),need:f(R.fix?R.fix.need:0,1)})}<small>${fx}</small></div>`;
+  } else { stt.className = R.issues.some(i=>i.lv!=='info')?'status warn':'status ok'; stt.textContent = tr('st_ok'); }
+  // checks list: amber boxes, worst first
+  const rank = {bad:0, warn:1, info:2};
+  const list = R.issues.filter(i=>!(i.code==='low' && false)).sort((a,b)=>rank[a.lv]-rank[b.lv]);
+  const lim = showAll ? list.length : 6;
+  $('wp_warn').innerHTML = list.slice(0,lim).map(i=>`<div class="status ${i.lv==='info'?'warn':i.lv}" data-go="${esc(i.id||'')}" role="button" tabindex="0">${issueText(i)}</div>`).join('') +
+    (list.length>6 ? `<button type="button" class="more" id="wp_more">${esc(showAll?tr('less'):tr('more',{n:list.length}))}</button>` : '');
+  const mb=$('wp_more'); if(mb) mb.onclick=()=>{ showAll=!showAll; renderResults(); };
+  $('wp_warn').querySelectorAll('[data-go]').forEach(d=>{ const go=()=>{ if(d.dataset.go){ sel=new Set([d.dataset.go]); focusOn(d.dataset.go); renderProps(); draw(); } }; d.onclick=go; d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+  // tables
+  const ob = $('wp_tout').querySelector('tbody');
+  ob.innerHTML = outs.sort((a,b)=>R.nodes.get(a.id).margin-R.nodes.get(b.id).margin).map(n=>{ const r=R.nodes.get(n.id); const bad=r.margin<-0.01, hi=r.ps>R.set.pmax+0.01;
+    return `<tr data-id="${n.id}"><td>${esc(name(n.id))}</td><td class="mono">${f(n.z,2)}</td><td class="mono">${f(r.p,1)}</td><td class="mono">${f(r.ps,1)}</td><td class="mono">${f(r.req,1)}</td><td class="${bad?'bad':hi?'warn':'ok'}">${bad?tr('short'):hi?tr('high'):tr('ok')}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
+  const pb = $('wp_tpipe').querySelector('tbody');
+  pb.innerHTML = ST.pipes.filter(p=>R.pipes.get(p.id)).map(p=>{ const r=R.pipes.get(p.id); const vw=r.q>0&&r.v>r.vmax;
+    return `<tr data-id="${p.id}"><td>${esc(name(p.id))}</td><td class="mono">${esc(E.sizeName(p))}</td><td class="mono">${f(r.l,2)} m</td><td class="mono">${f(r.q,2)} l/s</td><td class="mono ${vw?'warn':''}">${f(r.v,2)} m/s</td><td class="mono">${f(r.dp,1)} kPa</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
+  document.querySelectorAll('#wp_tout tbody tr[data-id], #wp_tpipe tbody tr[data-id]').forEach(tr0=>tr0.onclick=()=>{ sel=new Set([tr0.dataset.id]); focusOn(tr0.dataset.id); renderProps(); draw(); });
+}
+function focusOn(id){ const n=N(id), p=P(id); let x,z; if(n){ x=n.x; z=n.z; } else if(p){ const a=N(p.a), b=N(p.b); x=(a.x+b.x)/2; z=(a.z+b.z)/2; } else return;
+  const W=stage.clientWidth, H=stage.clientHeight; const X=sx(x), Y=sy(z); if(X<70||X>W-20||Y<20||Y>H-20){ view.px += W/2 - X; view.py += H/2 - Y; }
+  stage.scrollIntoView({block:'nearest', behavior: reduce?'auto':'smooth'}); }
+
+/* ---------- properties panel ---------- */
+const fld = (id,label,val,unit,{note='',step='any',min='',ph=''}={})=>`<div class="f"><label for="${id}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</label><input id="${id}" type="number" inputmode="decimal" step="${step}" ${min!==''?`min="${min}"`:''} value="${val==null?'':esc(val)}" placeholder="${esc(ph)}"><span class="u" dir="ltr">${unit||''}</span></div>`;
+const sel_ = (id,label,opts,val)=>`<div class="f w2"><label for="${id}">${esc(label)}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+const txt = (id,label,val,ph)=>`<div class="f w2"><label for="${id}">${esc(label)}</label><input id="${id}" type="text" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="60"></div>`;
+const ro = rows => `<div class="ro">${rows.filter(Boolean).map(([a,b,c])=>`<span>${esc(a)}</span><b class="${c||''}">${b}</b>`).join('')}</div>`;
+const btn = (id,ic,label,cls='')=>`<button type="button" class="ib ${cls}" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg><span>${esc(label)}</span></button>`;
+
+function bind(id, fn, ev='input'){ const el=$(id); if(!el) return; let pushed=false; el.addEventListener(ev, ()=>{ if(!pushed){ pushUndo(); pushed=true; } fn(el.value, el); changed({keepProps:true}); refreshRO(); }); el.addEventListener('change', ()=>{ pushed=false; }); }
+let refreshRO = ()=>{};
+function renderProps(){
+  const box = $('wp_props'); const ids=[...sel];
+  if(ids.length>1){
+    box.innerHTML = `<h3>${esc(tr('props'))}</h3><p>${ids.length} ${esc(tr('sel_n'))}</p><div class="btns">${btn('wq_ah','level',tr('align_h'))}${btn('wq_av','pipe',tr('align_v'))}${btn('wq_dup','dup',tr('dup'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
+    $('wq_ah').onclick=()=>{ const ns=ids.map(N).filter(Boolean); if(!ns.length) return; pushUndo(); const z=ns[0].z; ns.forEach(n=>n.z=z); changed(); };
+    $('wq_av').onclick=()=>{ const ns=ids.map(N).filter(Boolean); if(!ns.length) return; pushUndo(); const x=ns[0].x; ns.forEach(n=>n.x=x); changed(); };
+    $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel; refreshRO=()=>{}; return; }
+  const id = ids[0], n = id && N(id), p = id && P(id), l = id && L(id);
+  if(n) return nodeProps(box,n);
+  if(p) return pipeProps(box,p);
+  if(l){
+    box.innerHTML = `<h3>${esc(tr('lvl'))}</h3><div class="grp">${txt('wq_lab',tr('label'),l.lab)}${fld('wq_z',tr('z'),l.z,'m',{step:'0.05'})}</div><div class="btns">${btn('wq_del','del',tr('del'),'danger')}</div>`;
+    bind('wq_lab',v=>{ l.lab=v; }); bind('wq_z',v=>{ if(v!==''&&Number.isFinite(+v)) l.z=+v; }); $('wq_del').onclick=delSel; refreshRO=()=>{}; return; }
+  // nothing selected: design basis and floor generator
+  const s = ST.set;
+  box.innerHTML = `<h3>${esc(tr('props'))}</h3><p class="hint2">${esc(tr('nothing'))}</p>
+   <details open><summary>${esc(tr('basis'))}</summary><div class="grp" style="margin-top:10px">
+    ${sel_('ws_method',tr('s_method'),[['dw',tr('s_dw')],['hw',tr('s_hw')]],s.method)}
+    ${sel_('ws_occ',tr('s_occ'),[['priv',tr('s_priv')],['pub',tr('s_pub')]],s.occ)}
+    ${sel_('ws_curve',tr('s_curve'),[['auto',tr('s_auto')],['tank',tr('s_tank')],['valve',tr('s_valve')]],s.curve)}
+    ${fld('ws_div',tr('s_div'),s.div,'×',{note:tr('s_divn'),step:'0.05',min:'0.1'})}
+    ${fld('ws_tc',tr('s_tc'),s.tc,'°C',{step:'1'})}${fld('ws_th',tr('s_th'),s.th,'°C',{step:'1'})}
+    ${fld('ws_vc',tr('s_vc'),s.vc,'m/s',{step:'0.1'})}${fld('ws_vh',tr('s_vh'),s.vh,'m/s',{step:'0.1'})}${fld('ws_vhh',tr('s_vhh'),s.vhh,'m/s',{step:'0.1'})}
+    ${fld('ws_pmax',tr('s_pmax'),s.pmax,'kPa',{step:'1'})}
+   </div></details>
+   <details><summary>${esc(tr('floors'))}</summary><div class="grp" style="margin-top:10px">
+    ${fld('wf_n',tr('fl_n'),4,'',{step:'1',min:'1'})}${fld('wf_h',tr('fl_h'),3.2,'m',{step:'0.1'})}${fld('wf_b',tr('fl_b'),0,'m',{step:'0.1'})}
+    <button type="button" class="ib" id="wf_go">${esc(tr('fl_go'))}</button></div></details>`;
+  const setNum=(k,v,a,b)=>{ v=+v; if(v!==''&&Number.isFinite(v)) s[k]=Math.max(a,Math.min(b,v)); };
+  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_curve',v=>{ s.curve=v; },'change');
+  bind('ws_div',v=>setNum('div',v,0.1,3)); bind('ws_tc',v=>setNum('tc',v,1,40)); bind('ws_th',v=>setNum('th',v,30,95));
+  bind('ws_vc',v=>setNum('vc',v,0.3,6)); bind('ws_vh',v=>setNum('vh',v,0.3,6)); bind('ws_vhh',v=>setNum('vhh',v,0.2,6)); bind('ws_pmax',v=>setNum('pmax',v,100,2000));
+  $('wf_go').onclick=()=>{ const n0=Math.max(1,Math.min(60,+$('wf_n').value|0)), h=+$('wf_h').value||3.2, b=+$('wf_b').value||0; pushUndo();
+    for(let i=0;i<=n0;i++){ const z=Math.round((b+i*h)*100)/100; if(ST.levels.some(l=>Math.abs(l.z-z)<0.01)) continue; ST.levels.push({id:nid('l'), z, lab: i===0?tr('gfL'):(i===n0?tr('roofL'):tr('floorL')+' '+i)}); }
+    changed(); fitView(); };
+  refreshRO=()=>{};
+}
+function nodeRO(n){
+  const r = R.nodes.get(n.id); if(!r) return ro([[tr('o_p'),'—']]);
+  const rows = [];
+  if(n.k==='tank' && r.fill!=null) rows.push([tr('o_fill'), f(r.fill,1)+' kPa', r.fill<0?'bad':'']);
+  if(n.k==='pump'){ rows.push([tr('o_in'), f(r.suction,1)+' kPa', r.suction<0?'warn':'']); rows.push([tr('o_boost'), f(r.boost,1)+' kPa']); }
+  if(n.k==='prv'||n.k==='meter'||n.k==='bfp'||n.k==='heat'||(E.TYPES[n.k]||{}).K) if(r.pin!=null) rows.push([tr('o_in'), f(r.pin,1)+' kPa']);
+  rows.push([tr('o_p'), f(r.p,1)+' kPa', r.margin!=null?(r.margin<0?'bad':'ok'):(r.p<0?'bad':'')]);
+  rows.push([tr('o_ps'), f(r.ps,1)+' kPa', (r.req!=null && r.ps>R.set.pmax)?'warn':'']);
+  if(r.req!=null){ rows.push([tr('o_req'), f(r.req,1)+' kPa']); rows.push([tr('o_marg'), (r.margin>=0?'+':'')+f(r.margin,1)+' kPa', r.margin<0?'bad':'ok']); }
+  if(n.k==='fix' && r.q!=null) rows.push([tr('qo'), f(r.q,2)+' l/s · '+f(r.fuc.fu,2)+' FU ('+tr('c_'+r.fuc.conn)+')']);
+  return ro(rows);
+}
+function nodeProps(box,n){
+  const ty=n.k; let h = `<h3><span>${esc(palName(n.k,n))}</span></h3><div class="grp">${txt('wq_lab',tr('label'),n.lab,defName(n))}`;
+  h += fld('wq_x',tr('x'),n.x,'m',{step:'0.25'}) + fld('wq_z', ty==='tank'?tr('zTank'):tr('z'), n.z,'m',{step:'0.05'});
+  if(ty==='main') h += fld('wq_p',tr('p_min'),n.p,'kPa',{note:tr('p_minn'),step:'5'}) + fld('wq_ps',tr('p_max'),n.ps,'kPa',{note:tr('p_maxn'),step:'5'});
+  if(ty==='pump'){ const m=n.mode||'boost'; h += sel_('wq_mode',tr('pm'),[['boost',tr('pm_boost')],['head',tr('pm_head')],['out',tr('pm_out')]],m);
+    h += m==='head'?fld('wq_head',tr('head'),n.head,'m',{step:'0.5'}) : m==='out'?fld('wq_out',tr('outp'),n.out,'kPa',{step:'5'}) : fld('wq_boost',tr('boost'),n.boost,'kPa',{step:'5'}); }
+  if(ty==='prv') h += fld('wq_set',tr('prvset'),n.set,'kPa',{step:'5'});
+  if((E.TYPES[ty]||{}).K) h += fld('wq_K',tr('K'),n.K!=null?n.K:E.TYPES[ty].K,'',{note:tr('Kn'),step:'0.05',min:'0'});
+  if(ty==='meter') h += fld('wq_qr',tr('qr'),n.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp,'kPa',{step:'1',note:'ISO 4064: ≤ 63 kPa'});
+  if(ty==='bfp') h += fld('wq_dp',tr('dpf'),n.dp,'kPa',{step:'1'});
+  if(ty==='heat') h += sel_('wq_hsub',tr('hsub'),[['boiler',tr('h_boiler')],['hwu',tr('h_hwu')],['solar',tr('h_solar')]],n.hsub||'boiler') + fld('wq_qr',tr('qr'),n.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp,'kPa',{step:'1'}) + fld('wq_req',tr('hreq'),n.req,'kPa',{note:tr('hreqn'),step:'5'});
+  if(ty==='hose') h += fld('wq_q',tr('hq'),n.q,'l/s',{step:'0.01'}) + fld('wq_req',tr('req'),n.req,'kPa',{step:'5'});
+  if(ty==='fix'){ const F=E.FIX[n.ft]||E.FIX.lav;
+    h += sel_('wq_ft',tr('type'),Object.keys(E.FIX).map(k=>[k,tr('f_'+k)]),n.ft) + fld('wq_n',tr('qty'),n.n,'',{step:'1',min:'1'}) +
+         sel_('wq_conn',tr('conn'),[['auto',tr('c_auto')],['cold',tr('c_cold')],['hot',tr('c_hot')],['both',tr('c_both')]],n.conn||'auto') +
+         fld('wq_req',tr('req'),n.req,'kPa',{note:tr('reqn'),ph:f(F.p*E.PSI,1),step:'1'}) + fld('wq_qo',tr('qo'),n.qo,'l/s',{note:tr('qon'),ph:f(F.q*E.GPM,3),step:'0.01'}); }
+  h += `</div><div id="wq_ro">${nodeRO(n)}</div><div class="btns">${btn('wq_rot','rot',tr('rot'))}${btn('wq_dup','dup',tr('dup'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
+  box.innerHTML = h;
+  const nb = (id,key,opt={})=>bind(id,v=>{ if(v===''){ if(opt.blank) delete n[key]; return; } if(Number.isFinite(+v)) n[key]=opt.int?Math.max(1,Math.round(+v)):+v; });
+  bind('wq_lab',v=>{ n.lab=v.slice(0,60); if(!n.lab) delete n.lab; });
+  nb('wq_x','x'); nb('wq_z','z'); nb('wq_p','p'); nb('wq_ps','ps'); nb('wq_head','head'); nb('wq_out','out'); nb('wq_boost','boost'); nb('wq_set','set');
+  nb('wq_K','K',{blank:1}); nb('wq_qr','qr'); nb('wq_dp','dp'); nb('wq_q','q'); nb('wq_req','req',{blank:1}); nb('wq_qo','qo',{blank:1}); nb('wq_n','n',{int:1});
+  bind('wq_mode',v=>{ n.mode=v; Object.assign(n, {head:n.head??E.DEF.pump.head, out:n.out??E.DEF.pump.out, boost:n.boost??E.DEF.pump.boost}); setTimeout(renderProps); },'change');
+  bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; },'change'); bind('wq_hsub',v=>{ n.hsub=v; },'change');
+  $('wq_rot').onclick=rotate; $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel;
+  refreshRO = ()=>{ const el=$('wq_ro'); if(el && N(n.id)) el.innerHTML = nodeRO(n); };
+}
+function pipeRO(p){
+  const r = R.pipes.get(p.id); if(!r) return ro([[tr('o_q'),'—']]);
+  const vw = r.q>0 && r.v>r.vmax;
+  return ro([[tr('o_bore'), f(r.d,2)+' mm'],[tr('o_l'), f(r.lauto,2)+' m'],[tr('o_fu'), f(r.fu,2)+(r.cont?` + ${f(r.cont,2)} l/s`:'')],[tr('o_q'), f(r.q,3)+' l/s'+(r.manual?' ('+tr('qman')+')':'')],
+    [tr('o_v'), f(r.v,2)+' m/s · '+tr('limit')+' '+f(r.vmax,1), vw?'warn':''],[tr('o_t'), (r.hot?tr('hot'):tr('cold'))+' · '+f(r.t,0)+' °C'],[tr('o_re'), f(r.re,0)],[tr('o_f'), f(r.f,4)],
+    [tr('o_dw'), f(r.dpDW,2)+' kPa', R.set.method==='dw'?'ok':''],[tr('o_hw'), f(r.dpHW,2)+' kPa', R.set.method==='hw'?'ok':'']]);
+}
+function pipeProps(box,p){
+  const m = E.MAT[p.mat]||E.MAT.cu, r = R.pipes.get(p.id)||{};
+  box.innerHTML = `<h3><span>${esc(name(p.id))}</span></h3><div class="grp">
+    ${sel_('wq_mat',tr('mat'),Object.keys(E.MAT).map(k=>[k,tr('m_'+k)]),p.mat)}
+    ${sel_('wq_sz',tr('sz'),m.sizes.map((s,i)=>[i,`${s[0]} · ${f(s[1],1)} mm`]),p.sz|0)}
+    ${fld('wq_l',tr('len'),p.l,'m',{note:tr('lenn'),ph:f(r.lauto,2),step:'0.1',min:'0'})}
+    ${fld('wq_xl',tr('xl'),p.xl,'m',{note:tr('xln'),ph:'0',step:'0.5',min:'0'})}
+    ${fld('wq_q',tr('qman'),p.q,'l/s',{note:tr('qmann'),ph:tr('auto'),step:'0.01',min:'0'})}
+    ${sel_('wq_r',tr('route'),[['',tr('c_auto')],['hv',tr('r_hv')],['vh',tr('r_vh')]],p.r||'')}
+    ${sel_('wq_ins',tr('ins'),[['','—'],...['gate','ball','check','prv','meter','bfp','el90','teer','jn','pump'].map(k=>[k,tr('k_'+k)])],'')}
+    </div><div id="wq_ro">${pipeRO(p)}</div><div class="btns">${btn('wq_rev','redo',tr('rev'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
+  bind('wq_mat',v=>{ const old=E.bore(p); p.mat=v; const S=E.MAT[v].sizes; let bi=0,bd=1e9; S.forEach((s,i)=>{ const d=Math.abs(s[1]-old); if(d<bd){bd=d;bi=i;} }); p.sz=bi; lastPipe={mat:p.mat,sz:p.sz}; setTimeout(renderProps); },'change');
+  bind('wq_sz',v=>{ p.sz=+v|0; lastPipe={mat:p.mat,sz:p.sz}; },'change');
+  bind('wq_l',v=>{ if(v==='') delete p.l; else if(Number.isFinite(+v)) p.l=Math.max(0,+v); });
+  bind('wq_xl',v=>{ if(v==='') delete p.xl; else if(Number.isFinite(+v)) p.xl=Math.max(0,+v); });
+  bind('wq_q',v=>{ if(v==='') delete p.q; else if(Number.isFinite(+v)) p.q=Math.max(0,+v); });
+  bind('wq_r',v=>{ if(v) p.r=v; else delete p.r; },'change');
+  $('wq_ins').onchange=e=>{ const k=e.target.value; if(!k) return; insertOnPipe(p,k,{}); };
+  $('wq_rev').onclick=()=>{ pushUndo(); [p.a,p.b]=[p.b,p.a]; changed(); };
+  $('wq_del').onclick=delSel;
+  refreshRO = ()=>{ const el=$('wq_ro'); if(el && P(p.id)) el.innerHTML = pipeRO(p); };
+}
+
+/* ---------- edits ---------- */
+function newNode(k,x,z,extra){
+  const n = Object.assign({id:nid('n'), k, x:snapX(x), z:snapZ(z)}, JSON.parse(JSON.stringify(E.DEF[k]||{})), extra||{});
+  if(k==='tank' && n.lab==null) n.lab = tr('nm_tank');
+  return n;
+}
+function addNode(k,x,z,extra){ pushUndo(); const n=newNode(k,x,z,extra); ST.nodes.push(n);
+  // dropped on a pipe: insert into it
+  const hit = pipeAt(sx(n.x), sy(n.z), 10);
+  if(hit && !E.isSrc(n)){ splitPipe(hit, n); }
+  sel = new Set([n.id]); changed(); }
+function splitPipe(p, n){
+  const b = p.b; p.b = n.id; const q = {id:nid('p'), a:n.id, b, mat:p.mat, sz:p.sz};
+  if(p.l!=null){ const a0=N(p.a), b0=N(b); const tot=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z)||1; const s1=(Math.abs(n.x-a0.x)+Math.abs(n.z-a0.z))/tot; const L0=p.l; p.l=Math.round(L0*s1*100)/100; q.l=Math.round(L0*(1-s1)*100)/100; }
+  if(p.r) q.r=p.r; ST.pipes.push(q);
+}
+function insertOnPipe(p,k,extra){
+  const pts = route(p), m = midOf(pts);
+  pushUndo(); const n = newNode(k, wx(m.x), wz(m.y), extra); ST.nodes.push(n); splitPipe(p,n); sel=new Set([n.id]); changed();
+}
+function addPipe(a,b){
+  if(a===b) return; if(ST.pipes.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a))) return;
+  const A=N(a), B=N(b); if(!A||!B) return;
+  pushUndo();
+  // flow runs from the end that is already fed (or is a source) to the other
+  let from=a, to=b; const fedB = E.isSrc(B) || ST.pipes.some(p=>p.b===b);
+  const fedA = E.isSrc(A) || ST.pipes.some(p=>p.b===a);
+  if(!fedA && fedB){ from=b; to=a; }
+  const p = {id:nid('p'), a:from, b:to, mat:lastPipe.mat, sz:lastPipe.sz};
+  ST.pipes.push(p); sel = new Set([p.id]); changed();
+}
+function delSel(){
+  if(!sel.size) return; pushUndo();
+  const ids = new Set(sel);
+  ST.nodes = ST.nodes.filter(n=>!ids.has(n.id));
+  ST.pipes = ST.pipes.filter(p=>!ids.has(p.id) && N(p.a) && N(p.b));
+  ST.levels = ST.levels.filter(l=>!ids.has(l.id));
+  sel.clear(); changed();
+}
+let clip = null;
+function copySel(){ const ns=ST.nodes.filter(n=>sel.has(n.id)); if(!ns.length) return null; const ids=new Set(ns.map(n=>n.id));
+  return {nodes:JSON.parse(JSON.stringify(ns)), pipes:JSON.parse(JSON.stringify(ST.pipes.filter(p=>ids.has(p.a)&&ids.has(p.b))))}; }
+function paste(c, dx=1, dz=0){
+  if(!c) return; pushUndo(); const map={}; const nn=[];
+  c.nodes.forEach(n=>{ const m=Object.assign({},n,{id:nid('n'), x:n.x+dx, z:n.z+dz}); map[n.id]=m.id; nn.push(m); ST.nodes.push(m); });
+  c.pipes.forEach(p=>{ ST.pipes.push(Object.assign({},p,{id:nid('p'), a:map[p.a], b:map[p.b]})); });
+  sel = new Set(nn.map(n=>n.id)); changed();
+}
+function duplicate(){ paste(copySel(), 1, 0); }
+function rotate(){ const ns=ST.nodes.filter(n=>sel.has(n.id)); if(!ns.length) return; pushUndo(); ns.forEach(n=>n.rot=((n.rot||0)+90)%360); changed({keepProps:true}); }
+function nudge(dx,dz){ const ns=ST.nodes.filter(n=>sel.has(n.id)), ls=ST.levels.filter(l=>sel.has(l.id)); if(!ns.length&&!ls.length) return; pushUndo();
+  ns.forEach(n=>{ n.x=Math.round((n.x+dx)*1000)/1000; n.z=Math.round((n.z+dz)*1000)/1000; }); ls.forEach(l=>l.z=Math.round((l.z+dz)*1000)/1000); changed({keepProps:false}); }
+
+/* ---------- view ---------- */
+let needFit=false;
+function fitView(){
+  if(!stage.clientWidth) needFit=true;
+  const W=stage.clientWidth||800, H=stage.clientHeight||500;
+  const xs=ST.nodes.map(n=>n.x), zs=[...ST.nodes.map(n=>n.z), ...ST.levels.map(l=>l.z)];
+  if(!xs.length){ view={k:34, px:90, py:H-80}; draw(); return; }
+  const x0=Math.min(...xs), x1=Math.max(...xs), z0=Math.min(...zs), z1=Math.max(...zs);
+  const mL = 86, mR = W<600 ? 34 : 60, mT = 56, mB = 64;
+  let k = Math.min((W-mL-mR)/Math.max(1,x1-x0), (H-mT-mB)/Math.max(1,z1-z0));
+  k = Math.max(W<600 ? 17 : 8, Math.min(80, k));
+  const cw = (x1-x0)*k, ch = (z1-z0)*k;
+  view.k=k; view.px = mL + Math.max(0,(W-mL-mR-cw)/2) - x0*k; view.py = mT + Math.max(0,(H-mT-mB-ch)/2) + z1*k;
+  if(ch > H-mT-mB) view.py = H - mB + z0*k;   // too tall at this zoom: show from the bottom (ground) up
+  draw();
+}
+function zoomAt(X,Y,fac){ const k2=Math.max(4,Math.min(160,view.k*fac)); const x=wx(X), z=wz(Y); view.k=k2; view.px=X-x*k2; view.py=Y+z*k2; redraw(); }
+
+/* ---------- pointer interaction ---------- */
+const pts = new Map(); let drag = null, pinch = null;
+function local(e){ const r=svg.getBoundingClientRect(); return {X:e.clientX-r.left, Y:e.clientY-r.top}; }
+svg.addEventListener('pointerdown', e=>{
+  if(e.button!==0 && e.pointerType==='mouse') return;
+  const here = local(e);                       // read before focusing: focus must never move the page
+  e.preventDefault(); const sy0 = scrollY, sx0 = scrollX;
+  if(document.activeElement!==svg){ svg.focus({preventScroll:true}); if(scrollY!==sy0||scrollX!==sx0) scrollTo(sx0,sy0); }
+  svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, here);
+  if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.X-b.X,a.Y-b.Y), k:view.k, cx:(a.X+b.X)/2, cy:(a.Y+b.Y)/2, px:view.px, py:view.py}; drag=null; rubber=null; box=null; return; }
+  const {X,Y} = here, touch = e.pointerType==='touch';
+  // geometric hit test: nearest symbol, then pipe, then level line (generous on touch)
+  const hn = nodeAt(X,Y, touch?26:19), hp = hn?null:pipeAt(X,Y, touch?14:8);
+  const hl = (hn||hp)?null:ST.levels.find(l=>Math.abs(sy(l.z)-Y)<(touch?12:7) && X>52);
+  const nId = hn&&hn.id, pId = hp&&hp.id, lId = hl&&hl.id;
+  if(mode==='pipe'){
+    const n = nId ? N(nId) : null;
+    if(n){ drag={kind:'pipe', from:n.id, X0:X, Y0:Y, moved:false}; rubber={x1:sx(n.x),y1:sy(n.z),x2:X,y2:Y}; return; }
+    pipeFrom=null; drag={kind:'pan', X0:X, Y0:Y, px:view.px, py:view.py}; return;
+  }
+  if(mode==='level' && !nId){ pushUndo(); const l={id:nid('l'), z:snapZ(wz(Y)), lab:''}; ST.levels.push(l); sel=new Set([l.id]); changed(); return; }
+  if(nId){
+    if(e.shiftKey||e.ctrlKey||e.metaKey){ sel.has(nId)?sel.delete(nId):sel.add(nId); renderProps(); draw(); drag=null; return; }
+    if(!sel.has(nId)) { sel=new Set([nId]); renderProps(); }
+    const n=N(nId); drag={kind:'move', X0:X, Y0:Y, anchor:n.id, ax:n.x, az:n.z, start:new Map(ST.nodes.filter(m=>sel.has(m.id)).map(m=>[m.id,[m.x,m.z]])), lv:new Map(ST.levels.filter(l=>sel.has(l.id)).map(l=>[l.id,l.z])), moved:false};
+    draw(); return;
+  }
+  if(lId){ if(!(e.shiftKey||e.ctrlKey||e.metaKey)) sel=new Set([lId]); else sel.add(lId); renderProps(); const l=L(lId);
+    drag={kind:'move', X0:X, Y0:Y, anchor:null, lz:l.z, start:new Map(ST.nodes.filter(m=>sel.has(m.id)).map(m=>[m.id,[m.x,m.z]])), lv:new Map(ST.levels.filter(q=>sel.has(q.id)).map(q=>[q.id,q.z])), moved:false}; draw(); return; }
+  if(pId){ if(e.shiftKey||e.ctrlKey||e.metaKey){ sel.has(pId)?sel.delete(pId):sel.add(pId); } else sel=new Set([pId]); renderProps(); draw(); drag=null; return; }
+  if(mode==='box' || e.shiftKey){ box={x1:X,y1:Y,x2:X,y2:Y,add:e.shiftKey}; drag={kind:'box'}; return; }
+  drag={kind:'pan', X0:X, Y0:Y, px:view.px, py:view.py, moved:false, clear:true};
+});
+svg.addEventListener('pointermove', e=>{
+  if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, local(e));
+  if(pinch && pts.size>=2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.X-b.X,a.Y-b.Y); const k2=Math.max(4,Math.min(160,pinch.k*d/pinch.d));
+    const cx=(a.X+b.X)/2, cy=(a.Y+b.Y)/2; const x=(pinch.cx-pinch.px)/pinch.k, z=-(pinch.cy-pinch.py)/pinch.k; view.k=k2; view.px=cx-x*k2; view.py=cy+z*k2; redraw(); return; }
+  if(!drag) return; const {X,Y}=local(e); const dX=X-drag.X0, dY=Y-drag.Y0;
+  if(!drag.moved && Math.hypot(dX,dY)<4) return;
+  if(drag.kind==='pan'){ drag.moved=true; view.px=drag.px+dX; view.py=drag.py+dY; redraw(); return; }
+  if(drag.kind==='pipe'){ drag.moved=true; rubber.x2=X; rubber.y2=Y; redraw(); return; }
+  if(drag.kind==='box'){ box.x2=X; box.y2=Y; redraw(); return; }
+  if(drag.kind==='move'){
+    if(!drag.moved){ pushUndo(); drag.moved=true; }
+    let ddx=dX/view.k, ddz=-dY/view.k;
+    if(drag.anchor){ const nx=snapX(drag.ax+ddx), nz=snapZ(drag.az+ddz); ddx=nx-drag.ax; ddz=nz-drag.az; }
+    else if(drag.lz!=null){ ddz=snapZ(drag.lz+ddz)-drag.lz; ddx=0; }
+    drag.start.forEach(([x,z],id)=>{ const n=N(id); n.x=Math.round((x+ddx)*1000)/1000; n.z=Math.round((z+ddz)*1000)/1000; });
+    drag.lv.forEach((z,id)=>{ const l=L(id); l.z=Math.round((z+ddz)*1000)/1000; });
+    R = E.solve(ST); redraw(); scheduleLive(); return;
+  }
+});
+let liveT=0; function scheduleLive(){ if(liveT) return; liveT=setTimeout(()=>{ liveT=0; renderResults(); refreshRO(); const zi=$('wq_z'), xi=$('wq_x'); const n=sel.size===1&&N([...sel][0]); if(n&&zi&&document.activeElement!==zi){ zi.value=n.z; } if(n&&xi&&document.activeElement!==xi){ xi.value=n.x; } }, 60); }
+function endPointer(e){
+  pts.delete(e.pointerId); if(pts.size<2) pinch=null;
+  if(!drag) return; const d=drag; drag=null; const {X,Y}=local(e);
+  if(d.kind==='pipe'){ rubber=null; const tgt=nodeAt(X,Y,20);
+    if(d.moved){ if(tgt && tgt.id!==d.from) addPipe(d.from,tgt.id); else draw(); pipeFrom=null; }
+    else { if(pipeFrom && pipeFrom!==d.from){ const a=pipeFrom; pipeFrom=null; addPipe(a,d.from); } else { pipeFrom=d.from; draw(); } }
+    return; }
+  if(d.kind==='box'){ const x0=Math.min(box.x1,box.x2), x1=Math.max(box.x1,box.x2), y0=Math.min(box.y1,box.y2), y1=Math.max(box.y1,box.y2);
+    const hit = ST.nodes.filter(n=>{ const X=sx(n.x), Y=sy(n.z); return X>=x0&&X<=x1&&Y>=y0&&Y<=y1; }).map(n=>n.id);
+    const hp = ST.pipes.filter(p=>hit.includes(p.a)&&hit.includes(p.b)).map(p=>p.id);
+    if(!box.add) sel=new Set(); [...hit,...hp].forEach(i=>sel.add(i)); box=null; renderProps(); draw(); return; }
+  if(d.kind==='pan'){ if(!d.moved && d.clear){ if(sel.size){ sel.clear(); renderProps(); } pipeFrom=null; draw(); } return; }
+  if(d.kind==='move' && d.moved){ changed(); }
+}
+svg.addEventListener('pointerup', endPointer); svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('wheel', e=>{ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); const {X,Y}=local(e); zoomAt(X,Y, Math.exp(-e.deltaY*0.0022)); }, {passive:false});
+svg.addEventListener('dblclick', e=>{ const t=e.target.closest('[data-n],[data-l]'); if(!t) return; const id=t.dataset.n||t.dataset.l; editLabel(id); });
+function editLabel(id){
+  const n=N(id), l=L(id); if(!n&&!l) return; const inp=document.createElement('input'); inp.className='lbl'; inp.value=(n?n.lab:l.lab)||''; inp.placeholder=n?defName(n):tr('lvl'); inp.maxLength=60; inp.setAttribute('aria-label',tr('label'));
+  const X = n ? sx(n.x) : 160, Y = n ? sy(n.z)+20 : sy(l.z)-26; inp.style.left=X+'px'; inp.style.top=Y+'px'; stage.appendChild(inp); inp.focus(); inp.select();
+  let done=false; const fin=ok=>{ if(done) return; done=true; if(ok){ pushUndo(); const v=inp.value.trim().slice(0,60); if(n){ if(v) n.lab=v; else delete n.lab; } else l.lab=v; } inp.remove(); changed(); svg.focus({preventScroll:true}); };
+  inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(true); } if(e.key==='Escape'){ e.preventDefault(); fin(false); } e.stopPropagation(); };
+  inp.onblur=()=>fin(true);
+}
+new ResizeObserver(()=>{ if(needFit && stage.clientWidth){ needFit=false; fitView(); } else redraw(); }).observe(stage);
+
+/* keyboard: only while the drawing or the editor has focus */
+host.addEventListener('keydown', e=>{
+  const tag=(e.target.tagName||''); if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA') return;
+  const k=e.key, mod=e.ctrlKey||e.metaKey;
+  if(mod && k.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
+  if(mod && (k.toLowerCase()==='y' || (k.toLowerCase()==='z'&&e.shiftKey))){ e.preventDefault(); redo(); return; }
+  if(mod && k.toLowerCase()==='d'){ e.preventDefault(); duplicate(); return; }
+  if(mod && k.toLowerCase()==='c'){ clip=copySel(); return; }
+  if(mod && k.toLowerCase()==='v'){ e.preventDefault(); paste(clip,1,0); return; }
+  if(mod && k.toLowerCase()==='a'){ e.preventDefault(); sel=new Set([...ST.nodes.map(n=>n.id),...ST.pipes.map(p=>p.id)]); renderProps(); draw(); return; }
+  if(mod) return;
+  if(k==='Delete'||k==='Backspace'){ e.preventDefault(); delSel(); return; }
+  if(k==='Escape'){ sel.clear(); pipeFrom=null; setMode('sel'); renderProps(); draw(); return; }
+  const st = e.shiftKey?1:(snap?0.25:0.05), stz = e.shiftKey?1:(snap?0.05:0.01);
+  if(k==='ArrowLeft'){ e.preventDefault(); nudge(-st,0); return; } if(k==='ArrowRight'){ e.preventDefault(); nudge(st,0); return; }
+  if(k==='ArrowUp'){ e.preventDefault(); nudge(0,stz); return; } if(k==='ArrowDown'){ e.preventDefault(); nudge(0,-stz); return; }
+  if(k==='r'||k==='R'){ rotate(); return; } if(k==='p'||k==='P'){ setMode('pipe'); return; } if(k==='v'||k==='V'){ setMode('sel'); return; }
+  if(k==='f'||k==='F'){ fitView(); return; } if(k==='+'||k==='='){ zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.2); return; } if(k==='-'){ zoomAt(stage.clientWidth/2,stage.clientHeight/2,1/1.2); return; }
+  if(k==='F2' && sel.size===1){ e.preventDefault(); editLabel([...sel][0]); }
+});
+
+/* ---------- palette: tap to add, or drag onto the drawing ---------- */
+host.querySelectorAll('.pi').forEach(b=>{
+  const k=b.dataset.k, x=JSON.parse(b.dataset.x||'{}');
+  let st=null, ghost=null;
+  b.addEventListener('pointerdown', e=>{ if(e.button!==0&&e.pointerType==='mouse') return; st={X:e.clientX,Y:e.clientY,moved:false}; b.setPointerCapture(e.pointerId); });
+  b.addEventListener('pointermove', e=>{ if(!st) return; if(!st.moved && Math.hypot(e.clientX-st.X,e.clientY-st.Y)<6) return;
+    if(!st.moved){ st.moved=true; ghost=document.createElement('div'); ghost.className='ghost'; ghost.innerHTML=iconFor(k,x); host.appendChild(ghost); }
+    ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; });
+  const end = e=>{ if(!st) return; const s=st; st=null; if(ghost){ ghost.remove(); ghost=null; }
+    if(!s.moved){ if(e.type==='pointerup'){ const W=stage.clientWidth, H=stage.clientHeight; addNode(k, wx(W/2)+((ST.seq%5)-2)*0.5, wz(H/2), x); } return; }
+    if(e.type!=='pointerup') return;
+    const r=svg.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return;
+    addNode(k, wx(e.clientX-r.left), wz(e.clientY-r.top), x); };
+  b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const W=stage.clientWidth, H=stage.clientHeight; addNode(k, wx(W/2), wz(H/2), x); } });
+  b.addEventListener('click', e=>e.preventDefault());
+});
+
+/* ---------- toolbar ---------- */
+function setMode(m){ mode=m; pipeFrom=null; ['sel','pipe','level','box'].forEach(x=>$('wm_'+x).setAttribute('aria-pressed',String(x===m))); stage.className='stage m-'+m; draw(); }
+['sel','pipe','level','box'].forEach(m=>$('wm_'+m).onclick=()=>setMode(m));
+$('wa_undo').onclick=undo; $('wa_redo').onclick=redo; $('wa_del').onclick=delSel; $('wa_dup').onclick=duplicate; $('wa_rot').onclick=rotate;
+$('wa_fit').onclick=fitView; $('wa_zin').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25); $('wa_zout').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,0.8);
+$('wa_snap').onclick=()=>{ snap=!snap; $('wa_snap').setAttribute('aria-pressed',String(snap)); };
+$('wa_size').onclick=()=>{ pushUndo(); const S=E.autosize(ST); ST.pipes.forEach(p=>{ const q=S.pipes.find(x=>x.id===p.id); if(q) p.sz=q.sz; }); changed(); toast(tr('sized')); };
+$('wa_ex').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v==='') return; if(ST.nodes.length && !confirm(v==='0'?tr('conf_new'):tr('conf_ex'))) return; pushUndo(); load(v==='0'?{}:EX[v](), true); };
+['p','s','lab','col'].forEach(k=>$('wt_'+k).onchange=e=>{ show[k]=e.target.checked; draw(); });
+function toast(m){ const t=$('toast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+/* ---------- examples (true scale, metres) ---------- */
+function B(){ let s=1; const nodes=[], pipes=[], levels=[];
+  const n=(k,x,z,o)=>{ const m=Object.assign({id:'n'+(s++),k,x,z}, JSON.parse(JSON.stringify(E.DEF[k]||{})), o||{}); nodes.push(m); return m.id; };
+  const p=(a,b,mat,sz,o)=>{ pipes.push(Object.assign({id:'p'+(s++),a,b,mat,sz},o||{})); };
+  const lv=(z,lab)=>levels.push({id:'l'+(s++),z,lab});
+  return {n,p,lv,out:set=>({set:Object.assign(SET0(),set||{}),nodes,pipes,levels,seq:s})}; }
+const FL = i => i===0?tr('gfL'):tr('floorL')+' '+i;
+const EX = {
+  1:()=>{ const b=B(); const H=3.2;
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:350,ps:500}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), g=b.n('ball',6,0.3);
+    b.p(m,mt,'pe',2); b.p(mt,g,'cu',2); let prev=g;
+    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('teer',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
+      const w=b.n('fix',12,z+0.3,{ft:'wc',lab:'WC '+(i+1)}), l=b.n('fix',15,z+0.6,{ft:'lav',lab:'LAV '+(i+1)}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR '+(i+1)}), k=b.n('fix',21,z+0.6,{ft:'ks',lab:'KS '+(i+1)});
+      b.p(t,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }
+    b.lv(3*H,tr('roofL')); return b.out(); },
+  2:()=>{ const b=B(); const H=3.2;
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'out',out:550});
+    b.p(m,mt,'pe',4); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); let prev=pu;
+    for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('teer',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
+      const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
+      b.p(t,v,'cu',2); b.p(v,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
+    b.lv(7*H,tr('roofL')); return b.out(); },
+  3:()=>{ const b=B(); const H=3.2, top=8*H;
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,1.6,{lab:tr('nm_break')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),mode:'head',head:38});
+    const rt=b.n('tank',9,top+2.0,{lab:tr('nm_roof')});
+    b.p(m,mt,'pe',4); b.p(mt,bt,'cu',3,{q:1.0}); b.p(bt,pu,'cu',5); b.p(pu,rt,'cu',4,{q:2.0});
+    const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
+    const bp=b.n('pump',15,top+0.6,{lab:tr('nm_pump')+' (top)',mode:'out',out:250}); b.p(o,bp,'cu',3);
+    let prev=bp;
+    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('teer',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); }
+    prev=o;
+    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('teer',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
+    for(let i=0;i<=8;i++) b.lv(i*H, i===8?tr('roofL'):FL(i));
+    return E.autosize(b.out()); },
+  4:()=>{ const b=B();
+    const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('teer',7.5,0.3);
+    b.p(m,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
+    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,1.0,{ft:'shr',lab:'SHR',conn:'cold'});
+    b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
+    const h=b.n('heat',7.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('teer',10.5,2.5);
+    b.p(t,h,'ppr',1); b.p(h,ht,'ppr',1);
+    const lh=b.n('fix',23.5,0.6,{ft:'lav',lab:'LAV hot',conn:'hot'}), kh=b.n('fix',26.5,0.6,{ft:'ks',lab:'KS hot',conn:'hot'}), sh=b.n('fix',29.5,1.0,{ft:'shr',lab:'SHR hot',conn:'hot'}), ah=b.n('aav',29.5,2.5,{lab:tr('nm_aav')});
+    b.p(ht,lh,'ppr',1,{r:'hv'}); b.p(lh,kh,'ppr',0); b.p(kh,sh,'ppr',0); b.p(ht,ah,'ppr',0);
+    b.lv(0,tr('gfL')); b.lv(3.0,tr('roofL')); return E.autosize(b.out({}));
+  }
+};
+
+/* ---------- state in the link, projects, reset ---------- */
+const b64u = buf=>{ let s=''; const a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u = s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const b=atob(s); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; };
+let HASH = '';
+async function enc(){ const txt=snapshot(); if(typeof CompressionStream==='undefined') return 'j'+b64u(new TextEncoder().encode(txt));
+  const cs=new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw')); return 'z'+b64u(await new Response(cs).arrayBuffer()); }
+async function dec(s){ if(!s||s.length>400000) return null; const kind=s[0], data=unb64u(s.slice(1)); let txt;
+  if(kind==='z'){ const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')); txt=await new Response(ds).text(); } else txt=new TextDecoder().decode(data);
+  if(txt.length>3e6) return null; return JSON.parse(txt); }
+async function saveHash(){
+  try{ HASH = await enc(); }catch(e){ return; }
+  const on = document.querySelector('.tool.on'); if(!on || on.id!=='t-pres') return;
+  const q = new URLSearchParams(location.hash.slice(1)); q.set('t','pres'); q.set('w',HASH); history.replaceState(null,'','#'+q.toString());
+}
+function load(d, fit){ ST = clean(d||{}); sel.clear(); pipeFrom=null; changed(); if(fit) fitView(); }
+
+window.WPRES = {
+  hash: ()=>HASH,
+  get: ()=>JSON.parse(snapshot()),
+  set: st=>{ pushUndo(); load(st, true); },
+  reset: ()=>{ pushUndo(); load(EX[1](), true); },
+  summary: ()=>({p: $('wp_o_p').textContent, s: $('wp_o_s').textContent, v: $('wp_o_v').textContent, ok: !R.issues.some(i=>i.code==='low')}),
+  onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView
+};
+
+addEventListener('beforeprint', ()=>{ fitView(); });
+
+(async()=>{
+  const q = new URLSearchParams(location.hash.slice(1)); let d=null;
+  if(q.get('t')==='pres' && q.get('w')){ try{ d = await dec(q.get('w')); }catch(e){ d=null; } }
+  load(d || EX[1](), true);
+})();
+})();
