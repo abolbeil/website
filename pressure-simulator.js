@@ -923,6 +923,13 @@ const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===i
 const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
 const snapZ = v => snap ? Math.round(v/0.05)*0.05 : Math.round(v*1000)/1000;
 const name = id => { const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
+/* short tags for equipment on the drawing (full names stay in the panel and the warnings) */
+const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PT', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', hammer:'WHA', gauge:'PG', hose:'HB'};
+const HABBR = {boiler:'WH', hwu:'IWH', solar:'SWH'};
+const KEEPNM = new Set(['nm_roof','nm_break','nm_riser']);
+const NMS = new Set(Object.values(WPT).flatMap(L=>Object.keys(L).filter(k=>k.startsWith('nm_') && !KEEPNM.has(k)).map(k=>L[k])));
+const isDefLab = n => !n.lab || NMS.has(n.lab);
+function drawName(n){ if(!isDefLab(n)) return n.lab; if(n.k==='heat') return HABBR[n.hsub||'boiler']; return ABBR[n.k] || defName(n); }
 function defName(n){ if(n.k==='fix') return (E.FIX[n.ft]||E.FIX.lav).ab; return tr('k_'+n.k); }
 
 function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, seq:ST.seq}); }
@@ -1076,7 +1083,7 @@ function draw(){
   // levels
   for(const l of ST.levels){ const y=sy(l.z); if(y<-20||y>H+20) continue; const s=sel.has(l.id);
     o.push(`<g data-l="${l.id}" style="cursor:ns-resize"><line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="transparent" stroke-width="14"/><line class="lv${s?' sel':''}" x1="56" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`+
-      `<text class="lvt mono" x="60" y="${(y-5).toFixed(1)}" direction="ltr">${l.z>=0?'+':''}${f(l.z,2)} m</text><text class="lvt" x="128" y="${(y-5).toFixed(1)}" text-anchor="start">${esc(l.lab||tr('lvl'))}</text></g>`); }
+      `<text class="lvt mono" x="60" y="${(y-5).toFixed(1)}" direction="ltr">${l.z>=0?'+':''}${f(l.z,2)} m</text><text class="lvt" x="128" y="${(y-5).toFixed(1)}" text-anchor="start" direction="ltr">\u2068${esc(l.lab||tr('lvl'))}\u2069</text></g>`); }
   // pipes
   const LB = [];   // labels to place without overlaps
   const R0 = R || {pipes:new Map(), nodes:new Map(), issues:[]};
@@ -1114,10 +1121,10 @@ function draw(){
     if(R && R.crit===n.id && r && r.margin<0) o.push(`<circle class="crit" r="25"/>`);
     if(pipeFrom===n.id) o.push(`<circle class="ring" r="24" stroke-dasharray="4 3"/>`);
     o.push(symAuto(n, PD.get(n.id)));
-    const lab = n.lab || defName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer'].includes(n.k);
+    const lab = drawName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer'].includes(n.k);
     const outlet = n.k==='fix'||n.k==='hose'||n.k==='heat';
     const below = [];
-    const fitting = FITK.has(n.k) && !n.lab;   // a fitting's default name adds nothing to its symbol: shown only when selected
+    const fitting = FITK.has(n.k) && isDefLab(n);   // a fitting's default name adds nothing to its symbol: shown only when selected
     if(!(dense && minor && !s) && !(fitting && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
     const ex = R && R.exits && R.exits.get(n.id);
     if(ex && ex.size && minor && (!dense || s)) below.push({t:ex.size, cls:'psv'});
@@ -1129,7 +1136,7 @@ function draw(){
       above.push({t:dense?f(r.p,0):f(r.p,1)+' kPa', cls:'pv '+c});
       LB.push({pri: outlet?1:(minor?6:2), sel:s, lines:above, cands:[[x,y-15,'middle','bottom'],[x+17,y-4,'start','bottom'],[x-17,y-4,'end','bottom'],[x+17,y-16,'start','bottom'],[x-17,y-16,'end','bottom'],[x,y-29,'middle','bottom'],[x,y-43,'middle','bottom'],[x+30,y-30,'start','bottom'],[x-30,y-30,'end','bottom']]});
     }
-    o.push(`<title>${esc(lab)}</title></g>`);
+    o.push(`<title>${esc(name(n.id))}</title></g>`);
   }
   if(dropHint && N(dropHint.p.a) && N(dropHint.p.b)){ const pts=route(dropHint.p);
     o.push(`<polyline class="snapp" points="${ptsStr(pts)}"/><circle class="snapc" cx="${sx(dropHint.x).toFixed(1)}" cy="${sy(dropHint.z).toFixed(1)}" r="9"/>`); }
@@ -1155,10 +1162,10 @@ function drawTank(o,n,r,s){
   if(b.h>=60 && b.w>=60){ o.push(`<text class="psv" x="${(xR+5).toFixed(1)}" y="${(yH+4).toFixed(1)}">HWL</text><text class="psv" x="${(xR+5).toFixed(1)}" y="${(yLw+4).toFixed(1)}">LWL</text>`); }
   o.push(`<circle cx="${sx(n.x).toFixed(1)}" cy="${yb.toFixed(1)}" r="3.5" fill="var(--draw)"/>`);
   if(s) o.push(`<rect class="ring" x="${(xL-5).toFixed(1)}" y="${(b.y0-5).toFixed(1)}" width="${(b.w+10).toFixed(1)}" height="${(b.h+10).toFixed(1)}" rx="6"/>`);
-  const lab = n.lab || defName(n);
+  const lab = drawName(n);
   o.push(`<text class="nlab" x="${sx(n.x).toFixed(1)}" y="${(yb+17).toFixed(1)}" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
   if(show.p && r && Number.isFinite(r.p)) o.push(`<text class="pv" x="${sx(n.x).toFixed(1)}" y="${(b.y0-7).toFixed(1)}" text-anchor="middle">${view.k<30?f(r.p,0):f(r.p,1)+' kPa'}</text>`);
-  o.push(`<title>${esc(lab)}</title></g>`);
+  o.push(`<title>${esc(name(n.id))}</title></g>`);
 }
 /* Greedy label placement: highest priority first, each label tries its candidate spots and takes the first that
    overlaps no symbol and no label already placed. Low-priority labels that fit nowhere are left out. */
@@ -1185,7 +1192,7 @@ function placeLabels(o, LB, W, H){
       for(const [cx,cy,anchor,va] of L.cands){
         const x0 = anchor==='middle' ? cx-w/2 : anchor==='start' ? cx : cx-w;
         const y0 = va==='top' ? cy : va==='bottom' ? cy-h : cy-h/2;
-        const r = [x0-1, y0-1, x0+w+1, y0+h+1];
+        const r = [x0-4, y0-1, x0+w+4, y0+h+1];
         if(r[0]<54 || r[2]>W || r[1]<0 || r[3]>H) continue;
         if(hit(r,pass) && !(L.sel && cx===L.cands[0][0] && cy===L.cands[0][1])) continue;
         boxes.push(r);
