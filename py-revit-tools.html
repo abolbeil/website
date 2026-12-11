@@ -574,7 +574,7 @@ if(mc){
   [170,330,490].forEach(x=>el('line',{x1:x,y1:40,x2:x,y2:276,style:'stroke:var(--line);stroke-dasharray:6 6'},mc));
   const pipes=[['M30 158H610','#2f6fd6'],['M30 182H610','#d0473f'],['M120 158V138','#2f6fd6'],['M300 182V214','#d0473f'],['M520 158V138','#2f6fd6'],['M545 182V138','#d0473f']];
   R.pipes=pipes.map(([d,c])=>{const g=el('g',{},mc);const o=el('path',{d,fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round',style:'transition:stroke .4s,stroke-width .4s,opacity .4s'},g);const i=el('path',{d,fill:'none',stroke:'#fff','stroke-width':0,'stroke-linecap':'round',style:'transition:stroke-width .4s'},g);return {o,i,c};});
-  R.eq=[[70,78,100,60,'AHU-01'],[260,214,80,48,'PUMP-01'],[470,78,110,60,'HWU-01']].map(([x,y,w,h,n])=>{const g=el('g',{style:'transition:opacity .4s'},mc);el('rect',{x,y,width:w,height:h,rx:6,fill:'#f0a24a',stroke:'#b9671a','stroke-width':2},g);el('text',tx({x:x+w/2,y:y+h/2+5,'font-size':13,'font-weight':700,fill:'#3a2408'}),g,n);return g;});
+  R.eq=[[70,78,100,60,'AHU-01'],[260,214,80,48,'PUMP-01'],[470,78,110,60,'HWU-01']].map(([x,y,w,h,n])=>{const g=el('g',{style:'transition:opacity .4s'},mc);el('rect',{x,y,width:w,height:h,rx:6,fill:'#f0a24a',stroke:'#b9671a','stroke-width':2},g);el('text',tx({x:x+w/2,y:y+h/2+5,'font-size':13,'font-weight':700,style:'fill:#3a2408'}),g,n);return g;});
 }
 function mcRender(){
   if(!mc)return;
@@ -622,12 +622,12 @@ function lkRender(){
   }
   // your view
   el('rect',{x:8,y:yA(HOME)-13,width:80,height:26,rx:6,style:'fill:#e8c26a'},lk);
-  el('text',tx({x:48,y:yA(HOME)+4,'font-size':11.5,'font-weight':700,fill:'#3a2a05'}),lk,'LEVEL 10');
+  el('text',tx({x:48,y:yA(HOME)+4,'font-size':11.5,'font-weight':700,style:'fill:#3a2a05'}),lk,'LEVEL 10');
   el('text',tx({x:48,y:yA(HOME)+30,'font-size':10.5,style:'fill:var(--muted)'}),lk,T.you);
   // linked view
   el('line',{x1:110,y1:yA(cur),x2:332,y2:yA(cur),style:'stroke:var(--acc);stroke-width:9;stroke-linecap:round'},lk);
   el('text',tx({x:221,y:yA(cur)-10,'font-size':11.5,'font-weight':700,style:'fill:var(--acct)'}),lk,`${T.linked}: XA_LEVEL A${cur}`);
-  if(tmp) el('text',tx({x:221,y:22,'font-size':12,'font-weight':700,fill:'#8e44ad'}),lk,T.temp);
+  if(tmp) el('text',tx({x:221,y:22,'font-size':12,'font-weight':700,style:'fill:light-dark(#8e44ad,#d6a8ff)'}),lk,T.temp);
   const off=cur-HOME;
   $('lkDown').disabled=!canMove(off,-1); $('lkUp').disabled=!canMove(off,1);
 }
