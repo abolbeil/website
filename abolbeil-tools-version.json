@@ -1,8 +1,8 @@
 {
- "version": "2.9.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.1.zip",
- "sha256": "e529f11af80d03ecc4b9415391693484b02b53665b0c2ca3bc390bdcb0fccdbd",
+ "version": "2.9.2",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.2.zip",
+ "sha256": "3b1f1b81bfea37d49d87a45efaef04252e95e1fe010fd4dd72fe2aaf1e6bee58",
  "notes": [
-  "Fix Level is now called Change Level Reference (button, windows and Undo step). Your shortcut keeps working."
+  "Click pyRevit tab > Reload to switch this version on. From now on, after each update a window asks Reload pyRevit now or Later."
  ]
 }
