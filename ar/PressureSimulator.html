@@ -387,10 +387,13 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div class="how">
 <div><h3>التدفق في كل ماسورة</h3><p>تحمل كل ماسورة طلب الذروة للأجهزة التي بعدها (IPC Appendix E): وحدات التحميل من الجدول E103.3(2)، بارد أو ساخن أو إجمالي حسب الماسورة، وتُحوَّل إلى تدفق بالجدول E103.3(3) لصناديق الطرد أو محابس الطرد. ولا يقل التدفق عن أكبر مخرج منفرد تغذيه. وتُضاف الحنفيات الخارجية والأحمال الثابتة كتدفق.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
 Q ≥ largest outlet flow downstream</code></div>
-<div><h3>الضغط على طول المسار</h3><p>يُتتبَّع الضغط من المصدر عبر كل فرع، بالقطر الداخلي الحقيقي لكل ماسورة. يبدأ الخط العمومي بأدنى ضغط له، ويبدأ الخزان المفتوح من صفر عند سطح الماء.</p><code>p₂ = p₁ + ρg (z₁ − z₂) − Δp pipe − Δp fitting
+<div><h3>الضغط على طول المسار</h3><p>يُتتبَّع الضغط من المصدر عبر كل فرع، بالقطر الداخلي الحقيقي لكل ماسورة. يبدأ الخط العمومي بأدنى ضغط له، ويُرسم الخزان المفتوح بمقياس حقيقي ومخرجه في القاع: تُحسب ضغوط الأجهزة من منسوب الماء الأدنى، والفحص الساكن من المنسوب الأعلى، والمواسير قبله تحمل معدل تعبئته فقط. ويأخذ التيه (Tee) مقاسه من مواسيره، ويعرف مساره المستقيم وفرعه من الرسم.</p><code>p₂ = p₁ + ρg (z₁ − z₂) − Δp pipe − Δp fitting
 Δp pipe = f (L ÷ D) ρV² ÷ 2     f by Colebrook-White
 Hazen-Williams check: h = 10.67 L Q^1.852 ÷ (C^1.852 D^4.87)
-Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²</code></div>
+Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²
+tee: K run 0.4 / branch 1.0 on each outlet's own velocity
+smaller pipe: K = 0.5 (1 − β²)   larger pipe: K = (1 − β²)²
+tank: p outlet = ρg × low water depth   outlet K 0.5</code></div>
 <div><h3>الفحوص</h3><p>يُفحص كل مخرج عند ضغطه أثناء التدفق، ثم دون تدفق لحد الضغط الساكن. وحدود السرعة حسب Copper Development Association.</p><code>outlet OK when p ≥ IPC Table 604.3 flow pressure
 static at outlets ≤ 552 kPa (IPC 604.8)
 velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>

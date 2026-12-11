@@ -372,10 +372,13 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
   <div class="how">
     <div><h3>Flow in each pipe</h3><p>Each pipe carries the peak demand of the fixtures beyond it (IPC Appendix E): fixture units from Table E103.3(2), cold, hot or total as the pipe needs, turned into a flow with Table E103.3(3) for flush tanks or flush valves. It is never less than the biggest single outlet it serves. Hose bibbs and other constant loads are added as a flow.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
 Q ≥ largest outlet flow downstream</code></div>
-    <div><h3>Pressure along the way</h3><p>Pressure is followed from the source down every branch, using each pipe's real bore. A city main starts at its minimum pressure; an open tank starts at 0 at its water level.</p><code>p₂ = p₁ + ρg (z₁ − z₂) − Δp pipe − Δp fitting
+    <div><h3>Pressure along the way</h3><p>Pressure is followed from the source down every branch, using each pipe's real bore. A city main starts at its minimum pressure. An open tank is drawn to scale with its outlet at the bottom: fixture pressures use its low water level, the static check its high water level, and pipes before it carry only its fill rate. A tee sizes itself from its pipes and finds its run and branch from the drawing.</p><code>p₂ = p₁ + ρg (z₁ − z₂) − Δp pipe − Δp fitting
 Δp pipe = f (L ÷ D) ρV² ÷ 2     f by Colebrook-White
 Hazen-Williams check: h = 10.67 L Q^1.852 ÷ (C^1.852 D^4.87)
-Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²</code></div>
+Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²
+tee: K run 0.4 / branch 1.0 on each outlet's own velocity
+smaller pipe: K = 0.5 (1 − β²)   larger pipe: K = (1 − β²)²
+tank: p outlet = ρg × low water depth   outlet K 0.5</code></div>
     <div><h3>Checks</h3><p>Every outlet is checked at its flowing pressure, and again with no flow for the static limit. Velocity limits follow the Copper Development Association.</p><code>outlet OK when p ≥ IPC Table 604.3 flow pressure
 static at outlets ≤ 552 kPa (IPC 604.8)
 velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
