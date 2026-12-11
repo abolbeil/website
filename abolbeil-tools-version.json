@@ -1,8 +1,8 @@
 {
- "version": "2.7.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.7.0.zip",
- "sha256": "d2b7b029c7961766bc8924a8bc4529b1d9386029a13291779019aea4d919e0c6",
+ "version": "2.7.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.7.1.zip",
+ "sha256": "f75aa1fd79e6192afd95422dc9bdd5903d10b0193fef421dcdb0185cef416c56",
  "notes": [
-  "Link Up / Down asks in or out of strata per view Sub-Discipline."
+  "Link Up / Down reads the Sub-Discipline from the view name code: PS Pressure, PE Penetration, FCP Fire Collar Plan, GS Gravity, SC Schematics, IP Irrigation, CP Coverage Plan."
  ]
 }
