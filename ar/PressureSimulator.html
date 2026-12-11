@@ -393,7 +393,12 @@ Hazen-Williams check: h = 10.67 L Q^1.852 ÷ (C^1.852 D^4.87)
 Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²
 tee: K run 0.4 / branch 1.0 on each outlet's own velocity
 smaller pipe: K = 0.5 (1 − β²)   larger pipe: K = (1 − β²)²
-tank: p outlet = ρg × low water depth   outlet K 0.5</code></div>
+tank: p outlet = ρg × low water depth   outlet K 0.5
+pump curve: P = P0 − (P0 − Pd)(Q ÷ Qd)²   static uses P0
+NPSHa = (Patm + p suction − p vapour) ÷ ρg
+main flow test: P = Ps − (Ps − Pr)(Q ÷ Qt)^1.85
+PRV: p out = set − falloff × Q ÷ Q rated
+fixture flow delivered ≈ Q × √(p ÷ p required)</code></div>
 <div><h3>الفحوص</h3><p>يُفحص كل مخرج عند ضغطه أثناء التدفق، ثم دون تدفق لحد الضغط الساكن. وحدود السرعة حسب Copper Development Association.</p><code>outlet OK when p ≥ IPC Table 604.3 flow pressure
 static at outlets ≤ 552 kPa (IPC 604.8)
 velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
