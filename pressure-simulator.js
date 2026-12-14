@@ -658,7 +658,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', k_bpump:'Booster pump set', k_tpump:'Transfer (lifting) pump',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', newdone:'New empty drawing: start with a water source from the symbols list', k_bpump:'Booster pump set', k_tpump:'Transfer (lifting) pump',
   prole:'Pump type', role_b:'Booster: raises the pressure for the outlets', role_l:'Transfer / lifting: fills a tank', role_bn:'Feeds the outlets directly, usually from a break tank or the main', role_ln:'Lifts water into a tank (roof or intermediate); the tank feeds the outlets',
   pset:'Pumps in the set', arr1:'Simplex (1 pump)', arr2:'Duplex (2 pumps)', arr3:'Triplex (3 pumps)', arr4:'Quadruplex (4 pumps)',
   np:'Duty pumps (run together)', npn:'The others are standby: they take over when a duty pump fails or is serviced, and pumps are rotated', stby:'standby',
@@ -784,7 +784,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', k_bpump:'مجموعة مضخات تقوية (Booster)', k_tpump:'مضخة رفع / نقل (Transfer)',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', newdone:'رسم جديد فارغ: ابدأ بمصدر مياه من قائمة الرموز', k_bpump:'مجموعة مضخات تقوية (Booster)', k_tpump:'مضخة رفع / نقل (Transfer)',
   prole:'نوع المضخة', role_b:'تقوية: ترفع الضغط للمخارج', role_l:'رفع / نقل: تملأ خزانًا', role_bn:'تغذي المخارج مباشرة، عادة من خزان أرضي أو من الخط العمومي', role_ln:'ترفع المياه إلى خزان (علوي أو وسيط)؛ والخزان يغذي المخارج',
   pset:'عدد المضخات في المجموعة', arr1:'مفردة Simplex (مضخة واحدة)', arr2:'ثنائية Duplex (مضختان)', arr3:'ثلاثية Triplex (3 مضخات)', arr4:'رباعية Quadruplex (4 مضخات)',
   np:'المضخات العاملة (تعمل معًا)', npn:'الباقي احتياطي: تعمل عند تعطل مضخة عاملة أو صيانتها، ويُبدَّل التشغيل بين المضخات', stby:'احتياطي',
@@ -898,7 +898,8 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 .wpsvg .pp{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--cold)}
 .wpsvg .pp.hot{stroke:var(--hotc)}
 .wpsvg .pp.vw{stroke:var(--warn)}
-#wa_ex{max-width:min(100%,22rem);text-overflow:ellipsis}
+#wp #wa_ex{width:12.5rem;max-width:100%;text-overflow:ellipsis}
+#wp .wpbar .brk{flex-basis:100%;height:0}
 .wpsvg .snapp{fill:none;stroke:var(--sel);stroke-width:12;stroke-opacity:.28;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .wpsvg .snapc{fill:none;stroke:var(--sel);stroke-width:2.5;pointer-events:none}
 .wpsvg .pp.ret{stroke-dasharray:1 6;stroke-width:3.6px}
@@ -1071,6 +1072,7 @@ const PAL = [
 ];
 const palName = (k,x)=> k==='fix' ? tr('f_'+x.ft) : k==='heat' ? tr('h_'+x.hsub) : k==='pump' ? tr(x.role==='lift'?'k_tpump':'k_bpump') : tr('k_'+k);
 const I = {
+  new:'<path d="M6 3h8l4 4v14H6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M12 11v6M9 14h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   start:'<path d="M12 4 2 9l10 5 10-5-10-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11M22 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   sel:'<path d="M5 3l14 8-6 2-2 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   pipe:'<path d="M4 18V9a3 3 0 013-3h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/>',
@@ -1092,14 +1094,15 @@ const ib = (id,ic,label,extra='')=>`<button type="button" class="ib${extra.inclu
 host.innerHTML = `
 <div class="wpbar" role="toolbar" aria-label="Drawing tools">
   <div class="wpstart">${ib('wa_start','start',tr('start'),'aria-haspopup="true" aria-expanded="false"')}<div class="wpmenu" id="wa_menu" role="menu" hidden></div></div>
-  <span class="sep"></span>
+  ${ib('wa_new','new',tr('m_newp'))}
+  <select class="ib" id="wa_ex" aria-label="${esc(tr('ex'))}"><option value="">${esc(tr('ex_pick'))}</option>${[1,2,3,4,5].map(i=>`<option value="${i}">${esc(tr('ex'+i))}</option>`).join('')}</select>
+  ${ib('wa_size','size',tr('size'))}
+  <span class="brk"></span>
   <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}</div>
   <span class="sep"></span>
   <div class="grp">${ib('wa_undo','undo',tr('undo'),'icon')}${ib('wa_redo','redo',tr('redo'),'icon')}${ib('wa_dup','dup',tr('dup'),'icon')}${ib('wa_rot','rot',tr('rot'),'icon')}${ib('wa_del','del',tr('del'),'icon')}</div>
   <span class="sep"></span>
   <div class="grp">${ib('wa_zout','zout',tr('zout'),'icon')}${ib('wa_zin','zin',tr('zin'),'icon')}${ib('wa_fit','fit',tr('fit'),'icon')}${ib('wa_snap','snap',tr('snap'),'aria-pressed="true" icon')}</div>
-  <span class="sep"></span>
-  ${ib('wa_size','size',tr('size'))}
 </div>
 <div class="wpgrid">
   <div class="card wppal"><h3>${esc(tr('pal'))}</h3><p class="hint2" style="margin:0 0 6px">${esc(tr('palHint'))}</p>
@@ -1991,6 +1994,8 @@ const Tut = (()=>{
   return {start, stop, welcome, flag:k=>{ flags[k]=true; }, get on(){ return on; }};
 })();
 $('wa_size').addEventListener('click', ()=>Tut.flag('sized'));
+$('wa_new').onclick=()=>{ if(ST.nodes.length && !confirm(tr('conf_new'))) return; pushUndo(); load({}, true); toast(tr('newdone')); };
+$('wa_ex').onchange=e=>{ const v=e.target.value; e.target.value=''; if(!v) return; if(ST.nodes.length && !confirm(tr('conf_ex'))) return; pushUndo(); load(EX[v](), true); };
 setTimeout(()=>Tut.welcome(), 900);
 
 window.WPRES = {
