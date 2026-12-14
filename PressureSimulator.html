@@ -380,6 +380,8 @@ tee: K run 0.4 / branch 1.0 on each outlet's own velocity
 smaller pipe: K = 0.5 (1 − β²)   larger pipe: K = (1 − β²)²
 tank: p outlet = ρg × low water depth   outlet K 0.5
 pump curve: P = P0 − (P0 − Pd)(Q ÷ Qd)²   static uses P0
+pump set, n duty in parallel: each pump at Q ÷ n, same P   in series: each at Q, P total = n × P
+standby pumps add no capacity   power = Q × P ÷ η
 NPSHa = (Patm + p suction − p vapour) ÷ ρg
 main flow test: P = Ps − (Ps − Pr)(Q ÷ Qt)^1.85
 PRV: p out = set − falloff × Q ÷ Q rated
@@ -406,7 +408,7 @@ velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=73077779"></script>
+<script src="pressure-simulator.js?v=1347bf4f"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
