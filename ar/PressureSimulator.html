@@ -386,7 +386,9 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <h2>طريقة الحساب</h2>
 <div class="how">
 <div><h3>التدفق في كل ماسورة</h3><p>تحمل كل ماسورة طلب الذروة للأجهزة التي بعدها (IPC Appendix E): وحدات التحميل من الجدول E103.3(2)، بارد أو ساخن أو إجمالي حسب الماسورة، وتُحوَّل إلى تدفق بالجدول E103.3(3) لصناديق الطرد أو محابس الطرد. ولا يقل التدفق عن أكبر مخرج منفرد تغذيه. وتُضاف الحنفيات الخارجية والأحمال الثابتة كتدفق.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
-Q ≥ largest outlet flow downstream</code></div>
+Q ≥ largest outlet flow downstream
+cold-only pipe: cold column   hot pipe: hot column
+pipe carrying both: total column (cold + (total − cold) of each hot outlet)</code></div>
 <div><h3>الضغط على طول المسار</h3><p>يُتتبَّع الضغط من المصدر عبر كل فرع، بالقطر الداخلي الحقيقي لكل ماسورة. يبدأ الخط العمومي بأدنى ضغط له، ويُرسم الخزان المفتوح بمقياس حقيقي ومخرجه في القاع: تُحسب ضغوط الأجهزة من منسوب الماء الأدنى، والفحص الساكن من المنسوب الأعلى، والمواسير قبله تحمل معدل تعبئته فقط. ويأخذ التيه (Tee) مقاسه من مواسيره، ويعرف مساره المستقيم وفرعه من الرسم.</p><code>p₂ = p₁ + ρg (z₁ − z₂) − Δp pipe − Δp fitting
 Δp pipe = f (L ÷ D) ρV² ÷ 2     f by Colebrook-White
 Hazen-Williams check: h = 10.67 L Q^1.852 ÷ (C^1.852 D^4.87)
@@ -408,7 +410,7 @@ pump run time = drawdown ÷ pump flow ≥ minimum run time   starts per hour ≤
 strainer: Δp = Δp clean × (Q ÷ Q rated)² × clogging allowance
 balancing valve: Δp (bar) = (Q m³/h ÷ Kv)²
 circulation: Q = heat loss (W/m) × length ÷ (ρ c ΔT)
-circulating pump head ≥ 1.1 × (supply + return friction at Q)
+circulating pump head ≥ 1.1 × (supply + return friction + valves, fittings and heater at Q)
 T&amp;P relief valve: static below 90 % of its set pressure</code></div>
 <div><h3>الفحوص</h3><p>يُفحص كل مخرج عند ضغطه أثناء التدفق، ثم دون تدفق لحد الضغط الساكن. وحدود السرعة حسب Copper Development Association.</p><code>outlet OK when p ≥ IPC Table 604.3 flow pressure
 static at outlets ≤ 552 kPa (IPC 604.8)
@@ -423,7 +425,7 @@ velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
 <span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
 </div></footer>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script src="../pressure-simulator.js?v=a2633cfa"></script>
+<script src="../pressure-simulator.js?v=0a83f445"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

@@ -177,7 +177,10 @@ function solve(st){
     let conn = n.conn||'auto';
     if(conn==='auto') conn = hot.get(n.id) ? 'hot' : (anyHeater ? 'cold' : 'both');
     const v = conn==='hot' ? row[1] : conn==='cold' ? row[0] : row[2];
-    return {fu:v*qty, conn};
+    // fm: share in a pipe that carries both hot and cold water. IPC Appendix E uses the total column there,
+    // so the hot side of a fixture adds (total - cold) on top of its cold side.
+    const vm = conn==='hot' ? Math.max(0, row[2]-row[0]) : v;
+    return {fu:v*qty, fm:vm*qty, conn};
   };
   const fixFlow = n=>{ const f=FIX[n.ft]||FIX.lav; const g = (set.occ==='pub' && f.qpub) ? f.qpub : f.q; return (+n.qo>0 ? +n.qo : g*GPM); };
   const fixReq  = n=>{ const f=FIX[n.ft]||FIX.lav; return (n.req!=null && n.req!=='' && Number.isFinite(+n.req)) ? +n.req : f.p*PSI; };
@@ -190,16 +193,16 @@ function solve(st){
   const tmvTin = id => hot.get(id) ? (hotT.get(id) ?? set.th) : set.tc;
   for(let pass=0; pass<2; pass++){ agg = new Map();
   for(let i=order.length-1;i>=0;i--){
-    const id=order[i], n=N.get(id); let fu=0, cont=pass ? (tmvCold.get(id)||0) : 0, qmax=0, nfix=0;
-    if(n.k==='fix'){ const r=fuOf(n); fu+=r.fu; qmax=Math.max(qmax, fixFlow(n)); nfix+=Math.max(0,num(n.n,1)); }
+    const id=order[i], n=N.get(id); let fu=0, fm=0, cont=pass ? (tmvCold.get(id)||0) : 0, qmax=0, nfix=0;
+    if(n.k==='fix'){ const r=fuOf(n); fu+=r.fu; fm+=r.fm; qmax=Math.max(qmax, fixFlow(n)); nfix+=Math.max(0,num(n.n,1)); }
     if(n.k==='hose'){ cont+=Math.max(0,+n.q||0); }
-    for(const c of kids.get(id)){ const a=agg.get(c); fu+=a.fu; cont+=a.cont; qmax=Math.max(qmax,a.qmax); nfix+=a.nfix; }
-    agg.set(id,{fu,cont,qmax,nfix});
+    for(const c of kids.get(id)){ const a=agg.get(c); fu+=a.fu; fm+=a.fm; cont+=a.cont; qmax=Math.max(qmax,a.qmax); nfix+=a.nfix; }
+    agg.set(id,{fu,fm,cont,qmax,nfix});
     // a tank separates the systems: pipes before it carry its fill rate, not the demand after it
     if(n.k==='tank' && parent.get(id)!=null){
       const fp = feed.get(id), man = fp && fp.q!=null && fp.q!=='' && Number.isFinite(+fp.q) && +fp.q>=0;
-      const fill = man ? +fp.q : Math.max(demandLps(fu, curve)*div0 + cont, qmax);
-      agg.set(id,{fu:0, cont:fill, qmax:0, nfix, tankFill:fill});
+      const fill = man ? +fp.q : Math.max(demandLps(fm, curve)*div0 + cont, qmax);
+      agg.set(id,{fu:0, fm:0, cont:fill, qmax:0, nfix, tankFill:fill});
     }
     // mixing valve: hot inlet carries the hot share of the mixed flow, the cold inlet the rest
     if(n.k==='tmv'){
@@ -207,7 +210,7 @@ function solve(st){
       const fh = tin > set.tc+0.1 ? Math.max(0, Math.min(1, (tm-set.tc)/(tin-set.tc))) : 1;
       tmvInfo.set(id, {qmix, fh, tin, tm});
       if(pass===0 && n.cold && N.has(n.cold) && seen.has(n.cold) && n.cold!==id) tmvCold.set(n.cold, (tmvCold.get(n.cold)||0) + (1-fh)*qmix);
-      agg.set(id,{fu:0, cont:fh*qmix, qmax:0, nfix});
+      agg.set(id,{fu:0, fm:0, cont:fh*qmix, qmax:0, nfix});
     }
   }
   if(!tmvCold.size) break; }
@@ -217,9 +220,10 @@ function solve(st){
   for(const p of pipes){
     const r = {id:p.id};
     const onTree = feed.get(p.b)===p;
-    const a = onTree ? agg.get(p.b) : {fu:0,cont:0,qmax:0,nfix:0};
-    r.fu = a.fu; r.cont = a.cont;
-    let q = demandLps(a.fu, curve)*div + a.cont;
+    const a = onTree ? agg.get(p.b) : {fu:0,fm:0,cont:0,qmax:0,nfix:0};
+    const hotPipe = hot.get(p.b) || N.get(p.b).k==='heat';      // carries hot water only (or feeds a heater)
+    r.fu = hotPipe ? a.fu : a.fm; r.cont = a.cont;
+    let q = demandLps(r.fu, curve)*div + a.cont;
     q = Math.max(q, a.qmax);                     // never less than the largest single outlet it serves
     if(p.q!=null && p.q!=='' && Number.isFinite(+p.q) && +p.q>=0){ q=+p.q; r.manual=true; }
     if(!onTree) q = 0;
@@ -486,13 +490,23 @@ function solve(st){
     let Ls=0; for(const p of pipes){ const r=R.pipes.get(p.id); if(r && r.hot && inSub(p.a)) Ls += r.l; }
     const rp = [...back, ...fwd]; let Lr=0; rp.forEach(p=>{ Lr += fricAt(p,0,th).l; });
     const W = wl*(Ls+Lr), Q = W/(water(th).rho*4186*dt)*1000;   // l/s
-    let dps=0; const sup=[]; for(let x=S; x!==H && x!=null; x=parent.get(x)){ const fp=feed.get(x); if(fp) sup.push(fp); }
-    sup.forEach(p=>{ dps += fricAt(p,Q,th).dp; });
+    // loss through a valve, fitting or the heater at the circulation flow (pipe in: the one flowing into it)
+    const fitAt = (nid, q, t, pin)=>{ const u=N.get(nid), ty=TYPES[u.k]||{}, w=water(t), d=pin?bore(pin)/1000:0.02, v=d>0?q/1000/(Math.PI*d*d/4):0, hv=w.rho*v*v/2/1000;
+      if(u.k==='balv') return 100*Math.pow(q*3.6/Math.max(0.01,num(u.kv,DEF.balv.kv)),2);
+      if(u.k==='heat'){ const qr=u.hsub==='hwu'?num(u.qmax,DEF.heat.qmax):num(u.qr,DEF.heat.qr); return qr>0 ? num(u.dp,u.hsub==='hwu'?70:DEF.heat.dp)*Math.pow(q/qr,2) : 0; }
+      if(['sol','flt','soft','strn'].includes(u.k)){ const D=DEF[u.k]; return num(u.dp,D.dp)*Math.pow(q/Math.max(0.01,num(u.qr,D.qr)),2)*(u.k==='strn'?Math.max(1,num(u.cf,D.cf)):1); }
+      if(u.k==='tee') return num(u.Kr,DEF.tee.Kr)*hv;
+      if(ty.K!=null) return num(u.K,ty.K)*hv + (u.k==='check' ? num(u.cp,DEF.check.cp) : 0);
+      return 0; };
+    let dps=0, dpf=0; const sup=[]; for(let x=S; x!==H && x!=null; x=parent.get(x)){ const fp=feed.get(x); if(fp) sup.push(fp); }
+    sup.forEach(p=>{ dps += fricAt(p,Q,th).dp; if(p.b!==S) dpf += fitAt(p.b,Q,th,p); });
+    rp.forEach(p=>{ if(p.b!==c.id && p.b!==E0) dpf += fitAt(p.b,Q,th-dt,p); });
+    dpf += fitAt(H, Q, th, rp[rp.length-1]);    // the loop passes through the heater
     let dpr=0; rp.forEach(p=>{ const r=fricAt(p,Q,th-dt); r.ret=true; r.hot=true; r.fu=0; r.cont=Q; r.vmax=set.vh; dpr += r.dp; R.pipes.set(p.id,r); retDone.add(p.id);
       if(r.v>set.vh+1e-9) issues.push({lv:'warn', code:'vel', id:p.id}); });
-    const g = gamma(th), hreq = (dps+dpr)*1.1/g;
+    const g = gamma(th), hreq = (dps+dpr+dpf)*1.1/g;
     const h0=num(c.h0,D.h0), hd=Math.min(h0,num(c.hd,D.hd)), qd=Math.max(0.001,num(c.qd,D.qd)), hav = h0-(h0-hd)*Math.pow(Q/qd,2);
-    Object.assign(res, {heater:H, S, Q, W, Ls, Lr, dps, dpr, hreq, hav, th, dt});
+    Object.assign(res, {heater:H, S, Q, W, Ls, Lr, dps, dpr, dpf, hreq, hav, th, dt});
     if(hav < hreq) issues.push({lv:'warn', code:'circlow', id:c.id, a:{h:hreq.toFixed(2)}});
   }
   rpipes.forEach(p=>{ if(!retDone.has(p.id)){ const r=fricAt(p,0,set.th); r.ret=true; r.hot=true; r.fu=0; r.cont=0; r.vmax=set.vh; R.pipes.set(p.id,r); } });
