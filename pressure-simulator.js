@@ -624,7 +624,28 @@ en:{
   i_tmvbal:'{name}: the hot and cold inlet pressures differ by {x} %. Balance them, or the outlet temperature will swing.', i_tmvcold:'{name}: choose its cold inlet, so the cold share and the pressure balance are counted.',
   i_tmvhot:'{name}: the hot supply is not hotter than the mixed temperature.', i_tmvnohot:'{name}: fed with cold water. Connect it after a water heater.', i_tmvcap:'{name}: the mixed flow is above its rated flow.',
   i_strncap:'{name}: the flow is above the rated flow.', i_ratedq:'{name}: the flow is above the rated flow.', i_reliefclose:'{name}: the static pressure is within 10 % of the set pressure, so it may weep.',
-  i_circlow:'{name}: too weak for the return loop, which needs {h} m.', i_retopen:'{name}: the return loop is not connected at both ends.', i_retnoheat:'{name}: the return does not come back to a water heater feeding it.', i_retnopump:'Return pipes are drawn but there is no circulating pump.'
+  i_circlow:'{name}: too weak for the return loop, which needs {h} m.', i_retopen:'{name}: the return loop is not connected at both ends.', i_retnoheat:'{name}: the return does not come back to a water heater feeding it.', i_retnopump:'Return pipes are drawn but there is no circulating pump.',
+  start:'Start', m_tut:'Guided tutorial', m_tuts:'Hands-on, about 5 minutes', m_new:'New empty drawing', m_news:'Start from a blank page', m_ex:'Open an example', m_keys:'Keyboard shortcuts', k_nudge:'Nudge the selection', k_ren:'Rename the selection',
+  tu_step:'Step {i} of {n}', tu_done:'Done', tu_doit:'Your turn', tu_wait:'Not connected yet', tu_live:'{z} · now {p} (was {p0})', tu_livep:'WC now {p}',
+  tu_go:'Start the tutorial', tu_later:'Not now', tu_back:'Back', tu_next:'Next', tu_skip:'Skip this step', tu_exit:'Exit', tu_keep:'Keep this drawing', tu_mine:'Back to my drawing', tu_close:'Close',
+  tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
+  tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
+  tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type 350 in “Main pressure, minimum”: the lowest pressure the water authority guarantees.',
+  tu_wc_h:'Add an outlet', tu_wc:'Find the WC under Fixtures and drag it onto the drawing: to the right of the main and about 3 m higher.',
+  tu_tool_h:'Pick the pipe tool', tu_tool:'Pipes connect the symbols. Press “Draw pipe” in the toolbar (or the P key).',
+  tu_draw_h:'Draw the pipe', tu_draw:'Press on the main, drag to the WC and let go. The pipe takes a right-angle route, and its length comes from the drawing, which is to true scale.',
+  tu_res_h:'Read the results', tu_res:'Pressures now show on the drawing. The boxes give the pressure at the critical outlet, the pressure it needs, the highest static pressure and the highest velocity. Green means the outlet is supplied.',
+  tu_valve_h:'Insert a valve', tu_valve:'Drag a Gate valve onto the pipe. The pipe lights up when you are close enough; let go and the valve joins the pipe. Its loss is counted at once.',
+  tu_move_h:'Raise the WC', tu_move:'Drag the WC up by 3 m or more. Watch its pressure fall: about 9.8 kPa for every metre of height.',
+  tu_size_h:'Change a pipe size', tu_size:'Click a pipe, then change its Size in the panel. A smaller pipe loses more pressure to friction and runs faster.',
+  tu_auto_h:'Let it size the pipes', tu_auto:'Press “Size pipes”. It picks the smallest sizes that still supply every outlet and keep velocities within limits.',
+  tu_level_h:'Mark a floor level', tu_level:'Press “Add level”, then click the drawing at a height to draw a floor line. Double-click its name to rename it.',
+  tu_tools_h:'The toolbar', tu_tools:'Select, draw pipe, add level, box select; undo, redo, duplicate, rotate, delete; zoom, fit and snap to grid. Ctrl+Z undoes anything.',
+  tu_warn_h:'Warnings', tu_warn:'Anything wrong is listed here: low or high pressure, high velocity, a missing vent, a pump on suction, an undersized tank, and more, each naming the symbol.',
+  tu_ex_h:'Examples', tu_ex:'The Start menu opens five examples, from a direct supply to a ten-floor building with tanks and pumps and a hot-water return, and has the keyboard shortcuts.',
+  tu_share_h:'Share and print', tu_share:'Copy a link that reopens exactly this drawing, or print it: it prints as you see it on screen.',
+  tu_end_h:'You are ready', tu_end:'Build your own system, or start from an example. Every change is checked against the IPC as you go. You can run this tutorial again from Start.'
 },
 ar:{
   pm_curve:'منحنى المضخة (سرعة ثابتة)', p0:'ضغط الإغلاق', p0n:'الضغط عند تدفق صفر من منحنى المضخة. يُستخدم للفحص الساكن', qd:'تدفق التشغيل', pd:'ضغط التشغيل', eta:'كفاءة المضخة',
@@ -723,12 +744,34 @@ ar:{
   i_tmvbal:'{name}: يختلف ضغط مدخلي الساخن والبارد بنسبة {x} %. وازن بينهما وإلا تذبذبت درجة حرارة المخرج.', i_tmvcold:'{name}: اختر مدخل البارد له، ليحسب نصيب البارد واتزان الضغط.',
   i_tmvhot:'{name}: المياه الساخنة الواصلة ليست أسخن من درجة الخلط.', i_tmvnohot:'{name}: يتغذى بمياه باردة. صله بعد سخان مياه.', i_tmvcap:'{name}: التدفق المخلوط أعلى من التدفق المقنن.',
   i_strncap:'{name}: التدفق أعلى من التدفق المقنن.', i_ratedq:'{name}: التدفق أعلى من التدفق المقنن.', i_reliefclose:'{name}: الضغط الساكن ضمن 10 % من ضغط الفتح، فقد يسرب.',
-  i_circlow:'{name}: أضعف من أن تدير الخط الراجع، الذي يحتاج {h} m.', i_retopen:'{name}: الخط الراجع غير موصول من الطرفين.', i_retnoheat:'{name}: الخط الراجع لا يعود إلى سخان يغذيه.', i_retnopump:'رسمت خطوط راجعة لكن لا توجد مضخة تدوير.'
+  i_circlow:'{name}: أضعف من أن تدير الخط الراجع، الذي يحتاج {h} m.', i_retopen:'{name}: الخط الراجع غير موصول من الطرفين.', i_retnoheat:'{name}: الخط الراجع لا يعود إلى سخان يغذيه.', i_retnopump:'رسمت خطوط راجعة لكن لا توجد مضخة تدوير.',
+  start:'ابدأ', m_tut:'جولة تعليمية', m_tuts:'تطبيق عملي، نحو 5 دقائق', m_new:'رسم جديد فارغ', m_news:'ابدأ من صفحة بيضاء', m_ex:'افتح مثالًا', m_keys:'اختصارات لوحة المفاتيح', k_nudge:'تحريك المحدد قليلًا', k_ren:'إعادة تسمية المحدد',
+  tu_step:'الخطوة {i} من {n}', tu_done:'تم', tu_doit:'دورك الآن', tu_wait:'لم يتصل بعد', tu_live:'{z} · الآن {p} (كان {p0})', tu_livep:'المرحاض الآن {p}',
+  tu_go:'ابدأ الجولة', tu_later:'ليس الآن', tu_back:'رجوع', tu_next:'التالي', tu_skip:'تخطَّ هذه الخطوة', tu_exit:'خروج', tu_keep:'احتفظ بهذا الرسم', tu_mine:'عد إلى رسمي', tu_close:'إغلاق',
+  tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
+  tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
+  tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب 350 في «ضغط الخط العمومي، الأدنى»: أقل ضغط تضمنه جهة المياه.',
+  tu_wc_h:'أضف مخرجًا', tu_wc:'ابحث عن المرحاض (WC) ضمن الأجهزة الصحية واسحبه إلى الرسم: يمين الخط العمومي وأعلى منه بنحو 3 m.',
+  tu_tool_h:'اختر أداة المواسير', tu_tool:'المواسير تصل بين الرموز. اضغط «رسم ماسورة» في شريط الأدوات (أو المفتاح P).',
+  tu_draw_h:'ارسم الماسورة', tu_draw:'اضغط على الخط العمومي واسحب إلى المرحاض ثم اترك. تأخذ الماسورة مسارًا بزوايا قائمة، ويؤخذ طولها من الرسم لأنه بمقياس حقيقي.',
+  tu_res_h:'اقرأ النتائج', tu_res:'تظهر الضغوط الآن على الرسم. تعطي المربعات الضغط عند المخرج الحرج، والضغط الذي يحتاجه، وأعلى ضغط ساكن، وأعلى سرعة. الأخضر يعني أن المخرج يصله ما يكفي.',
+  tu_valve_h:'أدخل محبسًا', tu_valve:'اسحب «محبس بوابة» إلى الماسورة. تضيء الماسورة عندما تقترب بما يكفي؛ اترك فيدخل المحبس في الماسورة ويُحسب فقده فورًا.',
+  tu_move_h:'ارفع المرحاض', tu_move:'اسحب المرحاض إلى أعلى بمقدار 3 m أو أكثر. لاحظ هبوط ضغطه: نحو 9.8 kPa لكل متر ارتفاع.',
+  tu_size_h:'غيّر مقاس ماسورة', tu_size:'انقر على ماسورة ثم غيّر «المقاس» في اللوحة. الماسورة الأصغر تفقد ضغطًا أكبر بالاحتكاك وتزيد فيها السرعة.',
+  tu_auto_h:'دعه يحجم المواسير', tu_auto:'اضغط «تحجيم المواسير». يختار أصغر المقاسات التي تغذي كل المخارج مع إبقاء السرعات ضمن الحدود.',
+  tu_level_h:'حدد منسوب طابق', tu_level:'اضغط «إضافة منسوب» ثم انقر على الرسم عند ارتفاع ما لرسم خط الطابق. انقر مرتين على اسمه لإعادة تسميته.',
+  tu_tools_h:'شريط الأدوات', tu_tools:'التحديد، رسم ماسورة، إضافة منسوب، التحديد بالإطار؛ تراجع، إعادة، تكرار، تدوير، حذف؛ تكبير، ملاءمة، والالتقاط بالشبكة. ‎Ctrl+Z‎ يتراجع عن أي شيء.',
+  tu_warn_h:'التحذيرات', tu_warn:'يُذكر هنا أي خطأ: ضغط منخفض أو مرتفع، سرعة عالية، تهوية ناقصة، مضخة على سحب، خزان صغير، وغيرها، مع اسم الرمز.',
+  tu_ex_h:'الأمثلة', tu_ex:'تفتح قائمة «ابدأ» خمسة أمثلة، من تغذية مباشرة إلى مبنى من عشرة طوابق بخزانات ومضخات وخط راجع للمياه الساخنة، وفيها اختصارات لوحة المفاتيح.',
+  tu_share_h:'المشاركة والطباعة', tu_share:'انسخ رابطًا يعيد فتح هذا الرسم تمامًا، أو اطبعه: يُطبع كما تراه على الشاشة.',
+  tu_end_h:'أنت جاهز', tu_end:'ابنِ شبكتك الخاصة أو ابدأ من مثال. يُفحص كل تغيير وفق IPC أثناء العمل. يمكنك إعادة هذه الجولة من «ابدأ».'
 }};
 /* ===== Water supply pressure: editor (true-scale elevation drawing) ===== */
 (()=>{
 'use strict';
 const host = document.getElementById('wp'); if(!host) return;
+const HASH_AT_LOAD = location.hash;
 const E = WPE, LANG = (document.documentElement.lang||'en').slice(0,2)==='ar' ? 'ar' : 'en', T = WPT[LANG];
 const tr = (k,o)=>{ let s = T[k]!=null ? T[k] : (WPT.en[k]!=null ? WPT.en[k] : k); if(o) for(const x in o) s = s.split('{'+x+'}').join(o[x]); return s; };
 const f = (v,d)=> Number.isFinite(v) ? v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
@@ -842,7 +885,7 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 @media (prefers-reduced-motion:reduce){.wpsvg .pflow{animation:none;display:none}}
 @media print{#wp .wpbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}#wp .wpgrid{display:block}#wp .stage{height:auto}#wp .stage svg{height:100%}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
 `;
-const sty = document.createElement('style'); sty.textContent = css; document.head.appendChild(sty);
+const sty = document.createElement('style'); sty.textContent = css + '\n#wp .wpstart{position:relative}\n#wp #wa_start{background:color-mix(in srgb,var(--blue) 14%,var(--card));border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}\n#wp .wpmenu{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;min-width:270px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}\n#wp .wpmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;font-size:14px}\n#wp .wpmenu button:hover,#wp .wpmenu button:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent)}\n#wp .wpmenu button svg{width:20px;height:20px;grid-row:span 2}\n#wp .wpmenu button b{font-weight:600}\n#wp .wpmenu button small{color:var(--muted);font-size:12.5px;grid-column:2}\n#wp .wpmenu button.sub{grid-template-columns:1fr;padding:6px 10px 6px 42px;font-size:13.5px}\n[dir=rtl] #wp .wpmenu button.sub{padding:6px 42px 6px 10px}\n#wp .wpmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}\n#wp .wpmenu .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:6px 12px 8px;font-size:13px}\n#wp .wpmenu .keys kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap;direction:ltr}\n.wptut-spot{position:fixed;z-index:9998;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(4,9,20,.50);transition:left .25s,top .25s,width .25s,height .25s}\n.wptut-spot.pulse{animation:wptutp 1.6s ease-in-out infinite}\n@keyframes wptutp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 70%,transparent),0 0 0 9999px rgba(4,9,20,.50)}}\n.wptut-bub{position:fixed;z-index:9999;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;transition:left .25s,top .25s}\n.wptut-bub .tc{display:flex;align-items:center;gap:8px;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n.wptut-bub .tc .bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}\n.wptut-bub .tc .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}\n.wptut-bub h4{margin:8px 0 4px;font:600 17px "IBM Plex Sans",sans-serif}\n.wptut-bub p{margin:0 0 8px}\n.wptut-bub .st{display:flex;gap:8px;align-items:center;margin:6px 0 10px;padding:7px 10px;border-radius:9px;font-size:13.5px;background:color-mix(in srgb,var(--amber,#e0a100) 14%,transparent)}\n.wptut-bub .st.ok{background:color-mix(in srgb,var(--green,#2e9d5b) 18%,transparent)}\n.wptut-bub .st b{font-variant-numeric:tabular-nums}\n.wptut-bub .bt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.wptut-bub .bt .sp{flex:1}\n.wptut-bub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:600 13.5px "IBM Plex Sans",sans-serif}\n.wptut-bub button.pr{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}\n.wptut-bub button.pr[disabled]{opacity:.45;cursor:default}\n.wptut-bub button.ln{border-color:transparent;color:var(--muted);padding-inline:6px}\n.wptut-bub button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}\n.wptut-bub.dock{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}\n.wptut-bub.welcome{right:18px;bottom:18px;left:auto;top:auto}\n[dir=rtl] .wptut-bub.welcome{left:18px;right:auto}\n@media print{.wptut-spot,.wptut-bub{display:none!important}}\n'; document.head.appendChild(sty);
 
 /* ---------- symbols (centred at 0,0, about 26 px) ---------- */
 const SW = 'stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"';
@@ -986,6 +1029,7 @@ const PAL = [
 ];
 const palName = (k,x)=> k==='fix' ? tr('f_'+x.ft) : k==='heat' ? tr('h_'+x.hsub) : tr('k_'+k);
 const I = {
+  start:'<path d="M12 4 2 9l10 5 10-5-10-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11M22 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   sel:'<path d="M5 3l14 8-6 2-2 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   pipe:'<path d="M4 18V9a3 3 0 013-3h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/>',
   level:'<path d="M3 13h18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M12 4v6m-3-3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -1005,6 +1049,8 @@ const ib = (id,ic,label,extra='')=>`<button type="button" class="ib${extra.inclu
 
 host.innerHTML = `
 <div class="wpbar" role="toolbar" aria-label="Drawing tools">
+  <div class="wpstart">${ib('wa_start','start',tr('start'),'aria-haspopup="true" aria-expanded="false"')}<div class="wpmenu" id="wa_menu" role="menu" hidden></div></div>
+  <span class="sep"></span>
   <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}</div>
   <span class="sep"></span>
   <div class="grp">${ib('wa_undo','undo',tr('undo'),'icon')}${ib('wa_redo','redo',tr('redo'),'icon')}${ib('wa_dup','dup',tr('dup'),'icon')}${ib('wa_rot','rot',tr('rot'),'icon')}${ib('wa_del','del',tr('del'),'icon')}</div>
@@ -1012,7 +1058,6 @@ host.innerHTML = `
   <div class="grp">${ib('wa_zout','zout',tr('zout'),'icon')}${ib('wa_zin','zin',tr('zin'),'icon')}${ib('wa_fit','fit',tr('fit'),'icon')}${ib('wa_snap','snap',tr('snap'),'aria-pressed="true" icon')}</div>
   <span class="sep"></span>
   ${ib('wa_size','size',tr('size'))}
-  <select class="ib" id="wa_ex" aria-label="${esc(tr('ex'))}"><option value="">${esc(tr('ex_pick'))}</option><option value="1">${esc(tr('ex1'))}</option><option value="2">${esc(tr('ex2'))}</option><option value="3">${esc(tr('ex3'))}</option><option value="4">${esc(tr('ex4'))}</option><option value="5">${esc(tr('ex5'))}</option><option value="0">${esc(tr('exNew'))}</option></select>
 </div>
 <div class="wpgrid">
   <div class="card wppal"><h3>${esc(tr('pal'))}</h3><p class="hint2" style="margin:0 0 6px">${esc(tr('palHint'))}</p>
@@ -1683,7 +1728,6 @@ $('wa_undo').onclick=undo; $('wa_redo').onclick=redo; $('wa_del').onclick=delSel
 $('wa_fit').onclick=fitView; $('wa_zin').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25); $('wa_zout').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,0.8);
 $('wa_snap').onclick=()=>{ snap=!snap; $('wa_snap').setAttribute('aria-pressed',String(snap)); };
 $('wa_size').onclick=()=>{ pushUndo(); const S=E.autosize(ST); ST.pipes.forEach(p=>{ const q=S.pipes.find(x=>x.id===p.id); if(q) p.sz=q.sz; }); changed(); toast(tr('sized')); };
-$('wa_ex').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v==='') return; if(ST.nodes.length && !confirm(v==='0'?tr('conf_new'):tr('conf_ex'))) return; pushUndo(); load(v==='0'?{}:EX[v](), true); };
 ['p','s','lab','col'].forEach(k=>$('wt_'+k).onchange=e=>{ show[k]=e.target.checked; draw(); });
 function toast(m){ const t=$('toast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
 
@@ -1770,13 +1814,138 @@ async function saveHash(){
 }
 function load(d, fit){ ST = clean(d||{}); sel.clear(); pipeFrom=null; changed(); if(fit) fitView(); }
 
+
+/* ---------- start menu and the hands-on tutorial ---------- */
+const menu = $('wa_menu'), startB = $('wa_start');
+function openMenu(on){ menu.hidden = !on; startB.setAttribute('aria-expanded', String(on)); if(on){ buildMenu(); const b=menu.querySelector('button'); if(b) b.focus(); } }
+function buildMenu(){
+  const it = (act,ic,t,sub,cls='')=>`<button type="button" role="menuitem" data-m="${act}" class="${cls}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg>`:''}<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+  menu.innerHTML = it('tut','start',tr('m_tut'),tr('m_tuts')) + it('new','dup',tr('m_new'),tr('m_news')) + '<hr>'
+    + `<div class="tc" style="padding:4px 12px;font:600 12px 'IBM Plex Sans';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">${esc(tr('m_ex'))}</div>`
+    + [1,2,3,4,5].map(i=>it('ex'+i,'',tr('ex'+i),'','sub')).join('') + '<hr>'
+    + `<div class="tc" style="padding:4px 12px;font:600 12px 'IBM Plex Sans';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">${esc(tr('m_keys'))}</div>`
+    + `<div class="keys">${[['Ctrl+Z / Ctrl+Y',tr('undo')+' / '+tr('redo')],['P / V',tr('mode_pipe')+' / '+tr('mode_sel')],['Delete',tr('del')],['R',tr('rot')],['Ctrl+D',tr('dup')],['← ↑ → ↓',tr('k_nudge')],['F',tr('fit')],['F2',tr('k_ren')]].map(([k,t])=>`<kbd>${esc(k)}</kbd><span>${esc(t)}</span>`).join('')}</div>`;
+}
+startB.addEventListener('click', e=>{ e.stopPropagation(); openMenu(menu.hidden); });
+menu.addEventListener('click', e=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); const m=b.dataset.m; openMenu(false);
+  if(m==='tut') Tut.start();
+  else if(m==='new'){ if(ST.nodes.length && !confirm(tr('conf_new'))) return; pushUndo(); load({}, true); }
+  else if(m.startsWith('ex')){ if(ST.nodes.length && !confirm(tr('conf_ex'))) return; pushUndo(); load(EX[m.slice(2)](), true); } });
+document.addEventListener('click', e=>{ if(!menu.hidden && !e.target.closest('.wpstart')) openMenu(false); });
+menu.addEventListener('keydown', e=>{ if(e.key==='Escape'){ openMenu(false); startB.focus(); }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const bs=[...menu.querySelectorAll('button')], i=bs.indexOf(document.activeElement); bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus(); } });
+
+const Tut = (()=>{
+  let on=false, idx=0, saved=null, base={}, spot=null, bub=null, raf=0, tick=0, flags={};
+  const nd = k=>ST.nodes.find(n=>n.k===k), fx = ()=>ST.nodes.find(n=>n.k==='fix');
+  const nodeEl = n=> n && svg.querySelector(`[data-n="${n.id}"]`);
+  const pal = (k,ft)=> [...host.querySelectorAll(`.pi[data-k="${k}"]`)].find(b=>!ft || (b.dataset.x||'').includes(ft));
+  const field = id=>{ const e=$(id); return e && (e.closest('.f')||e); };
+  const reached = n=> n && R.nodes.get(n.id) && Number.isFinite(R.nodes.get(n.id).p);
+  const ltr = v=>'\u2066'+v+'\u2069';   // numbers and units stay left-to-right inside Arabic text
+  const kpa = n=>{ const r=n&&R.nodes.get(n.id); return r&&Number.isFinite(r.p) ? ltr(f(r.p,1)+' kPa') : '—'; };
+  const S = [
+    {id:'intro', center:1},
+    {id:'main', keep:1, t:()=>pal('main'), done:()=>!!nd('main'), after:()=>{ const m=nd('main'); if(m){ sel=new Set([m.id]); renderProps(); } }},
+    {id:'press', t:()=>field('wq_p')||$('wp_props'), enter:()=>{ const m=nd('main'); if(m && !sel.has(m.id)){ sel=new Set([m.id]); renderProps(); draw(); } }, done:()=>{ const m=nd('main'); return !!m && Math.abs((+m.p)-350)<0.5; }},
+    {id:'wc', keep:1, t:()=>pal('fix','"wc"'), done:()=>!!fx()},
+    {id:'tool', t:()=>$('wm_pipe'), done:()=>mode==='pipe'},
+    {id:'draw', keep:1, t:()=>stage, done:()=>reached(fx()), live:()=>fx()&&!reached(fx()) ? tr('tu_wait') : null},
+    {id:'res', t:()=>host.querySelector('.wpres'), enter:()=>{ setMode('sel'); }},
+    {id:'valve', keep:1, t:()=>pal('gate'), enter:()=>{ if(mode!=='sel') setMode('sel'); }, done:()=>{ const g=nd('gate'); return !!g && ST.pipes.filter(p=>p.a===g.id||p.b===g.id).length>=2; }},
+    {id:'move', keep:1, t:()=>nodeEl(fx())||stage, pad:26, enter:()=>{ const w=fx(); base.z=w?w.z:0; base.p=w&&R.nodes.get(w.id)?R.nodes.get(w.id).p:null; },
+      done:()=>{ const w=fx(); return !!w && w.z-base.z >= 2.95; },
+      live:()=>{ const w=fx(); if(!w) return null; return tr('tu_live',{z:ltr('+'+f(w.z-base.z,2)+' m'), p:kpa(w), p0:base.p!=null?ltr(f(base.p,1)+' kPa'):'—'}); }},
+    {id:'size', keep:1, t:()=>(sel.size===1 && P([...sel][0])) ? field('wq_sz') : stage, enter:()=>{ base.sz=new Map(ST.pipes.map(p=>[p.id,p.sz])); }, done:()=>ST.pipes.some(p=>base.sz.has(p.id) && base.sz.get(p.id)!==p.sz),
+      live:()=>{ const w=fx(); return w ? tr('tu_livep',{p:kpa(w)}) : null; }},
+    {id:'auto', t:()=>$('wa_size'), enter:()=>{ flags.sized=false; }, done:()=>flags.sized},
+    {id:'level', keep:1, t:()=>(mode==='level'?stage:$('wm_level')), enter:()=>{ base.lv=ST.levels.length; }, done:()=>ST.levels.length>base.lv, after:()=>setMode('sel')},
+    {id:'tools', t:()=>host.querySelector('.wpbar')},
+    {id:'warn', t:()=>$('wp_status')},
+    {id:'ex', t:()=>startB},
+    {id:'share', t:()=>document.querySelector('[data-act="link"]') ? document.querySelector('[data-act="link"]').parentElement : startB},
+    {id:'end', center:1}
+  ];
+  function build(){
+    spot = document.createElement('div'); spot.className='wptut-spot'; document.body.appendChild(spot);
+    bub = document.createElement('div'); bub.className='wptut-bub'; bub.setAttribute('role','dialog'); bub.setAttribute('aria-live','polite');
+    bub.dir = document.documentElement.dir || 'ltr'; document.body.appendChild(bub);
+    bub.addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const a=b.dataset.t;
+      if(a==='next') go(idx+1); else if(a==='back') go(idx-1); else if(a==='skip') go(idx+1); else if(a==='exit') stop(false); else if(a==='keep') stop(true); else if(a==='mine') stop(false); });
+  }
+  function step(){ return S[idx]; }
+  function render(){
+    const s=step(), n=S.length-2, isAct=!!s.done, ok=isAct && s.done();
+    const num = s.center ? '' : `<div class="tc"><span>${esc(tr('tu_step',{i:idx,n}))}</span><span class="bar"><i style="width:${Math.round(idx/n*100)}%"></i></span></div>`;
+    let st='';
+    if(isAct){ const lv = s.live ? s.live() : null; st = `<div class="st${ok?' ok':''}"><span style="white-space:nowrap">${ok ? '✓ '+esc(tr('tu_done')) : esc(tr('tu_doit'))}</span>${lv?`<b>${esc(lv)}</b>`:''}</div>`; }
+    let btn;
+    if(s.id==='intro') btn = `<button type="button" class="pr" data-t="next">${esc(tr('tu_go'))}</button><span class="sp"></span><button type="button" class="ln" data-t="exit">${esc(tr('tu_later'))}</button>`;
+    else if(s.id==='end') btn = `<button type="button" class="pr" data-t="keep">${esc(tr('tu_keep'))}</button><button type="button" data-t="mine">${esc(saved && saved.nodes && saved.nodes.length ? tr('tu_mine') : tr('tu_close'))}</button>`;
+    else btn = `<button type="button" data-t="back">${esc(tr('tu_back'))}</button><button type="button" class="pr" data-t="next" ${isAct&&!ok?'disabled':''}>${esc(tr('tu_next'))}</button>${isAct&&!ok?`<button type="button" class="ln" data-t="skip">${esc(tr('tu_skip'))}</button>`:''}<span class="sp"></span><button type="button" class="ln" data-t="exit" aria-label="${esc(tr('tu_exit'))}">${esc(tr('tu_exit'))}</button>`;
+    const html = `${num}<h4>${esc(tr('tu_'+s.id+'_h'))}</h4><p>${esc(tr('tu_'+s.id))}</p>${st}<div class="bt">${btn}</div>`;
+    if(html!==bub._h){ const foc = document.activeElement && bub.contains(document.activeElement) ? document.activeElement.dataset.t : null; bub.innerHTML=html; bub._h=html; if(foc){ const b=bub.querySelector(`[data-t="${foc}"]`); if(b && !b.disabled) b.focus(); } }
+  }
+  function place(){
+    if(!on) return; const s=step(), vw=innerWidth, vh=innerHeight, phone = vw<760;
+    const el = s.center ? null : (s.t && s.t());
+    if(el){ const r=el.getBoundingClientRect(), pad=s.pad||6; spot.style.display='block';
+      Object.assign(spot.style,{left:(r.left-pad)+'px', top:(r.top-pad)+'px', width:(r.width+2*pad)+'px', height:(r.height+2*pad)+'px'});
+      spot.classList.toggle('pulse', !!s.done && !s.done());
+      bub.classList.toggle('dock', phone);
+      if(!phone){ const bw=bub.offsetWidth, bh=bub.offsetHeight, g=16; let x, y;
+        // keep clear: the target, and the drawing when the step is done on it
+        const clear = [r]; if(s.keep){ const k=stage.getBoundingClientRect(); clear.push(k); }
+        const ov = (x,y)=> clear.some(c=> x < c.right+4 && x+bw > c.left-4 && y < c.bottom+4 && y+bh > c.top-4);
+        const yy = t=> Math.max(12, Math.min(vh-bh-12, t));
+        const K = s.keep ? stage.getBoundingClientRect() : r;
+        const cands = [[r.right+g, yy(r.top)], [r.left-g-bw, yy(r.top)], [K.right+g, yy(r.top)], [K.left-g-bw, yy(r.top)], [r.left, r.bottom+g], [r.left, r.top-g-bh], [K.right-bw, K.bottom+g], [K.right-bw, K.top-g-bh], [vw-bw-16, vh-bh-16], [16, vh-bh-16]];
+        const ok = cands.find(([cx,cy])=> cx>=12 && cx+bw<=vw-12 && cy>=12 && cy+bh<=vh-12 && !ov(cx,cy));
+        if(ok){ [x,y]=ok; } else if(s.keep){ bub.classList.add('dock'); return; } else { x=vw-bw-16; y=vh-bh-16; }
+        x=Math.max(12,Math.min(vw-bw-12,x)); y=Math.max(12,Math.min(vh-bh-12,y)); bub.style.left=x+'px'; bub.style.top=y+'px'; }
+    } else { spot.style.display = s.id==='intro' && s.welcome ? 'none' : 'block';
+      Object.assign(spot.style,{left:(vw/2)+'px', top:(vh/2)+'px', width:'0px', height:'0px'}); spot.classList.remove('pulse'); bub.classList.toggle('dock', phone);
+      if(!phone){ bub.style.left=((vw-bub.offsetWidth)/2)+'px'; bub.style.top=((vh-bub.offsetHeight)/2)+'px'; } }
+  }
+  function loop(){ if(!on) return; if(++tick%6===0){ const s=step(); render(); if(s.done && s.done() && !s._auto){ s._auto=true; if(s.after) s.after(); } } place(); raf=requestAnimationFrame(loop); }
+  function go(i){ if(i<0||i>=S.length) return; const prev=step(); if(prev && prev.after && !prev._auto && i>idx && prev.done && prev.done()) prev.after();
+    idx=i; const s=step(); s._auto=false; base={...base}; if(s.enter) s.enter(); bub._h=null; render();
+    const el = s.center?null:(s.t&&s.t()); if(el && el.scrollIntoView){ const r=el.getBoundingClientRect(); if(r.top<70 || r.bottom>innerHeight-70) el.scrollIntoView({block:'center', behavior:'smooth'}); }
+    requestAnimationFrame(place); setTimeout(()=>{ const b=bub.querySelector('button.pr:not([disabled])')||bub.querySelector('button'); if(b) b.focus({preventScroll:true}); }, 60); }
+  function start(){
+    try{ localStorage.setItem('ps_tut_seen','1'); }catch(e){}
+    if(on) stop(false);
+    saved = JSON.parse(snapshot()); pushUndo(); load({}, false); view.k=40; view.px=90; view.py=Math.round(stage.clientHeight*0.78); redraw();
+    on=true; if(!spot) build(); spot.style.display='block'; bub.style.display='block'; bub.classList.remove('welcome'); flags={}; S.forEach(x=>x._auto=false);
+    go(0); S[0].welcome=false; loop();
+    host.querySelector('.wpcv').scrollIntoView({block:'start', behavior:'smooth'});
+  }
+  function stop(keep){
+    if(!on && !bub) return; on=false; cancelAnimationFrame(raf);
+    if(spot) spot.style.display='none'; if(bub) bub.style.display='none';
+    if(!keep && saved){ load(saved, true); } saved=null; setMode('sel');
+  }
+  function welcome(){
+    let seen=false; try{ seen = localStorage.getItem('ps_tut_seen')==='1'; }catch(e){ seen=true; }
+    if(seen || /[#&]w=/.test(HASH_AT_LOAD)) return;
+    if(!bub) build(); spot.style.display='none';
+    bub.className='wptut-bub welcome'; bub.style.display='block';
+    bub.innerHTML = `<h4>${esc(tr('tu_intro_h'))}</h4><p>${esc(tr('tu_welcome'))}</p><div class="bt"><button type="button" class="pr" data-w="go">${esc(tr('tu_go'))}</button><span class="sp"></span><button type="button" class="ln" data-w="no">${esc(tr('tu_later'))}</button></div>`;
+    bub.onclick = e=>{ const b=e.target.closest('[data-w]'); if(!b) return; bub.onclick=null; try{ localStorage.setItem('ps_tut_seen','1'); }catch(x){}
+      if(b.dataset.w==='go') start(); else bub.style.display='none'; };
+  }
+  return {start, stop, welcome, flag:k=>{ flags[k]=true; }, get on(){ return on; }};
+})();
+$('wa_size').addEventListener('click', ()=>Tut.flag('sized'));
+setTimeout(()=>Tut.welcome(), 900);
+
 window.WPRES = {
   hash: ()=>HASH,
   get: ()=>JSON.parse(snapshot()),
   set: st=>{ pushUndo(); load(st, true); },
   reset: ()=>{ pushUndo(); load(EX[1](), true); },
   summary: ()=>({p: $('wp_o_p').textContent, s: $('wp_o_s').textContent, v: $('wp_o_v').textContent, ok: !R.issues.some(i=>i.code==='low')}),
-  onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView
+  onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView, tutorial: ()=>Tut.start(), example: n=>{ pushUndo(); load(n?EX[n]():{}, true); }
 };
 
 let printFreeze = null;   // print the view exactly as it is on screen, scaled to the paper
