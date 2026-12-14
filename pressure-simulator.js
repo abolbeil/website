@@ -1927,7 +1927,7 @@ const Tut = (()=>{
   }
   function welcome(){
     let seen=false; try{ seen = localStorage.getItem('ps_tut_seen')==='1'; }catch(e){ seen=true; }
-    if(seen || /[#&]w=/.test(HASH_AT_LOAD)) return;
+    if(seen) return;
     if(!bub) build(); spot.style.display='none';
     bub.className='wptut-bub welcome'; bub.style.display='block';
     bub.innerHTML = `<h4>${esc(tr('tu_intro_h'))}</h4><p>${esc(tr('tu_welcome'))}</p><div class="bt"><button type="button" class="pr" data-w="go">${esc(tr('tu_go'))}</button><span class="sp"></span><button type="button" class="ln" data-w="no">${esc(tr('tu_later'))}</button></div>`;
