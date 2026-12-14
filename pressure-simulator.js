@@ -295,7 +295,7 @@ function solve(st){
           res.p = Ps - (Ps-Pr)*Math.pow(qo/Qt,1.85);
           if(qo > Qt*1.5) issues.push({lv:'warn', code:'mainext', id});
           res.ps = Math.max(Ps, num(n.ps, DEF.main.ps));
-        } else { res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); }
+        } else { res.p = num(n.p, DEF.main.p); res.ps = Math.max(res.p, num(n.ps, DEF.main.ps)); if(n.p==null || n.p==='') issues.push({lv:'info', code:'mainp', id}); }
       }
       else { const t = tankGeo(n), g0 = gamma(set.tc); res.p = g0*t.lw; res.ps = g0*t.hw; res.tank = t; }
       R.nodes.set(id,res); continue;
@@ -631,13 +631,13 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type 350 in “Main pressure, minimum”: the lowest pressure the water authority guarantees.',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', i_mainp:'{name}: enter the minimum main pressure. 300 kPa is used until you do.', tu_notyet:'Do this step first, or press Skip this step',
   tu_wc_h:'Add an outlet', tu_wc:'Find the WC under Fixtures and drag it onto the drawing: to the right of the main and about 3 m higher.',
   tu_tool_h:'Pick the pipe tool', tu_tool:'Pipes connect the symbols. Press “Draw pipe” in the toolbar (or the P key).',
   tu_draw_h:'Draw the pipe', tu_draw:'Press on the main, drag to the WC and let go. The pipe takes a right-angle route, and its length comes from the drawing, which is to true scale.',
   tu_res_h:'Read the results', tu_res:'Pressures now show on the drawing. The boxes give the pressure at the critical outlet, the pressure it needs, the highest static pressure and the highest velocity. Green means the outlet is supplied.',
-  tu_valve_h:'Insert a valve', tu_valve:'Drag a Gate valve onto the pipe. The pipe lights up when you are close enough; let go and the valve joins the pipe. Its loss is counted at once.',
-  tu_move_h:'Raise the WC', tu_move:'Drag the WC up by 3 m or more. Watch its pressure fall: about 9.8 kPa for every metre of height.',
+  tu_valve_h:'Insert a valve', tu_valve:'Drag a valve, for example a Gate valve, onto the pipe. The pipe lights up when you are close enough; let go and the valve joins the pipe. Its loss is counted at once.',
+  tu_move_h:'Raise the WC', tu_move:'Drag the WC up by a metre or more. Watch its pressure fall: about 9.8 kPa for every metre of height.',
   tu_size_h:'Change a pipe size', tu_size:'Click a pipe, then change its Size in the panel. A smaller pipe loses more pressure to friction and runs faster.',
   tu_auto_h:'Let it size the pipes', tu_auto:'Press “Size pipes”. It picks the smallest sizes that still supply every outlet and keep velocities within limits.',
   tu_level_h:'Mark a floor level', tu_level:'Press “Add level”, then click the drawing at a height to draw a floor line. Double-click its name to rename it.',
@@ -751,13 +751,13 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب 350 في «ضغط الخط العمومي، الأدنى»: أقل ضغط تضمنه جهة المياه.',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', i_mainp:'{name}: أدخل أدنى ضغط للخط العمومي. يُستخدم 300 kPa حتى تدخله.', tu_notyet:'نفّذ هذه الخطوة أولًا، أو اضغط «تخطَّ هذه الخطوة»',
   tu_wc_h:'أضف مخرجًا', tu_wc:'ابحث عن المرحاض (WC) ضمن الأجهزة الصحية واسحبه إلى الرسم: يمين الخط العمومي وأعلى منه بنحو 3 m.',
   tu_tool_h:'اختر أداة المواسير', tu_tool:'المواسير تصل بين الرموز. اضغط «رسم ماسورة» في شريط الأدوات (أو المفتاح P).',
   tu_draw_h:'ارسم الماسورة', tu_draw:'اضغط على الخط العمومي واسحب إلى المرحاض ثم اترك. تأخذ الماسورة مسارًا بزوايا قائمة، ويؤخذ طولها من الرسم لأنه بمقياس حقيقي.',
   tu_res_h:'اقرأ النتائج', tu_res:'تظهر الضغوط الآن على الرسم. تعطي المربعات الضغط عند المخرج الحرج، والضغط الذي يحتاجه، وأعلى ضغط ساكن، وأعلى سرعة. الأخضر يعني أن المخرج يصله ما يكفي.',
-  tu_valve_h:'أدخل محبسًا', tu_valve:'اسحب «محبس بوابة» إلى الماسورة. تضيء الماسورة عندما تقترب بما يكفي؛ اترك فيدخل المحبس في الماسورة ويُحسب فقده فورًا.',
-  tu_move_h:'ارفع المرحاض', tu_move:'اسحب المرحاض إلى أعلى بمقدار 3 m أو أكثر. لاحظ هبوط ضغطه: نحو 9.8 kPa لكل متر ارتفاع.',
+  tu_valve_h:'أدخل محبسًا', tu_valve:'اسحب محبسًا، مثل «محبس بوابة»، إلى الماسورة. تضيء الماسورة عندما تقترب بما يكفي؛ اترك فيدخل المحبس في الماسورة ويُحسب فقده فورًا.',
+  tu_move_h:'ارفع المرحاض', tu_move:'اسحب المرحاض إلى أعلى بمقدار متر أو أكثر. لاحظ هبوط ضغطه: نحو 9.8 kPa لكل متر ارتفاع.',
   tu_size_h:'غيّر مقاس ماسورة', tu_size:'انقر على ماسورة ثم غيّر «المقاس» في اللوحة. الماسورة الأصغر تفقد ضغطًا أكبر بالاحتكاك وتزيد فيها السرعة.',
   tu_auto_h:'دعه يحجم المواسير', tu_auto:'اضغط «تحجيم المواسير». يختار أصغر المقاسات التي تغذي كل المخارج مع إبقاء السرعات ضمن الحدود.',
   tu_level_h:'حدد منسوب طابق', tu_level:'اضغط «إضافة منسوب» ثم انقر على الرسم عند ارتفاع ما لرسم خط الطابق. انقر مرتين على اسمه لإعادة تسميته.',
@@ -885,7 +885,7 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 @media (prefers-reduced-motion:reduce){.wpsvg .pflow{animation:none;display:none}}
 @media print{#wp .wpbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}#wp .wpgrid{display:block}#wp .stage{height:auto}#wp .stage svg{height:100%}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
 `;
-const sty = document.createElement('style'); sty.textContent = css + '\n#wp .wpstart{position:relative}\n#wp #wa_start{background:color-mix(in srgb,var(--blue) 14%,var(--card));border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}\n#wp .wpmenu{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;min-width:270px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}\n#wp .wpmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;font-size:14px}\n#wp .wpmenu button:hover,#wp .wpmenu button:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent)}\n#wp .wpmenu button svg{width:20px;height:20px;grid-row:span 2}\n#wp .wpmenu button b{font-weight:600}\n#wp .wpmenu button small{color:var(--muted);font-size:12.5px;grid-column:2}\n#wp .wpmenu button.sub{grid-template-columns:1fr;padding:6px 10px 6px 42px;font-size:13.5px}\n[dir=rtl] #wp .wpmenu button.sub{padding:6px 42px 6px 10px}\n#wp .wpmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}\n#wp .wpmenu .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:6px 12px 8px;font-size:13px}\n#wp .wpmenu .keys kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap;direction:ltr}\n.wptut-spot{position:fixed;z-index:9998;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(4,9,20,.50);transition:left .25s,top .25s,width .25s,height .25s}\n.wptut-spot.pulse{animation:wptutp 1.6s ease-in-out infinite}\n@keyframes wptutp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 70%,transparent),0 0 0 9999px rgba(4,9,20,.50)}}\n.wptut-bub{position:fixed;z-index:9999;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;transition:left .25s,top .25s}\n.wptut-bub .tc{display:flex;align-items:center;gap:8px;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n.wptut-bub .tc .bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}\n.wptut-bub .tc .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}\n.wptut-bub h4{margin:8px 0 4px;font:600 17px "IBM Plex Sans",sans-serif}\n.wptut-bub p{margin:0 0 8px}\n.wptut-bub .st{display:flex;gap:8px;align-items:center;margin:6px 0 10px;padding:7px 10px;border-radius:9px;font-size:13.5px;background:color-mix(in srgb,var(--amber,#e0a100) 14%,transparent)}\n.wptut-bub .st.ok{background:color-mix(in srgb,var(--green,#2e9d5b) 18%,transparent)}\n.wptut-bub .st b{font-variant-numeric:tabular-nums}\n.wptut-bub .bt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.wptut-bub .bt .sp{flex:1}\n.wptut-bub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:600 13.5px "IBM Plex Sans",sans-serif}\n.wptut-bub button.pr{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}\n.wptut-bub button.pr[disabled]{opacity:.45;cursor:default}\n.wptut-bub button.ln{border-color:transparent;color:var(--muted);padding-inline:6px}\n.wptut-bub button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}\n.wptut-bub.dock{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}\n.wptut-bub.welcome{right:18px;bottom:18px;left:auto;top:auto}\n[dir=rtl] .wptut-bub.welcome{left:18px;right:auto}\n@media print{.wptut-spot,.wptut-bub{display:none!important}}\n'; document.head.appendChild(sty);
+const sty = document.createElement('style'); sty.textContent = css + '\n#wp .wpstart{position:relative}\n#wp #wa_start{background:color-mix(in srgb,var(--blue) 14%,var(--card));border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}\n#wp .wpmenu{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;min-width:270px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}\n#wp .wpmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;font-size:14px}\n#wp .wpmenu button:hover,#wp .wpmenu button:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent)}\n#wp .wpmenu button svg{width:20px;height:20px;grid-row:span 2}\n#wp .wpmenu button b{font-weight:600}\n#wp .wpmenu button small{color:var(--muted);font-size:12.5px;grid-column:2}\n#wp .wpmenu button.sub{grid-template-columns:1fr;padding:6px 10px 6px 42px;font-size:13.5px}\n[dir=rtl] #wp .wpmenu button.sub{padding:6px 42px 6px 10px}\n#wp .wpmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}\n#wp .wpmenu .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:6px 12px 8px;font-size:13px}\n#wp .wpmenu .keys kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap;direction:ltr}\n.wptut-spot{position:fixed;z-index:9998;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(4,9,20,.50);transition:left .25s,top .25s,width .25s,height .25s}\n.wptut-spot.pulse{animation:wptutp 1.6s ease-in-out infinite}\n@keyframes wptutp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 70%,transparent),0 0 0 9999px rgba(4,9,20,.50)}}\n.wptut-bub{position:fixed;z-index:9999;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;transition:left .25s,top .25s}\n.wptut-bub .tc{display:flex;align-items:center;gap:8px;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n.wptut-bub .tc .bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}\n.wptut-bub .tc .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}\n.wptut-bub h4{margin:8px 0 4px;font:600 17px "IBM Plex Sans",sans-serif}\n.wptut-bub p{margin:0 0 8px}\n.wptut-bub .st{display:flex;gap:8px;align-items:center;margin:6px 0 10px;padding:7px 10px;border-radius:9px;font-size:13.5px;background:color-mix(in srgb,var(--amber,#e0a100) 14%,transparent)}\n.wptut-bub .st.ok{background:color-mix(in srgb,var(--green,#2e9d5b) 18%,transparent)}\n.wptut-bub .st b{font-variant-numeric:tabular-nums}\n.wptut-bub .bt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.wptut-bub .bt .sp{flex:1}\n.wptut-bub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:600 13.5px "IBM Plex Sans",sans-serif}\n.wptut-bub button.pr{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}\n.wptut-bub button.pr.soft{opacity:.6}\n.wptut-bub .st.shake{animation:wptuts .4s}\n@keyframes wptuts{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}\n.wptut-bub button.ln{border-color:transparent;color:var(--muted);padding-inline:6px}\n.wptut-bub button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}\n.wptut-bub.dock{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}\n.wptut-bub.welcome{right:18px;bottom:18px;left:auto;top:auto}\n[dir=rtl] .wptut-bub.welcome{left:18px;right:auto}\n@media print{.wptut-spot,.wptut-bub{display:none!important}}\n'; document.head.appendChild(sty);
 
 /* ---------- symbols (centred at 0,0, about 26 px) ---------- */
 const SW = 'stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"';
@@ -1413,7 +1413,7 @@ function nodeProps(box,n){
   if(ty==='tee') h += fld('wq_Kr',tr('Kr'),n.Kr??E.DEF.tee.Kr,'',{note:tr('Kn'),step:'0.05',min:'0'}) + fld('wq_Kb',tr('Kb'),n.Kb??E.DEF.tee.Kb,'',{step:'0.05',min:'0'});
   if(ty==='main'){ const mm=n.mm||'fixed'; h += sel_('wq_mm',tr('mm'),[['fixed',tr('mm_fixed')],['test',tr('mm_test')]],mm);
     h += mm==='test' ? fld('wq_pt',tr('pt'),n.pt??E.DEF.main.pt,'kPa',{note:tr('ptn'),step:'5'}) + fld('wq_pr',tr('pr'),n.pr??E.DEF.main.pr,'kPa',{step:'5'}) + fld('wq_qt',tr('qt'),n.qt??E.DEF.main.qt,'l/s',{step:'0.5'})
-                     : fld('wq_p',tr('p_min'),n.p??E.DEF.main.p,'kPa',{note:tr('p_minn'),step:'5'});
+                     : fld('wq_p',tr('p_min'),n.p,'kPa',{note:tr('p_minn'),step:'5',ph:tr('eg',{v:E.DEF.main.p+' kPa'})});
     h += fld('wq_ps',tr('p_max'),n.ps??E.DEF.main.ps,'kPa',{note:tr('p_maxn'),step:'5'}); }
   if(ty==='pump'){ const m=n.mode||'boost', D=E.DEF.pump; h += sel_('wq_mode',tr('pm'),[['curve',tr('pm_curve')],['out',tr('pm_out')],['boost',tr('pm_boost')],['head',tr('pm_head')]],m);
     h += m==='head'?fld('wq_head',tr('head'),n.head,'m',{step:'0.5'}) : m==='out'?fld('wq_out',tr('outp'),n.out,'kPa',{step:'5'})
@@ -1458,7 +1458,7 @@ function nodeProps(box,n){
   box.innerHTML = h;
   const nb = (id,key,opt={})=>bind(id,v=>{ if(v===''){ if(opt.blank) delete n[key]; return; } if(Number.isFinite(+v)) n[key]=opt.int?Math.max(1,Math.round(+v)):+v; });
   bind('wq_lab',v=>{ n.lab=v.slice(0,60); if(!n.lab) delete n.lab; });
-  nb('wq_x','x'); nb('wq_z','z'); nb('wq_p','p'); nb('wq_ps','ps'); nb('wq_head','head'); nb('wq_out','out'); nb('wq_boost','boost'); nb('wq_set','set');
+  nb('wq_x','x'); nb('wq_z','z'); nb('wq_p','p',{blank:1}); nb('wq_ps','ps'); nb('wq_head','head'); nb('wq_out','out'); nb('wq_boost','boost'); nb('wq_set','set');
   ['pt','pr','qt','p0','qd','pd','eta','np','npshr','fo','dmin','vol','ht','rate','qmin','qmax','cp','cap','pmx','cin','cout','mrt','tm','tol','cf','h0','hd','dt','wl','kv'].forEach(k=>nb('wq_'+k,k));
   nb('wq_pc','pc',{blank:1}); nb('wq_qp','qp',{blank:1}); bind('wq_cold',v=>{ if(v) n.cold=v; else delete n.cold; },'change');
   nb('wq_th','th'); nb('wq_lw','lw'); nb('wq_hw','hw'); nb('wq_tl','tl'); nb('wq_tw','tw'); nb('wq_Kr','Kr'); nb('wq_Kb','Kb');
@@ -1507,6 +1507,7 @@ function pipeProps(box,p){
 function newNode(k,x,z,extra){
   const n = Object.assign({id:nid('n'), k, x:snapX(x), z:snapZ(z)}, JSON.parse(JSON.stringify(E.DEF[k]||{})), extra||{});
   if(k==='tank' && n.lab==null) n.lab = tr('nm_tank');
+  if(k==='main' && !(extra&&extra.p!=null)) delete n.p;   // the user enters the main pressure: the box starts empty
   return n;
 }
 /* Snap to the piping: the nearest pipe within reach, and the point on it (exactly on its line, snapped along it) */
@@ -1837,7 +1838,8 @@ menu.addEventListener('keydown', e=>{ if(e.key==='Escape'){ openMenu(false); sta
 
 const Tut = (()=>{
   let on=false, idx=0, saved=null, base={}, spot=null, bub=null, raf=0, tick=0, flags={};
-  const nd = k=>ST.nodes.find(n=>n.k===k), fx = ()=>ST.nodes.find(n=>n.k==='fix');
+  const nd = k=>ST.nodes.find(n=>n.k===k), fx = ()=>ST.nodes.find(n=>n.k==='fix'||n.k==='hose'), src = ()=>ST.nodes.find(n=>E.isSrc(n));
+  const VALVES = ['gate','ball','bfly','globe','check','balv','sol','prv','strn','meter','flex'];
   const nodeEl = n=> n && svg.querySelector(`[data-n="${n.id}"]`);
   const pal = (k,ft)=> [...host.querySelectorAll(`.pi[data-k="${k}"]`)].find(b=>!ft || (b.dataset.x||'').includes(ft));
   const field = id=>{ const e=$(id); return e && (e.closest('.f')||e); };
@@ -1846,15 +1848,16 @@ const Tut = (()=>{
   const kpa = n=>{ const r=n&&R.nodes.get(n.id); return r&&Number.isFinite(r.p) ? ltr(f(r.p,1)+' kPa') : '—'; };
   const S = [
     {id:'intro', center:1},
-    {id:'main', keep:1, t:()=>pal('main'), done:()=>!!nd('main'), after:()=>{ const m=nd('main'); if(m){ sel=new Set([m.id]); renderProps(); } }},
-    {id:'press', t:()=>field('wq_p')||$('wp_props'), enter:()=>{ const m=nd('main'); if(m && !sel.has(m.id)){ sel=new Set([m.id]); renderProps(); draw(); } }, done:()=>{ const m=nd('main'); return !!m && Math.abs((+m.p)-350)<0.5; }},
+    {id:'main', keep:1, t:()=>pal('main'), done:()=>!!src(), after:()=>{ const m=src(); if(m){ sel=new Set([m.id]); renderProps(); } }},
+    {id:'press', t:()=>field('wq_p')||field('wq_th')||$('wp_props'), enter:()=>{ const m=src(); if(m && !sel.has(m.id)){ sel=new Set([m.id]); renderProps(); draw(); } base.src=m?JSON.stringify([m.p,m.ps,m.th,m.lw,m.hw]):''; },
+      done:()=>{ const m=src(); if(!m) return false; if(m.k==='main' && (m.mm||'fixed')==='fixed') return m.p!=null && m.p!=='' && Number.isFinite(+m.p); return JSON.stringify([m.p,m.ps,m.th,m.lw,m.hw])!==base.src; }},
     {id:'wc', keep:1, t:()=>pal('fix','"wc"'), done:()=>!!fx()},
     {id:'tool', t:()=>$('wm_pipe'), done:()=>mode==='pipe'},
     {id:'draw', keep:1, t:()=>stage, done:()=>reached(fx()), live:()=>fx()&&!reached(fx()) ? tr('tu_wait') : null},
     {id:'res', t:()=>host.querySelector('.wpres'), enter:()=>{ setMode('sel'); }},
-    {id:'valve', keep:1, t:()=>pal('gate'), enter:()=>{ if(mode!=='sel') setMode('sel'); }, done:()=>{ const g=nd('gate'); return !!g && ST.pipes.filter(p=>p.a===g.id||p.b===g.id).length>=2; }},
+    {id:'valve', keep:1, t:()=>pal('gate'), enter:()=>{ if(mode!=='sel') setMode('sel'); }, done:()=>ST.nodes.some(g=>VALVES.includes(g.k) && ST.pipes.filter(p=>p.a===g.id||p.b===g.id).length>=2) },
     {id:'move', keep:1, t:()=>nodeEl(fx())||stage, pad:26, enter:()=>{ const w=fx(); base.z=w?w.z:0; base.p=w&&R.nodes.get(w.id)?R.nodes.get(w.id).p:null; },
-      done:()=>{ const w=fx(); return !!w && w.z-base.z >= 2.95; },
+      done:()=>{ const w=fx(); return !!w && Math.abs(w.z-base.z) >= 0.99; },
       live:()=>{ const w=fx(); if(!w) return null; return tr('tu_live',{z:ltr('+'+f(w.z-base.z,2)+' m'), p:kpa(w), p0:base.p!=null?ltr(f(base.p,1)+' kPa'):'—'}); }},
     {id:'size', keep:1, t:()=>(sel.size===1 && P([...sel][0])) ? field('wq_sz') : stage, enter:()=>{ base.sz=new Map(ST.pipes.map(p=>[p.id,p.sz])); }, done:()=>ST.pipes.some(p=>base.sz.has(p.id) && base.sz.get(p.id)!==p.sz),
       live:()=>{ const w=fx(); return w ? tr('tu_livep',{p:kpa(w)}) : null; }},
@@ -1871,9 +1874,11 @@ const Tut = (()=>{
     bub = document.createElement('div'); bub.className='wptut-bub'; bub.setAttribute('role','dialog'); bub.setAttribute('aria-live','polite');
     bub.dir = document.documentElement.dir || 'ltr'; document.body.appendChild(bub);
     bub.addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const a=b.dataset.t;
-      if(a==='next') go(idx+1); else if(a==='back') go(idx-1); else if(a==='skip') go(idx+1); else if(a==='exit') stop(false); else if(a==='keep') stop(true); else if(a==='mine') stop(false); });
+      if(a==='next'){ const s=step(); if(s.done && !s.done()){ nudge(); return; } go(idx+1); } else if(a==='back') go(idx-1); else if(a==='skip') go(idx+1); else if(a==='exit') stop(false); else if(a==='keep') stop(true); else if(a==='mine') stop(false); });
   }
   function step(){ return S[idx]; }
+  function nudge(){ const st=bub.querySelector('.st'); if(!st) return; st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+    st.querySelector('span').textContent = tr('tu_notyet'); clearTimeout(nudge.t); nudge.t=setTimeout(()=>{ bub._h=null; render(); }, 2600); }
   function render(){
     const s=step(), n=S.length-2, isAct=!!s.done, ok=isAct && s.done();
     const num = s.center ? '' : `<div class="tc"><span>${esc(tr('tu_step',{i:idx,n}))}</span><span class="bar"><i style="width:${Math.round(idx/n*100)}%"></i></span></div>`;
@@ -1882,7 +1887,7 @@ const Tut = (()=>{
     let btn;
     if(s.id==='intro') btn = `<button type="button" class="pr" data-t="next">${esc(tr('tu_go'))}</button><span class="sp"></span><button type="button" class="ln" data-t="exit">${esc(tr('tu_later'))}</button>`;
     else if(s.id==='end') btn = `<button type="button" class="pr" data-t="keep">${esc(tr('tu_keep'))}</button><button type="button" data-t="mine">${esc(saved && saved.nodes && saved.nodes.length ? tr('tu_mine') : tr('tu_close'))}</button>`;
-    else btn = `<button type="button" data-t="back">${esc(tr('tu_back'))}</button><button type="button" class="pr" data-t="next" ${isAct&&!ok?'disabled':''}>${esc(tr('tu_next'))}</button>${isAct&&!ok?`<button type="button" class="ln" data-t="skip">${esc(tr('tu_skip'))}</button>`:''}<span class="sp"></span><button type="button" class="ln" data-t="exit" aria-label="${esc(tr('tu_exit'))}">${esc(tr('tu_exit'))}</button>`;
+    else btn = `<button type="button" data-t="back">${esc(tr('tu_back'))}</button><button type="button" class="pr${isAct&&!ok?' soft':''}" data-t="next">${esc(tr('tu_next'))}</button>${isAct&&!ok?`<button type="button" class="ln" data-t="skip">${esc(tr('tu_skip'))}</button>`:''}<span class="sp"></span><button type="button" class="ln" data-t="exit" aria-label="${esc(tr('tu_exit'))}">${esc(tr('tu_exit'))}</button>`;
     const html = `${num}<h4>${esc(tr('tu_'+s.id+'_h'))}</h4><p>${esc(tr('tu_'+s.id))}</p>${st}<div class="bt">${btn}</div>`;
     if(html!==bub._h){ const foc = document.activeElement && bub.contains(document.activeElement) ? document.activeElement.dataset.t : null; bub.innerHTML=html; bub._h=html; if(foc){ const b=bub.querySelector(`[data-t="${foc}"]`); if(b && !b.disabled) b.focus(); } }
   }
