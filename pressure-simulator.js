@@ -143,7 +143,17 @@ function solve(st){
       const ins = allP.filter(q=>q.b===p.a);
       if(ins.length && ins.every(q=>retS.has(q.id)) && !isSrc(N.get(p.a))){ retS.add(p.id); ch=true; } }
     if(!ch) break; }
-  const pipes = allP.filter(p=>!retS.has(p.id)), rpipes = allP.filter(p=>retS.has(p.id));
+  // a mixing valve has two inlets: a pipe from the cold side into a TMV that also has a hot feed is its cold inlet,
+  // kept out of the flow tree (each node has one feed there) and solved on its own with the cold share of the mix
+  const tmvC = new Map();   // pipe id -> TMV id
+  { const hr = new Set(st.nodes.filter(n=>n.k==='heat').map(n=>n.id)), q=[...hr];
+    while(q.length){ const x=q.shift(); for(const p of allP){ if(p.a===x && !retS.has(p.id) && !hr.has(p.b)){ hr.add(p.b); q.push(p.b); } } }
+    for(const t of st.nodes){ if(t.k!=='tmv') continue;
+      const ins = allP.filter(p=>p.b===t.id && !retS.has(p.id)), hi = ins.filter(p=>hr.has(p.a)), ci = ins.filter(p=>!hr.has(p.a));
+      if(hi.length && ci.length) tmvC.set(ci[0].id, t.id); } }
+  const coldOf = new Map(); st.nodes.forEach(n=>{ if(n.k==='tmv' && n.cold) coldOf.set(n.id, n.cold); });
+  const coldPipe = new Map(); for(const [pid,tid] of tmvC){ const p=allP.find(x=>x.id===pid); coldPipe.set(tid,p); coldOf.set(tid,p.a); }
+  const pipes = allP.filter(p=>!retS.has(p.id) && !tmvC.has(p.id)), rpipes = allP.filter(p=>retS.has(p.id));
   const out = new Map(), inn = new Map();
   st.nodes.forEach(n=>{ out.set(n.id,[]); inn.set(n.id,[]); });
   pipes.forEach(p=>{ out.get(p.a).push(p); inn.get(p.b).push(p); });
@@ -154,7 +164,7 @@ function solve(st){
   const roots = st.nodes.filter(n=>isSrc(n) && inn.get(n.id).length===0);
   const parent = new Map(), feed = new Map(), order = [], hot = new Map(), rootOf = new Map();
   const seen = new Set();
-  const hotT = new Map();
+  const hotT = new Map(), warm = new Map();
   roots.forEach(r=>{ seen.add(r.id); parent.set(r.id,null); hot.set(r.id,false); rootOf.set(r.id,r.id); order.push(r.id); });
   for(let i=0;i<order.length;i++){
     const id=order[i], n=N.get(id);
@@ -163,6 +173,7 @@ function solve(st){
       seen.add(p.b); parent.set(p.b,id); feed.set(p.b,p); rootOf.set(p.b,rootOf.get(id));
       hot.set(p.b, hot.get(id) || n.k==='heat');
       hotT.set(p.b, n.k==='heat' ? num(n.ht, set.th) : n.k==='tmv' ? num(n.tm, DEF.tmv.tm) : hotT.get(id));
+      warm.set(p.b, n.k==='tmv' || (!!warm.get(id) && n.k!=='heat'));
       order.push(p.b);
     }
   }
@@ -221,7 +232,8 @@ function solve(st){
       const qmix = Math.max(demandLps(fu, curve)*div0 + cont, qmax), tin = tmvTin(id), tm = num(n.tm, DEF.tmv.tm);
       const fh = tin > set.tc+0.1 ? Math.max(0, Math.min(1, (tm-set.tc)/(tin-set.tc))) : 1;
       tmvInfo.set(id, {qmix, fh, tin, tm});
-      if(pass===0 && n.cold && N.has(n.cold) && seen.has(n.cold) && n.cold!==id) tmvCold.set(n.cold, (tmvCold.get(n.cold)||0) + (1-fh)*qmix);
+      const cn = coldOf.get(id);
+      if(pass===0 && cn && N.has(cn) && seen.has(cn) && cn!==id) tmvCold.set(cn, (tmvCold.get(cn)||0) + (1-fh)*qmix);
       agg.set(id,{fu:0, fm:0, cont:fh*qmix, qmax:0, nfix});
     }
   }
@@ -239,7 +251,7 @@ function solve(st){
     q = Math.max(q, a.qmax);                     // never less than the largest single outlet it serves
     if(p.q!=null && p.q!=='' && Number.isFinite(+p.q) && +p.q>=0){ q=+p.q; r.manual=true; }
     if(!onTree) q = 0;
-    r.q = q; r.hot = !!hot.get(p.a) || N.get(p.a).k==='heat';
+    r.q = q; r.hot = !!hot.get(p.a) || N.get(p.a).k==='heat'; r.warm = !!warm.get(p.b) && N.get(p.a).k!=='heat';
     const a1 = N.get(p.a); const t = r.hot ? (a1.k==='heat' ? num(a1.ht, set.th) : a1.k==='tmv' ? num(a1.tm, DEF.tmv.tm) : (hotT.get(p.a) ?? set.th)) : set.tc; const w = water(t); r.t=t;
     const d = bore(p)/1000, A = Math.PI*d*d/4;
     r.d = d*1000; r.v = A>0 ? q/1000/A : 0;
@@ -460,10 +472,21 @@ function solve(st){
     if(r.ps > r.set*0.9) issues.push({lv:'warn', code:'reliefclose', id:n.id});
     const C = closedOf(n.id); for(const x of st.nodes){ if(x.k==='xtank' && C && closedOf(x.id)===C && num(x.pmx,DEF.xtank.pmx) >= r.set) issues.push({lv:'warn', code:'xrelief', id:x.id}); }
   }
+  const fricAt = (p, q, t)=>{ const w=water(t), d=bore(p)/1000, A=Math.PI*d*d/4, a0=N.get(p.a), b0=N.get(p.b);
+    const lauto=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z), l=(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)&&+p.l>=0)?+p.l:lauto, le=l+Math.max(0,+p.xl||0);
+    const v=A>0?q/1000/A:0, re=v*d/w.nu, f=frictionF(re,(MAT[p.mat]||MAT.cu).eps/1000/d), C=(MAT[p.mat]||MAT.cu).C;
+    const dpDW=f*(le/d)*v*v/(2*G)*w.rho*G/1000, dpHW=q>0?10.67*le*Math.pow(q/1000,1.852)/(Math.pow(C,1.852)*Math.pow(d,4.8704))*w.rho*G/1000:0;
+    return {id:p.id, q, t, d:d*1000, v, re, f, l, lauto, le, dpDW, dpHW, dp: set.method==='hw'?dpHW:dpDW}; };
   for(const n of st.nodes){ if(n.k!=='tmv') continue; const r=R.nodes.get(n.id); if(!r) continue;
-    const c = n.cold && R.nodes.get(n.cold); r.pcold = c ? c.p : null;
-    if(!c){ if(seen.has(n.id)) issues.push({lv:'info', code:'tmvcold', id:n.id}); continue; }
-    const hi = Math.max(r.pin, c.p); r.imb = hi>0 ? Math.abs(r.pin-c.p)/hi*100 : 0;
+    const cn = coldOf.get(n.id), c = cn && R.nodes.get(cn); r.pcold = c ? c.p : null;
+    if(!c){ if(seen.has(n.id)) issues.push({lv:'warn', code:'tmvcold', id:n.id}); continue; }
+    const cp = coldPipe.get(n.id);
+    if(cp){ const ti=tmvInfo.get(n.id)||{qmix:0,fh:1}, rc=fricAt(cp, Math.max(0,(1-ti.fh)*ti.qmix), set.tc), w=water(set.tc), a0=N.get(cp.a);
+      rc.hot=false; rc.fu=0; rc.cont=rc.q; rc.vmax=set.vc; rc.tmvc=true; R.pipes.set(cp.id, rc);
+      if(rc.q>0 && rc.v>rc.vmax+1e-9) issues.push({lv:'warn', code:'vel', id:cp.id});
+      r.pcold = c.p - rc.dp - (n.z-a0.z)*w.rho*G/1000; r.coldPiped = true; }
+    const hi = Math.max(r.pin, r.pcold); r.imb = hi>0 ? Math.abs(r.pin-c.p)/hi*100 : 0;
+    r.imb = hi>0 ? Math.abs(r.pin-r.pcold)/hi*100 : 0;
     if(r.imb > num(n.tol, DEF.tmv.tol)) issues.push({lv:'warn', code:'tmvbal', id:n.id, a:{x:r.imb.toFixed(0)}});
   }
   for(const n of st.nodes){ if(n.k!=='tank') continue; const r=R.nodes.get(n.id); if(!r||!r.tank) continue;
@@ -575,11 +598,6 @@ function solve(st){
     for(const p of pipes){ const A=N.get(p.a), Bn=N.get(p.b); if(!A||!Bn||!seen.has(p.b)||feed.get(p.b)!==p) continue; if(inZ(A) || !inZ(Bn)) continue;
       if(ISO.has(Bn.k) || downHas(p.b,false) || (()=>{ for(let x=p.a; x!=null; x=parent.get(x)){ const u=N.get(x); if(ISO.has(u.k)) return true; if(nk(x).length>1||isSrc(u)) return false; } return false; })()) continue;
       issues.push({lv:'info', code:'isoval', id:p.b, a:{where:'{iv_zone}', zone:z.lab||'ZONE'}}); } }
-  const fricAt = (p, q, t)=>{ const w=water(t), d=bore(p)/1000, A=Math.PI*d*d/4, a0=N.get(p.a), b0=N.get(p.b);
-    const lauto=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z), l=(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)&&+p.l>=0)?+p.l:lauto, le=l+Math.max(0,+p.xl||0);
-    const v=A>0?q/1000/A:0, re=v*d/w.nu, f=frictionF(re,(MAT[p.mat]||MAT.cu).eps/1000/d), C=(MAT[p.mat]||MAT.cu).C;
-    const dpDW=f*(le/d)*v*v/(2*G)*w.rho*G/1000, dpHW=q>0?10.67*le*Math.pow(q/1000,1.852)/(Math.pow(C,1.852)*Math.pow(d,4.8704))*w.rho*G/1000:0;
-    return {id:p.id, q, t, d:d*1000, v, re, f, l, lauto, le, dpDW, dpHW, dp: set.method==='hw'?dpHW:dpDW}; };
   const rin = new Map(), rout = new Map(); rpipes.forEach(p=>{ rin.set(p.b,[...(rin.get(p.b)||[]),p]); rout.set(p.a,[...(rout.get(p.a)||[]),p]); });
   const circs = st.nodes.filter(n=>n.k==='circ');
   if(rpipes.length && !circs.length) issues.push({lv:'info', code:'retnopump'});
@@ -626,7 +644,25 @@ function solve(st){
       let L=0, x=n.id, g=0; while(x!=null && !src.has(x) && g++<500){ const fp=feed.get(x); if(!fp) break; const pr=R.pipes.get(fp.id); L += pr ? pr.l : 0; x=parent.get(x); }
       const r=R.nodes.get(n.id); if(r) r.hotlen=L;
       if(L > 15.24+1e-6 && set.code!=='upc') issues.push({lv:'warn', code:'hotlen', id:n.id, a:{v:L.toFixed(1)}}); } }
-  R.ret = retS;
+  // a single pump needs a check valve on its discharge, or the water column runs back through it when it stops
+  // (a duplex or triplex set comes with a check valve on each pump)
+  for(const n of st.nodes){ if(n.k!=='pump' || !seen.has(n.id)) continue;
+    const nt = Math.max(1, Math.round(num(n.nt, num(n.np, DEF.pump.nt)))); if(nt>1) continue;
+    let x = n.id, ok = false;
+    for(let g=0; g<12; g++){ const k = kids.get(x)||[]; if(k.length!==1) break; x = k[0]; const u=N.get(x);
+      if(u.k==='check' || u.k==='bfp'){ ok=true; break; } if(u.k==='fix' || u.k==='hose' || u.k==='tank' || u.k==='heat') break; }
+    if(!ok) issues.push({lv:'warn', code:'pumpcheck', id:n.id}); }
+  // a fixture with hot and cold taps needs both supplies: a hot tap here needs a cold tap of the same fixture near it, and
+  // where the building has hot water, a washing fixture fed cold only needs its hot tap (IPC 607.1). Tempered (mixed) feeds count as both.
+  { const zoneOf = n=>(st.zones||[]).find(z=>n.x>=Math.min(z.x0,z.x1)-1e-6 && n.x<=Math.max(z.x0,z.x1)+1e-6 && n.z>=Math.min(z.z0,z.z1)-1e-6 && n.z<=Math.max(z.z0,z.z1)+1e-6);
+    const fx = st.nodes.filter(n=>n.k==='fix' && seen.has(n.id));
+    const side = n=> warm.get(n.id) ? 'mix' : hot.get(n.id) ? 'hot' : 'cold';
+    const near = (a,b)=>{ const za=zoneOf(a), zb=zoneOf(b); return za||zb ? za===zb : (Math.abs(a.x-b.x)<=3.5 && Math.abs(a.z-b.z)<=1.5); };
+    for(const n of fx){ const f=FIX[n.ft]||FIX.lav; if(!(f.priv[0]>0 && f.priv[1]>0)) continue; const sd=side(n); if(sd==='mix') continue;
+      if(sd==='cold' && !anyHeater) continue;
+      const want = sd==='hot' ? 'cold' : 'hot';
+      if(!fx.some(m=>m!==n && m.ft===n.ft && side(m)===want && near(n,m))) issues.push({lv:'info', code: sd==='hot' ? 'nocoldtap' : 'nohottap', id:n.id}); } }
+  R.ret = retS; R.tmvc = tmvC;
   R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
 
   // what it would take to fix the critical outlet
@@ -764,7 +800,7 @@ en:{
   i_xpre:'{name}: set the pre-charge to the static pressure at the tank.', i_xrelief:'{name}: the maximum pressure must stay below the relief valve setting.',
   i_ptorder:'{name}: the cut-out pressure must be above the cut-in pressure.', i_ptpre:'{name}: the pre-charge is above the cut-in pressure, so the tank stores almost nothing.', i_ptrun:'{name}: the pump runs only {s} s per cycle. Use a larger tank or a wider pressure band.',
   i_ptlow:'{name}: at the design flow the pump gives less than the cut-in pressure.', i_ptcut:'{name}: the pump cannot reach the cut-out pressure, so it never stops.',
-  i_tmvbal:'{name}: the hot and cold inlet pressures differ by {x} %. Balance them, or the outlet temperature will swing.', i_tmvcold:'{name}: choose its cold inlet, so the cold share and the pressure balance are counted.',
+  i_tmvbal:'{name}: the hot and cold inlet pressures differ by {x} %. Balance them, or the outlet temperature will swing.', i_tmvcold:'{name}: a mixing valve needs a cold inlet. Draw a pipe from the cold supply into it, or pick its cold inlet.',
   i_tmvhot:'{name}: the hot supply is not hotter than the mixed temperature.', i_tmvnohot:'{name}: fed with cold water. Connect it after a water heater.', i_tmvcap:'{name}: the mixed flow is above its rated flow.',
   i_strncap:'{name}: the flow is above the rated flow.', i_ratedq:'{name}: the flow is above the rated flow.', i_reliefclose:'{name}: the static pressure is within 10 % of the set pressure, so it may weep.',
   i_circlow:'{name}: too weak for the return loop, which needs {h} m.', i_retopen:'{name}: the return loop is not connected at both ends.', i_retnoheat:'{name}: the return does not come back to a water heater feeding it.', i_retnopump:'Return pipes are drawn but there is no circulating pump.',
@@ -774,7 +810,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: it has a hot supply but no cold supply. Draw the cold tap of this fixture too.', i_nohottap:'{name}: it has a cold supply only. Washing and bathing fixtures need hot or tempered water (IPC 607.1); draw its hot tap.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
   i_high_u:'{name}: static {p} kPa is above {max} kPa. UPC 608.2 needs a pressure regulator with a strainer.', i_fixsize_u:'{name}: a flush-valve fixture needs a branch of at least {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: hot water at public lavatories is limited to 49 °C (120 °F); it gets {t} °C. Fit a limiting device (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: a check valve, backflow preventer or regulator upstream closes the system. UPC 608.3 needs an expansion tank between it and the heater.',
@@ -906,7 +942,7 @@ ar:{
   i_xpre:'{name}: اضبط الشحن المسبق على الضغط الساكن عند الخزان.', i_xrelief:'{name}: يجب أن يبقى أقصى ضغط أقل من ضغط فتح صمام الأمان.',
   i_ptorder:'{name}: يجب أن يكون ضغط الإيقاف أعلى من ضغط التشغيل.', i_ptpre:'{name}: الشحن المسبق أعلى من ضغط التشغيل، فلا يخزن الخزان شيئًا تقريبًا.', i_ptrun:'{name}: تعمل المضخة {s} s فقط في كل دورة. استخدم خزانًا أكبر أو نطاق ضغط أوسع.',
   i_ptlow:'{name}: عند التدفق التصميمي تعطي المضخة أقل من ضغط التشغيل.', i_ptcut:'{name}: لا تصل المضخة إلى ضغط الإيقاف، فلا تتوقف أبدًا.',
-  i_tmvbal:'{name}: يختلف ضغط مدخلي الساخن والبارد بنسبة {x} %. وازن بينهما وإلا تذبذبت درجة حرارة المخرج.', i_tmvcold:'{name}: اختر مدخل البارد له، ليحسب نصيب البارد واتزان الضغط.',
+  i_tmvbal:'{name}: يختلف ضغط مدخلي الساخن والبارد بنسبة {x} %. وازن بينهما وإلا تذبذبت درجة حرارة المخرج.', i_tmvcold:'{name}: محبس الخلط يحتاج مدخل مياه باردة. ارسم ماسورة من التغذية الباردة إليه، أو اختر مدخل البارد له.',
   i_tmvhot:'{name}: المياه الساخنة الواصلة ليست أسخن من درجة الخلط.', i_tmvnohot:'{name}: يتغذى بمياه باردة. صله بعد سخان مياه.', i_tmvcap:'{name}: التدفق المخلوط أعلى من التدفق المقنن.',
   i_strncap:'{name}: التدفق أعلى من التدفق المقنن.', i_ratedq:'{name}: التدفق أعلى من التدفق المقنن.', i_reliefclose:'{name}: الضغط الساكن ضمن 10 % من ضغط الفتح، فقد يسرب.',
   i_circlow:'{name}: أضعف من أن تدير الخط الراجع، الذي يحتاج {h} m.', i_retopen:'{name}: الخط الراجع غير موصول من الطرفين.', i_retnoheat:'{name}: الخط الراجع لا يعود إلى سخان يغذيه.', i_retnopump:'رسمت خطوط راجعة لكن لا توجد مضخة تدوير.',
@@ -916,7 +952,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: له تغذية ساخنة دون تغذية باردة. ارسم مخرج البارد لهذا الجهاز أيضًا.', i_nohottap:'{name}: له تغذية باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1)؛ ارسم مخرج الساخن له.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
   i_high_u:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب UPC 608.2 منظم ضغط مع مصفاة.', i_fixsize_u:'{name}: الجهاز ذو محبس الدفق يحتاج فرعًا لا يقل عن {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: المياه الساخنة في المغاسل العامة محددة بـ 49 °C (120 °F)؛ ويصلها {t} °C. ركّب جهاز تحديد حرارة (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: محبس عدم رجوع أو مانع ارتداد أو منظم قبله يجعل النظام مغلقًا. يتطلب UPC 608.3 خزان تمدد بينه وبين السخان.',
@@ -968,7 +1004,7 @@ const $ = id => document.getElementById(id);
 
 /* ---------- styles (scoped) ---------- */
 const css = `
-#wp{--hotc:light-dark(#c62828,#ff7a7a);--cold:var(--blue);--sel:light-dark(#e07800,#ffb020)}
+#wp{--hotc:light-dark(#c62828,#ff7a7a);--warmc:light-dark(#8e24aa,#d59be3);--cold:var(--blue);--sel:light-dark(#e07800,#ffb020)}
 #wp .wpbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 #wp .wpbar .grp{display:flex;gap:4px;margin:0;padding:0}
 #wp .wpbar .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
@@ -1045,6 +1081,7 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 .wpsvg .lvt{font-size:12px;font-weight:600;fill:var(--muted)}
 .wpsvg .pp{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--cold)}
 .wpsvg .pp.hot{stroke:var(--hotc)}
+.wpsvg .pp.warm{stroke:var(--warmc)}
 .wpsvg .pp.vw{stroke:var(--warn)}
 #wp #wa_ex{width:12.5rem;max-width:100%;text-overflow:ellipsis}
 #wp .wpbar .brk{flex-basis:100%;height:0}
@@ -1344,7 +1381,7 @@ function draw(){
   const vw = new Set(R0.issues.filter(i=>i.code==='vel').map(i=>i.id));
   for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue;
     const r = R0.pipes.get(p.id)||{}, pts=route(p), w = Math.max(2.2, Math.min(7, E.bore(p)/9));
-    const isRet = !!(R0.ret && R0.ret.has(p.id)); const cls = 'pp'+(r.hot||isRet?' hot':'')+(isRet?' ret':'')+(vw.has(p.id)?' vw':'');
+    const isRet = !!(R0.ret && R0.ret.has(p.id)); const cls = 'pp'+(r.hot||isRet?' hot':'')+(r.warm&&!isRet?' warm':'')+(isRet?' ret':'')+(vw.has(p.id)?' vw':'');
     if(sel.has(p.id)) o.push(`<polyline class="psel" points="${ptsStr(pts)}" stroke-width="${w+6}"/>`);
     o.push(`<polyline class="${cls}" points="${ptsStr(pts)}" stroke-width="${w.toFixed(1)}"/>`);
     if(r.q>0 && !reduce && !isRet) o.push(`<polyline class="pflow" points="${ptsStr(pts)}"/>`);
@@ -1700,7 +1737,7 @@ function nodeProps(box,n){
   if(ty==='ptank') h += fld('wq_cin',tr('cin'),n.cin??D.cin,'kPa',{step:'5'}) + fld('wq_cout',tr('cout'),n.cout??D.cout,'kPa',{step:'5'}) + fld('wq_vol',tr('cap'),n.vol??D.vol,'L',{step:'10'})
       + fld('wq_pc',tr('pc'),n.pc,'kPa',{note:tr('pcpn'),ph:f((n.cin??D.cin)-14,0),step:'5'}) + fld('wq_qp',tr('qp'),n.qp,'l/s',{note:tr('qpn'),ph:rn.qp!=null?f(rn.qp,2):'',step:'0.1'}) + fld('wq_mrt',tr('mrt'),n.mrt??D.mrt,'s',{note:tr('mrtn'),step:'5'});
   if(ty==='tmv'){ const opts=[['','—'],...ST.nodes.filter(x=>x.id!==n.id && !['fix','hose','xtank','ptank','relief','hammer','gauge','aav','circ'].includes(x.k)).map(x=>[x.id,name(x.id)])];
-    h += fld('wq_tm',tr('tm'),n.tm??D.tm,'°C',{step:'1'}) + sel_('wq_cold',tr('coldin'),opts,n.cold||'',tr('coldinn'))
+    h += fld('wq_tm',tr('tm'),n.tm??D.tm,'°C',{step:'1'}) + ((R.tmvc && [...R.tmvc.values()].includes(n.id)) ? `<p class="hint2">${esc(tr('coldpiped'))}</p>` : sel_('wq_cold',tr('coldin'),opts,n.cold||'',tr('coldinn')))
       + fld('wq_qr',tr('qr'),n.qr??D.qr,'l/s',{step:'0.05'}) + fld('wq_dp',tr('dpr'),n.dp??D.dp,'kPa',{step:'5'}) + fld('wq_tol',tr('tol'),n.tol??D.tol,'%',{step:'1'}); }
   if(ty==='strn') h += fld('wq_qr',tr('qr'),n.qr??D.qr,'l/s',{step:'0.1'}) + fld('wq_dp',tr('sdp'),n.dp??D.dp,'kPa',{step:'1'}) + fld('wq_cf',tr('cf'),n.cf??D.cf,'',{note:tr('cfn'),step:'0.5',min:'1'});
   if(ty==='sol'||ty==='flt'||ty==='soft') h += fld('wq_qr',tr('qr'),n.qr??D.qr,'l/s',{step:'0.1'}) + fld('wq_dp',tr('dpr'),n.dp??D.dp,'kPa',{step:'1'});
@@ -1738,7 +1775,7 @@ function pipeRO(p){
   const vw = r.q>0 && r.v>r.vmax;
   if(r.ret) return ro([[tr('ret'), tr('yes')],[tr('o_bore'), f(r.d,2)+' mm'],[tr('o_l'), f(r.l,2)+' m'],[tr('o_qc'), f(r.q,3)+' l/s'],[tr('o_v'), f(r.v,2)+' m/s', vw?'warn':''],[tr('o_t'), f(r.t,0)+' °C'],[tr('o_dw'), f(r.dpDW,3)+' kPa'],[tr('o_hw'), f(r.dpHW,3)+' kPa']]);
   return ro([[tr('o_bore'), f(r.d,2)+' mm'],[tr('o_l'), f(r.lauto,2)+' m'],[tr('o_fu'), f(r.fu,2)+(r.cont?` + ${f(r.cont,2)} l/s`:'')],[tr('o_q'), f(r.q,3)+' l/s'+(r.manual?' ('+tr('qman')+')':'')],
-    [tr('o_v'), f(r.v,2)+' m/s · '+tr('limit')+' '+f(r.vmax,1), vw?'warn':''],[tr('o_t'), (r.hot?tr('hot'):tr('cold'))+' · '+f(r.t,0)+' °C'],[tr('o_re'), f(r.re,0)],[tr('o_f'), f(r.f,4)],
+    [tr('o_v'), f(r.v,2)+' m/s · '+tr('limit')+' '+f(r.vmax,1), vw?'warn':''],[tr('o_t'), (r.warm?tr('warmw'):r.tmvc?tr('coldtmv'):r.hot?tr('hot'):tr('cold'))+' · '+f(r.t,0)+' °C'],[tr('o_re'), f(r.re,0)],[tr('o_f'), f(r.f,4)],
     [tr('o_dw'), f(r.dpDW,2)+' kPa', R.set.method==='dw'?'ok':''],[tr('o_hw'), f(r.dpHW,2)+' kPa', R.set.method==='hw'?'ok':'']]);
 }
 function pipeProps(box,p){
@@ -2057,12 +2094,13 @@ const EX = {
   4:()=>{ const b=B();
     const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), cv=b.n('gate',1.2,0.3), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('tee',7.5,0.3);
     b.p(m,cv,'pe',1); b.p(cv,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
-    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,1.0,{ft:'shr',lab:'SHR',conn:'cold'});
+    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,0.6,{ft:'shr',lab:'SHR',conn:'cold'});
     b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
     // water heater beside the wet area (IPC 607.2: hot outlets within 15.2 m), valve on its cold supply, T&P valve (IPC 504.4)
-    const h=b.n('heat',16,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',18.5,2.5), rl=b.n('relief',16,3.4,{lab:tr('nm_relief')});
-    const hv=b.n('ball',14.4,2.2); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,ht,'ppr',1); b.p(h,rl,'ppr',0);
-    const lh=b.n('fix',20.5,0.6,{ft:'lav',lab:'LAV hot',conn:'hot'}), kh=b.n('fix',22.5,0.6,{ft:'ks',lab:'KS hot',conn:'hot'}), sh=b.n('fix',24.5,1.0,{ft:'shr',lab:'SHR hot',conn:'hot'}), ah=b.n('aav',24.5,2.5,{lab:tr('nm_aav')});
+    const h=b.n('heat',11.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',12.8,2.6), rl=b.n('relief',11.5,3.4,{lab:tr('nm_relief')});
+    const hv=b.n('ball',9.5,2.2); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,ht,'ppr',1); b.p(h,rl,'ppr',0);
+    // each fixture's hot tap sits right above its cold tap
+    const lh=b.n('fix',13.5,1.9,{ft:'lav',lab:'LAV',conn:'hot'}), kh=b.n('fix',16.5,1.9,{ft:'ks',lab:'KS',conn:'hot'}), sh=b.n('fix',19.5,1.9,{ft:'shr',lab:'SHR',conn:'hot'}), ah=b.n('aav',21,2.6,{lab:tr('nm_aav')});
     b.p(ht,lh,'ppr',1,{r:'hv'}); b.p(lh,kh,'ppr',0); b.p(kh,sh,'ppr',0); b.p(ht,ah,'ppr',0);
     b.lv(0,tr('gfL')); b.lv(3.0,tr('roofL')); return E.autosize(b.out({}));
   },
@@ -2086,9 +2124,9 @@ const EX = {
     b.p(ht,hv1,'cu',3); b.p(hv1,dh,'cu',3); b.p(dh,dvh,'cu',0); b.p(dh,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
     // each bathroom is a dwelling unit: a valve on the cold and on the hot supply where they enter it
     for(let i=0;i<3;i++){ const z=i*H;
-      const cz=b.n('ball',26,z+0.3), w=b.n('fix',34.6,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],cz,'cu',1); b.p(cz,w,'cu',1);
-      const v=b.n('tmv',23.8,z+HB,{lab:tr('nm_tmv'),cold:cs[i]}), hz=b.n('ball',26,z+HB), l=b.n('fix',29.2,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',32,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
-      b.p(hs[i],v,'cu',1); b.p(v,hz,'cu',1); b.p(hz,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0);
+      const ct=b.n('tee',23.8,z+0.3), cz=b.n('ball',26,z+0.3), w=b.n('fix',34.6,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],ct,'cu',1); b.p(ct,cz,'cu',1); b.p(cz,w,'cu',1);
+      const v=b.n('tmv',23.8,z+HB,{lab:tr('nm_tmv')}), hz=b.n('ball',26,z+HB), l=b.n('fix',29.2,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',32,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
+      b.p(hs[i],v,'cu',1); b.p(ct,v,'cu',1); b.p(v,hz,'cu',1); b.p(hz,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0);
       b.zn(27.6, z+0.0, 36.0, z+2.75, 'BATH-'+(i+1)); }
     // top of the hot riser: tee with an air vent; return: balancing valve, circulating pump, check valve
     const J=b.n('tee',19,2*H+HB+0.7), av=b.n('aav',19,2*H+HB+1.3), bv=b.n('balv',15,2*H+HB+0.7,{lab:tr('nm_balv')}), cp=b.n('circ',15,6.0,{lab:tr('nm_circ')}), ck=b.n('check',15,4.3);
