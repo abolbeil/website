@@ -460,11 +460,20 @@ function solve(st){
     if(r.tank.bad) issues.push({lv:'warn', code:'tanklv', id:n.id});
   }
   // high points where air collects: the pipe rises into a fitting and every way out falls again; needs an air vent
-  for(const id of order){ const n=N.get(id); if(isSrc(n)||n.k==='fix'||n.k==='hose'||n.k==='aav'||n.k==='tank') continue;
-    const pa=parent.get(id); if(pa==null) continue; const up=N.get(pa); const ks=kids.get(id)||[]; if(!ks.length) continue;
-    if(n.z - up.z < 0.3) continue;
-    if(ks.some(c=>N.get(c).k==='aav')) continue;
-    if(ks.every(c=>N.get(c).z <= n.z-0.3)) issues.push({lv:'info', code:'novent', id});
+  // ways out of a node: supply pipes and hot-water return pipes
+  const waysOut = id=>[...(kids.get(id)||[]), ...rpipes.filter(p=>p.a===id).map(p=>p.b)];
+  const VENTS = new Set(['fix','hose','aav','tank','relief']);
+  for(const id of order){ const n=N.get(id); if(isSrc(n)||VENTS.has(n.k)) continue;
+    const pa=parent.get(id); if(pa==null) continue; const up=N.get(pa); if(n.z - up.z < 0.3) continue;
+    if(!waysOut(id).length) continue;
+    // follow the level run from here: vented if a fixture or vent sits on it, not a high point if anything rises above it
+    let vented=false, rises=false; const seenL=new Set([id]), stack=[id];
+    while(stack.length && !vented && !rises){ const x=stack.pop();
+      for(const c of waysOut(x)){ if(seenL.has(c)) continue; seenL.add(c); const cn=N.get(c);
+        if(cn.z > n.z+0.05){ rises=true; break; }
+        if(Math.abs(cn.z-n.z)<=0.3 && VENTS.has(cn.k)){ vented=true; break; }
+        if(Math.abs(cn.z-n.z)<=0.05) stack.push(c); } }
+    if(!vented && !rises) issues.push({lv:'info', code:'novent', id});
   }
   const fricAt = (p, q, t)=>{ const w=water(t), d=bore(p)/1000, A=Math.PI*d*d/4, a0=N.get(p.a), b0=N.get(p.b);
     const lauto=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z), l=(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)&&+p.l>=0)?+p.l:lauto, le=l+Math.max(0,+p.xl||0);
@@ -1214,7 +1223,7 @@ function draw(){
     const lab = drawName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer'].includes(n.k);
     const outlet = n.k==='fix'||n.k==='hose'||n.k==='heat';
     const below = [];
-    const fitting = FITK.has(n.k) && isDefLab(n);   // a fitting's default name adds nothing to its symbol: shown only when selected
+    const fitting = (FITK.has(n.k) && isDefLab(n)) || (n.k==='fix' && (!n.lab || n.lab.trim().toUpperCase()===String((E.FIX[n.ft]||{}).ab||'').toUpperCase()));   // a fitting's default name adds nothing to its symbol: shown only when selected
     if(!(dense && minor && !s) && !(fitting && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
     const ex = R && R.exits && R.exits.get(n.id);
     if(ex && ex.size && minor && (!dense || s)) below.push({t:ex.size, cls:'psv'});
@@ -1806,6 +1815,7 @@ const EX = {
       const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
       if(i<4){ const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,v,'cu',2); b.p(v,w,'cu',1); } else b.p(t,w,'cu',2);
       b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
+    const av=b.n('aav',12,6*H+0.9); b.p(prev,av,'cu',0);   // air vent at the top of the pumped riser
     b.lv(7*H,tr('roofL')); return b.out(); },
   3:()=>{ const b=B(); const H=3.2, top=8*H;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,0.4,{lab:tr('nm_break'),th:1.6,lw:0.6,hw:1.4,tl:3,tw:2}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),role:'lift',nt:2,np:1,mode:'head',head:38});
@@ -1839,13 +1849,15 @@ const EX = {
     const cs=[], hs=[];
     for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); cs.push(b.n('tee',22,z+0.3)); hs.push(b.n('tee',19,z+1.6)); }
     b.p(tx,cs[0],'cu',3); b.p(cs[0],cs[1],'cu',3); b.p(cs[1],cs[2],'cu',2);
+    const avc=b.n('aav',22,2*H+0.9); b.p(cs[2],avc,'cu',0);   // air vent at the top of the cold riser
     b.p(ht,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
     for(let i=0;i<3;i++){ const z=i*H;
       const w=b.n('fix',36,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],w,'cu',1);
       const v=b.n('tmv',26,z+1.6,{lab:tr('nm_tmv'),cold:cs[i]}), l=b.n('fix',30,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',33,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
       b.p(hs[i],v,'cu',1); b.p(v,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0); }
-    const J=b.n('jn',19,2*H+2.4), bv=b.n('balv',15,2*H+2.4,{lab:tr('nm_balv')}), cp=b.n('circ',15,4.4,{lab:tr('nm_circ')});
-    b.p(hs[2],J,'cu',1); b.p(J,bv,'cu',0,{ret:1}); b.p(bv,cp,'cu',0,{ret:1}); b.p(cp,ht,'cu',0,{ret:1});
+    // top of the hot riser: tee with an air vent; return: balancing valve, circulating pump, check valve
+    const J=b.n('tee',19,2*H+2.4), av=b.n('aav',19,2*H+3.1), bv=b.n('balv',15,2*H+2.4,{lab:tr('nm_balv')}), cp=b.n('circ',15,5.2,{lab:tr('nm_circ')}), ck=b.n('check',15,3.4);
+    b.p(hs[2],J,'cu',1); b.p(J,av,'cu',0); b.p(J,bv,'cu',0,{ret:1}); b.p(bv,cp,'cu',0,{ret:1}); b.p(cp,ck,'cu',0,{ret:1}); b.p(ck,ht,'cu',0,{ret:1});
     b.lv(3*H,tr('roofL')); const o=E.autosize(b.out({th:60}));
     o.pipes.forEach(p=>{ if(p.ret) p.sz=0; }); return o;
   }
