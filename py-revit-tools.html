@@ -274,7 +274,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 
     <article class="tool" id="t-lnk">
       <div>
-        <div class="hd"><img src="at-ld.png" alt="" width="48" height="48"><h3>Link Down / Link Up<span class="beta">BETA</span><small>Links panel · Revit 2024+</small></h3></div>
+        <div class="hd"><img src="at-ld.png" alt="" width="48" height="48"><h3>Quick Out of Strata / In Strata<span class="beta">BETA</span><small>Link Down / Link Up · Revit 2024+</small></h3></div>
         <p>Instead of opening VV › Revit Links › By linked view and picking the plan below or above, press one button. Choose the linked models once per project. In or out of strata is asked once for each view Sub-Discipline, taken from the code at the start of the view name: GS Gravity, PS Pressure, PE Penetration, FCP Fire Collar Plan, SC Schematics, IP Irrigation, CP Coverage Plan.</p>
         <ul>
           <li><b>Locked to one step.</b> Out of strata can show this level or one level down. In strata can show this level or one level up. The locked button greys out.</li>
@@ -304,14 +304,35 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 .inst li{counter-increment:s;padding:24px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
 .inst li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font:700 18px Inter,sans-serif;margin-bottom:14px}
 .inst h3{font-size:19px;margin-bottom:.4em}.inst p{color:var(--muted);margin:0;font-size:15.5px}
+.pick{margin-top:28px;padding:24px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
+.pick h3{font-size:19px;margin:0 0 .3em}.pick>p{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:18px}
+.pick label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;background:var(--card)}
+.pick label:has(input:checked){border-color:var(--acc)}
+.pick input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.pick label b{display:block;font-size:15.5px}.pick small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.pick-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pick-msg{font-size:15px;color:var(--muted)}.pick-msg.err{color:light-dark(#b3261e,#ff8a80)}
 @media(max-width:860px){.inst ol{grid-template-columns:1fr}}
 </style>
 <section class="band inst" id="install"><div class="wrap">
   <h2>Install in three steps</h2>
+  <div class="pick" id="pick">
+    <h3>Choose your tools</h3>
+    <p>Untick what you don't need, then download. Your choice is kept when Abolbeil Tools updates itself, and you can change it later in Revit with <b>About › Choose Tools</b>. The About panel (Check Updates, Choose Tools) is always included.</p>
+    <div class="pick-grid">
+      <label><input type="checkbox" value="change_pipe_type" checked><span><b>Change Pipe Type</b><small>Convert pipes and their fittings to another pipe type.</small></span></label>
+      <label><input type="checkbox" value="multi_pipe_draw" checked><span><b>Multi Pipe Draw</b><small>Draw several parallel pipes at once.</small></span></label>
+      <label><input type="checkbox" value="change_level_ref" checked><span><b>Change Level Reference</b><small>Change the reference level without moving anything.</small></span></label>
+      <label><input type="checkbox" value="macros" checked><span><b>Macros <span class="beta">BETA</span></b><small>Record, build and replay Revit actions with a shortcut key.</small></span></label>
+      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">BETA</span></b><small>Switch the AR link one level down or up (Link Down / Link Up).</small></span></label>
+    </div>
+    <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">Download my selection</button><a href="Abolbeil-Tools.extension.zip" download>Download everything</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
+  </div>
   <ol>
     <li><h3>Install pyRevit</h3><p>If you don't have it yet, get it from <a href="https://github.com/pyrevitlabs/pyRevit/releases">pyRevit's releases</a>. Abolbeil Tools runs on top of it.</p></li>
     <li><h3>Unzip into Extensions</h3><p>Unzip so the <code>Abolbeil Tools.extension</code> folder sits in <code>%APPDATA%\pyRevit\Extensions\</code>, or in any folder listed in pyRevit › Settings › Custom Extension Directories.</p></li>
-    <li><h3>Reload</h3><p>In Revit, click <b>pyRevit › Reload</b>. The <b>Abolbeil</b> tab appears with the Piping, Levels, Macros and Links panels.</p></li>
+    <li><h3>Reload</h3><p>In Revit, click <b>pyRevit › Reload</b>. The <b>Abolbeil</b> tab appears with the tools you chose. Change them any time with <b>About › Choose Tools</b>.</p></li>
   </ol>
   <div class="warn"><strong>Keep the .extension folder name.</strong> pyRevit only loads folders that end in <code>.extension</code>. If you unzip into a new folder, move <code>Abolbeil Tools.extension</code> itself into Extensions, not the folder around it.</div>
   <div class="warn" style="margin-top:12px"><strong>Shortcuts for the new tools:</strong> View › User Interface › Keyboard Shortcuts, search <em>Play Quick</em>, <em>Macro Key 1</em>…<em>5</em> or <em>Link</em>. Your macros are saved in <code>%APPDATA%\pyRevit\AbolbeilMacros\</code>, so updating the extension keeps them.</div>
@@ -652,5 +673,6 @@ if(lk){
 }
 }
 </script>
+<script src="abolbeil-picker.js" defer></script>
 </body>
 </html>

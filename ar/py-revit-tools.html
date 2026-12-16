@@ -276,7 +276,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 </article>
 <article class="tool" id="t-lnk">
 <div>
-<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Link Down / Link Up<span class="beta">تجريبي</span><small>لوحة Links · Revit 2024 وما بعده</small></h3></div>
+<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Quick Out of Strata / In Strata<span class="beta">تجريبي</span><small><bdi>Link Down / Link Up</bdi> · Revit 2024 وما بعده</small></h3></div>
 <p>بدلًا من فتح <bdi>VV › Revit Links › By linked view</bdi> واختيار المسقط الأدنى أو الأعلى، اضغط زرًا واحدًا. اختر الملفات المرتبطة مرة واحدة لكل مشروع. ويُسأل عن <bdi>In strata</bdi> أو <bdi>Out of strata</bdi> مرة واحدة لكل تخصص فرعي للمنظور (<bdi>Sub-Discipline</bdi>)، ويُؤخذ من الرمز في بداية اسم المنظور: <bdi>GS</bdi> الصرف بالجاذبية، <bdi>PS</bdi> الضغط، <bdi>PE</bdi> الفتحات، <bdi>FCP</bdi> أطواق الحريق، <bdi>SC</bdi> المخططات، <bdi>IP</bdi> الري، <bdi>CP</bdi> تغطية بكرات خراطيم الحريق.</p>
 <ul>
 <li><b>مقفل على خطوة واحدة.</b> في <bdi>Out of strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أدنى. وفي <bdi>In strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أعلى. ويصبح الزر المقفل رماديًا.</li>
@@ -304,14 +304,35 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 .inst li{counter-increment:s;padding:24px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
 .inst li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;font:700 18px Inter,sans-serif;margin-bottom:14px}
 .inst h3{font-size:19px;margin-bottom:.4em}.inst p{color:var(--muted);margin:0;font-size:15.5px}
+.pick{margin-top:28px;padding:24px;border-radius:20px;background:var(--bg);border:1px solid var(--line)}
+.pick h3{font-size:19px;margin:0 0 .3em}.pick>p{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:18px}
+.pick label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;background:var(--card)}
+.pick label:has(input:checked){border-color:var(--acc)}
+.pick input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.pick label b{display:block;font-size:15.5px}.pick small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.pick-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pick-msg{font-size:15px;color:var(--muted)}.pick-msg.err{color:light-dark(#b3261e,#ff8a80)}
 @media(max-width:860px){.inst ol{grid-template-columns:1fr}}
 </style>
 <section class="band inst" id="install"><div class="wrap">
 <h2>التثبيت في ثلاث خطوات</h2>
+  <div class="pick" id="pick">
+    <h3>اختر أدواتك</h3>
+    <p>ألغِ تحديد ما لا تحتاجه ثم نزّل الملف. يبقى اختيارك محفوظًا عندما تحدّث أدوات Abolbeil نفسها، ويمكنك تغييره لاحقًا في Revit من <b><bdi dir="ltr" style="white-space:nowrap">About › Choose Tools</bdi></b>. لوحة <bdi>About</bdi> مضمّنة دائمًا، وفيها <bdi>Check Updates</bdi> و <bdi>Choose Tools</bdi>.</p>
+    <div class="pick-grid">
+      <label><input type="checkbox" value="change_pipe_type" checked><span><b>Change Pipe Type</b><small>تحويل المواسير وقطع الوصل إلى نوع ماسورة آخر.</small></span></label>
+      <label><input type="checkbox" value="multi_pipe_draw" checked><span><b>Multi Pipe Draw</b><small>رسم عدة مواسير متوازية دفعة واحدة.</small></span></label>
+      <label><input type="checkbox" value="change_level_ref" checked><span><b>Change Level Reference</b><small>تغيير مرجع المنسوب دون تحريك أي شيء.</small></span></label>
+      <label><input type="checkbox" value="macros" checked><span><b>Macros <span class="beta">تجريبي</span></b><small>تسجيل خطوات Revit وبناؤها وإعادة تشغيلها بمفتاح اختصار.</small></span></label>
+      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">تجريبي</span></b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
+    </div>
+    <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">نزّل اختياري</button><a href="../Abolbeil-Tools.extension.zip" download>نزّل كل الأدوات</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
+  </div>
 <ol>
 <li><h3>ثبّت pyRevit</h3><p>إن لم يكن لديك بعد، فنزّله من <a href="https://github.com/pyrevitlabs/pyRevit/releases">صفحة إصدارات pyRevit</a>. تعمل أدوات Abolbeil فوقه.</p></li>
 <li><h3>فكّ الضغط في مجلد Extensions</h3><p>فكّ الضغط بحيث يكون المجلد <code>Abolbeil Tools.extension</code> داخل <code>%APPDATA%\pyRevit\Extensions\</code>، أو في أي مجلد مذكور في <bdi>pyRevit › Settings › Custom Extension Directories</bdi>.</p></li>
-<li><h3>أعد التحميل</h3><p>في Revit انقر <b><bdi>pyRevit › Reload</bdi></b>. يظهر تبويب <b>Abolbeil</b> مع لوحات Piping و Levels و Macros و Links.</p></li>
+<li><h3>أعد التحميل</h3><p>في Revit انقر <b><bdi>pyRevit › Reload</bdi></b>. يظهر تبويب <b>Abolbeil</b> مع الأدوات التي اخترتها. يمكنك تغييرها في أي وقت من <b><bdi>About › Choose Tools</bdi></b>.</p></li>
 </ol>
 <div class="warn"><strong>احتفظ باسم المجلد .extension.</strong> لا يحمّل pyRevit إلا المجلدات التي ينتهي اسمها بـ <code>.extension</code>. إذا فككت الضغط داخل مجلد جديد، فانقل <code>Abolbeil Tools.extension</code> نفسه إلى Extensions، لا المجلد الذي يحتويه.</div>
 <div class="warn" style="margin-top:12px"><strong>اختصارات الأدوات الجديدة:</strong> <bdi>View › User Interface › Keyboard Shortcuts</bdi>، وابحث عن <em>Play Quick</em> أو <em>Macro Key 1</em>…<em>5</em> أو <em>Link</em>. يُحفظ الماكرو في <code>%APPDATA%\pyRevit\AbolbeilMacros\</code>، لذلك يبقى عند تحديث الإضافة.</div>
@@ -648,5 +669,6 @@ if(lk){
 }
 }
 </script>
+<script src="../abolbeil-picker.js" defer></script>
 </body>
 </html>

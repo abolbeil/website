@@ -1,9 +1,9 @@
 {
- "version": "2.12.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.12.0.zip",
- "sha256": "39ec266185c6b0bd30e06ade2c6eb08b8812edb4e9591074b4928a806e4f9b41",
+ "version": "2.13.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.13.0.zip",
+ "sha256": "b3120a3e67c38aaed57dfac761a58ca1941af6cdf2d94e21bba75528b7fc8907",
  "notes": [
-  "Macros apply view settings to the views selected in the Project Browser (active view when none is selected); several selected -> pick which.",
-  "A section / elevation / callout picked in the plan: asks whether you mean this plan or the picked view."
+  "New: About > Choose Tools picks which tools appear on the Abolbeil tab, and updates keep your choice. The website can also download just the tools you pick.",
+  "The Links panel is now called Quick Out of Strata / In Strata (shortcuts keep working)."
  ]
 }
