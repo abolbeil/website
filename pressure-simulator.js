@@ -1469,7 +1469,9 @@ function draw(){
       const c = r.margin!=null ? (r.margin<0?'bad':'ok') : (r.p<0?'bad':'');
       const above = [];
       if(show.s) above.push({t:dense?f(r.ps,0):f(r.ps,1)+' kPa', cls:'psv'});
-      if(r.hotTap){ const hc = r.hotTap.margin!=null ? (r.hotTap.margin<0?'bad':'ok') : ''; above.push({t:(dense?f(r.p,0):f(r.p,1)+' kPa')+' CW', cls:'pv '+c}); above.push({t:(dense?f(r.hotTap.p,0):f(r.hotTap.p,1)+' kPa')+' HW', cls:'pv '+hc}); }
+      if(r.hotTap){ const hc = r.hotTap.margin!=null ? (r.hotTap.margin<0?'bad':'ok') : '';
+        if(dense) above.push({t:f(r.p,0)+'/'+f(r.hotTap.p,0), cls:'pv '+(c==='bad'||hc==='bad'?'bad':c)});   // cold/hot on one line when zoomed out
+        else { above.push({t:f(r.p,1)+' kPa CW', cls:'pv '+c}); above.push({t:f(r.hotTap.p,1)+' kPa HW', cls:'pv '+hc}); } }
       else above.push({t:dense?f(r.p,0):f(r.p,1)+' kPa', cls:'pv '+c});
       LB.push({pri: outlet?1:(minor?6:2), sel:s, lines:above, cands:[[x,y-15,'middle','bottom'],[x+17,y-4,'start','bottom'],[x-17,y-4,'end','bottom'],[x+17,y-16,'start','bottom'],[x-17,y-16,'end','bottom'],[x,y-29,'middle','bottom'],[x,y-43,'middle','bottom'],[x+30,y-30,'start','bottom'],[x-30,y-30,'end','bottom']]});
     }
@@ -1966,7 +1968,8 @@ svg.addEventListener('pointerdown', e=>{
   const zt = (ST.zones||[]).slice().reverse().map(z=>({z,r:zRect(z)})).find(({z,r})=> (X>=r.x0 && X<=r.x0+zLabW(z) && Y>=r.y0-9 && Y<=r.y0+8) || (sel.has(z.id) && Math.abs(X-r.x1)<=8 && Math.abs(Y-r.y1)<=8));
   const hn = (zt && mode!=='pipe') ? null : nodeAt(X,Y, touch?26:19), hp = (hn||zt)?null:pipeAt(X,Y, touch?14:8);
   const hl = (hn||hp||zt)?null:ST.levels.find(l=>Math.abs(sy(l.z)-Y)<(touch?12:7) && X>52);
-  const hz = (hn||hp||hl) ? null : zoneAt(X,Y, touch?12:7);
+  // the zone whose tag or corner was hit wins, even when another zone's edge is within reach
+  const hz = zt ? {z:zt.z, part:(sel.has(zt.z.id) && Math.abs(X-zt.r.x1)<=8 && Math.abs(Y-zt.r.y1)<=8) ? 'size' : 'body'} : (hn||hp||hl) ? null : zoneAt(X,Y, touch?12:7);
   const nId = hn&&hn.id, pId = hp&&hp.id, lId = hl&&hl.id;
   if(mode==='pipe'){
     const n = nId ? N(nId) : null;
@@ -2109,21 +2112,28 @@ function B(){ let s=1; const nodes=[], pipes=[], levels=[], zones=[];
   const zn=(x0,z0,x1,z1,lab)=>zones.push({id:'z'+(s++),x0,z0,x1,z1,lab});
   return {n,p,lv,zn,out:set=>({set:Object.assign(SET0(),set||{}),nodes,pipes,levels,zones,seq:s})}; }
 const FL = i => i===0?tr('gfL'):tr('floorL')+' '+i;
+// a fixture branch as it is installed: the pipe runs past the fixtures at z+0.3, a tee and a short pipe up to each one;
+// the branch runs 0.3 m below the floor (in the slab or the ceiling space below) and turns up into the last fixture. list: [ft, label, x, height above the floor, connection]
+function branch(b, from, z, list, mat, sz, szd){ let prev=from; const out={}, zb=z-0.3;   // the branch runs 0.3 m below the floor
+  list.forEach(([ft,lab,x,h,conn],i)=>{ const o={ft,lab}; if(conn) o.conn=conn; const f=b.n('fix',x,z+(h??0.3),o); out[lab]=f;
+    if(i===list.length-1) b.p(prev,f,mat,szd,{r:'hv'});      // the last fixture: the branch turns up into it
+    else { const t=b.n('tee',x,zb); b.p(prev,t,mat,sz); b.p(t,f,mat,szd); prev=t; } });
+  return out; }
 const EX = {
   1:()=>{ const b=B(); const H=3.2;
-    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:350,ps:500}), cv=b.n('gate',1.4,0.3), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), g=b.n('ball',6,0.3);
-    b.p(m,cv,'pe',2); b.p(cv,mt,'cu',2); b.p(mt,g,'cu',2); const d0=b.n('tee',7.5,0.3), dv=b.n('drain',7.5,-0.3); b.p(g,d0,'cu',2); b.p(d0,dv,'cu',0); let prev=d0;
-    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
-      const w=b.n('fix',12,z+0.3,{ft:'wc',lab:'WC '+(i+1)}), l=b.n('fix',15,z+0.6,{ft:'lav',lab:'LAV '+(i+1)}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR '+(i+1)}), k=b.n('fix',21,z+0.6,{ft:'ks',lab:'KS '+(i+1)});
-      const fv=b.n('ball',10.5,z+0.3); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }   // a valve on each floor branch
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:350,ps:500}), cv=b.n('gate',1.4,-0.3), mt=b.n('meter',3,-0.3,{lab:tr('nm_meter')}), g=b.n('ball',6,-0.3);
+    b.p(m,cv,'pe',2); b.p(cv,mt,'cu',2); b.p(mt,g,'cu',2); const d0=b.n('tee',7.5,-0.3), dv=b.n('drain',7.5,-0.9); b.p(g,d0,'cu',2); b.p(d0,dv,'cu',0); let prev=d0;
+    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',9,z-0.3); b.p(prev,t,'cu',2); prev=t;
+      const fv=b.n('ball',10.5,z-0.3); b.p(t,fv,'cu',1);   // a valve on each floor branch
+      branch(b, fv, z, [['lav','LAV '+(i+1),12.5,0.9],['shr','SHR '+(i+1),15.5,1.2],['ks','KS '+(i+1),18.5,0.9],['wc','WC '+(i+1),21.5]], 'cu', 1, 0); }
     b.lv(3*H,tr('roofL')); return b.out(); },
   2:()=>{ const b=B(); const H=3.2;
-    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), cv=b.n('gate',1.4,0.3), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),role:'boost',nt:2,np:1,mode:'out',out:550});
-    b.p(m,cv,'pe',4); b.p(cv,mt,'cu',5); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const pv=b.n('ball',10.1,0.3), d0=b.n('tee',11,0.3), dv=b.n('drain',11,-0.3); b.p(pu,pv,'cu',5); b.p(pv,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
-    for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
-      const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
-      if(i<4){ const iv=b.n('ball',13.6,z+0.3), v=b.n('prv',15.4,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,iv,'cu',2); b.p(iv,v,'cu',2); b.p(v,w,'cu',1); } else { const fv=b.n('ball',13.6,z+0.3); b.p(t,fv,'cu',2); b.p(fv,w,'cu',2); }
-      b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
+    const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), cv=b.n('gate',1.4,-0.3), mt=b.n('meter',3,-0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,-0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,-0.3,{lab:tr('nm_pump'),role:'boost',nt:2,np:1,mode:'out',out:550});
+    b.p(m,cv,'pe',4); b.p(cv,mt,'cu',5); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const pv=b.n('ball',10.1,-0.3), d0=b.n('tee',11,-0.3), dv=b.n('drain',11,-0.9); b.p(pu,pv,'cu',5); b.p(pv,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
+    for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z-0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
+      let bs;   // floors 0 to 3: a valve and a PRV on the floor branch; above: a valve
+      if(i<4){ const iv=b.n('ball',13.6,z-0.3), v=b.n('prv',15,z-0.3,{lab:tr('nm_prv')+' '+i,set:350}), ov=b.n('ball',16.4,z-0.3); b.p(t,iv,'cu',2); b.p(iv,v,'cu',2); b.p(v,ov,'cu',2); bs=ov; } else { const fv=b.n('ball',13.6,z-0.3); b.p(t,fv,'cu',2); bs=fv; }
+      branch(b, bs, z, [['lav','LAV',18,0.9],['shr','SHR',21,1.2],['wc','WC',24]], 'cu', 1, 0); }
     const av=b.n('aav',12,6*H+0.9); b.p(prev,av,'cu',0);   // air vent at the top of the pumped riser
     b.lv(7*H,tr('roofL')); return b.out(); },
   3:()=>{ const b=B(); const H=3.2, top=8*H;
@@ -2135,21 +2145,21 @@ const EX = {
     const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
     const bp=b.n('pump',15,Math.round((top-1.2)*1000)/1000,{role:'boost',nt:2,np:1,mode:'out',out:250}), bpv=b.n('ball',16.5,Math.round((top-1.2)*1000)/1000); b.p(o,bp,'cu',3); b.p(bp,bpv,'cu',3);
     let prev=bpv;
-    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const fv=b.n('ball',19.5,z+0.3), w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,sh,'cu',1); }
+    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z-0.3); b.p(prev,t,'cu',3); prev=t; if(i===4){ const dd=b.n('drain',18,z-0.9); b.p(t,dd,'cu',0); } const fv=b.n('ball',19.5,z-0.3); b.p(t,fv,'cu',1); branch(b, fv, z, [['shr','SHR',21.5,1.2],['wc','WC',24.5]], 'cu', 1, 0); }
     prev=o;
-    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), fv=b.n('ball',13.5,z+0.3); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
+    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('tee',12,z-0.3); b.p(prev,t,'cu',4); prev=t; if(i===1){ const dd=b.n('drain',12,z-0.9); b.p(t,dd,'cu',0); } const fv=b.n('ball',13.5,z-0.3); b.p(t,fv,'cu',1); branch(b, fv, z, [['lav','LAV',15,0.9],['shr','SHR',18,1.2],['wc','WC',21]], 'cu', 1, 0); }
     for(let i=0;i<=8;i++) b.lv(i*H, i===8?tr('roofL'):FL(i));
     return E.autosize(b.out()); },
   4:()=>{ const b=B();
-    const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), cv=b.n('gate',1.2,0.3), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('tee',7.5,0.3);
+    const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), cv=b.n('gate',1.2,-0.3), mt=b.n('meter',2.5,-0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,-0.3), t=b.n('tee',7.5,-0.3);
     b.p(m,cv,'pe',1); b.p(cv,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
-    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'mix'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'mix'}), sc=b.n('fix',19.5,0.6,{ft:'shr',lab:'SHR',conn:'mix'});
-    b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
+    const F4 = branch(b, t, 0, [['lav','LAV',13.5,0.9,'mix'],['ks','KS',16.5,0.9,'mix'],['shr','SHR',19.5,1.2,'mix'],['wc','WC',22]], 'ppr', 1, 0);
+    const lc=F4.LAV, kc=F4.KS, sc=F4.SHR;
     // water heater beside the wet area (IPC 607.2: hot outlets within 15.2 m), valve on its cold supply, T&P valve (IPC 504.4)
     const h=b.n('heat',11.5,2.5,{lab:tr('nm_heat'),hsub:'boiler'}), rl=b.n('relief',11.5,3.6,{lab:tr('nm_relief')});
     const hv=b.n('ball',9.5,2.5); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,rl,'ppr',0);
     // hot header: a tee above each mixer drops into the same fixture as its cold pipe
-    const t1=b.n('tee',13.5,2.5), t2=b.n('tee',16.5,2.5), t3=b.n('tee',19.5,2.5), ah=b.n('aav',22.5,2.5,{lab:tr('nm_aav')});
+    const t1=b.n('tee',13.5,2.5), t2=b.n('tee',16.5,2.5), t3=b.n('tee',19.5,2.5), ah=b.n('aav',21,2.5,{lab:tr('nm_aav')});
     b.p(h,t1,'ppr',1); b.p(t1,t2,'ppr',0); b.p(t2,t3,'ppr',0); b.p(t3,ah,'ppr',0);
     b.p(t1,lc,'ppr',0); b.p(t2,kc,'ppr',0); b.p(t3,sc,'ppr',0);
     b.lv(0,tr('gfL')); b.lv(3.2,tr('roofL')); return E.autosize(b.out({}));
@@ -2157,16 +2167,16 @@ const EX = {
   5:()=>{ const b=B(); const H=3.2, HB=2.2;   // HB: height of the hot branches above each floor
     // service: curb valve, meter, RPZ, PRV station (strainer, PRV, valve)
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:600,ps:750}), cv=b.n('gate',1.3,0.3), mt=b.n('meter',3,0.3,{lab:tr('nm_meter'),msz:3}), bf=b.n('bfp',5,0.3,{lab:tr('nm_bfp')}),
-          sr=b.n('strn',7,0.3,{lab:tr('nm_strn')}), pv=b.n('prv',9,0.3,{lab:tr('nm_prv'),set:400}), av0=b.n('ball',10.8,0.3);
+          sr=b.n('strn',7,0.3,{lab:tr('nm_strn'),qr:2.5}), pv=b.n('prv',9,0.3,{lab:tr('nm_prv'),set:400,qr:2.5}), av0=b.n('ball',10.8,0.3);
     const T0=b.n('tee',12.5,0.3), xt=b.n('xtank',12.5,1.6,{lab:tr('nm_xtank'),cap:12}), tx=b.n('tee',15,0.3);
     b.p(m,cv,'pe',4); b.p(cv,mt,'cu',4); b.p(mt,bf,'cu',4); b.p(bf,sr,'cu',4); b.p(sr,pv,'cu',4); b.p(pv,av0,'cu',4); b.p(av0,T0,'cu',4); b.p(T0,xt,'cu',0); b.p(T0,tx,'cu',4);
     // water heater with a valve on its cold supply (IPC 606.1) and its T&P valve
     const hv=b.n('ball',15,1.25), ht=b.n('heat',15,HB,{lab:tr('nm_heat'),hsub:'boiler',ht:60,vol:300}), rl=b.n('relief',13.5,HB+1.1,{lab:tr('nm_relief')});
     b.p(tx,hv,'cu',2); b.p(hv,ht,'cu',2); b.p(ht,rl,'cu',0);
     const cs=[], hs=[];
-    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); cs.push(b.n('tee',22,z+0.3)); hs.push(b.n('tee',19,z+HB)); }
+    for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); cs.push(b.n('tee',22,z-0.3)); hs.push(b.n('tee',19,z+HB)); }
     // cold riser: valve and drain at its base, air vent at its top
-    const cv1=b.n('ball',17.6,0.3), dc=b.n('tee',20.5,0.3), dvc=b.n('drain',20.5,-0.3);
+    const cv1=b.n('ball',17.6,0.3), dc=b.n('tee',20.5,-0.3), dvc=b.n('drain',20.5,-0.9);
     b.p(tx,cv1,'cu',3); b.p(cv1,dc,'cu',3); b.p(dc,dvc,'cu',0); b.p(dc,cs[0],'cu',3); b.p(cs[0],cs[1],'cu',3); b.p(cs[1],cs[2],'cu',2);
     const avc=b.n('aav',22,2*H+0.9); b.p(cs[2],avc,'cu',0);
     // hot riser: valve and drain at its base
@@ -2174,10 +2184,14 @@ const EX = {
     b.p(ht,hv1,'cu',3); b.p(hv1,dh,'cu',3); b.p(dh,dvh,'cu',0); b.p(dh,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
     // each bathroom is a dwelling unit: a valve on the cold and on the hot supply where they enter it
     for(let i=0;i<3;i++){ const z=i*H;
-      const ct=b.n('tee',23.8,z+0.3), cz=b.n('ball',26,z+0.3), w=b.n('fix',34.6,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],ct,'cu',1); b.p(ct,cz,'cu',1); b.p(cz,w,'cu',1);
-      const v=b.n('tmv',23.8,z+HB,{lab:tr('nm_tmv')}), hz=b.n('ball',26,z+HB), l=b.n('fix',29.2,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',32,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
-      b.p(hs[i],v,'cu',1); b.p(ct,v,'cu',1); b.p(v,hz,'cu',1); b.p(hz,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0);
-      b.zn(27.6, z+0.0, 36.0, z+2.75, 'BATH-'+(i+1)); }
+      // LAV and SHR are mixers: a cold pipe rises from the cold branch and a tempered pipe drops from the TMV branch into each
+      const ct=b.n('tee',23.8,z-0.3), cz=b.n('ball',26,z-0.3), c1=b.n('tee',29.2,z-0.3), c2=b.n('tee',32,z-0.3), w=b.n('fix',34.6,z+0.3,{ft:'wc',lab:'WC'});
+      b.p(cs[i],ct,'cu',1); b.p(ct,cz,'cu',1); b.p(cz,c1,'cu',1); b.p(c1,c2,'cu',1); b.p(c2,w,'cu',0,{r:'hv'});
+      const v=b.n('tmv',23.8,z+HB,{lab:tr('nm_tmv')}), hz=b.n('ball',26,z+HB), w1=b.n('tee',29.2,z+HB), w2=b.n('tee',32,z+HB);
+      const l=b.n('fix',29.2,z+0.9,{ft:'lav',lab:'LAV',conn:'mix'}), sh=b.n('fix',32,z+1.2,{ft:'shr',lab:'SHR',conn:'mix'});
+      b.p(hs[i],v,'cu',1); b.p(ct,v,'cu',1); b.p(v,hz,'cu',1); b.p(hz,w1,'cu',1); b.p(w1,w2,'cu',0);
+      b.p(c1,l,'cu',0); b.p(c2,sh,'cu',0); b.p(w1,l,'cu',0); b.p(w2,sh,'cu',0);
+      b.zn(27.6, z-0.45, 36.0, z+2.6, 'BATH-'+(i+1)); }
     // top of the hot riser: tee with an air vent; return: balancing valve, circulating pump, check valve
     const J=b.n('tee',19,2*H+HB+0.7), av=b.n('aav',19,2*H+HB+1.3), bv=b.n('balv',15,2*H+HB+0.7,{lab:tr('nm_balv')}), cp=b.n('circ',15,6.0,{lab:tr('nm_circ')}), ck=b.n('check',15,4.3);
     b.p(hs[2],J,'cu',1); b.p(J,av,'cu',0); b.p(J,bv,'cu',0,{ret:1}); b.p(bv,cp,'cu',0,{ret:1}); b.p(cp,ck,'cu',0,{ret:1}); b.p(ck,ht,'cu',0,{ret:1});
