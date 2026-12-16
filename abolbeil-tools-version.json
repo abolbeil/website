@@ -1,10 +1,8 @@
 {
- "version": "2.10.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.10.0.zip",
- "sha256": "d1224f37fa6608ca69e02ae4623001ee3527b8a95ea65bc66b77e09ec047458c",
+ "version": "2.10.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.10.1.zip",
+ "sha256": "0c584d937de1de6d495c7e4f520d9485d8f1ac154e1b3ba4bcdc90d97c4b6db9",
  "notes": [
-  "The recorder now captures the Revit Links tab (links on or off, halftone, By host view / By linked view), worksets and view range.",
-  "Turning all links on or off at once is saved as one 'all Revit links' step that works in any project.",
-  "Builder: new steps for link halftone and link display settings, and an <All Revit links> choice."
+  "Fix: macros that show or hide Revit links now tick / untick the link in VV > Revit Links (the link row itself), so 'show all Revit links' works."
  ]
 }
