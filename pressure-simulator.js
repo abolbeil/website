@@ -79,7 +79,7 @@ const TYPES = {
   el90:{K:0.75}, el45:{K:0.4}, tee:{tee:1}, red:{},
   meter:{rated:1}, bfp:{fixed:1}, jn:{K:0}, fix:{out:1}, hose:{out:1}, heat:{rated:1, hw:1}, aav:{},
   xtank:{}, ptank:{}, tmv:{rated:1}, strn:{rated:1}, circ:{},
-  bfly:{K:0.3}, balv:{rated:1}, sol:{rated:1}, flt:{rated:1}, soft:{rated:1}, flex:{K:0.3}, relief:{}, hammer:{}, gauge:{}
+  drain:{}, bfly:{K:0.3}, balv:{rated:1}, sol:{rated:1}, flt:{rated:1}, soft:{rated:1}, flex:{K:0.3}, relief:{}, hammer:{}, gauge:{}
 };
 const DEF = {
   main:{p:300, ps:450, mm:'fixed', pt:350, pr:250, qt:5}, tank:{th:2.0, lw:0.5, hw:1.8, tl:3, tw:2}, pump:{role:'boost', mode:'curve', boost:200, head:20, out:400, p0:280, qd:1.5, pd:200, eta:60, nt:2, np:1, arr:'par', npshr:3},
@@ -460,20 +460,47 @@ function solve(st){
     if(r.tank.bad) issues.push({lv:'warn', code:'tanklv', id:n.id});
   }
   // high points where air collects: the pipe rises into a fitting and every way out falls again; needs an air vent
-  // ways out of a node: supply pipes and hot-water return pipes
+  // neighbours along the pipework, supply and hot-water return alike
+  const rIn = new Map(); rpipes.forEach(p=>{ if(!rIn.has(p.b)) rIn.set(p.b, p.a); });
   const waysOut = id=>[...(kids.get(id)||[]), ...rpipes.filter(p=>p.a===id).map(p=>p.b)];
+  const fromOf = id=> parent.get(id) ?? rIn.get(id) ?? null;
+  const nbrs = id=>{ const f=fromOf(id); return f==null ? waysOut(id) : [f, ...waysOut(id)]; };
+  const allIds = [...order, ...[...retOnly].filter(x=>N.has(x))];
+  const LEAFX = new Set(['fix','hose','aav','tank','relief','drain','gauge','hammer','xtank']);
   const VENTS = new Set(['fix','hose','aav','tank','relief']);
-  for(const id of order){ const n=N.get(id); if(isSrc(n)||VENTS.has(n.k)) continue;
-    const pa=parent.get(id); if(pa==null) continue; const up=N.get(pa); if(n.z - up.z < 0.3) continue;
+  // high points (air traps): the pipe rises into a point and every way along the level run falls again
+  const ventRun = new Set();
+  for(const id of allIds){ const n=N.get(id); if(isSrc(n)||LEAFX.has(n.k)||ventRun.has(id)) continue;
+    const f=fromOf(id); if(f==null || n.z - N.get(f).z < 0.15) continue;
     if(!waysOut(id).length) continue;
-    // follow the level run from here: vented if a fixture or vent sits on it, not a high point if anything rises above it
-    let vented=false, rises=false; const seenL=new Set([id]), stack=[id];
+    let vented=false, rises=false; const run=new Set([id]), stack=[id];
     while(stack.length && !vented && !rises){ const x=stack.pop();
-      for(const c of waysOut(x)){ if(seenL.has(c)) continue; seenL.add(c); const cn=N.get(c);
+      for(const c of nbrs(x)){ if(run.has(c) || c===f) continue; const cn=N.get(c);
         if(cn.z > n.z+0.05){ rises=true; break; }
         if(Math.abs(cn.z-n.z)<=0.3 && VENTS.has(cn.k)){ vented=true; break; }
-        if(Math.abs(cn.z-n.z)<=0.05) stack.push(c); } }
-    if(!vented && !rises) issues.push({lv:'info', code:'novent', id});
+        if(Math.abs(cn.z-n.z)<=0.05){ run.add(c); stack.push(c); } } }
+    run.forEach(x=>ventRun.add(x));
+    if(vented || rises) continue;
+    const isHot = hot.get(id) || retOnly.has(id) || n.k==='heat';
+    issues.push(isHot ? {lv:'warn', code:'airtrap', id} : {lv:'info', code:'novent', id});
+  }
+  // drain points: the base of each riser, and low points the water cannot run out of
+  const STOPD = new Set(['check','bfp','pump','prv','heat','main','tank','circ']);
+  const drainRun = new Set();
+  for(const id of allIds){ const n=N.get(id); if(isSrc(n)||LEAFX.has(n.k)||STOPD.has(n.k)||drainRun.has(id)) continue;
+    const outs=waysOut(id); if(!outs.length) continue;
+    const f=fromOf(id), riserBase = outs.some(c=>N.get(c).z >= n.z+3) && (f==null || N.get(f).z >= n.z-0.05), dip = f!=null && N.get(f).z >= n.z+0.15 && outs.every(c=>N.get(c).z >= n.z-0.05);
+    if(!riserBase && !dip) continue;
+    let drained=false, lower=false; const run=new Set([id]), stack=[id];
+    while(stack.length && !drained){ const x=stack.pop();
+      for(const c of nbrs(x)){ if(run.has(c)) continue; const cn=N.get(c);
+        if(cn.k==='drain' && cn.z <= n.z+0.3 && cn.z >= n.z-1.5){ drained=true; break; }
+        if(dip && !riserBase && (cn.k==='fix'||cn.k==='hose') && Math.abs(cn.z-n.z)<=0.3){ drained=true; break; }
+        if(cn.z < n.z-0.05 && !LEAFX.has(cn.k)) lower=true;
+        if(Math.abs(cn.z-n.z)<=0.05 && !STOPD.has(cn.k)){ run.add(c); stack.push(c); } } }
+    run.forEach(x=>drainRun.add(x));
+    if(drained || (lower && !riserBase)) continue;
+    issues.push({lv:'info', code:'nodrain', id});
   }
   const fricAt = (p, q, t)=>{ const w=water(t), d=bore(p)/1000, A=Math.PI*d*d/4, a0=N.get(p.a), b0=N.get(p.b);
     const lauto=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z), l=(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)&&+p.l>=0)?+p.l:lauto, le=l+Math.max(0,+p.xl||0);
@@ -667,7 +694,12 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', newdone:'New empty drawing: start with a water source from the symbols list', k_bpump:'Booster pump set', k_tpump:'Transfer (lifting) pump',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', mode_zone:'Zone', zone:'Zone', zname:'Zone name', zgroup:'Group into a zone', o_zfix:'Fixtures inside', o_zmin:'Lowest pressure', o_zstat:'Highest static', o_zsize:'Size', zhint:'A named dashed box for a room or a group of fixtures. Drag its name or edge to move it with what is inside; drag the corner square to resize.', k_drain:'Drain valve', nm_drain:'Drain valve',
+  n_drain:'Hose-outlet drain valve at the base of a riser or at a low point, so that part can be emptied for repairs. Discharge to a drain.',
+  n_aav:'Lets air out of the high point. Pipe its outlet to a drain point (or fit a safe tray), with an isolating valve below it and access for maintenance.',
+  n_heatpan:'Where a leak would cause damage, set it in a drain pan piped to a drain (IPC 504.7). Pipe the T&P relief discharge to a safe, visible place (IPC 504.6).',
+  i_airtrap:'{name}: air trap on hot water. Air comes out of heated water and collects at this high point; add an air vent or let the pipe rise steadily.',
+  i_nodrain:'{name}: riser base or low point without a drain valve. Add one so this part can be drained for repairs.', newdone:'New empty drawing: start with a water source from the symbols list', k_bpump:'Booster pump set', k_tpump:'Transfer (lifting) pump',
   prole:'Pump type', role_b:'Booster: raises the pressure for the outlets', role_l:'Transfer / lifting: fills a tank', role_bn:'Feeds the outlets directly, usually from a break tank or the main', role_ln:'Lifts water into a tank (roof or intermediate); the tank feeds the outlets',
   pset:'Pumps in the set', arr1:'Simplex (1 pump)', arr2:'Duplex (2 pumps)', arr3:'Triplex (3 pumps)', arr4:'Quadruplex (4 pumps)',
   np:'Duty pumps (run together)', npn:'The others are standby: they take over when a duty pump fails or is serviced, and pumps are rotated', stby:'standby',
@@ -793,7 +825,12 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', newdone:'رسم جديد فارغ: ابدأ بمصدر مياه من قائمة الرموز', k_bpump:'مجموعة مضخات تقوية (Booster)', k_tpump:'مضخة رفع / نقل (Transfer)',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', mode_zone:'منطقة', zone:'منطقة', zname:'اسم المنطقة', zgroup:'تجميع في منطقة', o_zfix:'الأجهزة داخلها', o_zmin:'أقل ضغط', o_zstat:'أعلى ضغط ساكن', o_zsize:'المقاس', zhint:'إطار متقطع مسمّى لغرفة أو مجموعة أجهزة. اسحب اسمه أو حافته لتحريكه مع ما بداخله؛ واسحب المربع في الركن لتغيير حجمه.', k_drain:'محبس تصريف', nm_drain:'محبس التصريف',
+  n_drain:'محبس تصريف بمخرج خرطوم عند قاعدة الصاعد أو عند نقطة منخفضة، لتفريغ هذا الجزء عند الإصلاح. يُصرف إلى نقطة صرف.',
+  n_aav:'يخرج الهواء من النقطة المرتفعة. صِل مخرجه بنقطة صرف (أو ركّب صينية تجميع)، مع محبس عزل أسفله وإمكانية وصول للصيانة.',
+  n_heatpan:'حيث يسبب التسريب ضررًا، يوضع في صينية تصريف موصولة بالصرف (IPC 504.7). ويُوجَّه تصريف صمام T&P إلى مكان آمن ظاهر (IPC 504.6).',
+  i_airtrap:'{name}: محبس هواء في المياه الساخنة. يخرج الهواء من الماء المسخن ويتجمع في هذه النقطة المرتفعة؛ أضف مخرج هواء أو اجعل الماسورة تصعد باستمرار.',
+  i_nodrain:'{name}: قاعدة صاعد أو نقطة منخفضة بلا محبس تصريف. أضف واحدًا ليمكن تفريغ هذا الجزء عند الإصلاح.', newdone:'رسم جديد فارغ: ابدأ بمصدر مياه من قائمة الرموز', k_bpump:'مجموعة مضخات تقوية (Booster)', k_tpump:'مضخة رفع / نقل (Transfer)',
   prole:'نوع المضخة', role_b:'تقوية: ترفع الضغط للمخارج', role_l:'رفع / نقل: تملأ خزانًا', role_bn:'تغذي المخارج مباشرة، عادة من خزان أرضي أو من الخط العمومي', role_ln:'ترفع المياه إلى خزان (علوي أو وسيط)؛ والخزان يغذي المخارج',
   pset:'عدد المضخات في المجموعة', arr1:'مفردة Simplex (مضخة واحدة)', arr2:'ثنائية Duplex (مضختان)', arr3:'ثلاثية Triplex (3 مضخات)', arr4:'رباعية Quadruplex (4 مضخات)',
   np:'المضخات العاملة (تعمل معًا)', npn:'الباقي احتياطي: تعمل عند تعطل مضخة عاملة أو صيانتها، ويُبدَّل التشغيل بين المضخات', stby:'احتياطي',
@@ -909,7 +946,13 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 .wpsvg .pp.vw{stroke:var(--warn)}
 #wp #wa_ex{width:12.5rem;max-width:100%;text-overflow:ellipsis}
 #wp .wpbar .brk{flex-basis:100%;height:0}
+@media (max-width:560px){#wp .wpbar .grp{flex-wrap:wrap}}
+.wpsvg .zn{fill:none;stroke:color-mix(in srgb,var(--ink) 55%,transparent);stroke-width:1.4px;stroke-dasharray:7 5;pointer-events:none}
+.wpsvg .zn.sel{stroke:var(--sel);stroke-width:2.2}
+.wpsvg .znt{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.05em;fill:color-mix(in srgb,var(--ink) 80%,transparent);stroke:var(--card);stroke-width:5px;paint-order:stroke;pointer-events:none}
+.wpsvg .znh{fill:var(--sel);stroke:var(--card);stroke-width:2;cursor:nwse-resize}
 .wpsvg .snapp{fill:none;stroke:var(--sel);stroke-width:12;stroke-opacity:.28;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wpsvg .box.zbox{stroke-dasharray:8 5;fill:color-mix(in srgb,var(--sel) 8%,transparent)}
 .wpsvg .snapc{fill:none;stroke:var(--sel);stroke-width:2.5;pointer-events:none}
 .wpsvg .pp.ret{stroke-dasharray:1 6;stroke-width:3.6px}
 .wpsvg .ph{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
@@ -977,6 +1020,7 @@ function sym(n){
     case 'flex': return `<path d="M-13 0 H-8 l2 -5 l3 10 l3 -10 l3 10 l3 -10 l2 5 H13" ${SW} stroke-width="1.8"/>`;
     case 'relief': return `<path d="M-11 -7 L0 0 L-11 7 Z" class="bg" ${SW}/><path d="M-7 11 L0 0 L7 11 Z" class="bg" ${SW}/><path d="M0 0 V-6 l4 -2 l-8 -2 l8 -2 l-8 -2 l4 -2" ${SW} stroke-width="1.3"/>`;
     case 'hammer': return `<rect x="-6" y="-14" width="12" height="20" rx="5" class="bg" ${SW}/><path d="M-6 -3 H6" ${SW}/><path d="M0 6 V13" ${SW}/>`;
+    case 'drain': return `<path d="M0 -14 V-7" ${SW}/><path d="M-8 -7 L8 7 V-7 L-8 7 Z" class="bg" ${SW}/><path d="M0 7 V13 M-3.5 10 L0 13.5 L3.5 10" ${SW} stroke-width="1.5"/>`;
     case 'gauge': return `<circle r="11" class="bg" ${SW}/><path d="M0 0 L5 -6" ${SW}/><circle r="1.6" fill="currentColor"/>`;
   }
   return `<circle r="6" ${SW}/>`;
@@ -1007,17 +1051,17 @@ const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" clas
 
 /* ---------- state ---------- */
 const SET0 = ()=>({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1});
-let ST = {set:SET0(), nodes:[], pipes:[], levels:[], seq:1};
+let ST = {set:SET0(), nodes:[], pipes:[], levels:[], zones:[], seq:1};
 let R = null, sel = new Set(), mode = 'sel', snap = true, view = {k:34, px:90, py:420};
 let show = {p:true, s:false, lab:true, col:false};
 let pipeFrom = null, rubber = null, box = null, undoS = [], redoS = [], lastPipe = {mat:'cu', sz:1};
 const nid = p => p + (ST.seq++);
-const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===id), L = id => ST.levels.find(l=>l.id===id);
+const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===id), L = id => ST.levels.find(l=>l.id===id), Zn = id => (ST.zones||[]).find(z=>z.id===id);
 const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
 const snapZ = v => snap ? Math.round(v/0.05)*0.05 : Math.round(v*1000)/1000;
 const name = id => { const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
 /* short tags for equipment on the drawing (full names stay in the panel and the warnings) */
-const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PT', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', hammer:'WHA', gauge:'PG', hose:'HB'};
+const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PT', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', drain:'DV', hammer:'WHA', gauge:'PG', hose:'HB'};
 const HABBR = {boiler:'WH', hwu:'IWH', solar:'SWH'};
 const KEEPNM = new Set(['nm_roof','nm_break','nm_riser']);
 const NMS = new Set(Object.values(WPT).flatMap(L=>Object.keys(L).filter(k=>k.startsWith('nm_') && !KEEPNM.has(k)).map(k=>L[k])));
@@ -1026,9 +1070,9 @@ function pumpSet(n){ const np=Math.max(1,Math.round(+n.np||1)), nt=Math.max(np,M
 function drawName(n){ if(n.k==='pump') return (isDefLab(n) ? (n.role==='lift'?'TP':'BP') : n.lab) + pumpSet(n); if(!isDefLab(n)) return n.lab; if(n.k==='heat') return HABBR[n.hsub||'boiler']; return ABBR[n.k] || defName(n); }
 function defName(n){ if(n.k==='fix') return (E.FIX[n.ft]||E.FIX.lav).ab; return tr('k_'+n.k); }
 
-function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, seq:ST.seq}); }
+function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, zones:ST.zones||[], seq:ST.seq}); }
 function pushUndo(){ undoS.push(snapshot()); if(undoS.length>120) undoS.shift(); redoS = []; }
-function loadSnap(s){ const d = JSON.parse(s); ST = {set:Object.assign(SET0(), d.set||{}), nodes:d.nodes||[], pipes:d.pipes||[], levels:d.levels||[], seq:d.seq||1}; }
+function loadSnap(s){ const d = JSON.parse(s); ST = {set:Object.assign(SET0(), d.set||{}), nodes:d.nodes||[], pipes:d.pipes||[], levels:d.levels||[], zones:d.zones||[], seq:d.seq||1}; }
 function undo(){ if(!undoS.length) return; redoS.push(snapshot()); loadSnap(undoS.pop()); sel.clear(); changed(); }
 function redo(){ if(!redoS.length) return; undoS.push(snapshot()); loadSnap(redoS.pop()); sel.clear(); changed(); }
 
@@ -1065,22 +1109,25 @@ function clean(d){
     if(p.ret) o.ret=1;
     return o; });
   const levels = (Array.isArray(d&&d.levels)?d.levels:[]).slice(0,200).map(l=>({id:String(l.id).slice(0,12), z:num(l.z,-500,1000,0), lab:String(l.lab||'').slice(0,40)}));
-  const all=[...nodes,...pipes,...levels].map(o=>o.id); let seq = Math.max(1, num(d&&d.seq,1,1e7,1));
+  const zones = (Array.isArray(d&&d.zones)?d.zones:[]).slice(0,200).map(z=>{ const a=num(z.x0,-1e4,1e4,0), b=num(z.x1,-1e4,1e4,2), c=num(z.z0,-500,1000,0), e=num(z.z1,-500,1000,2);
+    return {id:String(z.id).slice(0,12), x0:Math.min(a,b), x1:Math.max(a,b), z0:Math.min(c,e), z1:Math.max(c,e), lab:String(z.lab||'').slice(0,24)}; });
+  const all=[...nodes,...pipes,...levels,...zones].map(o=>o.id); let seq = Math.max(1, num(d&&d.seq,1,1e7,1));
   all.forEach(id=>{ const m=/^[a-z]+(\d+)$/.exec(id); if(m) seq=Math.max(seq, +m[1]+1); });
   // ids must be unique
-  const u=new Set(); for(const o of [...nodes,...pipes,...levels]){ if(u.has(o.id)) o.id='d'+(seq++); u.add(o.id); }
-  return {set:s, nodes, pipes, levels, seq};
+  const u=new Set(); for(const o of [...nodes,...pipes,...levels,...zones]){ if(u.has(o.id)) o.id='d'+(seq++); u.add(o.id); }
+  return {set:s, nodes, pipes, levels, zones, seq};
 }
 
 /* ---------- layout ---------- */
 const PAL = [
   ['g_src',[['main'],['tank']]],
-  ['g_eq',[['pump',{role:'boost'}],['pump',{role:'lift',nt:2,np:1,mode:'head',head:30}],['ptank'],['prv'],['meter'],['bfp'],['strn'],['soft'],['heat',{hsub:'boiler'}],['heat',{hsub:'hwu'}],['heat',{hsub:'solar'}],['xtank'],['tmv'],['circ'],['relief'],['aav'],['hammer'],['gauge']]],
+  ['g_eq',[['pump',{role:'boost'}],['pump',{role:'lift',nt:2,np:1,mode:'head',head:30}],['ptank'],['prv'],['meter'],['bfp'],['strn'],['soft'],['heat',{hsub:'boiler'}],['heat',{hsub:'hwu'}],['heat',{hsub:'solar'}],['xtank'],['tmv'],['circ'],['relief'],['aav'],['drain'],['hammer'],['gauge']]],
   ['g_fit',[['gate'],['ball'],['bfly'],['globe'],['check'],['balv'],['sol'],['flt'],['flex'],['el90'],['el45'],['tee'],['red'],['jn']]],
   ['g_fix',[['fix',{ft:'wc'}],['fix',{ft:'wcfv'}],['fix',{ft:'ur'}],['fix',{ft:'lav'}],['fix',{ft:'shr'}],['fix',{ft:'bt'}],['fix',{ft:'ks'}],['fix',{ft:'ss'}],['fix',{ft:'dw'}],['fix',{ft:'wm'}],['fix',{ft:'lt'}],['fix',{ft:'bd'}],['fix',{ft:'df'}],['hose']]]
 ];
 const palName = (k,x)=> k==='fix' ? tr('f_'+x.ft) : k==='heat' ? tr('h_'+x.hsub) : k==='pump' ? tr(x.role==='lift'?'k_tpump':'k_bpump') : tr('k_'+k);
 const I = {
+  zone:'<rect x="3" y="6" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.4"/><path d="M3 6h8v3.5H3Z" fill="currentColor"/>',
   new:'<path d="M6 3h8l4 4v14H6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M12 11v6M9 14h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   start:'<path d="M12 4 2 9l10 5 10-5-10-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11M22 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   sel:'<path d="M5 3l14 8-6 2-2 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -1107,7 +1154,7 @@ host.innerHTML = `
   <select class="ib" id="wa_ex" aria-label="${esc(tr('ex'))}"><option value="">${esc(tr('ex_pick'))}</option>${[1,2,3,4,5].map(i=>`<option value="${i}">${esc(tr('ex'+i))}</option>`).join('')}</select>
   ${ib('wa_size','size',tr('size'))}
   <span class="brk"></span>
-  <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}</div>
+  <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}${ib('wm_zone','zone',tr('mode_zone'),'aria-pressed="false" icon')}</div>
   <span class="sep"></span>
   <div class="grp">${ib('wa_undo','undo',tr('undo'),'icon')}${ib('wa_redo','redo',tr('redo'),'icon')}${ib('wa_dup','dup',tr('dup'),'icon')}${ib('wa_rot','rot',tr('rot'),'icon')}${ib('wa_del','del',tr('del'),'icon')}</div>
   <span class="sep"></span>
@@ -1179,6 +1226,12 @@ function draw(){
   if(view.k>=14){ const g=view.k>=30?1:(view.k>=14?2:5);
     for(let x=Math.ceil(wx(0)/g)*g; x<=wx(W); x+=g) o.push(`<line class="grid" x1="${sx(x).toFixed(1)}" y1="0" x2="${sx(x).toFixed(1)}" y2="${H}"/>`);
     for(let z=Math.ceil(wz(H)/g)*g; z<=wz(0); z+=g) o.push(`<line class="grid" x1="0" y1="${sy(z).toFixed(1)}" x2="${W}" y2="${sy(z).toFixed(1)}"/>`); }
+  // zones
+  for(const z of (ST.zones||[])){ const r=zRect(z), s=sel.has(z.id), w=zLabW(z);
+    if(r.x1<0||r.x0>W||r.y1<0||r.y0>H) continue;
+    o.push(`<g data-z="${z.id}"><rect class="zn${s?' sel':''}" x="${r.x0.toFixed(1)}" y="${r.y0.toFixed(1)}" width="${(r.x1-r.x0).toFixed(1)}" height="${(r.y1-r.y0).toFixed(1)}" rx="6"/>`
+      + `<text class="znt" x="${(r.x0+10).toFixed(1)}" y="${(r.y0+4).toFixed(1)}" direction="ltr">${esc(z.lab||'ZONE')}</text>`
+      + (s ? `<rect class="znh" x="${(r.x1-6).toFixed(1)}" y="${(r.y1-6).toFixed(1)}" width="12" height="12" rx="2"/>` : '') + `</g>`); }
   // levels
   for(const l of ST.levels){ const y=sy(l.z); if(y<-20||y>H+20) continue; const s=sel.has(l.id);
     o.push(`<g data-l="${l.id}" style="cursor:ns-resize"><line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="transparent" stroke-width="14"/><line class="lv${s?' sel':''}" x1="56" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`+
@@ -1220,7 +1273,7 @@ function draw(){
     if(R && R.crit===n.id && r && r.margin<0) o.push(`<circle class="crit" r="25"/>`);
     if(pipeFrom===n.id) o.push(`<circle class="ring" r="24" stroke-dasharray="4 3"/>`);
     o.push(symAuto(n, PD.get(n.id)));
-    const lab = drawName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer'].includes(n.k);
+    const lab = drawName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer','drain'].includes(n.k);
     const outlet = n.k==='fix'||n.k==='hose'||n.k==='heat';
     const below = [];
     const fitting = (FITK.has(n.k) && isDefLab(n)) || (n.k==='fix' && (!n.lab || n.lab.trim().toUpperCase()===String((E.FIX[n.ft]||{}).ab||'').toUpperCase()));   // a fitting's default name adds nothing to its symbol: shown only when selected
@@ -1241,7 +1294,7 @@ function draw(){
     o.push(`<polyline class="snapp" points="${ptsStr(pts)}"/><circle class="snapc" cx="${sx(dropHint.x).toFixed(1)}" cy="${sy(dropHint.z).toFixed(1)}" r="9"/>`); }
   placeLabels(o, LB, W, H);
   if(rubber) o.push(`<line class="rub" x1="${rubber.x1}" y1="${rubber.y1}" x2="${rubber.x2}" y2="${rubber.y2}"/>`);
-  if(box){ const x=Math.min(box.x1,box.x2), y=Math.min(box.y1,box.y2); o.push(`<rect class="box" x="${x}" y="${y}" width="${Math.abs(box.x2-box.x1)}" height="${Math.abs(box.y2-box.y1)}"/>`); }
+  if(box){ const x=Math.min(box.x1,box.x2), y=Math.min(box.y1,box.y2); o.push(`<rect class="box${box.zone?' zbox':''}" x="${x}" y="${y}" width="${Math.abs(box.x2-box.x1)}" height="${Math.abs(box.y2-box.y1)}"/>`); }
   // elevation ruler (left) and scale bar (bottom)
   o.push(`<rect x="0" y="0" width="52" height="${H}" fill="var(--card)" opacity=".88"/><line class="ruler" x1="52" y1="0" x2="52" y2="${H}"/>`);
   for(let z=Math.ceil(wz(H)/step)*step; z<=wz(0); z+=step){ const y=sy(z); if(y<24) continue; o.push(`<line class="ruler" x1="44" x2="52" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="rt mono" x="42" y="${(y+4).toFixed(1)}" text-anchor="end">${f(z,step<1?1:0)}</text>`); }
@@ -1274,6 +1327,7 @@ function placeLabels(o, LB, W, H){
   const boxes = [];   // obstacles: symbols, tanks, labels already placed
   for(const n of ST.nodes){ if(n.k==='tank'){ const b=tankBox(n); boxes.push([b.x0-2,b.y0-16,b.x1+2,b.y1+24]); continue; } const x=sx(n.x), y=sy(n.z); boxes.push([x-15,y-12,x+15,y+12]); }
   boxes.push([0,0,54,H]);
+  for(const z of (ST.zones||[])){ const r=zRect(z); boxes.push([r.x0, r.y0-9, r.x0+zLabW(z), r.y0+8]); }
   for(const l of ST.levels){ const y=sy(l.z); boxes.push([56, y-17, 134 + 6.4*Math.min(40,(l.lab||tr('lvl')).length), y-1]); }
   const soft = [];   // pipes: avoided when possible, crossed when there is no other room
   for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; const pts=route(p);
@@ -1306,6 +1360,26 @@ function placeLabels(o, LB, W, H){
     }
   }
 }
+/* ---------- zones: named dashed boxes around a room or a group of fixtures ---------- */
+const zRect = z=>{ const x0=sx(z.x0), x1=sx(z.x1), y0=sy(z.z1), y1=sy(z.z0); return {x0,x1,y0,y1}; };
+const zLabW = z=> Math.max(30, 6.7*(z.lab||'ZONE').length + 20);
+function zoneAt(X,Y,tol){ const zs=ST.zones||[];
+  for(let i=zs.length-1;i>=0;i--){ const z=zs[i], r=zRect(z);
+    if(sel.has(z.id) && Math.hypot(X-r.x1,Y-r.y1)<tol+3) return {z, part:'size'};
+    if(X>=r.x0 && X<=r.x0+zLabW(z) && Y>=r.y0-9 && Y<=r.y0+8) return {z, part:'body'};
+    const inX = X>=r.x0-tol && X<=r.x1+tol, inY = Y>=r.y0-tol && Y<=r.y1+tol;
+    if(inX && inY && (Math.abs(X-r.x0)<tol || Math.abs(X-r.x1)<tol || Math.abs(Y-r.y0)<tol || Math.abs(Y-r.y1)<tol)) return {z, part:'body'}; }
+  return null; }
+const inZone = (z,n)=> n.x>=z.x0-1e-6 && n.x<=z.x1+1e-6 && n.z>=z.z0-1e-6 && n.z<=z.z1+1e-6;
+function zoneName(nodes){   // a sensible first name from what is inside: BATH-1, KITCHEN-1, ZONE-1
+  const ft = new Set(nodes.filter(n=>n.k==='fix').map(n=>n.ft));
+  const base = (ft.has('shr')||ft.has('bt')||ft.has('wc')) ? 'BATH' : (ft.has('ks')||ft.has('dw')) ? 'KITCHEN' : (ft.has('cw')||ft.has('lt')) ? 'LAUNDRY' : 'ZONE';
+  let i=1; while((ST.zones||[]).some(z=>z.lab===base+'-'+i)) i++; return base+'-'+i; }
+function addZone(x0,z0,x1,z1){ pushUndo(); ST.zones = ST.zones||[];
+  const z={id:nid('z'), x0:Math.min(x0,x1), x1:Math.max(x0,x1), z0:Math.min(z0,z1), z1:Math.max(z0,z1)}; z.lab = zoneName(ST.nodes.filter(n=>inZone(z,n)));
+  ST.zones.push(z); sel=new Set([z.id]); if(mode==='zone') setMode('sel'); changed(); setTimeout(()=>{ const i=$('wq_zlab'); if(i){ i.focus(); i.select(); } },30); }
+function groupZone(ids){ const ns=ids.map(N).filter(Boolean); if(!ns.length) return; const pad=0.7;
+  addZone(Math.min(...ns.map(n=>n.x))-pad, Math.min(...ns.map(n=>n.z))-pad, Math.max(...ns.map(n=>n.x))+pad, Math.max(...ns.map(n=>n.z))+pad+0.5); }
 function redraw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; draw(); }); }
 
 /* ---------- recompute + panels ---------- */
@@ -1379,11 +1453,21 @@ let refreshRO = ()=>{};
 function renderProps(){
   const box = $('wp_props'); const ids=[...sel];
   if(ids.length>1){
-    box.innerHTML = `<h3>${esc(tr('props'))}</h3><p>${ids.length} ${esc(tr('sel_n'))}</p><div class="btns">${btn('wq_ah','level',tr('align_h'))}${btn('wq_av','pipe',tr('align_v'))}${btn('wq_dup','dup',tr('dup'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
+    box.innerHTML = `<h3>${esc(tr('props'))}</h3><p>${ids.length} ${esc(tr('sel_n'))}</p><div class="btns">${ids.some(N)?btn('wq_zg','zone',tr('zgroup')):''}${btn('wq_ah','level',tr('align_h'))}${btn('wq_av','pipe',tr('align_v'))}${btn('wq_dup','dup',tr('dup'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
     $('wq_ah').onclick=()=>{ const ns=ids.map(N).filter(Boolean); if(!ns.length) return; pushUndo(); const z=ns[0].z; ns.forEach(n=>n.z=z); changed(); };
     $('wq_av').onclick=()=>{ const ns=ids.map(N).filter(Boolean); if(!ns.length) return; pushUndo(); const x=ns[0].x; ns.forEach(n=>n.x=x); changed(); };
-    $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel; refreshRO=()=>{}; return; }
-  const id = ids[0], n = id && N(id), p = id && P(id), l = id && L(id);
+    $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel; refreshRO=()=>{}; if($('wq_zg')) $('wq_zg').onclick=()=>groupZone(ids); return; }
+  const id = ids[0], n = id && N(id), p = id && P(id), l = id && L(id), zz = id && Zn(id);
+  if(zz){ const zro=()=>{ const ins=ST.nodes.filter(x=>inZone(zz,x)), fx=ins.filter(x=>x.k==='fix'||x.k==='hose');
+      const cnt={}; fx.forEach(x=>{ const k=x.k==='fix'?((E.FIX[x.ft]||{}).ab||x.ft):'HB'; cnt[k]=(cnt[k]||0)+Math.max(1,+(x.n||1)); });
+      const rs=fx.map(x=>[x,R.nodes.get(x.id)]).filter(([,r])=>r&&Number.isFinite(r.p));
+      const lo=rs.reduce((a,b)=>(!a||b[1].p<a[1].p)?b:a,null), hi=rs.reduce((a,b)=>(!a||b[1].ps>a[1].ps)?b:a,null);
+      const rows=[[tr('o_zfix'), Object.keys(cnt).length ? Object.entries(cnt).map(([k,v])=>v+' '+k).join(' · ') : '—']];
+      if(lo) rows.push([tr('o_zmin'), f(lo[1].p,1)+' kPa · '+name(lo[0].id), lo[1].margin!=null&&lo[1].margin<0?'bad':'ok']);
+      if(hi) rows.push([tr('o_zstat'), f(hi[1].ps,1)+' kPa', hi[1].ps>ST.set.pmax?'bad':'']);
+      rows.push([tr('o_zsize'), f(zz.x1-zz.x0,2)+' × '+f(zz.z1-zz.z0,2)+' m']); return ro(rows); };
+    box.innerHTML = `<h3>${esc(tr('zone'))}</h3><div class="grp">${txt('wq_zlab',tr('zname'),zz.lab,'BATH-1')}</div><p class="note" style="margin:6px 0 10px;color:var(--muted);font-size:13px">${esc(tr('zhint'))}</p><div id="wq_zro">${zro()}</div><div class="btns">${btn('wq_del','del',tr('del'),'danger')}</div>`;
+    bind('wq_zlab',v=>{ zz.lab=v.toUpperCase().slice(0,24); }); $('wq_del').onclick=delSel; refreshRO=()=>{ const e=$('wq_zro'); if(e) e.innerHTML=zro(); }; return; }
   if(n) return nodeProps(box,n);
   if(p) return pipeProps(box,p);
   if(l){
@@ -1509,7 +1593,8 @@ function nodeProps(box,n){
   if(ty==='relief') h += fld('wq_set',tr('rset'),n.set??D.set,'kPa',{step:'10'});
   if(ty==='circ') h += fld('wq_h0',tr('h0'),n.h0??D.h0,'m',{step:'0.5'}) + fld('wq_qd',tr('qd'),n.qd??D.qd,'l/s',{step:'0.01'}) + fld('wq_hd',tr('hd'),n.hd??D.hd,'m',{step:'0.5'})
       + fld('wq_dt',tr('dt'),n.dt??D.dt,'°C',{note:tr('dtn'),step:'1'}) + fld('wq_wl',tr('wl'),n.wl??D.wl,'W/m',{note:tr('wln'),step:'1'});
-  if(ty==='hammer'||ty==='gauge') h += `<div class="f w2"><label><small>${esc(tr('n_'+ty))}</small></label></div>`;
+  if(['hammer','gauge','drain','aav'].includes(ty)) h += `<div class="f w2"><label><small>${esc(tr('n_'+ty))}</small></label></div>`;
+  if(ty==='heat' && (n.hsub||'boiler')!=='hwu') h += `<div class="f w2"><label><small>${esc(tr('n_heatpan'))}</small></label></div>`;
   }
   if(ty==='fix'){ const F=E.FIX[n.ft]||E.FIX.lav;
     h += sel_('wq_ft',tr('type'),Object.keys(E.FIX).map(k=>[k,tr('f_'+k)]),n.ft) + fld('wq_n',tr('qty'),n.n,'',{step:'1',min:'1'}) +
@@ -1572,7 +1657,7 @@ function newNode(k,x,z,extra){
   return n;
 }
 /* Snap to the piping: the nearest pipe within reach, and the point on it (exactly on its line, snapped along it) */
-const LEAF = new Set(['aav','relief','gauge','hammer','xtank']);
+const LEAF = new Set(['aav','relief','gauge','hammer','xtank','drain']);
 function snapTarget(X,Y,tol,skip){
   let best=null, bd=tol;
   for(const p of ST.pipes){ if(!N(p.a)||!N(p.b)) continue; if(skip && (p.a===skip||p.b===skip)) continue; const pts=route(p);
@@ -1588,7 +1673,8 @@ let dropHint = null;   // {p, x, z} shown while dragging
 function insertAt(n, t){
   // a branch-only part (air vent, relief valve, gauge…) goes on a short branch from a new tee
   if(LEAF.has(n.k)){ const tee = newNode('tee', t.x, t.z); tee.x=t.x; tee.z=t.z; ST.nodes.push(tee); splitPipe(t.p, tee);
-    n.x = t.hor ? t.x : Math.round((t.x+0.8)*1000)/1000; n.z = t.hor ? Math.round((t.z+0.6)*1000)/1000 : t.z;
+    const dn = n.k==='drain';   // a drain valve hangs below the pipe, the others sit above it
+    n.x = t.hor ? t.x : Math.round((t.x+0.8)*1000)/1000; n.z = t.hor ? Math.round((t.z+(dn?-0.6:0.6))*1000)/1000 : t.z;
     ST.pipes.push({id:nid('p'), a:tee.id, b:n.id, mat:t.p.mat, sz:0}); return; }
   n.x=t.x; n.z=t.z; splitPipe(t.p, n);
 }
@@ -1626,6 +1712,7 @@ function delSel(){
   ST.nodes = ST.nodes.filter(n=>!ids.has(n.id));
   ST.pipes = ST.pipes.filter(p=>!ids.has(p.id) && N(p.a) && N(p.b));
   ST.levels = ST.levels.filter(l=>!ids.has(l.id));
+  ST.zones = (ST.zones||[]).filter(z=>!ids.has(z.id));
   sel.clear(); changed();
 }
 let clip = null;
@@ -1672,14 +1759,23 @@ svg.addEventListener('pointerdown', e=>{
   if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.X-b.X,a.Y-b.Y), k:view.k, cx:(a.X+b.X)/2, cy:(a.Y+b.Y)/2, px:view.px, py:view.py}; drag=null; rubber=null; box=null; return; }
   const {X,Y} = here, touch = e.pointerType==='touch';
   // geometric hit test: nearest symbol, then pipe, then level line (generous on touch)
-  const hn = nodeAt(X,Y, touch?26:19), hp = hn?null:pipeAt(X,Y, touch?14:8);
-  const hl = (hn||hp)?null:ST.levels.find(l=>Math.abs(sy(l.z)-Y)<(touch?12:7) && X>52);
+  // a zone's name tag or corner handle, hit exactly, wins over a nearby symbol
+  const zt = (ST.zones||[]).slice().reverse().map(z=>({z,r:zRect(z)})).find(({z,r})=> (X>=r.x0 && X<=r.x0+zLabW(z) && Y>=r.y0-9 && Y<=r.y0+8) || (sel.has(z.id) && Math.abs(X-r.x1)<=8 && Math.abs(Y-r.y1)<=8));
+  const hn = (zt && mode!=='pipe') ? null : nodeAt(X,Y, touch?26:19), hp = (hn||zt)?null:pipeAt(X,Y, touch?14:8);
+  const hl = (hn||hp||zt)?null:ST.levels.find(l=>Math.abs(sy(l.z)-Y)<(touch?12:7) && X>52);
+  const hz = (hn||hp||hl) ? null : zoneAt(X,Y, touch?12:7);
   const nId = hn&&hn.id, pId = hp&&hp.id, lId = hl&&hl.id;
   if(mode==='pipe'){
     const n = nId ? N(nId) : null;
     if(n){ drag={kind:'pipe', from:n.id, X0:X, Y0:Y, moved:false}; rubber={x1:sx(n.x),y1:sy(n.z),x2:X,y2:Y}; return; }
     pipeFrom=null; drag={kind:'pan', X0:X, Y0:Y, px:view.px, py:view.py}; return;
   }
+  if(mode==='zone' && !nId){ box={x1:X,y1:Y,x2:X,y2:Y,zone:true}; drag={kind:'zdraw'}; return; }
+  if(hz && !nId && !pId){ const z=hz.z; sel=new Set([z.id]); renderProps();
+    const inside = ST.nodes.filter(n=>inZone(z,n));
+    drag = hz.part==='size' ? {kind:'zsize', X0:X, Y0:Y, z, x1:z.x1, z0:z.z0, moved:false}
+                            : {kind:'zmove', X0:X, Y0:Y, z, b:[z.x0,z.x1,z.z0,z.z1], start:new Map(inside.map(n=>[n.id,[n.x,n.z]])), moved:false};
+    draw(); return; }
   if(mode==='level' && !nId){ pushUndo(); const l={id:nid('l'), z:snapZ(wz(Y)), lab:''}; ST.levels.push(l); sel=new Set([l.id]); changed(); return; }
   if(nId){
     if(e.shiftKey||e.ctrlKey||e.metaKey){ sel.has(nId)?sel.delete(nId):sel.add(nId); renderProps(); draw(); drag=null; return; }
@@ -1701,7 +1797,14 @@ svg.addEventListener('pointermove', e=>{
   if(!drag.moved && Math.hypot(dX,dY)<4) return;
   if(drag.kind==='pan'){ drag.moved=true; view.px=drag.px+dX; view.py=drag.py+dY; redraw(); return; }
   if(drag.kind==='pipe'){ drag.moved=true; rubber.x2=X; rubber.y2=Y; redraw(); return; }
-  if(drag.kind==='box'){ box.x2=X; box.y2=Y; redraw(); return; }
+  if(drag.kind==='box'||drag.kind==='zdraw'){ box.x2=X; box.y2=Y; redraw(); return; }
+  if(drag.kind==='zmove'){ if(!drag.moved){ pushUndo(); drag.moved=true; } const z=drag.z;
+    const dx=snapX(drag.b[0]+dX/view.k)-drag.b[0], dz=snapZ(drag.b[2]-dY/view.k)-drag.b[2];
+    z.x0=drag.b[0]+dx; z.x1=drag.b[1]+dx; z.z0=drag.b[2]+dz; z.z1=drag.b[3]+dz;
+    drag.start.forEach(([x,zz],id)=>{ const n=N(id); if(n){ n.x=Math.round((x+dx)*1000)/1000; n.z=Math.round((zz+dz)*1000)/1000; } });
+    R=E.solve(ST); redraw(); scheduleLive(); return; }
+  if(drag.kind==='zsize'){ if(!drag.moved){ pushUndo(); drag.moved=true; } const z=drag.z;
+    z.x1=Math.max(z.x0+0.5, snapX(drag.x1+dX/view.k)); z.z0=Math.min(z.z1-0.5, snapZ(drag.z0-dY/view.k)); redraw(); return; }
   if(drag.kind==='move'){
     if(!drag.moved){ pushUndo(); drag.moved=true; }
     let ddx=dX/view.k, ddz=-dY/view.k;
@@ -1726,12 +1829,14 @@ function endPointer(e){
     const hit = ST.nodes.filter(n=>{ const X=sx(n.x), Y=sy(n.z); return X>=x0&&X<=x1&&Y>=y0&&Y<=y1; }).map(n=>n.id);
     const hp = ST.pipes.filter(p=>hit.includes(p.a)&&hit.includes(p.b)).map(p=>p.id);
     if(!box.add) sel=new Set(); [...hit,...hp].forEach(i=>sel.add(i)); box=null; renderProps(); draw(); return; }
+  if(d.kind==='zdraw'){ const b=box; box=null; if(Math.abs(b.x2-b.x1)>12 && Math.abs(b.y2-b.y1)>12) addZone(wx(b.x1),wz(b.y1),wx(b.x2),wz(b.y2)); else draw(); return; }
+  if(d.kind==='zmove'||d.kind==='zsize'){ if(d.moved) changed(); return; }
   if(d.kind==='pan'){ if(!d.moved && d.clear){ if(sel.size){ sel.clear(); renderProps(); } pipeFrom=null; draw(); } return; }
   if(d.kind==='move' && d.moved){ if(dropHint && d.anchor){ const n=N(d.anchor), t=dropHint; dropHint=null; if(n && P(t.p.id)) insertAt(n, t); } dropHint=null; changed(); }
 }
 svg.addEventListener('pointerup', endPointer); svg.addEventListener('pointercancel', endPointer);
 svg.addEventListener('wheel', e=>{ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); const {X,Y}=local(e); zoomAt(X,Y, Math.exp(-e.deltaY*0.0022)); }, {passive:false});
-svg.addEventListener('dblclick', e=>{ const t=e.target.closest('[data-n],[data-l]'); if(!t) return; const id=t.dataset.n||t.dataset.l; editLabel(id); });
+svg.addEventListener('dblclick', e=>{ const t=e.target.closest('[data-n],[data-l]'); if(t){ editLabel(t.dataset.n||t.dataset.l); return; } const {X,Y}=local(e); const hz=zoneAt(X,Y,8); if(hz){ sel=new Set([hz.z.id]); renderProps(); draw(); const i=$('wq_zlab'); if(i){ i.focus(); i.select(); } } });
 function editLabel(id){
   const n=N(id), l=L(id); if(!n&&!l) return; const inp=document.createElement('input'); inp.className='lbl'; inp.value=(n?n.lab:l.lab)||''; inp.placeholder=n?defName(n):tr('lvl'); inp.maxLength=60; inp.setAttribute('aria-label',tr('label'));
   const X = n ? sx(n.x) : 160, Y = n ? sy(n.z)+20 : sy(l.z)-26; inp.style.left=X+'px'; inp.style.top=Y+'px'; stage.appendChild(inp); inp.focus(); inp.select();
@@ -1784,8 +1889,8 @@ host.querySelectorAll('.pi').forEach(b=>{
 });
 
 /* ---------- toolbar ---------- */
-function setMode(m){ mode=m; pipeFrom=null; ['sel','pipe','level','box'].forEach(x=>$('wm_'+x).setAttribute('aria-pressed',String(x===m))); stage.className='stage m-'+m; draw(); }
-['sel','pipe','level','box'].forEach(m=>$('wm_'+m).onclick=()=>setMode(m));
+function setMode(m){ mode=m; pipeFrom=null; ['sel','pipe','level','box','zone'].forEach(x=>$('wm_'+x).setAttribute('aria-pressed',String(x===m))); stage.className='stage m-'+m; draw(); }
+['sel','pipe','level','box','zone'].forEach(m=>$('wm_'+m).onclick=()=>setMode(m));
 $('wa_undo').onclick=undo; $('wa_redo').onclick=redo; $('wa_del').onclick=delSel; $('wa_dup').onclick=duplicate; $('wa_rot').onclick=rotate;
 $('wa_fit').onclick=fitView; $('wa_zin').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25); $('wa_zout').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,0.8);
 $('wa_snap').onclick=()=>{ snap=!snap; $('wa_snap').setAttribute('aria-pressed',String(snap)); };
@@ -1794,23 +1899,24 @@ $('wa_size').onclick=()=>{ pushUndo(); const S=E.autosize(ST); ST.pipes.forEach(
 function toast(m){ const t=$('toast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ---------- examples (true scale, metres) ---------- */
-function B(){ let s=1; const nodes=[], pipes=[], levels=[];
+function B(){ let s=1; const nodes=[], pipes=[], levels=[], zones=[];
   const n=(k,x,z,o)=>{ const m=Object.assign({id:'n'+(s++),k,x,z}, JSON.parse(JSON.stringify(E.DEF[k]||{})), o||{}); nodes.push(m); return m.id; };
   const p=(a,b,mat,sz,o)=>{ pipes.push(Object.assign({id:'p'+(s++),a,b,mat,sz},o||{})); };
   const lv=(z,lab)=>levels.push({id:'l'+(s++),z,lab});
-  return {n,p,lv,out:set=>({set:Object.assign(SET0(),set||{}),nodes,pipes,levels,seq:s})}; }
+  const zn=(x0,z0,x1,z1,lab)=>zones.push({id:'z'+(s++),x0,z0,x1,z1,lab});
+  return {n,p,lv,zn,out:set=>({set:Object.assign(SET0(),set||{}),nodes,pipes,levels,zones,seq:s})}; }
 const FL = i => i===0?tr('gfL'):tr('floorL')+' '+i;
 const EX = {
   1:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:350,ps:500}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), g=b.n('ball',6,0.3);
-    b.p(m,mt,'pe',2); b.p(mt,g,'cu',2); let prev=g;
+    b.p(m,mt,'pe',2); b.p(mt,g,'cu',2); const d0=b.n('tee',7.5,0.3), dv=b.n('drain',7.5,-0.3); b.p(g,d0,'cu',2); b.p(d0,dv,'cu',0); let prev=d0;
     for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
       const w=b.n('fix',12,z+0.3,{ft:'wc',lab:'WC '+(i+1)}), l=b.n('fix',15,z+0.6,{ft:'lav',lab:'LAV '+(i+1)}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR '+(i+1)}), k=b.n('fix',21,z+0.6,{ft:'ks',lab:'KS '+(i+1)});
       b.p(t,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }
     b.lv(3*H,tr('roofL')); return b.out(); },
   2:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),role:'boost',nt:2,np:1,mode:'out',out:550});
-    b.p(m,mt,'pe',4); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); let prev=pu;
+    b.p(m,mt,'pe',4); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const d0=b.n('tee',10.5,0.3), dv=b.n('drain',10.5,-0.3); b.p(pu,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
     for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
       const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
       if(i<4){ const v=b.n('prv',15,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,v,'cu',2); b.p(v,w,'cu',1); } else b.p(t,w,'cu',2);
@@ -1820,7 +1926,7 @@ const EX = {
   3:()=>{ const b=B(); const H=3.2, top=8*H;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:150,ps:250}), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), bt=b.n('tank',6,0.4,{lab:tr('nm_break'),th:1.6,lw:0.6,hw:1.4,tl:3,tw:2}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),role:'lift',nt:2,np:1,mode:'head',head:38});
     const rt=b.n('tank',9,top+0.6,{lab:tr('nm_roof'),th:2.2,lw:0.5,hw:1.9,tl:3,tw:2.5});
-    b.p(m,mt,'pe',4); b.p(mt,bt,'cu',3,{q:1.0}); b.p(bt,pu,'cu',5); b.p(pu,rt,'cu',4,{q:2.0});
+    b.p(m,mt,'pe',4); b.p(mt,bt,'cu',3,{q:1.0}); b.p(bt,pu,'cu',5); const d0=b.n('tee',9,1.3), dv=b.n('drain',10,1.3); b.p(pu,d0,'cu',4); b.p(d0,dv,'cu',0); b.p(d0,rt,'cu',4,{q:2.0});
     const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
     const bp=b.n('pump',15,Math.round((top-1.2)*1000)/1000,{role:'boost',nt:2,np:1,mode:'out',out:250}); b.p(o,bp,'cu',3);
     let prev=bp;
@@ -1848,13 +1954,14 @@ const EX = {
     b.p(tx,ht,'cu',2); b.p(ht,rl,'cu',0);
     const cs=[], hs=[];
     for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); cs.push(b.n('tee',22,z+0.3)); hs.push(b.n('tee',19,z+1.6)); }
-    b.p(tx,cs[0],'cu',3); b.p(cs[0],cs[1],'cu',3); b.p(cs[1],cs[2],'cu',2);
+    const dc=b.n('tee',20.5,0.3), dvc=b.n('drain',20.5,-0.3); b.p(tx,dc,'cu',3); b.p(dc,dvc,'cu',0); b.p(dc,cs[0],'cu',3); b.p(cs[0],cs[1],'cu',3); b.p(cs[1],cs[2],'cu',2);
     const avc=b.n('aav',22,2*H+0.9); b.p(cs[2],avc,'cu',0);   // air vent at the top of the cold riser
-    b.p(ht,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
+    const dh=b.n('tee',17.5,1.6), dvh=b.n('drain',17.5,1.0); b.p(ht,dh,'cu',3); b.p(dh,dvh,'cu',0); b.p(dh,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
     for(let i=0;i<3;i++){ const z=i*H;
       const w=b.n('fix',36,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],w,'cu',1);
       const v=b.n('tmv',26,z+1.6,{lab:tr('nm_tmv'),cold:cs[i]}), l=b.n('fix',30,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',33,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
-      b.p(hs[i],v,'cu',1); b.p(v,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0); }
+      b.p(hs[i],v,'cu',1); b.p(v,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0);
+      b.zn(28.6, z+0.0, 37.4, z+2.4, 'BATH-'+(i+1)); }
     // top of the hot riser: tee with an air vent; return: balancing valve, circulating pump, check valve
     const J=b.n('tee',19,2*H+2.4), av=b.n('aav',19,2*H+3.1), bv=b.n('balv',15,2*H+2.4,{lab:tr('nm_balv')}), cp=b.n('circ',15,5.2,{lab:tr('nm_circ')}), ck=b.n('check',15,3.4);
     b.p(hs[2],J,'cu',1); b.p(J,av,'cu',0); b.p(J,bv,'cu',0,{ret:1}); b.p(bv,cp,'cu',0,{ret:1}); b.p(cp,ck,'cu',0,{ret:1}); b.p(ck,ht,'cu',0,{ret:1});
