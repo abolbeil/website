@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PressureSimulator (beta) — water supply pressure, drawn to scale</title>
-<meta name="description" content="PressureSimulator: draw a building's water supply as a side view to true scale and see the pressure at every fixture, the static pressure and each pipe's velocity as you work. IPC 2021 tables. Beta.">
+<meta name="description" content="PressureSimulator: draw a building's water supply as a side view to true scale and see the pressure at every fixture, the static pressure and each pipe's velocity as you work. IPC 2021 or UPC 2021 tables. Beta.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://abolbeil.com/PressureSimulator">
 <link rel="alternate" hreflang="en" href="https://abolbeil.com/PressureSimulator">
@@ -356,13 +356,13 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
     <span class="badge beta"><i></i>Beta · v0.9 · work in progress</span>
     <h1>PressureSimulator: <em>water pressure, drawn to scale.</em></h1>
     <p class="lead">Draw a building's water supply as a side view: city main or tanks, pumps, valves, fixtures and heaters. Levels and pipe lengths are to true scale, so moving a symbol up or down changes its level. The pressure at every fixture, the static pressure and each pipe's velocity update as you work.</p>
-    <div class="meta"><span>Free, in your browser</span><span>IPC 2021 tables</span><span>Share a drawing with a link</span><span>Print or save as PDF</span></div>
+    <div class="meta"><span>Free, in your browser</span><span>IPC or UPC tables</span><span>Share a drawing with a link</span><span>Print or save as PDF</span></div>
   </div></div>
 </header>
 
 <main class="band" id="tools"><div class="wrap">
   <section class="tool on" id="t-pres" data-tool="pres" aria-labelledby="ps-h">
-    <header><div><h2 id="ps-h">Water supply pressure</h2><p>Start from an example, or clear the drawing and build your own. Everything you change is checked against the IPC as you go.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
+    <header><div><h2 id="ps-h">Water supply pressure</h2><p>Start from an example, or clear the drawing and build your own. Everything you change is checked against the IPC or UPC (your choice in the design basis) as you go.</p></div><div class="actions"><button type="button" data-act="link">Copy link to this case</button><button type="button" data-act="print">Print</button><button type="button" data-act="reset">Reset</button></div></header>
     <div id="wp"></div>
   </section>
 </div></main>
@@ -370,7 +370,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 <section class="band" id="how" style="padding-top:0"><div class="wrap">
   <h2>How it calculates</h2>
   <div class="how">
-    <div><h3>Flow in each pipe</h3><p>Each pipe carries the peak demand of the fixtures beyond it (IPC Appendix E): fixture units from Table E103.3(2), cold, hot or total as the pipe needs, turned into a flow with Table E103.3(3) for flush tanks or flush valves. It is never less than the biggest single outlet it serves. Hose bibbs and other constant loads are added as a flow.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
+    <div><h3>Flow in each pipe</h3><p>Each pipe carries the peak demand of the fixtures beyond it (IPC Appendix E): fixture units from Table E103.3(2), cold, hot or total as the pipe needs, turned into a flow with Table E103.3(3) for flush tanks or flush valves. It is never less than the biggest single outlet it serves. Hose bibbs and other constant loads are added as a flow.</p><p>Switch the design basis to <b>UPC 2021</b> and it uses UPC Table 610.3 fixture units instead (a fixture with hot and cold puts 3/4 of its total on each side), Hunter's curves from UPC Appendix A for the flow, 103 kPa (15 psi) at every outlet except flush valves (UPC 608.1), and 49 °C at public lavatories (UPC 407.3). The 15.2 m hot-pipe length check is IPC only. A water closet with a flush valve has no fixed value in UPC Table 610.3, so it uses 5 fixture units; check it against the valve maker’s data.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
 Q ≥ largest outlet flow downstream
 cold-only pipe: cold column   hot pipe: hot column
 pipe carrying both: total column (cold + (total − cold) of each hot outlet)</code></div>
@@ -420,7 +420,7 @@ air vent at high points, drain valve at riser bases and low points</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=45c80ee7"></script>
+<script src="pressure-simulator.js?v=7808bb0c"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
