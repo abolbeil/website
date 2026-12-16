@@ -524,6 +524,15 @@ function solve(st){
   for(const id of order){ const n=N.get(id); if(isSrc(n)||LEAFX.has(n.k)||STOPD.has(n.k)) continue;
     const f=parent.get(id); const ups=(kids.get(id)||[]).filter(c=>N.get(c).z >= n.z+3); if(!ups.length || (f!=null && N.get(f).z < n.z-0.05)) continue;
     if(ISO.has(n.k) || upHas(id) || ups.every(c=>downHas(c,false))) continue; iso(id,'riser'); }
+  // every branch that leaves a riser needs its own valve, so one floor can be shut off without draining the riser
+  for(const id of order){ const n=N.get(id); if(isSrc(n)||LEAFX.has(n.k)||STOPD.has(n.k)||ISO.has(n.k)) continue;
+    const f=parent.get(id); if(f==null) continue; const fn=N.get(f);
+    const vert = (a,b)=> Math.abs(a.x-b.x)<0.05 && Math.abs(a.z-b.z)>=1;
+    const ks=nk(id), onRiser = vert(fn,n) || ks.some(c=>vert(n,N.get(c)));
+    if(!onRiser) continue;
+    for(const c of ks){ const cn=N.get(c); if(Math.abs(cn.x-n.x)<0.3) continue;     // the riser itself carries on
+      if(ISO.has(cn.k) || downHas(c,false)) continue;
+      issues.push({lv:'info', code:'isoval', id:c, a:{where:'{iv_floor}'}}); } }
   // each zone is treated as a dwelling unit: a valve where its supply enters
   for(const z of (st.zones||[])){ const inZ = u=> u.x>=z.x0-1e-6 && u.x<=z.x1+1e-6 && u.z>=z.z0-1e-6 && u.z<=z.z1+1e-6;
     for(const p of pipes){ const A=N.get(p.a), Bn=N.get(p.b); if(!A||!Bn||!seen.has(p.b)||feed.get(p.b)!==p) continue; if(inZ(A) || !inZ(Bn)) continue;
@@ -721,7 +730,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_isoval:'{name}: add an isolating valve {where}.', iv_both:'on both sides, so it can be serviced', iv_in:'on its supply side, so it can be serviced', iv_out:'after it, so it can be serviced', iv_heat:'on its cold supply (IPC 606.1)', iv_tankin:'on its supply (IPC 606.1)', iv_down:'at the top of its down-feed (IPC 606.1)', iv_riser:'at the base of this riser (IPC 606.1)', iv_zone:'where the supply enters {zone} (IPC 606.1, dwelling unit)', mode_zone:'Zone', zone:'Zone', zname:'Zone name', zgroup:'Group into a zone', o_zfix:'Fixtures inside', o_zmin:'Lowest pressure', o_zstat:'Highest static', o_zsize:'Size', zhint:'A named dashed box for a room or a group of fixtures. Drag its name or edge to move it with what is inside; drag the corner square to resize.', k_drain:'Drain valve', nm_drain:'Drain valve',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_isoval:'{name}: add an isolating valve {where}.', iv_both:'on both sides, so it can be serviced', iv_in:'on its supply side, so it can be serviced', iv_out:'after it, so it can be serviced', iv_heat:'on its cold supply (IPC 606.1)', iv_tankin:'on its supply (IPC 606.1)', iv_down:'at the top of its down-feed (IPC 606.1)', iv_riser:'at the base of this riser (IPC 606.1)', iv_floor:'where its floor branch leaves the riser, so this floor can be shut off on its own', iv_zone:'where the supply enters {zone} (IPC 606.1, dwelling unit)', mode_zone:'Zone', zone:'Zone', zname:'Zone name', zgroup:'Group into a zone', o_zfix:'Fixtures inside', o_zmin:'Lowest pressure', o_zstat:'Highest static', o_zsize:'Size', zhint:'A named dashed box for a room or a group of fixtures. Drag its name or edge to move it with what is inside; drag the corner square to resize.', k_drain:'Drain valve', nm_drain:'Drain valve',
   n_drain:'Hose-outlet drain valve at the base of a riser or at a low point, so that part can be emptied for repairs. Discharge to a drain.',
   n_aav:'Lets air out of the high point. Pipe its outlet to a drain point (or fit a safe tray), with an isolating valve below it and access for maintenance.',
   n_heatpan:'Where a leak would cause damage, set it in a drain pan piped to a drain (IPC 504.7). Pipe the T&P relief discharge to a safe, visible place (IPC 504.6).',
@@ -852,7 +861,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_isoval:'{name}: أضف محبس عزل {where}.', iv_both:'على الجانبين لإمكانية الصيانة', iv_in:'على جهة التغذية لإمكانية الصيانة', iv_out:'بعده لإمكانية الصيانة', iv_heat:'على تغذيته الباردة (IPC 606.1)', iv_tankin:'على تغذيته (IPC 606.1)', iv_down:'أعلى خط التغذية الهابط منه (IPC 606.1)', iv_riser:'عند قاعدة هذا الصاعد (IPC 606.1)', iv_zone:'حيث تدخل التغذية إلى {zone} (IPC 606.1، وحدة سكنية)', mode_zone:'منطقة', zone:'منطقة', zname:'اسم المنطقة', zgroup:'تجميع في منطقة', o_zfix:'الأجهزة داخلها', o_zmin:'أقل ضغط', o_zstat:'أعلى ضغط ساكن', o_zsize:'المقاس', zhint:'إطار متقطع مسمّى لغرفة أو مجموعة أجهزة. اسحب اسمه أو حافته لتحريكه مع ما بداخله؛ واسحب المربع في الركن لتغيير حجمه.', k_drain:'محبس تصريف', nm_drain:'محبس التصريف',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_isoval:'{name}: أضف محبس عزل {where}.', iv_both:'على الجانبين لإمكانية الصيانة', iv_in:'على جهة التغذية لإمكانية الصيانة', iv_out:'بعده لإمكانية الصيانة', iv_heat:'على تغذيته الباردة (IPC 606.1)', iv_tankin:'على تغذيته (IPC 606.1)', iv_down:'أعلى خط التغذية الهابط منه (IPC 606.1)', iv_riser:'عند قاعدة هذا الصاعد (IPC 606.1)', iv_floor:'حيث يخرج فرع الطابق من الصاعد، ليمكن عزل هذا الطابق وحده', iv_zone:'حيث تدخل التغذية إلى {zone} (IPC 606.1، وحدة سكنية)', mode_zone:'منطقة', zone:'منطقة', zname:'اسم المنطقة', zgroup:'تجميع في منطقة', o_zfix:'الأجهزة داخلها', o_zmin:'أقل ضغط', o_zstat:'أعلى ضغط ساكن', o_zsize:'المقاس', zhint:'إطار متقطع مسمّى لغرفة أو مجموعة أجهزة. اسحب اسمه أو حافته لتحريكه مع ما بداخله؛ واسحب المربع في الركن لتغيير حجمه.', k_drain:'محبس تصريف', nm_drain:'محبس التصريف',
   n_drain:'محبس تصريف بمخرج خرطوم عند قاعدة الصاعد أو عند نقطة منخفضة، لتفريغ هذا الجزء عند الإصلاح. يُصرف إلى نقطة صرف.',
   n_aav:'يخرج الهواء من النقطة المرتفعة. صِل مخرجه بنقطة صرف (أو ركّب صينية تجميع)، مع محبس عزل أسفله وإمكانية وصول للصيانة.',
   n_heatpan:'حيث يسبب التسريب ضررًا، يوضع في صينية تصريف موصولة بالصرف (IPC 504.7). ويُوجَّه تصريف صمام T&P إلى مكان آمن ظاهر (IPC 504.6).',
@@ -1947,14 +1956,14 @@ const EX = {
     b.p(m,cv,'pe',2); b.p(cv,mt,'cu',2); b.p(mt,g,'cu',2); const d0=b.n('tee',7.5,0.3), dv=b.n('drain',7.5,-0.3); b.p(g,d0,'cu',2); b.p(d0,dv,'cu',0); let prev=d0;
     for(let i=0;i<3;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',9,z+0.3); b.p(prev,t,'cu',2); prev=t;
       const w=b.n('fix',12,z+0.3,{ft:'wc',lab:'WC '+(i+1)}), l=b.n('fix',15,z+0.6,{ft:'lav',lab:'LAV '+(i+1)}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR '+(i+1)}), k=b.n('fix',21,z+0.6,{ft:'ks',lab:'KS '+(i+1)});
-      b.p(t,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }
+      const fv=b.n('ball',10.5,z+0.3); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,l,'cu',1); b.p(l,sh,'cu',1); b.p(sh,k,'cu',0); }   // a valve on each floor branch
     b.lv(3*H,tr('roofL')); return b.out(); },
   2:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), cv=b.n('gate',1.4,0.3), mt=b.n('meter',3,0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,0.3,{lab:tr('nm_pump'),role:'boost',nt:2,np:1,mode:'out',out:550});
     b.p(m,cv,'pe',4); b.p(cv,mt,'cu',5); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const pv=b.n('ball',10.1,0.3), d0=b.n('tee',11,0.3), dv=b.n('drain',11,-0.3); b.p(pu,pv,'cu',5); b.p(pv,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
     for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
       const w=b.n('fix',18,z+0.3,{ft:'wc',lab:'WC'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'});
-      if(i<4){ const iv=b.n('ball',13.6,z+0.3), v=b.n('prv',15.4,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,iv,'cu',2); b.p(iv,v,'cu',2); b.p(v,w,'cu',1); } else b.p(t,w,'cu',2);
+      if(i<4){ const iv=b.n('ball',13.6,z+0.3), v=b.n('prv',15.4,z+0.3,{lab:tr('nm_prv')+' '+i,set:350}); b.p(t,iv,'cu',2); b.p(iv,v,'cu',2); b.p(v,w,'cu',1); } else { const fv=b.n('ball',13.6,z+0.3); b.p(t,fv,'cu',2); b.p(fv,w,'cu',2); }
       b.p(w,l,'cu',1); b.p(l,sh,'cu',1); }
     const av=b.n('aav',12,6*H+0.9); b.p(prev,av,'cu',0);   // air vent at the top of the pumped riser
     b.lv(7*H,tr('roofL')); return b.out(); },
@@ -1967,9 +1976,9 @@ const EX = {
     const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
     const bp=b.n('pump',15,Math.round((top-1.2)*1000)/1000,{role:'boost',nt:2,np:1,mode:'out',out:250}), bpv=b.n('ball',16.5,Math.round((top-1.2)*1000)/1000); b.p(o,bp,'cu',3); b.p(bp,bpv,'cu',3);
     let prev=bpv;
-    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); }
+    for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z+0.3); b.p(prev,t,'cu',3); prev=t; const fv=b.n('ball',19.5,z+0.3), w=b.n('fix',21,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',24,z+1.0,{ft:'shr',lab:'SHR'}); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,sh,'cu',1); }
     prev=o;
-    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}); b.p(t,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
+    for(let i=3;i>=1;i--){ const z=i*H; const t=b.n('tee',12,z+0.3); b.p(prev,t,'cu',4); prev=t; const w=b.n('fix',15,z+0.3,{ft:'wc',lab:'WC'}), sh=b.n('fix',18,z+1.0,{ft:'shr',lab:'SHR'}), l=b.n('fix',21,z+0.6,{ft:'lav',lab:'LAV'}), fv=b.n('ball',13.5,z+0.3); b.p(t,fv,'cu',1); b.p(fv,w,'cu',1); b.p(w,sh,'cu',1); b.p(sh,l,'cu',1); }
     for(let i=0;i<=8;i++) b.lv(i*H, i===8?tr('roofL'):FL(i));
     return E.autosize(b.out()); },
   4:()=>{ const b=B();
