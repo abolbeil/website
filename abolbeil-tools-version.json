@@ -1,8 +1,10 @@
 {
- "version": "2.9.2",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.9.2.zip",
- "sha256": "3b1f1b81bfea37d49d87a45efaef04252e95e1fe010fd4dd72fe2aaf1e6bee58",
+ "version": "2.10.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.10.0.zip",
+ "sha256": "d1224f37fa6608ca69e02ae4623001ee3527b8a95ea65bc66b77e09ec047458c",
  "notes": [
-  "Click pyRevit tab > Reload to switch this version on. From now on, after each update a window asks Reload pyRevit now or Later."
+  "The recorder now captures the Revit Links tab (links on or off, halftone, By host view / By linked view), worksets and view range.",
+  "Turning all links on or off at once is saved as one 'all Revit links' step that works in any project.",
+  "Builder: new steps for link halftone and link display settings, and an <All Revit links> choice."
  ]
 }
