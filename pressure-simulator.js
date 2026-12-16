@@ -132,7 +132,50 @@ function frictionF(Re, rel){
 }
 
 /* Main solve. st = {set, nodes, pipes}. Returns results; never mutates st. */
-function solve(st){
+/* A mixer fixture (a lavatory, sink, shower...) takes a cold pipe and a hot pipe into one symbol. The flow tree gives each
+   node one feed, so the hot tap is solved as a hidden twin '<id>#h' (conn hot) and the symbol itself is the cold tap.
+   A pipe drawn on from such a fixture continues its cold supply unless it is set to the hot one (p.side). */
+function splitTaps(st){
+  const N = new Map(st.nodes.map(n=>[n.id,n]));
+  const P = (st.pipes||[]).filter(p=>N.has(p.a)&&N.has(p.b)&&p.a!==p.b);
+  const isRet = p=> p.ret || N.get(p.a).k==='circ' || N.get(p.b).k==='circ';
+  const out = new Map(); P.forEach(p=>{ if(isRet(p)) return; if(!out.has(p.a)) out.set(p.a,[]); out.get(p.a).push(p); });
+  const hasIn = new Set(P.filter(p=>!isRet(p)).map(p=>p.b));
+  const mixer = n=> n.k==='fix' && n.conn!=='cold' && n.conn!=='hot';
+  let M = new Set(), carry = new Map();
+  for(let it=0; it<8; it++){
+    const S = new Map(); carry = new Map(); const q=[];
+    const add=(id,sd)=>{ if(!S.has(id)) S.set(id,new Set()); if(!S.get(id).has(sd)){ S.get(id).add(sd); q.push([id,sd]); } };
+    st.nodes.forEach(n=>{ if(isSrc(n) && !hasIn.has(n.id)) add(n.id,'c'); });
+    while(q.length){ const [a,sd]=q.shift(), n=N.get(a);
+      for(const p of out.get(a)||[]){ let s2;
+        if(n.k==='fix' && M.has(a)){ s2 = p.side==='hot' ? 'h' : 'c'; if(sd!==s2) continue; }
+        else s2 = (n.k==='heat' || n.k==='tmv') ? 'h' : sd;
+        if(!carry.has(p.id)) carry.set(p.id,new Set()); carry.get(p.id).add(s2); add(p.b,s2); } }
+    const M2 = new Set(st.nodes.filter(n=>mixer(n) && S.has(n.id) && S.get(n.id).size>1 &&
+      P.some(p=>p.b===n.id && (carry.get(p.id)||new Set()).has('h')) && P.some(p=>p.b===n.id && (carry.get(p.id)||new Set()).has('c'))).map(n=>n.id));
+    if(M2.size===M.size && [...M2].every(x=>M.has(x))) break; M = M2; }
+  // a single tap fed from both sides: say so plainly instead of 'loop' and 'two feeds'
+  const clash = new Set(st.nodes.filter(n=>n.k==='fix' && !mixer(n) && P.some(p=>p.b===n.id && (carry.get(p.id)||new Set()).has('h')) && P.some(p=>p.b===n.id && (carry.get(p.id)||new Set()).has('c'))).map(n=>n.id));
+  if(!M.size) return {st, dual:new Map(), clash};
+  const dual = new Map(); const nodes = [];
+  for(const n of st.nodes){ if(!M.has(n.id)){ nodes.push(n); continue; } const vid=n.id+'#h'; dual.set(n.id,vid);
+    nodes.push(Object.assign({}, n, {conn:'cold'})); nodes.push(Object.assign({}, n, {id:vid, conn:'hot'})); }
+  const pipes = (st.pipes||[]).map(p=>{ let q=p;
+    if(dual.has(p.b) && !(carry.get(p.id)||new Set()).has('c')) q = Object.assign({}, q, {b:dual.get(p.b)});
+    if(dual.has(p.a) && p.side==='hot') q = Object.assign({}, q, {a:dual.get(p.a)});
+    return q; });
+  return {st:Object.assign({}, st, {nodes, pipes}), dual, clash};
+}
+function solve(st0){
+  const sp = splitTaps(st0), R = solve1(sp.st); R.dual = sp.dual;
+  if(sp.clash.size){ const pb=new Map((st0.pipes||[]).map(p=>[p.id,p.b]));
+    for(let i=R.issues.length-1;i>=0;i--){ const x=R.issues[i]; if((x.code==='twofeed' && sp.clash.has(x.id)) || (x.code==='loop' && sp.clash.has(pb.get(x.id))) || (x.code==='nohottap' && sp.clash.has(x.id))) R.issues.splice(i,1); }
+    sp.clash.forEach(id=>R.issues.push({lv:'warn', code:'tapclash', id})); }
+  for(const [id,vid] of sp.dual){ const c=R.nodes.get(id), h=R.nodes.get(vid); if(c && h) c.hotTap = h; }
+  return R;
+}
+function solve1(st){
   const set = Object.assign({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1}, st.set||{});
   const N = new Map(st.nodes.map(n=>[n.id,n]));
   const allP = st.pipes.filter(p=>N.has(p.a)&&N.has(p.b)&&p.a!==p.b);
@@ -196,7 +239,7 @@ function solve(st){
     let row = set.occ==='pub' ? f.pub : f.priv;
     if(set.code==='upc'){ const tot=(UFU[n.ft]||UFU.lav)[set.occ==='pub'?1:0], hc=f.priv[0]>0, hh=f.priv[1]>0;
       row = [hc ? (hh ? 0.75*tot : tot) : 0, hh ? (hc ? 0.75*tot : tot) : 0, tot]; }
-    let conn = n.conn||'auto';
+    let conn = n.conn||'auto'; if(conn==='mix') conn='auto';
     if(conn==='auto') conn = hot.get(n.id) ? 'hot' : (anyHeater ? 'cold' : 'both');
     const v = conn==='hot' ? row[1] : conn==='cold' ? row[0] : row[2];
     // fm: share in a pipe that carries both hot and cold water. IPC Appendix E uses the total column there,
@@ -563,7 +606,8 @@ function solve(st){
   for(const id of order){ const n=N.get(id); if(isSrc(n)||LEAFX.has(n.k)||STOPD.has(n.k)||ISO.has(n.k)) continue;
     const f=parent.get(id); if(f==null) continue; const fn=N.get(f);
     const vert = (a,b)=> Math.abs(a.x-b.x)<0.05 && Math.abs(a.z-b.z)>=1;
-    const ks=nk(id), onRiser = vert(fn,n) || ks.some(c=>vert(n,N.get(c)));
+    const drop = c=> ['fix','hose'].includes(N.get(c).k);   // a pipe dropping straight into a tap is not a riser
+    const ks=nk(id), onRiser = (vert(fn,n) && !drop(id)) || ks.some(c=>vert(n,N.get(c)) && !drop(c));
     if(!onRiser) continue;
     for(const c of ks){ const cn=N.get(c); if(Math.abs(cn.x-n.x)<0.3) continue;     // the riser itself carries on
       if(ISO.has(cn.k) || downHas(c,false)) continue;
@@ -658,7 +702,8 @@ function solve(st){
     const fx = st.nodes.filter(n=>n.k==='fix' && seen.has(n.id));
     const side = n=> warm.get(n.id) ? 'mix' : hot.get(n.id) ? 'hot' : 'cold';
     const near = (a,b)=>{ const za=zoneOf(a), zb=zoneOf(b); return za||zb ? za===zb : (Math.abs(a.x-b.x)<=3.5 && Math.abs(a.z-b.z)<=1.5); };
-    for(const n of fx){ const f=FIX[n.ft]||FIX.lav; if(!(f.priv[0]>0 && f.priv[1]>0)) continue; const sd=side(n); if(sd==='mix') continue;
+    for(const n of fx){ const f=FIX[n.ft]||FIX.lav; if(!(f.priv[0]>0 && f.priv[1]>0)) continue; const sd=side(n); if(sd==='mix' || n.conn==='hot') continue;
+      if(String(n.id).endsWith('#h') || (n.conn==='cold' && st.nodes.some(m=>m.id===n.id+'#h'))) continue;
       if(sd==='cold' && !anyHeater) continue;
       const want = sd==='hot' ? 'cold' : 'hot';
       if(!fx.some(m=>m!==n && m.ft===n.ft && side(m)===want && near(n,m))) issues.push({lv:'info', code: sd==='hot' ? 'nocoldtap' : 'nohottap', id:n.id}); } }
@@ -810,7 +855,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: it has a hot supply but no cold supply. Draw the cold tap of this fixture too.', i_nohottap:'{name}: it has a cold supply only. Washing and bathing fixtures need hot or tempered water (IPC 607.1); draw its hot tap.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_tapclash:'{name}: set to a single tap, but a cold pipe and a hot pipe both run into it. Set Taps to a mixer, or remove one pipe.', taps:'Taps', t_mix:'Mixer: hot and cold', t_cold:'Single tap: cold', t_hot:'Single tap: hot or tempered', tapsn:'A mixer takes a cold pipe and a hot pipe into this same symbol', o_phot:'Hot tap (HW)', side:'Continues the', side_c:'cold supply', side_h:'hot supply', siden:'This pipe leaves a mixer that has both supplies: say which one it carries on', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: a mixer with a hot pipe but no cold pipe. Draw the cold pipe into it, or set Taps to a single hot tap.', i_nohottap:'{name}: it gets cold water only. Washing and bathing fixtures need hot or tempered water (IPC 607.1): draw a hot pipe into it.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
   i_high_u:'{name}: static {p} kPa is above {max} kPa. UPC 608.2 needs a pressure regulator with a strainer.', i_fixsize_u:'{name}: a flush-valve fixture needs a branch of at least {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: hot water at public lavatories is limited to 49 °C (120 °F); it gets {t} °C. Fit a limiting device (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: a check valve, backflow preventer or regulator upstream closes the system. UPC 608.3 needs an expansion tank between it and the heater.',
@@ -952,7 +997,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: له تغذية ساخنة دون تغذية باردة. ارسم مخرج البارد لهذا الجهاز أيضًا.', i_nohottap:'{name}: له تغذية باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1)؛ ارسم مخرج الساخن له.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_tapclash:'{name}: مضبوط كصنبور واحد، لكن تدخل إليه ماسورة باردة وماسورة ساخنة. اجعل الصنابير خلاطًا، أو احذف إحدى الماسورتين.', taps:'الصنابير', t_mix:'خلاط: ساخن وبارد', t_cold:'صنبور واحد: بارد', t_hot:'صنبور واحد: ساخن أو مخلوط', tapsn:'الخلاط تدخل إليه ماسورة باردة وماسورة ساخنة في الرمز نفسه', o_phot:'الصنبور الساخن (HW)', side:'تكمل', side_c:'التغذية الباردة', side_h:'التغذية الساخنة', siden:'تخرج هذه الماسورة من خلاط له تغذيتان: حدد أيهما تكمل', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: خلاط له ماسورة ساخنة دون ماسورة باردة. ارسم الماسورة الباردة إليه، أو اجعل الصنابير صنبورًا ساخنًا واحدًا.', i_nohottap:'{name}: تصله مياه باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1): ارسم ماسورة ساخنة إليه.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
   i_high_u:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب UPC 608.2 منظم ضغط مع مصفاة.', i_fixsize_u:'{name}: الجهاز ذو محبس الدفق يحتاج فرعًا لا يقل عن {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: المياه الساخنة في المغاسل العامة محددة بـ 49 °C (120 °F)؛ ويصلها {t} °C. ركّب جهاز تحديد حرارة (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: محبس عدم رجوع أو مانع ارتداد أو منظم قبله يجعل النظام مغلقًا. يتطلب UPC 608.3 خزان تمدد بينه وبين السخان.',
@@ -1198,7 +1243,7 @@ const nid = p => p + (ST.seq++);
 const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===id), L = id => ST.levels.find(l=>l.id===id), Zn = id => (ST.zones||[]).find(z=>z.id===id);
 const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
 const snapZ = v => snap ? Math.round(v/0.05)*0.05 : Math.round(v*1000)/1000;
-const name = id => { const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
+const name = id => { if(typeof id==='string' && id.endsWith('#h')) return name(id.slice(0,-2))+' (HW)'; const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
 /* short tags for equipment on the drawing (full names stay in the panel and the warnings) */
 const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PT', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', drain:'DV', hammer:'WHA', gauge:'PG', hose:'HB'};
 const HABBR = {boiler:'WH', hwu:'IWH', solar:'SWH'};
@@ -1231,7 +1276,7 @@ function clean(d){
     if(n.role) o.role=n.role==='lift'?'lift':'boost'; if(n.arr) o.arr=n.arr==='ser'?'ser':'par'; if(n.nt!=null) o.nt=num(n.nt,1,6,2);
     if(n.mm) o.mm=n.mm==='test'?'test':'fixed';
     if(n.ft) o.ft = E.FIX[n.ft]?n.ft:'lav';
-    if(n.conn) o.conn=['auto','cold','hot','both'].includes(n.conn)?n.conn:'auto';
+    if(n.conn) o.conn=['auto','mix','cold','hot','both'].includes(n.conn)?n.conn:'auto';
     if(n.hsub) o.hsub=['boiler','hwu','solar'].includes(n.hsub)?n.hsub:'boiler';
     if(n.cold) o.cold=String(n.cold).slice(0,12);
     if(o.k==='fix' && o.n==null) o.n=1;
@@ -1245,7 +1290,7 @@ function clean(d){
     if(p.xl!=null&&Number.isFinite(+p.xl)) o.xl=Math.max(0,+p.xl);
     if(p.q!=null&&p.q!==''&&Number.isFinite(+p.q)) o.q=Math.max(0,+p.q);
     if(p.r==='hv'||p.r==='vh') o.r=p.r;
-    if(p.ret) o.ret=1;
+    if(p.ret) o.ret=1; if(p.side==='hot') o.side='hot';
     return o; });
   const levels = (Array.isArray(d&&d.levels)?d.levels:[]).slice(0,200).map(l=>({id:String(l.id).slice(0,12), z:num(l.z,-500,1000,0), lab:String(l.lab||'').slice(0,40)}));
   const zones = (Array.isArray(d&&d.zones)?d.zones:[]).slice(0,200).map(z=>{ const a=num(z.x0,-1e4,1e4,0), b=num(z.x1,-1e4,1e4,2), c=num(z.z0,-500,1000,0), e=num(z.z1,-500,1000,2);
@@ -1424,7 +1469,8 @@ function draw(){
       const c = r.margin!=null ? (r.margin<0?'bad':'ok') : (r.p<0?'bad':'');
       const above = [];
       if(show.s) above.push({t:dense?f(r.ps,0):f(r.ps,1)+' kPa', cls:'psv'});
-      above.push({t:dense?f(r.p,0):f(r.p,1)+' kPa', cls:'pv '+c});
+      if(r.hotTap){ const hc = r.hotTap.margin!=null ? (r.hotTap.margin<0?'bad':'ok') : ''; above.push({t:(dense?f(r.p,0):f(r.p,1)+' kPa')+' CW', cls:'pv '+c}); above.push({t:(dense?f(r.hotTap.p,0):f(r.hotTap.p,1)+' kPa')+' HW', cls:'pv '+hc}); }
+      else above.push({t:dense?f(r.p,0):f(r.p,1)+' kPa', cls:'pv '+c});
       LB.push({pri: outlet?1:(minor?6:2), sel:s, lines:above, cands:[[x,y-15,'middle','bottom'],[x+17,y-4,'start','bottom'],[x-17,y-4,'end','bottom'],[x+17,y-16,'start','bottom'],[x-17,y-16,'end','bottom'],[x,y-29,'middle','bottom'],[x,y-43,'middle','bottom'],[x+30,y-30,'start','bottom'],[x-30,y-30,'end','bottom']]});
     }
     o.push(`<title>${esc(name(n.id))}</title></g>`);
@@ -1577,11 +1623,12 @@ function renderResults(){
   $('wp_warn').innerHTML = list.slice(0,lim).map(i=>`<div class="status ${i.lv==='info'?'warn':i.lv}" data-go="${esc(i.id||'')}" role="button" tabindex="0">${issueText(i)}</div>`).join('') +
     (list.length>6 ? `<button type="button" class="more" id="wp_more">${esc(showAll?tr('less'):tr('more',{n:list.length}))}</button>` : '');
   const mb=$('wp_more'); if(mb) mb.onclick=()=>{ showAll=!showAll; renderResults(); };
-  $('wp_warn').querySelectorAll('[data-go]').forEach(d=>{ const go=()=>{ if(d.dataset.go){ sel=new Set([d.dataset.go]); focusOn(d.dataset.go); renderProps(); draw(); } }; d.onclick=go; d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+  $('wp_warn').querySelectorAll('[data-go]').forEach(d=>{ const go=()=>{ if(d.dataset.go){ const g=d.dataset.go.replace(/#h$/,''); sel=new Set([g]); focusOn(g); renderProps(); draw(); } }; d.onclick=go; d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
   // tables
   const ob = $('wp_tout').querySelector('tbody');
+  R.dual && R.dual.forEach((vid,id)=>{ if(R.nodes.get(vid) && outs.some(o=>o.id===id)) outs.push({id:vid, z:(N(id)||{}).z}); });
   ob.innerHTML = outs.sort((a,b)=>R.nodes.get(a.id).margin-R.nodes.get(b.id).margin).map(n=>{ const r=R.nodes.get(n.id); const bad=r.margin<-0.01, hi=r.ps>R.set.pmax+0.01;
-    return `<tr data-id="${n.id}"><td>${esc(name(n.id))}</td><td class="mono">${f(n.z,2)}</td><td class="mono">${f(r.p,1)}</td><td class="mono">${f(r.ps,1)}</td><td class="mono">${f(r.req,1)}</td><td class="${bad?'bad':hi?'warn':'ok'}">${bad?tr('short'):hi?tr('high'):tr('ok')}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
+    return `<tr data-id="${String(n.id).replace(/#h$/,'')}"><td>${esc(name(n.id))}</td><td class="mono">${f(n.z,2)}</td><td class="mono">${f(r.p,1)}</td><td class="mono">${f(r.ps,1)}</td><td class="mono">${f(r.req,1)}</td><td class="${bad?'bad':hi?'warn':'ok'}">${bad?tr('short'):hi?tr('high'):tr('ok')}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
   const pb = $('wp_tpipe').querySelector('tbody');
   pb.innerHTML = ST.pipes.filter(p=>R.pipes.get(p.id)).map(p=>{ const r=R.pipes.get(p.id); const vw=r.q>0&&r.v>r.vmax;
     return `<tr data-id="${p.id}"><td>${esc(name(p.id))}</td><td class="mono">${esc(E.sizeName(p))}</td><td class="mono">${f(r.l,2)} m</td><td class="mono">${f(r.q,2)} l/s</td><td class="mono ${vw?'warn':''}">${f(r.v,2)} m/s</td><td class="mono">${f(r.dp,1)} kPa</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
@@ -1686,6 +1733,7 @@ function nodeRO(n){
   rows.push([tr('o_p'), f(r.p,1)+' kPa', r.margin!=null?(r.margin<0?'bad':'ok'):(r.p<0?'bad':'')]);
   rows.push([tr('o_ps'), f(r.ps,1)+' kPa', (r.req!=null && r.ps>R.set.pmax)?'warn':'']);
   if(r.req!=null){ rows.push([tr('o_req'), f(r.req,1)+' kPa']); rows.push([tr('o_marg'), (r.margin>=0?'+':'')+f(r.margin,1)+' kPa', r.margin<0?'bad':'ok']); }
+  if(r.hotTap){ const h=r.hotTap; rows.push([tr('o_phot'), f(h.p,1)+' kPa · '+(h.margin>=0?'+':'')+f(h.margin,1)+' kPa', h.margin<0?'bad':'ok']); }
   if(n.k==='fix' && r.q!=null){ rows.push([tr('qo'), f(r.q,2)+' l/s']); if(r.qact!=null) rows.push([tr('o_qact'), f(r.qact,2)+' l/s', r.qact<r.q-1e-9?'bad':'ok']); rows.push([tr('o_fu'), f(r.fuc.fu,2)+' FU']); }
   if(n.k==='tank' && r.tank){ const t=r.tank;
     rows.push([tr('o_vol'), f(t.gross,2)+' m³']); rows.push([tr('o_store'), f(t.store,2)+' m³ ('+f(t.lw/t.th*100,0)+'–'+f(t.hw/t.th*100,0)+'%)']);
@@ -1752,8 +1800,8 @@ function nodeProps(box,n){
   }
   if(ty==='fix'){ const F=E.FIX[n.ft]||E.FIX.lav;
     h += sel_('wq_ft',tr('type'),Object.keys(E.FIX).map(k=>[k,tr('f_'+k)]),n.ft) + fld('wq_n',tr('qty'),n.n,'',{step:'1',min:'1'}) +
-         sel_('wq_conn',tr('conn'),[['auto',tr('c_auto')],['cold',tr('c_cold')],['hot',tr('c_hot')],['both',tr('c_both')]],n.conn||'auto') +
-         fld('wq_req',tr('req'),n.req,'kPa',{note:tr('reqn'),ph:f(F.p*E.PSI,1),step:'1'}) + fld('wq_qo',tr('qo'),n.qo,'l/s',{note:tr('qon'),ph:f(F.q*E.GPM,3),step:'0.01'}); }
+         ((F.priv[0]>0 && F.priv[1]>0) || F.priv[1]>0 ? sel_('wq_conn',tr('taps'),[['mix',tr('t_mix')],['cold',tr('t_cold')],['hot',tr('t_hot')]], n.conn==='cold'||n.conn==='hot' ? n.conn : (F.priv[0]>0 ? 'mix' : 'hot'), tr('tapsn')) : '') +
+         fld('wq_req',tr('req'),n.req,'kPa',{note:tr('reqn'),ph:f((ST.set.code==='upc'&&!F.valve?15:F.p)*E.PSI,1),step:'1'}) + fld('wq_qo',tr('qo'),n.qo,'l/s',{note:tr('qon'),ph:f(F.q*E.GPM,3),step:'0.01'}); }
   h += `</div><div id="wq_ro">${nodeRO(n)}</div><div class="btns">${btn('wq_rot','rot',tr('rot'))}${btn('wq_dup','dup',tr('dup'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
   box.innerHTML = h;
   const nb = (id,key,opt={})=>bind(id,v=>{ if(v===''){ if(opt.blank) delete n[key]; return; } if(Number.isFinite(+v)) n[key]=opt.int?Math.max(1,Math.round(+v)):+v; });
@@ -1764,7 +1812,7 @@ function nodeProps(box,n){
   nb('wq_th','th'); nb('wq_lw','lw'); nb('wq_hw','hw'); nb('wq_tl','tl'); nb('wq_tw','tw'); nb('wq_Kr','Kr'); nb('wq_Kb','Kb');
   nb('wq_K','K',{blank:1}); nb('wq_qr','qr'); nb('wq_dp','dp'); nb('wq_q','q'); nb('wq_req','req',{blank:1}); nb('wq_qo','qo',{blank:1}); nb('wq_n','n',{int:1});
   bind('wq_mode',v=>{ n.mode=v; Object.assign(n, {head:n.head??E.DEF.pump.head, out:n.out??E.DEF.pump.out, boost:n.boost??E.DEF.pump.boost}); setTimeout(renderProps); },'change');
-  bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; },'change'); bind('wq_hsub',v=>{ n.hsub=v; setTimeout(renderProps); },'change');
+  bind('wq_ft',v=>{ n.ft=v; setTimeout(renderProps); },'change'); bind('wq_conn',v=>{ n.conn=v; setTimeout(renderProps); },'change'); bind('wq_hsub',v=>{ n.hsub=v; setTimeout(renderProps); },'change');
   bind('wq_mm',v=>{ n.mm=v; setTimeout(renderProps); },'change');
   bind('wq_msz',v=>{ if(v==='') delete n.msz; else n.msz=+v; setTimeout(renderProps); },'change');
   $('wq_rot').onclick=rotate; $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel;
@@ -1787,6 +1835,7 @@ function pipeProps(box,p){
     ${fld('wq_xl',tr('xl'),p.xl,'m',{note:tr('xln'),ph:'0',step:'0.5',min:'0'})}
     ${fld('wq_q',tr('qman'),p.q,'l/s',{note:tr('qmann'),ph:tr('auto'),step:'0.01',min:'0'})}
     ${sel_('wq_r',tr('route'),[['',tr('c_auto')],['hv',tr('r_hv')],['vh',tr('r_vh')]],p.r||'')}
+    ${R && R.dual && R.dual.has(p.a) || p.side ? sel_('wq_side',tr('side'),[['',tr('side_c')],['hot',tr('side_h')]],p.side||'',tr('siden')) : ''}
     ${sel_('wq_ret',tr('ret'),[['0',tr('no2')],['1',tr('yes')]],(p.ret||(R&&R.ret&&R.ret.has(p.id)))?'1':'0',tr('retn'))}
     ${sel_('wq_ins',tr('ins'),[['','—'],...['gate','ball','bfly','check','balv','prv','strn','meter','bfp','tmv','sol','flex','el90','tee','jn','pump','circ'].map(k=>[k,tr('k_'+k)])],'')}
     </div><div id="wq_ro">${pipeRO(p)}</div><div class="btns">${btn('wq_rev','redo',tr('rev'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
@@ -1796,7 +1845,7 @@ function pipeProps(box,p){
   bind('wq_xl',v=>{ if(v==='') delete p.xl; else if(Number.isFinite(+v)) p.xl=Math.max(0,+v); });
   bind('wq_q',v=>{ if(v==='') delete p.q; else if(Number.isFinite(+v)) p.q=Math.max(0,+v); });
   bind('wq_r',v=>{ if(v) p.r=v; else delete p.r; },'change');
-  bind('wq_ret',v=>{ if(v==='1') p.ret=1; else delete p.ret; },'change');
+  bind('wq_ret',v=>{ if(v==='1') p.ret=1; else delete p.ret; },'change'); bind('wq_side',v=>{ if(v==='hot') p.side='hot'; else delete p.side; },'change');
   $('wq_ins').onchange=e=>{ const k=e.target.value; if(!k) return; insertOnPipe(p,k,{}); };
   $('wq_rev').onclick=()=>{ pushUndo(); [p.a,p.b]=[p.b,p.a]; changed(); };
   $('wq_del').onclick=delSel;
@@ -2094,15 +2143,16 @@ const EX = {
   4:()=>{ const b=B();
     const m=b.n('main',0,-0.8,{lab:tr('nm_main'),p:300,ps:420}), cv=b.n('gate',1.2,0.3), mt=b.n('meter',2.5,0.3,{lab:tr('nm_meter')}), g=b.n('ball',5,0.3), t=b.n('tee',7.5,0.3);
     b.p(m,cv,'pe',1); b.p(cv,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
-    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,0.6,{ft:'shr',lab:'SHR',conn:'cold'});
+    const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'mix'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'mix'}), sc=b.n('fix',19.5,0.6,{ft:'shr',lab:'SHR',conn:'mix'});
     b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
     // water heater beside the wet area (IPC 607.2: hot outlets within 15.2 m), valve on its cold supply, T&P valve (IPC 504.4)
-    const h=b.n('heat',11.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',12.8,2.6), rl=b.n('relief',11.5,3.4,{lab:tr('nm_relief')});
-    const hv=b.n('ball',9.5,2.2); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,ht,'ppr',1); b.p(h,rl,'ppr',0);
-    // each fixture's hot tap sits right above its cold tap
-    const lh=b.n('fix',13.5,1.9,{ft:'lav',lab:'LAV',conn:'hot'}), kh=b.n('fix',16.5,1.9,{ft:'ks',lab:'KS',conn:'hot'}), sh=b.n('fix',19.5,1.9,{ft:'shr',lab:'SHR',conn:'hot'}), ah=b.n('aav',21,2.6,{lab:tr('nm_aav')});
-    b.p(ht,lh,'ppr',1,{r:'hv'}); b.p(lh,kh,'ppr',0); b.p(kh,sh,'ppr',0); b.p(ht,ah,'ppr',0);
-    b.lv(0,tr('gfL')); b.lv(3.0,tr('roofL')); return E.autosize(b.out({}));
+    const h=b.n('heat',11.5,2.5,{lab:tr('nm_heat'),hsub:'boiler'}), rl=b.n('relief',11.5,3.6,{lab:tr('nm_relief')});
+    const hv=b.n('ball',9.5,2.5); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,rl,'ppr',0);
+    // hot header: a tee above each mixer drops into the same fixture as its cold pipe
+    const t1=b.n('tee',13.5,2.5), t2=b.n('tee',16.5,2.5), t3=b.n('tee',19.5,2.5), ah=b.n('aav',22.5,2.5,{lab:tr('nm_aav')});
+    b.p(h,t1,'ppr',1); b.p(t1,t2,'ppr',0); b.p(t2,t3,'ppr',0); b.p(t3,ah,'ppr',0);
+    b.p(t1,lc,'ppr',0); b.p(t2,kc,'ppr',0); b.p(t3,sc,'ppr',0);
+    b.lv(0,tr('gfL')); b.lv(3.2,tr('roofL')); return E.autosize(b.out({}));
   },
   5:()=>{ const b=B(); const H=3.2, HB=2.2;   // HB: height of the hot branches above each floor
     // service: curb valve, meter, RPZ, PRV station (strainer, PRV, valve)

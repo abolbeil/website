@@ -388,7 +388,7 @@ NPSHa = (Patm + p suction − p vapour) ÷ ρg
 main flow test: P = Ps − (Ps − Pr)(Q ÷ Qt)^1.85
 PRV: p out = set − falloff × Q ÷ Q rated
 fixture flow delivered ≈ Q × √(p ÷ p required)</code></div>
-    <div><h3>Hot water and equipment</h3><p>A thermostatic mixing valve has two inlets and one outlet. Draw a pipe from the cold supply into it and that pipe carries the cold share, with its friction and height counted in the cold inlet pressure; the hot inlet carries the hot share. The two inlet pressures are compared, and the mixed outlet is drawn in purple as warm water. A single pump without a check valve on its discharge is flagged, and so is a fixture with a hot tap but no cold tap near it, or, where the building has hot water, a washing fixture with only a cold tap (IPC 607.1). An expansion tank anywhere after a check valve, backflow preventer or PRV covers the storage heaters behind that device. A pressure tank holds the system between cut-in (design) and cut-out (static). Return pipes, drawn dotted, carry only the circulation flow.</p><code>mixing valve: hot share = (Tm − Tc) ÷ (Th − Tc)   Δp = Δp rated × (Q mixed ÷ Q rated)²
+    <div><h3>Hot water and equipment</h3><p>A thermostatic mixing valve has two inlets and one outlet. Draw a pipe from the cold supply into it and that pipe carries the cold share, with its friction and height counted in the cold inlet pressure; the hot inlet carries the hot share. The two inlet pressures are compared, and the mixed outlet is drawn in purple as warm water. A fixture is a mixer (hot and cold) or a single tap, set under Taps. A mixer takes a cold pipe and a hot pipe into the same symbol; each is solved as its own outlet, and the label shows both pressures, CW and HW. A pipe drawn on from a mixer continues its cold supply unless you set it to the hot one. A single pump without a check valve on its discharge is flagged, and so is a fixture with a hot tap but no cold tap near it, or, where the building has hot water, a washing fixture with only a cold tap (IPC 607.1). An expansion tank anywhere after a check valve, backflow preventer or PRV covers the storage heaters behind that device. A pressure tank holds the system between cut-in (design) and cut-out (static). Return pipes, drawn dotted, carry only the circulation flow.</p><code>mixing valve: hot share = (Tm − Tc) ÷ (Th − Tc)   Δp = Δp rated × (Q mixed ÷ Q rated)²
 expansion tank: V = Σ Vs (ρc ÷ ρh − 1) ÷ (1 − P1 ÷ P2)   P1 static, P2 maximum (absolute)
 pressure tank drawdown: V × P pre-charge × (1 ÷ P cut-in − 1 ÷ P cut-out)   (absolute)
 pump run time = drawdown ÷ pump flow ≥ minimum run time   starts per hour ≤ 900 Q ÷ drawdown
@@ -420,7 +420,7 @@ air vent at high points, drain valve at riser bases and low points</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=8cd75dd5"></script>
+<script src="pressure-simulator.js?v=2c73ad01"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
