@@ -63,7 +63,11 @@
     for (var j = 0; j < ex.items.length; j++)
       await edit(EXT + tab + '/' + ex.items[j][0] + '.panel/bundle.yaml', ex.items[j][1]);
     zip.remove(EXT + 'selection.json');
-    zip.file(EXT + 'selection.json', JSON.stringify({ tools: sel }, null, 1));
+    // 'known' = the tools that exist now, so tools added later are offered once
+    var known = (meta.tools || []).map(function (t) { return t.id; });
+    sel.forEach(function (id) { if (known.indexOf(id) < 0) known.push(id); });
+    known.sort();
+    zip.file(EXT + 'selection.json', JSON.stringify({ tools: sel, known: known }, null, 1));
     return ex;
   }
 
@@ -102,7 +106,34 @@
       return ('0' + b.toString(16)).slice(-2);
     }).join('');
   }
+  var grid = box.querySelector('.pick-grid');
   var boxes = box.querySelectorAll('input[type=checkbox]');
+
+  // The tool list comes from the same tools.json the extension uses, so a
+  // new tool shows up here as soon as it is released. The list written in
+  // the page stays as the fallback.
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function render(tools) {
+    var was = {};
+    Array.prototype.forEach.call(boxes, function (c) { was[c.value] = c.checked; });
+    grid.innerHTML = tools.map(function (t) {
+      var on = was.hasOwnProperty(t.id) ? was[t.id] : true;
+      var about = (AR && t.about_ar) ? t.about_ar : (t.about || '');
+      return '<label><input type="checkbox" value="' + esc(t.id) + '"' + (on ? ' checked' : '') +
+        '><span><b>' + esc(t.name) + (t.beta ? ' <span class="beta">' + (AR ? 'تجريبي' : 'BETA') +
+        '</span>' : '') + '</b><small>' + esc(about) + '</small></span></label>';
+    }).join('');
+    boxes = box.querySelectorAll('input[type=checkbox]');
+  }
+  fetch((AR ? '../' : '') + 'abolbeil-tools-list.json?ts=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.tools && d.tools.length) render(d.tools); })
+    .catch(function () {});
+
   btn.addEventListener('click', async function () {
     var sel = Array.prototype.filter.call(boxes, function (c) { return c.checked; })
       .map(function (c) { return c.value; });

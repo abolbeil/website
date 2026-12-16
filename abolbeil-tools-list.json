@@ -1,0 +1,51 @@
+{
+ "about": "Optional tools. Read by the updater, About > Choose Tools and the website picker (published as abolbeil-tools-list.json). To add a tool: give it a new id here; never rename an id or a tool's folder. Everything not listed (lib, hooks, startup, About panel) is always installed.",
+ "tab": "Abolbeil.tab",
+ "tools": [
+  {
+   "id": "change_pipe_type",
+   "name": "Change Pipe Type",
+   "panel": "Piping",
+   "button": "Change Pipe Type",
+   "about": "Convert pipes and their fittings to another pipe type.",
+   "beta": false,
+   "about_ar": "تحويل المواسير وقطع الوصل إلى نوع ماسورة آخر."
+  },
+  {
+   "id": "multi_pipe_draw",
+   "name": "Multi Pipe Draw",
+   "panel": "Piping",
+   "button": "Multi Pipe Draw",
+   "about": "Draw several parallel pipes at once.",
+   "beta": false,
+   "about_ar": "رسم عدة مواسير متوازية دفعة واحدة."
+  },
+  {
+   "id": "change_level_ref",
+   "name": "Change Level Reference",
+   "panel": "Levels",
+   "button": "Fix Level",
+   "about": "Change the reference level without moving anything.",
+   "beta": false,
+   "about_ar": "تغيير مرجع المنسوب دون تحريك أي شيء."
+  },
+  {
+   "id": "macros",
+   "name": "Macros",
+   "panel": "Macros",
+   "button": null,
+   "about": "Record, build and replay Revit actions with a shortcut key.",
+   "beta": true,
+   "about_ar": "تسجيل خطوات Revit وبناؤها وإعادة تشغيلها بمفتاح اختصار."
+  },
+  {
+   "id": "strata",
+   "name": "Quick Out of Strata / In Strata",
+   "panel": "Links",
+   "button": null,
+   "about": "Switch the AR link's linked view one level down or up (Link Down / Link Up).",
+   "beta": true,
+   "about_ar": "نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي Link Down / Link Up."
+  }
+ ]
+}

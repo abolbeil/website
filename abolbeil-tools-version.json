@@ -1,9 +1,9 @@
 {
- "version": "2.13.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.13.0.zip",
- "sha256": "b3120a3e67c38aaed57dfac761a58ca1941af6cdf2d94e21bba75528b7fc8907",
+ "version": "2.14.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.14.0.zip",
+ "sha256": "f67eb6e3145b16e4f26af5f9315e4b3e7a1706f1012fdac245f03347f551a614",
  "notes": [
-  "New: About > Choose Tools picks which tools appear on the Abolbeil tab, and updates keep your choice. The website can also download just the tools you pick.",
-  "The Links panel is now called Quick Out of Strata / In Strata (shortcuts keep working)."
+  "If you chose your own tools, new tools are now offered once after an update (Add to my ribbon / Not now).",
+  "The website's tool picker reads the tool list from the release, so new tools appear there by themselves."
  ]
 }
