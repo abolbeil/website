@@ -399,7 +399,17 @@ circulating pump head ≥ 1.1 × (supply + return friction + valves, fittings an
 T&amp;P relief valve: static below 90 % of its set pressure</code></div>
     <div><h3>Checks</h3><p>Every outlet is checked at its flowing pressure, and again with no flow for the static limit. Velocity limits follow the Copper Development Association.</p><code>outlet OK when p ≥ IPC Table 604.3 flow pressure
 static at outlets ≤ 552 kPa (IPC 604.8)
-velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
+velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C
+hot pipe from heater or circulated loop to each hot outlet ≤ 15.2 m (IPC 607.2)
+T&amp;P valve on every storage heater, set ≤ its rating (IPC 504.4)
+expansion tank after a check valve, RPZ or PRV (IPC 607.3)
+water hammer arrestor at quick-closing valves (IPC 604.9)
+water service ≥ 3/4" (603.1)   flush-valve supply ≥ 1" WC, 3/4" urinal (Table 604.5)
+booster on the main: suction ≥ 10 psi, low-pressure cutoff (606.5.5)
+public lavatories ≤ 43 °C (419.5)
+isolating valves: meters, pumps, PRV stations, heaters, tanks, down-feeds,
+  riser bases, floor branches, dwelling (zone) entries (IPC 606.1)
+air vent at high points, drain valve at riser bases and low points</code></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:14px">Pipe bores from ASTM B88 Type L copper, PP-R PN20, PEX SDR 9, CPVC SDR 11, PVC and steel Schedule 40, and PE100 SDR 11 tables. Fitting K values are typical figures: use the maker's data where you have it. Networks must branch like a tree; a loop is flagged and only its first feed is used.</p>
   <p class="note" style="margin-top:18px">This is a beta. It helps with quick checks and early design. Always confirm the final design against your local plumbing code and the manufacturers' data.</p>
@@ -410,7 +420,7 @@ velocity ≤ 2.4 m/s cold, 1.5 m/s hot, 0.9 m/s copper above 60 °C</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=3c970f02"></script>
+<script src="pressure-simulator.js?v=45c80ee7"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

@@ -533,6 +533,30 @@ function solve(st){
     for(const c of ks){ const cn=N.get(c); if(Math.abs(cn.x-n.x)<0.3) continue;     // the riser itself carries on
       if(ISO.has(cn.k) || downHas(c,false)) continue;
       issues.push({lv:'info', code:'isoval', id:c, a:{where:'{iv_floor}'}}); } }
+  // ---- further IPC checks ----
+  const OD2IN = {16:0.375,20:0.5,25:0.75,32:1,40:1.25,50:1.5,63:2,75:2.5,90:3,110:4,160:6};
+  const nomIn = p=>{ const nm=sizeName(p); if(/"$/.test(nm)){ const t=nm.replace('"',''); const [w,fr]=t.includes('-')?t.split('-'):(t.includes('/')?['0',t]:[t,'0/1']); const [a,b]=fr.split('/'); return (+w)+(+a)/(+b); } return OD2IN[+nm] ?? 0; };
+  // IPC 603.1: water service at least 3/4 inch
+  for(const n of st.nodes){ if(n.k!=='main') continue; for(const p of pipes.filter(q=>q.a===n.id)) if(nomIn(p) < 0.75-1e-9) issues.push({lv:'warn', code:'svcsize', id:p.id}); }
+  // IPC Table 604.5: minimum fixture supply sizes that the size list can fall below
+  const FIXMIN = {wcfv:1, wcfvb:1, ur:0.75};
+  for(const n of st.nodes){ if(n.k!=='fix' || !FIXMIN[n.ft]) continue; const fp=feed.get(n.id); if(fp && nomIn(fp) < FIXMIN[n.ft]-1e-9) issues.push({lv:'warn', code:'fixsize', id:n.id, a:{min:FIXMIN[n.ft]===1?'1"':'3/4"'}}); }
+  // IPC 604.9: a water hammer arrestor where quick-closing valves are used (on the branch serving them)
+  const quick = n=> (n.k==='fix' && ((FIX[n.ft]||{}).valve || n.ft==='dw' || n.ft==='wm')) || n.k==='sol';
+  for(const n of st.nodes){ if(!quick(n) || !seen.has(n.id)) continue; let ok=false;
+    for(let x=n.id, g=0; x!=null && g<30; x=parent.get(x), g++){ if((kids.get(x)||[]).some(c=>N.get(c).k==='hammer')){ ok=true; break; } if(x!==n.id && nk(x).length>1) break; }
+    if(!ok && n.k==='sol'){ let x=(kids.get(n.id)||[])[0]; for(let g=0; x!=null && g<30 && !ok; g++){ if((kids.get(x)||[]).some(c=>N.get(c).k==='hammer')) ok=true; const ks=nk(x); x = ks.length===1?ks[0]:null; } }
+    if(!ok) issues.push({lv:'warn', code:'hammer', id:n.id}); }
+  // IPC 606.5.5: a booster fed straight from the main has a low-pressure cutoff at 10 psi (69 kPa) suction
+  for(const n of st.nodes){ if(n.k!=='pump' || (n.role||'boost')!=='boost') continue; const r=R.nodes.get(n.id); if(!r) continue;
+    let x=parent.get(n.id), fromMain=false; while(x!=null){ const u=N.get(x); if(u.k==='tank') break; if(u.k==='main'){ fromMain=true; break; } x=parent.get(x); }
+    r.fromMain = fromMain; if(fromMain && r.pin!=null && r.pin < 68.95) issues.push({lv:'warn', code:'lpcut', id:n.id, a:{p:r.pin.toFixed(0)}}); }
+  // IPC 504.4: every storage water heater has a relief valve, set no higher than the heater's rating
+  for(const n of st.nodes){ if(n.k!=='heat' || n.hsub==='hwu' || !seen.has(n.id)) continue; const rv=(kids.get(n.id)||[]).map(c=>N.get(c)).find(u=>u.k==='relief');
+    if(!rv) issues.push({lv:'warn', code:'norelief', id:n.id});
+    else if(num(rv.set,DEF.relief.set) > num(n.rate,DEF.heat.rate)+0.01) issues.push({lv:'warn', code:'reliefset', id:rv.id}); }
+  // IPC 419.5 / 607.1.2: public hand-washing lavatories get tempered water, 43 °C at most
+  if(set.occ==='pub') for(const n of st.nodes){ if(n.k!=='fix' || n.ft!=='lav' || !hot.get(n.id)) continue; const t=hotT.get(n.id) ?? set.th; if(t > 43.3) issues.push({lv:'warn', code:'pubtemp', id:n.id, a:{t:t.toFixed(0)}}); }
   // each zone is treated as a dwelling unit: a valve where its supply enters
   for(const z of (st.zones||[])){ const inZ = u=> u.x>=z.x0-1e-6 && u.x<=z.x1+1e-6 && u.z>=z.z0-1e-6 && u.z<=z.z1+1e-6;
     for(const p of pipes){ const A=N.get(p.a), Bn=N.get(p.b); if(!A||!Bn||!seen.has(p.b)||feed.get(p.b)!==p) continue; if(inZ(A) || !inZ(Bn)) continue;
@@ -582,6 +606,13 @@ function solve(st){
     if(hav < hreq) issues.push({lv:'warn', code:'circlow', id:c.id, a:{h:hreq.toFixed(2)}});
   }
   rpipes.forEach(p=>{ if(!retDone.has(p.id)){ const r=fricAt(p,0,set.th); r.ret=true; r.hot=true; r.fu=0; r.cont=0; r.vmax=set.vh; R.pipes.set(p.id,r); } });
+  // IPC 607.2: at most 15.2 m (50 ft) of hot or tempered pipe from the source; water heaters and the circulated loop are sources
+  { const src = new Set(st.nodes.filter(n=>n.k==='heat').map(n=>n.id));
+    for(const c of circs){ const r=R.nodes.get(c.id); if(!r || r.S==null || r.heater==null) continue; for(let x=r.S; x!=null; x=parent.get(x)){ src.add(x); if(x===r.heater) break; } }
+    for(const n of st.nodes){ if(!(n.k==='fix'||n.k==='hose') || !hot.get(n.id) || !seen.has(n.id)) continue; if(n.k==='fix' && n.conn==='cold') continue;
+      let L=0, x=n.id, g=0; while(x!=null && !src.has(x) && g++<500){ const fp=feed.get(x); if(!fp) break; const pr=R.pipes.get(fp.id); L += pr ? pr.l : 0; x=parent.get(x); }
+      const r=R.nodes.get(n.id); if(r) r.hotlen=L;
+      if(L > 15.24+1e-6) issues.push({lv:'warn', code:'hotlen', id:n.id, a:{v:L.toFixed(1)}}); } }
   R.ret = retS;
   R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
 
@@ -730,7 +761,14 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_isoval:'{name}: add an isolating valve {where}.', iv_both:'on both sides, so it can be serviced', iv_in:'on its supply side, so it can be serviced', iv_out:'after it, so it can be serviced', iv_heat:'on its cold supply (IPC 606.1)', iv_tankin:'on its supply (IPC 606.1)', iv_down:'at the top of its down-feed (IPC 606.1)', iv_riser:'at the base of this riser (IPC 606.1)', iv_floor:'where its floor branch leaves the riser, so this floor can be shut off on its own', iv_zone:'where the supply enters {zone} (IPC 606.1, dwelling unit)', mode_zone:'Zone', zone:'Zone', zname:'Zone name', zgroup:'Group into a zone', o_zfix:'Fixtures inside', o_zmin:'Lowest pressure', o_zstat:'Highest static', o_zsize:'Size', zhint:'A named dashed box for a room or a group of fixtures. Drag its name or edge to move it with what is inside; drag the corner square to resize.', k_drain:'Drain valve', nm_drain:'Drain valve',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_svcsize:'{name}: the water service must be at least 3/4" (IPC 603.1).', i_fixsize:'{name}: a flush-valve fixture needs a supply of at least {min} (IPC Table 604.5).',
+  i_hammer:'{name}: quick-closing valve. Fit a water hammer arrestor (ASSE 1010) on its branch (IPC 604.9).', i_lpcut:'{name}: suction falls to {p} kPa at design flow. A booster on the main needs a low-pressure cutoff at 10 psi (69 kPa), which would stop it (IPC 606.5.5).',
+  i_norelief:'{name}: a storage water heater needs a temperature and pressure relief valve (IPC 504.4). Add a T&P valve on it.', i_reliefset:'{name}: its setting is above the water heater’s rated pressure (IPC 504.4).',
+  i_pubtemp:'{name}: public hand-washing lavatories must get tempered water, 43 °C at most; it gets {t} °C. Add a mixing valve (IPC 419.5, 607.1.2).',
+  i_hotlen:'{name}: {v} m of hot pipe from the water heater or the circulation loop; IPC 607.2 allows 15.2 m (50 ft). Extend the return loop or move the heater closer.',
+  o_hotlen:'Hot pipe from the source', n_prvstr:'IPC 604.8: fit a strainer before it, or use a PRV with an integral strainer.', n_tankag:'Inlet air gap at least 4 inches above the overflow (IPC 606.5.6); overflow, drain and a tight cover.',
+  n_hosevb:'Needs a hose-connection vacuum breaker (ASSE 1011).', n_shrv:'Shower valve: pressure-balance or thermostatic, limited to 49 °C (ASSE 1016).', n_btv:'Bathtub filler: temperature-limiting device, 49 °C at most (ASSE 1070).',
+  n_lpcut:'Fed straight from the main: fit a low-pressure cutoff on the suction side, set at 10 psi (69 kPa) (IPC 606.5.5).', i_isoval:'{name}: add an isolating valve {where}.', iv_both:'on both sides, so it can be serviced', iv_in:'on its supply side, so it can be serviced', iv_out:'after it, so it can be serviced', iv_heat:'on its cold supply (IPC 606.1)', iv_tankin:'on its supply (IPC 606.1)', iv_down:'at the top of its down-feed (IPC 606.1)', iv_riser:'at the base of this riser (IPC 606.1)', iv_floor:'where its floor branch leaves the riser, so this floor can be shut off on its own', iv_zone:'where the supply enters {zone} (IPC 606.1, dwelling unit)', mode_zone:'Zone', zone:'Zone', zname:'Zone name', zgroup:'Group into a zone', o_zfix:'Fixtures inside', o_zmin:'Lowest pressure', o_zstat:'Highest static', o_zsize:'Size', zhint:'A named dashed box for a room or a group of fixtures. Drag its name or edge to move it with what is inside; drag the corner square to resize.', k_drain:'Drain valve', nm_drain:'Drain valve',
   n_drain:'Hose-outlet drain valve at the base of a riser or at a low point, so that part can be emptied for repairs. Discharge to a drain.',
   n_aav:'Lets air out of the high point. Pipe its outlet to a drain point (or fit a safe tray), with an isolating valve below it and access for maintenance.',
   n_heatpan:'Where a leak would cause damage, set it in a drain pan piped to a drain (IPC 504.7). Pipe the T&P relief discharge to a safe, visible place (IPC 504.6).',
@@ -861,7 +899,14 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_isoval:'{name}: أضف محبس عزل {where}.', iv_both:'على الجانبين لإمكانية الصيانة', iv_in:'على جهة التغذية لإمكانية الصيانة', iv_out:'بعده لإمكانية الصيانة', iv_heat:'على تغذيته الباردة (IPC 606.1)', iv_tankin:'على تغذيته (IPC 606.1)', iv_down:'أعلى خط التغذية الهابط منه (IPC 606.1)', iv_riser:'عند قاعدة هذا الصاعد (IPC 606.1)', iv_floor:'حيث يخرج فرع الطابق من الصاعد، ليمكن عزل هذا الطابق وحده', iv_zone:'حيث تدخل التغذية إلى {zone} (IPC 606.1، وحدة سكنية)', mode_zone:'منطقة', zone:'منطقة', zname:'اسم المنطقة', zgroup:'تجميع في منطقة', o_zfix:'الأجهزة داخلها', o_zmin:'أقل ضغط', o_zstat:'أعلى ضغط ساكن', o_zsize:'المقاس', zhint:'إطار متقطع مسمّى لغرفة أو مجموعة أجهزة. اسحب اسمه أو حافته لتحريكه مع ما بداخله؛ واسحب المربع في الركن لتغيير حجمه.', k_drain:'محبس تصريف', nm_drain:'محبس التصريف',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_svcsize:'{name}: يجب ألا يقل خط التغذية العمومي عن 3/4" (IPC 603.1).', i_fixsize:'{name}: الجهاز ذو محبس الدفق يحتاج تغذية لا تقل عن {min} (IPC Table 604.5).',
+  i_hammer:'{name}: محبس سريع الغلق. ركّب ماص مطرقة مائية (ASSE 1010) على فرعه (IPC 604.9).', i_lpcut:'{name}: ينخفض ضغط السحب إلى {p} kPa عند التدفق التصميمي. مضخة التقوية الموصولة بالخط العمومي تحتاج مفتاح ضغط منخفض عند 10 psi (69 kPa)، وسيوقفها (IPC 606.5.5).',
+  i_norelief:'{name}: سخان التخزين يحتاج صمام أمان للضغط والحرارة (IPC 504.4). أضف صمام T&P عليه.', i_reliefset:'{name}: ضغط فتحه أعلى من الضغط المقنن للسخان (IPC 504.4).',
+  i_pubtemp:'{name}: مغاسل الأيدي العامة يجب أن تصلها مياه معتدلة لا تزيد عن 43 °C؛ ويصلها {t} °C. أضف محبس خلط (IPC 419.5، 607.1.2).',
+  i_hotlen:'{name}: {v} m من ماسورة المياه الساخنة من السخان أو خط التدوير؛ ويسمح IPC 607.2 بـ 15.2 m (50 ft). مدّ خط الراجع أو قرّب السخان.',
+  o_hotlen:'ماسورة الساخن من المصدر', n_prvstr:'IPC 604.8: ركّب مصفاة قبله، أو استخدم PRV بمصفاة مدمجة.', n_tankag:'فجوة هوائية عند المدخل لا تقل عن 4 بوصات فوق الفائض (IPC 606.5.6)؛ مع فائض وتصريف وغطاء محكم.',
+  n_hosevb:'يحتاج مانع فراغ لوصلة الخرطوم (ASSE 1011).', n_shrv:'محبس الدش: موازنة ضغط أو ثرموستاتي، بحد أقصى 49 °C (ASSE 1016).', n_btv:'خلاط حوض الاستحمام: جهاز تحديد حرارة بحد أقصى 49 °C (ASSE 1070).',
+  n_lpcut:'تتغذى مباشرة من الخط العمومي: ركّب مفتاح ضغط منخفض على جهة السحب عند 10 psi (69 kPa) (IPC 606.5.5).', i_isoval:'{name}: أضف محبس عزل {where}.', iv_both:'على الجانبين لإمكانية الصيانة', iv_in:'على جهة التغذية لإمكانية الصيانة', iv_out:'بعده لإمكانية الصيانة', iv_heat:'على تغذيته الباردة (IPC 606.1)', iv_tankin:'على تغذيته (IPC 606.1)', iv_down:'أعلى خط التغذية الهابط منه (IPC 606.1)', iv_riser:'عند قاعدة هذا الصاعد (IPC 606.1)', iv_floor:'حيث يخرج فرع الطابق من الصاعد، ليمكن عزل هذا الطابق وحده', iv_zone:'حيث تدخل التغذية إلى {zone} (IPC 606.1، وحدة سكنية)', mode_zone:'منطقة', zone:'منطقة', zname:'اسم المنطقة', zgroup:'تجميع في منطقة', o_zfix:'الأجهزة داخلها', o_zmin:'أقل ضغط', o_zstat:'أعلى ضغط ساكن', o_zsize:'المقاس', zhint:'إطار متقطع مسمّى لغرفة أو مجموعة أجهزة. اسحب اسمه أو حافته لتحريكه مع ما بداخله؛ واسحب المربع في الركن لتغيير حجمه.', k_drain:'محبس تصريف', nm_drain:'محبس التصريف',
   n_drain:'محبس تصريف بمخرج خرطوم عند قاعدة الصاعد أو عند نقطة منخفضة، لتفريغ هذا الجزء عند الإصلاح. يُصرف إلى نقطة صرف.',
   n_aav:'يخرج الهواء من النقطة المرتفعة. صِل مخرجه بنقطة صرف (أو ركّب صينية تجميع)، مع محبس عزل أسفله وإمكانية وصول للصيانة.',
   n_heatpan:'حيث يسبب التسريب ضررًا، يوضع في صينية تصريف موصولة بالصرف (IPC 504.7). ويُوجَّه تصريف صمام T&P إلى مكان آمن ظاهر (IPC 504.6).',
@@ -1544,6 +1589,7 @@ function renderProps(){
 function nodeRO(n){
   const r = R.nodes.get(n.id); if(!r) return ro([[tr('o_p'),'—']]);
   const rows = [];
+  if((n.k==='fix'||n.k==='hose') && r.hotlen!=null) rows.push([tr('o_hotlen'), f(r.hotlen,1)+' m', r.hotlen>15.24?'warn':'ok']);
   if(n.k==='circ'){ if(r.Q==null) return ro([[tr('o_qc'),'—']]);
     rows.push([tr('o_lhot'), f(r.Ls,1)+' m + '+f(r.Lr,1)+' m']); rows.push([tr('o_loss'), f(r.W,0)+' W']);
     rows.push([tr('o_qc'), f(r.Q,3)+' l/s ('+f(r.Q*3600,0)+' l/h)']); rows.push([tr('o_hreq'), f(r.hreq,2)+' m', '']);
@@ -1637,6 +1683,8 @@ function nodeProps(box,n){
   if(ty==='relief') h += fld('wq_set',tr('rset'),n.set??D.set,'kPa',{step:'10'});
   if(ty==='circ') h += fld('wq_h0',tr('h0'),n.h0??D.h0,'m',{step:'0.5'}) + fld('wq_qd',tr('qd'),n.qd??D.qd,'l/s',{step:'0.01'}) + fld('wq_hd',tr('hd'),n.hd??D.hd,'m',{step:'0.5'})
       + fld('wq_dt',tr('dt'),n.dt??D.dt,'°C',{note:tr('dtn'),step:'1'}) + fld('wq_wl',tr('wl'),n.wl??D.wl,'W/m',{note:tr('wln'),step:'1'});
+  { const nt = ty==='prv' ? 'n_prvstr' : ty==='tank' ? 'n_tankag' : ty==='hose' ? 'n_hosevb' : (ty==='fix' && n.ft==='shr') ? 'n_shrv' : (ty==='fix' && n.ft==='bt') ? 'n_btv' : (ty==='pump' && R && (R.nodes.get(n.id)||{}).fromMain) ? 'n_lpcut' : null;
+    if(nt) h += `<div class="f w2"><label><small>${esc(tr(nt))}</small></label></div>`; }
   if(['hammer','gauge','drain','aav'].includes(ty)) h += `<div class="f w2"><label><small>${esc(tr('n_'+ty))}</small></label></div>`;
   if(ty==='heat' && (n.hsub||'boiler')!=='hwu') h += `<div class="f w2"><label><small>${esc(tr('n_heatpan'))}</small></label></div>`;
   }
@@ -1986,9 +2034,10 @@ const EX = {
     b.p(m,cv,'pe',1); b.p(cv,mt,'pe',1); b.p(mt,g,'ppr',2); b.p(g,t,'ppr',2);
     const w=b.n('fix',10.5,0.3,{ft:'wc',lab:'WC'}), lc=b.n('fix',13.5,0.6,{ft:'lav',lab:'LAV',conn:'cold'}), kc=b.n('fix',16.5,0.6,{ft:'ks',lab:'KS',conn:'cold'}), sc=b.n('fix',19.5,1.0,{ft:'shr',lab:'SHR',conn:'cold'});
     b.p(t,w,'ppr',1); b.p(w,lc,'ppr',1); b.p(lc,kc,'ppr',0); b.p(kc,sc,'ppr',0);
-    const h=b.n('heat',7.5,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',10.5,2.5);
-    const hv=b.n('ball',7.5,1.25); b.p(t,hv,'ppr',1); b.p(hv,h,'ppr',1); b.p(h,ht,'ppr',1);
-    const lh=b.n('fix',23.5,0.6,{ft:'lav',lab:'LAV hot',conn:'hot'}), kh=b.n('fix',26.5,0.6,{ft:'ks',lab:'KS hot',conn:'hot'}), sh=b.n('fix',29.5,1.0,{ft:'shr',lab:'SHR hot',conn:'hot'}), ah=b.n('aav',29.5,2.5,{lab:tr('nm_aav')});
+    // water heater beside the wet area (IPC 607.2: hot outlets within 15.2 m), valve on its cold supply, T&P valve (IPC 504.4)
+    const h=b.n('heat',16,2.2,{lab:tr('nm_heat'),hsub:'boiler'}), ht=b.n('tee',18.5,2.5), rl=b.n('relief',16,3.4,{lab:tr('nm_relief')});
+    const hv=b.n('ball',14.4,2.2); b.p(t,hv,'ppr',1,{r:'vh'}); b.p(hv,h,'ppr',1); b.p(h,ht,'ppr',1); b.p(h,rl,'ppr',0);
+    const lh=b.n('fix',20.5,0.6,{ft:'lav',lab:'LAV hot',conn:'hot'}), kh=b.n('fix',22.5,0.6,{ft:'ks',lab:'KS hot',conn:'hot'}), sh=b.n('fix',24.5,1.0,{ft:'shr',lab:'SHR hot',conn:'hot'}), ah=b.n('aav',24.5,2.5,{lab:tr('nm_aav')});
     b.p(ht,lh,'ppr',1,{r:'hv'}); b.p(lh,kh,'ppr',0); b.p(kh,sh,'ppr',0); b.p(ht,ah,'ppr',0);
     b.lv(0,tr('gfL')); b.lv(3.0,tr('roofL')); return E.autosize(b.out({}));
   },
@@ -2012,10 +2061,10 @@ const EX = {
     b.p(ht,hv1,'cu',3); b.p(hv1,dh,'cu',3); b.p(dh,dvh,'cu',0); b.p(dh,hs[0],'cu',3); b.p(hs[0],hs[1],'cu',3); b.p(hs[1],hs[2],'cu',2);
     // each bathroom is a dwelling unit: a valve on the cold and on the hot supply where they enter it
     for(let i=0;i<3;i++){ const z=i*H;
-      const cz=b.n('ball',27.4,z+0.3), w=b.n('fix',36,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],cz,'cu',1); b.p(cz,w,'cu',1);
-      const v=b.n('tmv',25,z+HB,{lab:tr('nm_tmv'),cold:cs[i]}), hz=b.n('ball',27.4,z+HB), l=b.n('fix',30.6,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',33.4,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
+      const cz=b.n('ball',26,z+0.3), w=b.n('fix',34.6,z+0.3,{ft:'wc',lab:'WC'}); b.p(cs[i],cz,'cu',1); b.p(cz,w,'cu',1);
+      const v=b.n('tmv',23.8,z+HB,{lab:tr('nm_tmv'),cold:cs[i]}), hz=b.n('ball',26,z+HB), l=b.n('fix',29.2,z+0.9,{ft:'lav',lab:'LAV',conn:'hot'}), sh=b.n('fix',32,z+1.2,{ft:'shr',lab:'SHR',conn:'hot'});
       b.p(hs[i],v,'cu',1); b.p(v,hz,'cu',1); b.p(hz,l,'cu',1,{r:'hv'}); b.p(l,sh,'cu',0);
-      b.zn(29.0, z+0.0, 37.4, z+2.75, 'BATH-'+(i+1)); }
+      b.zn(27.6, z+0.0, 36.0, z+2.75, 'BATH-'+(i+1)); }
     // top of the hot riser: tee with an air vent; return: balancing valve, circulating pump, check valve
     const J=b.n('tee',19,2*H+HB+0.7), av=b.n('aav',19,2*H+HB+1.3), bv=b.n('balv',15,2*H+HB+0.7,{lab:tr('nm_balv')}), cp=b.n('circ',15,6.0,{lab:tr('nm_circ')}), ck=b.n('check',15,4.3);
     b.p(hs[2],J,'cu',1); b.p(J,av,'cu',0); b.p(J,bv,'cu',0,{ret:1}); b.p(bv,cp,'cu',0,{ret:1}); b.p(cp,ck,'cu',0,{ret:1}); b.p(ck,ht,'cu',0,{ret:1});
