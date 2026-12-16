@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <title>محاكي ضغط الماء (نسخة تجريبية) — تغذية المياه بمقياس حقيقي</title>
-<meta content="محاكي ضغط الماء: ارسم شبكة تغذية المبنى كمقطع جانبي بمقياس حقيقي، وشاهد الضغط عند كل جهاز صحي والضغط الساكن وسرعة كل ماسورة أثناء العمل. جداول IPC 2021. نسخة تجريبية." name="description"/>
+<meta content="محاكي ضغط الماء: ارسم شبكة تغذية المبنى كمقطع جانبي بمقياس حقيقي، وشاهد الضغط عند كل جهاز صحي والضغط الساكن وسرعة كل ماسورة أثناء العمل. جداول IPC 2021 أو UPC 2021. نسخة تجريبية." name="description"/>
 <meta content="noindex" name="robots"/>
 <link href="https://abolbeil.com/ar/PressureSimulator" rel="canonical"/>
 <link href="https://abolbeil.com/PressureSimulator" hreflang="en" rel="alternate"/>
@@ -371,13 +371,13 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <span class="badge beta"><i></i><span dir="ltr">Beta · v0.9</span> · نسخة تجريبية قيد التطوير</span>
 <h1>محاكي ضغط الماء: <em>مرسوم بمقياس حقيقي.</em></h1>
 <p class="lead">ارسم شبكة تغذية المبنى بالمياه كمقطع جانبي: الخط العمومي أو الخزانات، والمضخات، والمحابس، والأجهزة الصحية، والسخانات. المناسيب وأطوال المواسير بمقياس حقيقي، فتحريك الرمز لأعلى أو لأسفل يغيّر منسوبه. ويتحدّث الضغط عند كل جهاز صحي، والضغط الساكن، وسرعة كل ماسورة أثناء العمل.</p>
-<div class="meta"><span>مجاني، في المتصفح</span><span>جداول IPC 2021</span><span>شارك الرسم برابط</span><span>اطبع أو احفظ PDF</span></div>
+<div class="meta"><span>مجاني، في المتصفح</span><span>جداول IPC أو UPC</span><span>شارك الرسم برابط</span><span>اطبع أو احفظ PDF</span></div>
 </div></div>
 </header>
 
 <main class="band" id="tools"><div class="wrap">
 <section aria-labelledby="ps-h" class="tool on" data-tool="pres" id="t-pres">
-<header><div><h2 id="ps-h">ضغط مياه التغذية</h2><p>ابدأ من مثال، أو امسح الرسم وابنِ شبكتك. كل تعديل يُفحص وفق IPC أثناء العمل.</p></div><div class="actions"><button data-act="link" type="button">انسخ رابط هذه الحالة</button><button data-act="print" type="button">طباعة</button><button data-act="reset" type="button">إعادة الضبط</button></div></header>
+<header><div><h2 id="ps-h">ضغط مياه التغذية</h2><p>ابدأ من مثال، أو امسح الرسم وابنِ شبكتك. كل تعديل يُفحص وفق IPC أو UPC (حسب اختيارك في أساس التصميم) أثناء العمل.</p></div><div class="actions"><button data-act="link" type="button">انسخ رابط هذه الحالة</button><button data-act="print" type="button">طباعة</button><button data-act="reset" type="button">إعادة الضبط</button></div></header>
 <div id="wp"></div>
 </section>
 </div></main>
@@ -385,7 +385,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <section class="band" id="how" style="padding-top:0"><div class="wrap">
 <h2>طريقة الحساب</h2>
 <div class="how">
-<div><h3>التدفق في كل ماسورة</h3><p>تحمل كل ماسورة طلب الذروة للأجهزة التي بعدها (IPC Appendix E): وحدات التحميل من الجدول E103.3(2)، بارد أو ساخن أو إجمالي حسب الماسورة، وتُحوَّل إلى تدفق بالجدول E103.3(3) لصناديق الطرد أو محابس الطرد. ولا يقل التدفق عن أكبر مخرج منفرد تغذيه. وتُضاف الحنفيات الخارجية والأحمال الثابتة كتدفق.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
+<div><h3>التدفق في كل ماسورة</h3><p>تحمل كل ماسورة طلب الذروة للأجهزة التي بعدها (IPC Appendix E): وحدات التحميل من الجدول E103.3(2)، بارد أو ساخن أو إجمالي حسب الماسورة، وتُحوَّل إلى تدفق بالجدول E103.3(3) لصناديق الطرد أو محابس الطرد. ولا يقل التدفق عن أكبر مخرج منفرد تغذيه. وتُضاف الحنفيات الخارجية والأحمال الثابتة كتدفق.</p><p>عند تحويل أساس التصميم إلى <b>UPC 2021</b> يستخدم وحدات التحميل من جدول UPC Table 610.3 (الجهاز الذي له بارد وساخن يضع 3/4 إجماليه على كل جانب)، ومنحنيات Hunter من UPC Appendix A للتدفق، و103 kPa (15 psi) عند كل مخرج عدا محابس الطرد (UPC 608.1)، و49 °C في المغاسل العامة (UPC 407.3). أما فحص طول الماسورة الساخنة 15.2 m فخاص بـ IPC. والمرحاض ذو محبس الطرد ليست له قيمة ثابتة في UPC Table 610.3، فيستخدم 5 وحدات تحميل؛ راجعه مع بيانات الشركة المصنعة للمحبس.</p><code>Q = demand(Σ fixture units) × demand factor + constant flows
 Q ≥ largest outlet flow downstream
 cold-only pipe: cold column   hot pipe: hot column
 pipe carrying both: total column (cold + (total − cold) of each hot outlet)</code></div>
@@ -435,7 +435,7 @@ air vent at high points, drain valve at riser bases and low points</code></div>
 <span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
 </div></footer>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script src="../pressure-simulator.js?v=45c80ee7"></script>
+<script src="../pressure-simulator.js?v=7808bb0c"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

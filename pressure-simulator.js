@@ -30,9 +30,16 @@ const DEMAND_VALVE = [[0,0],[5,15.0],[6,17.4],[7,19.8],[8,22.2],[9,24.6],[10,27.
   [60,54.0],[70,58.0],[80,61.2],[90,64.3],[100,67.5],[120,73.0],[140,77.0],[160,81.0],[180,85.5],[200,90.0],[225,95.5],
   [250,101.0],[275,104.5],[300,108.0],[400,127.0],[500,143.0],[750,177.0],[1000,208.0],[1250,239.0],[1500,269.0],
   [1750,297.0],[2000,325.0],[2500,380.0],[3000,433.0],[4000,535.0],[5000,593.0]];
+/* UPC Appendix A (Chart A-2), Hunter's curves: flush tanks run well below IPC Table E103.3(3); flush valves are the same */
+const DEMAND_TANK_U = [[0,0],[1,1],[2,2],[4,3],[6,5],[8,6.5],[10,8],[12,9.2],[14,10.4],[16,11.6],[20,14],[25,17],[30,20],[35,22.5],
+  [40,25],[45,27],[50,28.5],[60,32],[70,35],[80,38],[90,41],[100,44],[120,49],[140,53],[160,57],[180,61],[200,65],[250,75],[300,85],
+  [400,105],[500,125],[600,145],[750,170],[1000,208],[1250,240],[1500,267],[1750,294],[2000,320],[2500,380],[3000,433],[4000,535],[5000,593]];
+/* UPC Table 610.3: water supply fixture units [private, public]; a fixture with hot and cold puts 3/4 of its total on each */
+const UFU = {wc:[2.5,2.5], wcft:[2.5,2.5], wcfv:[5,5], wcfvb:[5,5], ur:[4,4], lav:[1,1], shr:[2,2], bt:[4,4], ks:[1.5,1.5], ss:[1.5,3],
+  dw:[1.5,1.5], wm:[4,4], lt:[1.5,1.5], bd:[1,1], df:[0.5,0.5], cf:[1.5,1.5]};
 function demandLps(fu, curve){
   if(!(fu>0)) return 0;
-  const T = curve==='valve' ? DEMAND_VALVE : DEMAND_TANK;
+  const T = curve==='valve' ? DEMAND_VALVE : curve==='tank_u' ? DEMAND_TANK_U : DEMAND_TANK;
   for(let i=1;i<T.length;i++){ if(fu<=T[i][0]){ const a=T[i-1], b=T[i]; return (a[1]+(fu-a[0])/(b[0]-a[0])*(b[1]-a[1]))*GPM; } }
   // past the table: continue the last slope (the table ends at 5000 wsfu)
   const a=T[T.length-2], b=T[T.length-1]; return (b[1]+(fu-b[0])*(b[1]-a[1])/(b[0]-a[0]))*GPM;
@@ -169,11 +176,15 @@ function solve(st){
   const anyHeater = st.nodes.some(n=>n.k==='heat' && seen.has(n.id));
   let curve = set.curve;
   if(curve==='auto') curve = st.nodes.some(n=>n.k==='fix' && (FIX[n.ft]||{}).valve) ? 'valve' : 'tank';
-  R.curve = curve;
+  R.curve = curve; const UPC = set.code==='upc'; R.code = UPC ? 'upc' : 'ipc';
+  if(UPC && curve==='tank') curve = 'tank_u';
 
   // which fixture-unit column each fixture adds
   const fuOf = n=>{
-    const f = FIX[n.ft]||FIX.lav, row = set.occ==='pub' ? f.pub : f.priv, qty = Math.max(0, num(n.n,1));
+    const f = FIX[n.ft]||FIX.lav, qty = Math.max(0, num(n.n,1));
+    let row = set.occ==='pub' ? f.pub : f.priv;
+    if(set.code==='upc'){ const tot=(UFU[n.ft]||UFU.lav)[set.occ==='pub'?1:0], hc=f.priv[0]>0, hh=f.priv[1]>0;
+      row = [hc ? (hh ? 0.75*tot : tot) : 0, hh ? (hc ? 0.75*tot : tot) : 0, tot]; }
     let conn = n.conn||'auto';
     if(conn==='auto') conn = hot.get(n.id) ? 'hot' : (anyHeater ? 'cold' : 'both');
     const v = conn==='hot' ? row[1] : conn==='cold' ? row[0] : row[2];
@@ -183,7 +194,8 @@ function solve(st){
     return {fu:v*qty, fm:vm*qty, conn};
   };
   const fixFlow = n=>{ const f=FIX[n.ft]||FIX.lav; const g = (set.occ==='pub' && f.qpub) ? f.qpub : f.q; return (+n.qo>0 ? +n.qo : g*GPM); };
-  const fixReq  = n=>{ const f=FIX[n.ft]||FIX.lav; return (n.req!=null && n.req!=='' && Number.isFinite(+n.req)) ? +n.req : f.p*PSI; };
+  // UPC 608.1: 15 psi residual at every fixture; flush valves keep their higher (manufacturer) pressure
+  const fixReq  = n=>{ const f=FIX[n.ft]||FIX.lav; return (n.req!=null && n.req!=='' && Number.isFinite(+n.req)) ? +n.req : (UPC && !f.valve ? 15*PSI : f.p*PSI); };
 
   // downstream totals (post-order over the tree)
   const kids = new Map(order.map(id=>[id,[]]));
@@ -556,7 +568,8 @@ function solve(st){
     if(!rv) issues.push({lv:'warn', code:'norelief', id:n.id});
     else if(num(rv.set,DEF.relief.set) > num(n.rate,DEF.heat.rate)+0.01) issues.push({lv:'warn', code:'reliefset', id:rv.id}); }
   // IPC 419.5 / 607.1.2: public hand-washing lavatories get tempered water, 43 °C at most
-  if(set.occ==='pub') for(const n of st.nodes){ if(n.k!=='fix' || n.ft!=='lav' || !hot.get(n.id)) continue; const t=hotT.get(n.id) ?? set.th; if(t > 43.3) issues.push({lv:'warn', code:'pubtemp', id:n.id, a:{t:t.toFixed(0)}}); }
+  const TPUB = set.code==='upc' ? 49.0 : 43.3;   // UPC 407.3: 49 °C (120 °F); IPC 419.5: tempered, 43 °C (110 °F)
+  if(set.occ==='pub') for(const n of st.nodes){ if(n.k!=='fix' || n.ft!=='lav' || !hot.get(n.id)) continue; const t=hotT.get(n.id) ?? set.th; if(t > TPUB+0.05) issues.push({lv:'warn', code:'pubtemp', id:n.id, a:{t:t.toFixed(0)}}); }
   // each zone is treated as a dwelling unit: a valve where its supply enters
   for(const z of (st.zones||[])){ const inZ = u=> u.x>=z.x0-1e-6 && u.x<=z.x1+1e-6 && u.z>=z.z0-1e-6 && u.z<=z.z1+1e-6;
     for(const p of pipes){ const A=N.get(p.a), Bn=N.get(p.b); if(!A||!Bn||!seen.has(p.b)||feed.get(p.b)!==p) continue; if(inZ(A) || !inZ(Bn)) continue;
@@ -612,7 +625,7 @@ function solve(st){
     for(const n of st.nodes){ if(!(n.k==='fix'||n.k==='hose') || !hot.get(n.id) || !seen.has(n.id)) continue; if(n.k==='fix' && n.conn==='cold') continue;
       let L=0, x=n.id, g=0; while(x!=null && !src.has(x) && g++<500){ const fp=feed.get(x); if(!fp) break; const pr=R.pipes.get(fp.id); L += pr ? pr.l : 0; x=parent.get(x); }
       const r=R.nodes.get(n.id); if(r) r.hotlen=L;
-      if(L > 15.24+1e-6) issues.push({lv:'warn', code:'hotlen', id:n.id, a:{v:L.toFixed(1)}}); } }
+      if(L > 15.24+1e-6 && set.code!=='upc') issues.push({lv:'warn', code:'hotlen', id:n.id, a:{v:L.toFixed(1)}}); } }
   R.ret = retS;
   R.crit = crit; R.order = order; R.parent = parent; R.feed = feed; R.agg = agg; R.hot = hot; R.rootOf = rootOf;
 
@@ -761,7 +774,11 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_svcsize:'{name}: the water service must be at least 3/4" (IPC 603.1).', i_fixsize:'{name}: a flush-valve fixture needs a supply of at least {min} (IPC Table 604.5).',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
+  i_high_u:'{name}: static {p} kPa is above {max} kPa. UPC 608.2 needs a pressure regulator with a strainer.', i_fixsize_u:'{name}: a flush-valve fixture needs a branch of at least {min} (UPC Table 610.3).',
+  i_pubtemp_u:'{name}: hot water at public lavatories is limited to 49 °C (120 °F); it gets {t} °C. Fit a limiting device (ASSE 1070) (UPC 407.3).',
+  i_expansion_u:'{name}: a check valve, backflow preventer or regulator upstream closes the system. UPC 608.3 needs an expansion tank between it and the heater.',
+  i_norelief_u:'{name}: a storage water heater needs a temperature and pressure relief valve (UPC 608.3). Add a T&P valve on it.', i_svcsize:'{name}: the water service must be at least 3/4" (IPC 603.1).', i_fixsize:'{name}: a flush-valve fixture needs a supply of at least {min} (IPC Table 604.5).',
   i_hammer:'{name}: quick-closing valve. Fit a water hammer arrestor (ASSE 1010) on its branch (IPC 604.9).', i_lpcut:'{name}: suction falls to {p} kPa at design flow. A booster on the main needs a low-pressure cutoff at 10 psi (69 kPa), which would stop it (IPC 606.5.5).',
   i_norelief:'{name}: a storage water heater needs a temperature and pressure relief valve (IPC 504.4). Add a T&P valve on it.', i_reliefset:'{name}: its setting is above the water heater’s rated pressure (IPC 504.4).',
   i_pubtemp:'{name}: public hand-washing lavatories must get tempered water, 43 °C at most; it gets {t} °C. Add a mixing valve (IPC 419.5, 607.1.2).',
@@ -793,7 +810,7 @@ en:{
   tu_warn_h:'Warnings', tu_warn:'Anything wrong is listed here: low or high pressure, high velocity, a missing vent, a pump on suction, an undersized tank, and more, each naming the symbol.',
   tu_ex_h:'Examples', tu_ex:'The Start menu opens five examples, from a direct supply to a ten-floor building with tanks and pumps and a hot-water return, and has the keyboard shortcuts.',
   tu_share_h:'Share and print', tu_share:'Copy a link that reopens exactly this drawing, or print it: it prints as you see it on screen.',
-  tu_end_h:'You are ready', tu_end:'Build your own system, or start from an example. Every change is checked against the IPC as you go. You can run this tutorial again from Start.'
+  tu_end_h:'You are ready', tu_end:'Build your own system, or start from an example. Every change is checked against the code you pick in the design basis (IPC or UPC) as you go. You can run this tutorial again from Start.'
 },
 ar:{
   pm_curve:'منحنى المضخة (سرعة ثابتة)', p0:'ضغط الإغلاق', p0n:'الضغط عند تدفق صفر من منحنى المضخة. يُستخدم للفحص الساكن', qd:'تدفق التشغيل', pd:'ضغط التشغيل', eta:'كفاءة المضخة',
@@ -899,7 +916,11 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_svcsize:'{name}: يجب ألا يقل خط التغذية العمومي عن 3/4" (IPC 603.1).', i_fixsize:'{name}: الجهاز ذو محبس الدفق يحتاج تغذية لا تقل عن {min} (IPC Table 604.5).',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
+  i_high_u:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب UPC 608.2 منظم ضغط مع مصفاة.', i_fixsize_u:'{name}: الجهاز ذو محبس الدفق يحتاج فرعًا لا يقل عن {min} (UPC Table 610.3).',
+  i_pubtemp_u:'{name}: المياه الساخنة في المغاسل العامة محددة بـ 49 °C (120 °F)؛ ويصلها {t} °C. ركّب جهاز تحديد حرارة (ASSE 1070) (UPC 407.3).',
+  i_expansion_u:'{name}: محبس عدم رجوع أو مانع ارتداد أو منظم قبله يجعل النظام مغلقًا. يتطلب UPC 608.3 خزان تمدد بينه وبين السخان.',
+  i_norelief_u:'{name}: سخان التخزين يحتاج صمام أمان للضغط والحرارة (UPC 608.3). أضف صمام T&P عليه.', i_svcsize:'{name}: يجب ألا يقل خط التغذية العمومي عن 3/4" (IPC 603.1).', i_fixsize:'{name}: الجهاز ذو محبس الدفق يحتاج تغذية لا تقل عن {min} (IPC Table 604.5).',
   i_hammer:'{name}: محبس سريع الغلق. ركّب ماص مطرقة مائية (ASSE 1010) على فرعه (IPC 604.9).', i_lpcut:'{name}: ينخفض ضغط السحب إلى {p} kPa عند التدفق التصميمي. مضخة التقوية الموصولة بالخط العمومي تحتاج مفتاح ضغط منخفض عند 10 psi (69 kPa)، وسيوقفها (IPC 606.5.5).',
   i_norelief:'{name}: سخان التخزين يحتاج صمام أمان للضغط والحرارة (IPC 504.4). أضف صمام T&P عليه.', i_reliefset:'{name}: ضغط فتحه أعلى من الضغط المقنن للسخان (IPC 504.4).',
   i_pubtemp:'{name}: مغاسل الأيدي العامة يجب أن تصلها مياه معتدلة لا تزيد عن 43 °C؛ ويصلها {t} °C. أضف محبس خلط (IPC 419.5، 607.1.2).',
@@ -931,7 +952,7 @@ ar:{
   tu_warn_h:'التحذيرات', tu_warn:'يُذكر هنا أي خطأ: ضغط منخفض أو مرتفع، سرعة عالية، تهوية ناقصة، مضخة على سحب، خزان صغير، وغيرها، مع اسم الرمز.',
   tu_ex_h:'الأمثلة', tu_ex:'تفتح قائمة «ابدأ» خمسة أمثلة، من تغذية مباشرة إلى مبنى من عشرة طوابق بخزانات ومضخات وخط راجع للمياه الساخنة، وفيها اختصارات لوحة المفاتيح.',
   tu_share_h:'المشاركة والطباعة', tu_share:'انسخ رابطًا يعيد فتح هذا الرسم تمامًا، أو اطبعه: يُطبع كما تراه على الشاشة.',
-  tu_end_h:'أنت جاهز', tu_end:'ابنِ شبكتك الخاصة أو ابدأ من مثال. يُفحص كل تغيير وفق IPC أثناء العمل. يمكنك إعادة هذه الجولة من «ابدأ».'
+  tu_end_h:'أنت جاهز', tu_end:'ابنِ شبكتك الخاصة أو ابدأ من مثال. يُفحص كل تغيير وفق الكود الذي تختاره في أساس التصميم (IPC أو UPC) أثناء العمل. يمكنك إعادة هذه الجولة من «ابدأ».'
 }};
 /* ===== Water supply pressure: editor (true-scale elevation drawing) ===== */
 (()=>{
@@ -1131,7 +1152,7 @@ function symAuto(n, pd){
 const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" class="sym" style="color:var(--draw)">${sym(Object.assign({k},extra||{}))}</svg>`;
 
 /* ---------- state ---------- */
-const SET0 = ()=>({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1});
+const SET0 = ()=>({code:'ipc', method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1});
 let ST = {set:SET0(), nodes:[], pipes:[], levels:[], zones:[], seq:1};
 let R = null, sel = new Set(), mode = 'sel', snap = true, view = {k:34, px:90, py:420};
 let show = {p:true, s:false, lab:true, col:false};
@@ -1162,7 +1183,7 @@ function clean(d){
   const okK = Object.keys(E.TYPES), num=(v,a,b,def)=>{ v=+v; return Number.isFinite(v)?Math.max(a,Math.min(b,v)):def; };
   const s = Object.assign(SET0(), {});
   const ds = (d&&d.set)||{};
-  s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
+  s.code = ds.code==='upc'?'upc':'ipc'; s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
   s.tc=num(ds.tc,1,40,15); s.th=num(ds.th,30,95,55); s.vc=num(ds.vc,0.3,6,2.4); s.vh=num(ds.vh,0.3,6,1.5); s.vhh=num(ds.vhh,0.2,6,0.9); s.pmax=num(ds.pmax,100,2000,552); s.div=num(ds.div,0.1,3,1);
   const nodes = (Array.isArray(d&&d.nodes)?d.nodes:[]).slice(0,600).map(n=>{ if(n&&(n.k==='teer'||n.k==='teeb')) return Object.assign({},n,{k:'tee',K:undefined}); return n; }).filter(n=>n&&okK.includes(n.k)).map(n=>{
     const o={id:String(n.id).slice(0,12), k:n.k, x:num(n.x,-5000,5000,0), z:num(n.z,-500,1000,0)};
@@ -1485,7 +1506,10 @@ function issueText(i){
   const rn = i.id ? (R.nodes.get(i.id)||{}) : {}, rp = i.id ? (R.pipes.get(i.id)||{}) : {};
   const a = {name:`<b>${n}</b>`, v:f(rp.v,2), max: i.code==='high'? f(R.set.pmax,0) : f(rp.vmax,1), re:f(rp.re,0), t:f(rp.t,0), p:f(i.code==='suction'?rn.suction:(i.code==='high'?rn.ps:(i.code==='npsh'?rn.npsha:rn.p)),i.code==='npsh'?2:1), req:f(rn.req,1)};
   Object.assign(a, Object.fromEntries(Object.entries(i.a||{}).map(([k,v])=>[k, typeof v==='string' && /^\{iv_\w+\}$/.test(v) ? tr(v.slice(1,-1)) : v])));
-  return tr('i_'+i.code, a);
+  const upc = ST.set.code==='upc', key = 'i_'+i.code;
+  let txt = tr(upc && (T[key+'_u']!=null || WPT.en[key+'_u']!=null) ? key+'_u' : key, a);
+  if(upc) txt = txt.replace(/\s*\((?:IPC|Table 604|Table E103)[^)]*\)/g,'').replace(/\s*IPC [0-9.]+(?:,\s*[0-9.]+)*:?/g,'');
+  return txt;
 }
 let showAll = false;
 function renderResults(){
@@ -1567,6 +1591,7 @@ function renderProps(){
   box.innerHTML = `<h3>${esc(tr('props'))}</h3><p class="hint2">${esc(tr('nothing'))}</p>
    <details open><summary>${esc(tr('basis'))}</summary><div class="grp" style="margin-top:10px">
     ${sel_('ws_method',tr('s_method'),[['dw',tr('s_dw')],['hw',tr('s_hw')]],s.method)}
+    ${sel_('ws_code',tr('s_code'),[['ipc','IPC 2021'],['upc','UPC 2021']],s.code||'ipc',tr('s_coden'))}
     ${sel_('ws_occ',tr('s_occ'),[['priv',tr('s_priv')],['pub',tr('s_pub')]],s.occ)}
     ${sel_('ws_curve',tr('s_curve'),[['auto',tr('s_auto')],['tank',tr('s_tank')],['valve',tr('s_valve')]],s.curve)}
     ${fld('ws_div',tr('s_div'),s.div,'×',{note:tr('s_divn'),step:'0.05',min:'0.1'})}
@@ -1578,7 +1603,7 @@ function renderProps(){
     ${fld('wf_n',tr('fl_n'),4,'',{step:'1',min:'1'})}${fld('wf_h',tr('fl_h'),3.2,'m',{step:'0.1'})}${fld('wf_b',tr('fl_b'),0,'m',{step:'0.1'})}
     <button type="button" class="ib" id="wf_go">${esc(tr('fl_go'))}</button></div></details>`;
   const setNum=(k,v,a,b)=>{ v=+v; if(v!==''&&Number.isFinite(v)) s[k]=Math.max(a,Math.min(b,v)); };
-  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_curve',v=>{ s.curve=v; },'change');
+  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_code',v=>{ s.code=v; renderProps(); },'change'); bind('ws_curve',v=>{ s.curve=v; },'change');
   bind('ws_div',v=>setNum('div',v,0.1,3)); bind('ws_tc',v=>setNum('tc',v,1,40)); bind('ws_th',v=>setNum('th',v,30,95));
   bind('ws_vc',v=>setNum('vc',v,0.3,6)); bind('ws_vh',v=>setNum('vh',v,0.3,6)); bind('ws_vhh',v=>setNum('vhh',v,0.2,6)); bind('ws_pmax',v=>setNum('pmax',v,100,2000));
   $('wf_go').onclick=()=>{ const n0=Math.max(1,Math.min(60,+$('wf_n').value|0)), h=+$('wf_h').value||3.2, b=+$('wf_b').value||0; pushUndo();
