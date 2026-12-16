@@ -1,9 +1,9 @@
 {
- "version": "2.11.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.11.0.zip",
- "sha256": "c9c47d3c55adbd3cefb59f5b37f86889bcf93940952e2d84d609ad8ff1acfce4",
+ "version": "2.12.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.12.0.zip",
+ "sha256": "39ec266185c6b0bd30e06ade2c6eb08b8812edb4e9591074b4928a806e4f9b41",
  "notes": [
-  "Macros now tell VV on a view apart from editing a view template: template edits are saved as TEMPLATE steps, and playback asks before changing any template.",
-  "Revit 2024, 2025 and 2026 supported; Open macros folder fixed for Revit 2025+."
+  "Macros apply view settings to the views selected in the Project Browser (active view when none is selected); several selected -> pick which.",
+  "A section / elevation / callout picked in the plan: asks whether you mean this plan or the picked view."
  ]
 }
