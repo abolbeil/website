@@ -67,7 +67,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 <header class="hero band">
   <div class="wrap">
     <div>
-      <h1><span>Free pyRevit extension · Revit 2023–2026</span>MEP tools on their own Revit tab.</h1>
+      <h1><span>Free pyRevit extension · Revit 2024–2026</span>MEP tools on their own Revit tab.</h1>
       <p class="lead">Change pipe types without losing fittings, draw a whole bank of parallel pipes in one go, and change the reference level of the families you select without moving them. Each tool skips what it can't do safely and tells you exactly which elements, by ID.</p>
       <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> record or build macros you run with one key, and step a linked model's view one level down or up.</p>
       <div class="cta">
@@ -76,7 +76,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           Download Abolbeil-Tools.extension.zip</a>
         <a class="btn ghost" href="#tools">See the tools</a>
       </div>
-      <div class="meta"><span>Revit 2023–2026</span><span>One Undo per run</span><span>Updates itself</span><span>Free</span></div>
+      <div class="meta"><span>Revit 2024–2026</span><span>One Undo per run</span><span>Updates itself</span><span>Free</span></div>
     </div>
     <div>
       <div class="rib" aria-label="Illustration of the Abolbeil tab in the Revit ribbon">
@@ -243,6 +243,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
         <p>Record what you do once, or build it step by step, then run it again with one keyboard shortcut. The recorder saves what changed in the model, not your mouse clicks, so a macro works in any view and at any zoom.</p>
         <ul>
           <li><b>Records the result:</b> parameter and type changes, view properties and Visibility/Graphics, meaning categories on or off, overrides, filters, worksets, Revit links (on or off, halftone, By host view or By linked view), the model/annotation toggles, view range and Temporary View Properties.</li>
+          <li><b>Knows VV from template editing:</b> VV on a view is replayed on the view (temporarily if its template controls it). Changes made in Manage › View Templates are saved as template steps, and playback asks before it changes any template.</li>
           <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
           <li><b>Macro Builder with 59 step types:</b> switch steps on or off, change values, reorder, or add steps without recording.
             <ul>
@@ -345,7 +346,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <h2>Questions</h2>
   <details><summary>Elbows weren't inserted. Why?</summary><p>Both piping tools take their fittings from the pipe type's routing preferences. Check them in Manage › MEP Settings › Mechanical Settings › Pipe Settings › Routing Preferences. Multi Pipe Draw still connects the pipes, so you can add the fitting later.</p></details>
   <details><summary>Why was a tee skipped in Change Pipe Type?</summary><p>When the target fitting is in a different family, the tool removes the old one and reconnects the two pipes so Revit inserts the new fitting. That works for elbows and couplings. A tee joins three pipes, so it's reported for you to replace by hand.</p></details>
-  <details><summary>Which Revit versions are supported?</summary><p>Revit 2023 to 2026, with pyRevit's IronPython engine (2023 and 2024) or its CPython engine (2025 and 2026).</p></details>
+  <details><summary>Which Revit versions are supported?</summary><p>Revit 2024, 2025 and 2026, with pyRevit's standard IronPython engine. The tools use the newer Revit API names, so they keep working in Revit 2026, where Autodesk removed the old ones.</p></details>
   <details><summary>Where does Multi Pipe Draw keep my settings?</summary><p>In a small <code>_prefs.json</code> next to the tool's script, inside the extension folder. Delete it to start from the defaults.</p></details>
   <details><summary>Do macros record my mouse clicks?</summary><p>No. They record what changed: parameters, types, view properties and Visibility/Graphics. That's why a macro works in any view and at any zoom. Drawing, moving and deleting aren't recorded, and the summary after recording lists what was skipped.</p></details>
   <details><summary>Which Revit versions do Macros and Link Down / Up support?</summary><p>They're in beta, built and tested for Revit 2024 with pyRevit's IronPython engine. Link Down / Up needs Revit 2024 or later, because it uses Revit's link display settings in the API.</p></details>

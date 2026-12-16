@@ -1,8 +1,9 @@
 {
- "version": "2.10.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.10.1.zip",
- "sha256": "0c584d937de1de6d495c7e4f520d9485d8f1ac154e1b3ba4bcdc90d97c4b6db9",
+ "version": "2.11.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.11.0.zip",
+ "sha256": "c9c47d3c55adbd3cefb59f5b37f86889bcf93940952e2d84d609ad8ff1acfce4",
  "notes": [
-  "Fix: macros that show or hide Revit links now tick / untick the link in VV > Revit Links (the link row itself), so 'show all Revit links' works."
+  "Macros now tell VV on a view apart from editing a view template: template edits are saved as TEMPLATE steps, and playback asks before changing any template.",
+  "Revit 2024, 2025 and 2026 supported; Open macros folder fixed for Revit 2025+."
  ]
 }

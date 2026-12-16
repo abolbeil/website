@@ -76,7 +76,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <header class="hero band">
 <div class="wrap">
 <div>
-<h1><span>إضافة pyRevit مجانية · Revit 2023–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
+<h1><span>إضافة pyRevit مجانية · Revit 2024–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
 <p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
 <p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> سجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى.</p>
 <div class="cta">
@@ -84,7 +84,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg> تنزيل Abolbeil-Tools.extension.zip</a>
 <a class="btn ghost" href="#tools">شاهد الأدوات</a>
 </div>
-<div class="meta"><span>Revit 2023–2026</span><span>تراجع واحد لكل تشغيل</span><span>تحدّث نفسها</span><span>مجانية</span></div>
+<div class="meta"><span>Revit 2024–2026</span><span>تراجع واحد لكل تشغيل</span><span>تحدّث نفسها</span><span>مجانية</span></div>
 </div>
 <div>
 <div aria-label="رسم توضيحي لتبويب Abolbeil في شريط Revit" class="rib">
@@ -246,6 +246,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <p>سجّل ما تفعله مرة واحدة، أو ابنِه خطوة بخطوة، ثم أعد تشغيله باختصار لوحة مفاتيح واحد. المسجّل يحفظ ما تغيّر في النموذج لا نقرات الفأرة، لذلك يعمل الماكرو في أي منظور وبأي تكبير.</p>
 <ul>
 <li><b>يسجّل النتيجة:</b> تغييرات المعاملات والأنواع، وخصائص المنظور، وإعدادات <bdi>Visibility/Graphics</bdi>، أي الفئات المعروضة أو المخفية، والتجاوزات، والفلاتر، ومجموعات العمل (Worksets)، والنماذج المرتبطة (عرض أو إخفاء، <bdi>Halftone</bdi>، <bdi>By host view</bdi> أو <bdi>By linked view</bdi>)، ومفاتيح النموذج والتعليقات، و<bdi>View Range</bdi>، و<bdi>Temporary View Properties</bdi>.</li>
+<li><b>يميّز بين VV وتعديل القوالب:</b> تعديلات VV على منظور تُعاد على المنظور (مؤقتًا إن كان قالبه يتحكم بها). أما التعديلات في <bdi>Manage › View Templates</bdi> فتُحفظ كخطوات قالب، ويسألك التشغيل قبل تغيير أي قالب.</li>
 <li><b>مفاتيح تبديل.</b> مفتاح واحد يخفي <bdi>Mechanical Equipment</bdi>، والمفتاح نفسه يعيد إظهارها.</li>
 <li><b>منشئ الماكرو مع 59 نوعًا من الخطوات:</b> شغّل الخطوات أو أوقفها، وغيّر القيم، وأعد الترتيب، وأضف خطوات دون تسجيل.
 <ul>
@@ -343,7 +344,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <h2>أسئلة</h2>
 <details><summary>لم تُدخل الأكواع. لماذا؟</summary><p>تأخذ أداتا المواسير قطع الوصل من تفضيلات التوجيه لنوع الماسورة. راجعها في <bdi>Manage › MEP Settings › Mechanical Settings › Pipe Settings › Routing Preferences</bdi>. وتبقى أداة رسم المواسير المتعددة تصل المواسير، فيمكنك إضافة القطعة لاحقًا.</p></details>
 <details><summary>لماذا تم تخطي وصلة T في أداة تغيير نوع الماسورة؟</summary><p>حين تكون القطعة المستهدفة في عائلة مختلفة، تزيل الأداة القديمة وتعيد وصل الماسورتين ليُدخل Revit القطعة الجديدة. هذا ينجح مع الأكواع والجلب (Couplings). أما وصلة T فتربط ثلاث مواسير، لذلك تُذكر في التقرير لتستبدلها يدويًا.</p></details>
-<details><summary>ما إصدارات Revit المدعومة؟</summary><p>Revit 2023 حتى 2026، مع محرك IronPython في pyRevit (2023 و 2024) أو محرك CPython (2025 و 2026).</p></details>
+<details><summary>ما إصدارات Revit المدعومة؟</summary><p>Revit 2024 و 2025 و 2026، مع محرك IronPython القياسي في pyRevit. تستخدم الأدوات أسماء واجهة Revit البرمجية الأحدث، لذا تستمر في العمل في Revit 2026 الذي أزالت فيه Autodesk الأسماء القديمة.</p></details>
 <details><summary>أين تحفظ أداة رسم المواسير المتعددة إعداداتي؟</summary><p>في ملف صغير <code>_prefs.json</code> بجانب سكربت الأداة داخل مجلد الإضافة. احذفه لتبدأ من الإعدادات الافتراضية.</p></details>
 <details><summary>هل يسجّل الماكرو نقرات الفأرة؟</summary><p>لا. يسجّل ما تغيّر: المعاملات، والأنواع، وخصائص المنظور، وإعدادات <bdi>Visibility/Graphics</bdi>. لهذا يعمل الماكرو في أي منظور وبأي تكبير. الرسم والتحريك والحذف لا تُسجّل، وملخص ما بعد التسجيل يذكر ما تم تخطيه.</p></details>
 <details><summary>ما إصدارات Revit التي يدعمها الماكرو و Link Down / Up؟</summary><p>هي بنسخة تجريبية، بُنيت واختُبرت على Revit 2024 مع محرك IronPython في pyRevit. تحتاج Link Down / Up إلى Revit 2024 أو أحدث لأنها تستخدم إعدادات عرض الملفات المرتبطة في واجهة البرمجة.</p></details>
