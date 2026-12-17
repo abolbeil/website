@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.16.6.
+Last updated: 17 December 2026, version 2.17.0.
 
 ---
 
@@ -95,6 +95,15 @@ Last updated: 17 December 2026, version 2.16.6.
 - **Linked models to switch:** asked once per project (Shift+Click to change).
 - **Match Link Settings:** copies Revit Links visibility, Underlay and Halftone from a source view to the selected views. It's a trick (copy the whole tab, then put back each view's own Display Settings at once), fully automatic: **each view keeps its own linked view** (Level 2 stays on the Level 2 linked plan). It asks **"also tick the same linked models?"**: yes = ticks follow the source and By host view rows follow too, By linked view rows keep each level's own XA view; no = only Underlay and Halftone (Revit's copy also carries the ticks, so each view's own ticks are put back straight away). No manual backup or restore. The source list puts the **active view** first, then the last used, and only lists views of the same kind as the targets. Nothing else changes, and it's one Undo step.
 
+## 5a. Typical Levels panel (folder `Typical Levels.panel`, beta)
+
+- **Typical Level QA** came from the standalone TypicalQA extension (lib package `lib/typicalqa`, buttons **Reference CAD** and **Clear Reference**). The standalone version is retired: users delete `TypicalQA.extension`.
+- **Reference CAD:** exports the reference view (a throwaway duplicate) to DWG and links it view-only into each target view, coloured. Everything it adds is named `QAREF_`.
+- **Clear Reference** removes every `QAREF_` overlay, link type, colour override and temp drawing.
+- **Hooks** `doc-opened.py` (purges leftovers) and `doc-synchronizing-with-central.py` (keeps them out of central) ship in `hooks/` and run even if the tool is not chosen, so leftovers from a colleague's model are still caught. Both do one cheap collector pass and import `typicalqa` only when a `QAREF_` overlay exists.
+- More than 10 target views: asks first, then a pyRevit progress bar with Cancel; views already done stay done (one Undo).
+- A view whose template controls V/G is not changed; the report names the template.
+
 ## 6. Names
 
 - **Change Level Reference** has a **Use active view's level** button (greyed out for views with no level).
@@ -127,7 +136,7 @@ Last updated: 17 December 2026, version 2.16.6.
   - Users with everything get them automatically.
   - Users with their own set are asked once (**Add to my ribbon / Not now**).
 - **Always installed:** `lib`, `hooks`, `startup.py` and the About panel. A tool may only import from `lib`.
-- **Current optional tools:** Change Pipe Type, Multi Pipe Draw, Change Level Reference, Macros, Quick Out of Strata / In Strata, Match Link Settings.
+- **Current optional tools:** Change Pipe Type, Multi Pipe Draw, Change Level Reference, Macros, Quick Out of Strata / In Strata, Match Link Settings, Typical Level QA (beta, id `typical_qa`, whole `Typical Levels` panel).
 
 ## 9. Website (abolbeil.com)
 
@@ -151,4 +160,4 @@ In `%APPDATA%\pyRevit\AbolbeilMacros\`:
 | `match_links_last.json` | last source view of Match Link Settings, per project |
 | `errors.log` | errors for troubleshooting |
 
-Updater state and log are kept in the updater's own folder. Multi Pipe Draw keeps `_prefs.json` next to its script, so removing the tool resets it.
+Typical Level QA keeps its per-project choices in `%APPDATA%\QuestTypicalQA\prefs.json` and temporary drawings in `%TEMP%\QuestTypicalQA\` (kept from the standalone tool so existing choices survive). Updater state and log are kept in the updater's own folder. Multi Pipe Draw keeps `_prefs.json` next to its script, so removing the tool resets it.

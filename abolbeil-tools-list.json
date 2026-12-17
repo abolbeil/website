@@ -59,6 +59,15 @@
    "beta": true,
    "about": "Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.",
    "about_ar": "نسخ تبويب Revit Links كاملًا (بما فيه Underlay و Halftone) من منظور إلى المناظير المختارة."
+  },
+  {
+   "id": "typical_qa",
+   "name": "Typical Level QA",
+   "panel": "Typical Levels",
+   "button": null,
+   "about": "Overlay a finished reference plan on every typical level as a temporary, coloured CAD link, with its tags and dimensions.",
+   "beta": true,
+   "about_ar": "تركيب مسقط مرجعي منجز فوق كل منسوب متكرر كرابط CAD مؤقت وملوّن، بما فيه الوسوم والأبعاد."
   }
  ]
 }

@@ -1,8 +1,10 @@
 {
- "version": "2.16.6",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.6.zip",
- "sha256": "97e39bae67e2d26421b8873907c34ce2fe4580dbbdfd0a8265472f09b95424fa",
+ "version": "2.17.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.17.0.zip",
+ "sha256": "786dd4c0b207f9b449e19d135498710238f8f4c26e5702e3f0c88ac77d25a8dd",
  "notes": [
-  "Fix: Match Link Settings with 'No' now keeps each view's own ticked linked models - only Underlay and Halftone are copied."
+  "New (beta): Typical Level QA on a new Typical Levels panel. Reference CAD lays a finished reference plan, with its tags and dimensions, over every typical plan as a temporary coloured CAD overlay; Clear Reference removes every overlay before you issue.",
+  "If you used the standalone TypicalQA extension, delete that folder: the tool is now on the Abolbeil tab.",
+  "Includes 2.16.6: Match Link Settings with 'No' keeps each view's own ticked linked models."
  ]
 }
