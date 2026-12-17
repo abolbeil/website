@@ -243,10 +243,11 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
         <p>Record what you do once, or build it step by step, then run it again with one keyboard shortcut. The recorder saves what changed in the model, not your mouse clicks, so a macro works in any view and at any zoom.</p>
         <ul>
           <li><b>Records the result:</b> parameter and type changes, view properties and Visibility/Graphics, meaning categories on or off, overrides, filters, worksets, Revit links (on or off, halftone, By host view or By linked view), the model/annotation toggles, view range and Temporary View Properties.</li>
+          <li><b>Underlay and Halftone of Revit links:</b> Revit doesn't let add-ins read these two columns, so when you change them while recording, the macro copies the whole Revit Links tab from that view to the views you play it on. Nothing else on those views changes.</li>
           <li><b>Works on the views you pick:</b> select views in the Project Browser and press the macro key to apply its view settings to them; with none selected it uses the active view. With several selected, a list asks which ones. Pick a section in a plan and it asks: this plan or that section?</li>
           <li><b>Knows VV from template editing:</b> VV on a view is replayed on the view (temporarily if its template controls it). Changes made in Manage › View Templates are saved as template steps, and playback asks before it changes any template.</li>
           <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
-          <li><b>Macro Builder with 59 step types:</b> switch steps on or off, change values, reorder, or add steps without recording.
+          <li><b>Macro Builder with 60 step types:</b> switch steps on or off, change values, reorder, or add steps without recording.
             <ul>
               <li><b>VV:</b> categories, filters, worksets and whole links; line colour and weight, fill colour, transparency.</li>
               <li><b>View:</b> detail level, visual style, crop, templates and temporary isolate.</li>
