@@ -44,7 +44,7 @@
    "panel": "Links",
    "button": null,
    "about": "Switch the AR link's linked view one level down or up (Link Down / Link Up).",
-   "beta": true,
+   "beta": false,
    "about_ar": "نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي Link Down / Link Up.",
    "buttons": [
     "AR Link Down",
@@ -56,7 +56,7 @@
    "name": "Match Link Settings",
    "panel": "Links",
    "button": "Match Link Settings",
-   "beta": true,
+   "beta": false,
    "about": "Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.",
    "about_ar": "نسخ تبويب Revit Links كاملًا (بما فيه Underlay و Halftone) من منظور إلى المناظير المختارة."
   },

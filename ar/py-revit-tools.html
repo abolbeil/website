@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>أدوات Abolbeil لبرنامج pyRevit — أدوات MEP مجانية لبرنامج Revit</title>
-<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتغيير مرجع المنسوب، إضافةً إلى فحص المناسيب المتكررة والماكرو و Link Down / Up و Safe Sync بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
+<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتغيير مرجع المنسوب، و Link Down / Up، و Match Link Settings، إضافةً إلى فحص المناسيب المتكررة والماكرو و Safe Sync بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
 <meta content="أدوات Abolbeil — أدوات MEP لبرنامج pyRevit" property="og:title"/>
 <meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية، وشغّل ماكرو خاصًا بك بمفتاح واحد، وانقل الملف المرتبط منسوبًا واحدًا لأعلى أو لأسفل." property="og:description"/>
 <link href="../at-icon.svg" rel="icon"/>
@@ -77,8 +77,8 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div class="wrap">
 <div>
 <h1><span>إضافة pyRevit مجانية · Revit 2024–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
-<p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
-<p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> ضع منسوبًا منجزًا فوق كل منسوب متكرر لترى الناقص، وسجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى، وزامن دون أن تترك فوضى خلفك.</p>
+<p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
+<p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> ضع منسوبًا منجزًا فوق كل منسوب متكرر لترى الناقص، وسجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وزامن دون أن تترك فوضى خلفك.</p>
 <div class="cta">
 <a class="btn ac" download="" href="../Abolbeil-Tools.extension.zip">
 <svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg> تنزيل Abolbeil-Tools.extension.zip</a>
@@ -109,7 +109,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div class="pnl sm"><div class="btns">
 <button data-go="t-lnk" data-tip="ld" type="button"><img alt="" height="40" src="../at-ld.png" width="40"/>Link<br/>Down</button>
 <button data-go="t-lnk" data-tip="lu" type="button"><img alt="" height="40" src="../at-lu.png" width="40"/>Link<br/>Up</button>
-</div><div class="pt">Links · beta</div></div>
+</div><div class="pt">Links</div></div>
 <div class="pnl sm"><div class="btns">
 <button data-go="t-ss" data-tip="ss" type="button"><img alt="" height="40" src="../at-sync.png" width="40"/>Safe<br/>Sync</button>
 </div><div class="pt">Sync · beta</div></div>
@@ -183,7 +183,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 </style>
 <section class="band" id="tools"><div class="wrap">
 <h2>ماذا يوجد في التبويب</h2>
-<p class="muted">الماكرو و Link Down / Up بنسخة تجريبية: جرّبهما أولًا على نسخة من النموذج. والمزيد من الأدوات في الطريق. كل عرض تجريبي في الأسفل ينفّذ الخطوات نفسها التي تنفذها الأداة في Revit، على مثال صغير. اضغط <b>تشغيل</b>.</p>
+<p class="muted">فحص المناسيب المتكررة والماكرو و Safe Sync بنسخة تجريبية: جرّبها أولًا على نسخة من النموذج. والمزيد من الأدوات في الطريق. كل عرض تجريبي في الأسفل ينفّذ الخطوات نفسها التي تنفذها الأداة في Revit، على مثال صغير. اضغط <b>تشغيل</b>.</p>
 <div class="tools">
 <article class="tool" id="t-cpt">
 <div>
@@ -310,7 +310,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 </article>
 <article class="tool" id="t-lnk">
 <div>
-<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Quick Out of Strata / In Strata<span class="beta">تجريبي</span><small>لوحة <bdi>Linked Models</bdi> · <bdi>Link Down / Link Up</bdi> · Revit 2024 وما بعده</small></h3></div>
+<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Quick Out of Strata / In Strata<small>لوحة <bdi>Linked Models</bdi> · <bdi>Link Down / Link Up</bdi> · Revit 2024 وما بعده</small></h3></div>
 <p>بدلًا من فتح <bdi>VV › Revit Links › By linked view</bdi> واختيار المسقط الأدنى أو الأعلى، اضغط زرًا واحدًا. اختر الملفات المرتبطة مرة واحدة لكل مشروع. ويُسأل عن <bdi>In strata</bdi> أو <bdi>Out of strata</bdi> مرة واحدة لكل تخصص فرعي للمنظور (<bdi>Sub-Discipline</bdi>)، ويُؤخذ من الرمز في بداية اسم المنظور: <bdi>GS</bdi> الصرف بالجاذبية، <bdi>PS</bdi> الضغط، <bdi>PE</bdi> الفتحات، <bdi>FCP</bdi> أطواق الحريق، <bdi>SC</bdi> المخططات، <bdi>IP</bdi> الري، <bdi>CP</bdi> تغطية بكرات خراطيم الحريق.</p>
 <ul>
 <li><b>مقفل على خطوة واحدة.</b> في <bdi>Out of strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أدنى. وفي <bdi>In strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أعلى. ويصبح الزر المقفل رماديًا.</li>
@@ -398,8 +398,8 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
       <label><input type="checkbox" value="multi_pipe_draw" checked><span><b>Multi Pipe Draw</b><small>رسم عدة مواسير متوازية دفعة واحدة.</small></span></label>
       <label><input type="checkbox" value="change_level_ref" checked><span><b>Change Level Reference</b><small>تغيير مرجع المنسوب دون تحريك أي شيء.</small></span></label>
       <label><input type="checkbox" value="macros" checked><span><b>Macros <span class="beta">تجريبي</span></b><small>تسجيل خطوات Revit وبناؤها وإعادة تشغيلها بمفتاح اختصار.</small></span></label>
-      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">تجريبي</span></b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
-      <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">تجريبي</span></b><small>نسخ تبويب <bdi>Revit Links</bdi> كاملًا (بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi>) من منظور إلى المناظير المختارة.</small></span></label>
+      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata</b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
+      <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings</b><small>نسخ تبويب <bdi>Revit Links</bdi> كاملًا (بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi>) من منظور إلى المناظير المختارة.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">تجريبي</span></b><small>تركيب مسقط مرجعي منجز فوق كل منسوب متكرر كرابط CAD مؤقت وملوّن، بما فيه الوسوم والأبعاد.</small></span></label>
       <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">تجريبي</span></b><small>نقرة واحدة: ترتيب النموذج، والمزامنة مع الملف المركزي، وإعادة كل شيء كما كان - تُزال طبقات الفحص، وتبقى المناظير ذات الإطار البنفسجي كما تركتها، ويُكتب تعليق المزامنة عنك.</small></span></label>
     </div>
@@ -446,7 +446,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <details><summary>ما إصدارات Revit المدعومة؟</summary><p>Revit 2024 و 2025 و 2026، مع محرك IronPython القياسي في pyRevit. تستخدم الأدوات أسماء واجهة Revit البرمجية الأحدث، لذا تستمر في العمل في Revit 2026 الذي أزالت فيه Autodesk الأسماء القديمة.</p></details>
 <details><summary>أين تحفظ أداة رسم المواسير المتعددة إعداداتي؟</summary><p>في ملف صغير <code>_prefs.json</code> بجانب سكربت الأداة داخل مجلد الإضافة. احذفه لتبدأ من الإعدادات الافتراضية.</p></details>
 <details><summary>هل يسجّل الماكرو نقرات الفأرة؟</summary><p>لا. يسجّل ما تغيّر: المعاملات، والأنواع، وخصائص المنظور، وإعدادات <bdi>Visibility/Graphics</bdi>. لهذا يعمل الماكرو في أي منظور وبأي تكبير. الرسم والتحريك والحذف لا تُسجّل، وملخص ما بعد التسجيل يذكر ما تم تخطيه.</p></details>
-<details><summary>ما إصدارات Revit التي يدعمها الماكرو و Link Down / Up؟</summary><p>هي بنسخة تجريبية، بُنيت واختُبرت على Revit 2024 مع محرك IronPython في pyRevit. تحتاج Link Down / Up إلى Revit 2024 أو أحدث لأنها تستخدم إعدادات عرض الملفات المرتبطة في واجهة البرمجة.</p></details>
+<details><summary>ما إصدارات Revit التي يدعمها الماكرو و Link Down / Up؟</summary><p>بُنيتا واختُبرتا على Revit 2024 مع محرك IronPython في pyRevit، والماكرو ما زال بنسخة تجريبية. تحتاج Link Down / Up إلى Revit 2024 أو أحدث لأنها تستخدم إعدادات عرض الملفات المرتبطة في واجهة البرمجة.</p></details>
 <details><summary>لماذا زر Link Up رمادي؟</summary><p>لأنه مقفل. في <bdi>In strata</bdi> يعرض الملف المرتبط منسوبك أو منسوبًا واحدًا أعلى، وفي <bdi>Out of strata</bdi> منسوبك أو منسوبًا واحدًا أدنى. يتحدّث الزر الرمادي عند الضغط، وعند تبديل المنظور، وعند <bdi>Restore View Properties</bdi>، وعند التراجع عن التبديل أو إعادته، ويكون الزران رماديين خارج المساقط. انقر الزر الآخر مع <bdi>Shift</bdi> لتغيير الخيار أو الملفات المرتبطة أو المبنى، أو لعرض ما تراه الأداة.</p></details>
 <details><summary>بأي ترتيب تعمل خطوات الماكرو؟</summary><p>فتح المنظور يعمل أولًا، ثم خطوات المنظور و VV، ثم خطوات العناصر، ثم Link Down / Up، ثم التكبير والماكرو الأخرى. أمر Revit يعمل دائمًا في النهاية، وأمر واحد فقط لكل ماكرو، لأن Revit يشغّل الأمر بعد انتهاء الأداة.</p></details>
 <details><summary>هل يمكنني مشاركة الماكرو؟</summary><p>نعم. <bdi>Macros › Export</bdi> يحفظها في ملف .json واحد، و <bdi>Macros › Import</bdi> يحمّلها على جهاز آخر. مفاتيح الماكرو تبقى خاصة بكل مستخدم.</p></details>

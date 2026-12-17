@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abolbeil Tools for pyRevit</title>
-<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Change Level Reference, plus Typical Level QA, Macros, Link Down / Up and Safe Sync in beta. Skip-and-report transactions, one Undo per run.">
+<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw, Change Level Reference, Link Down / Up and Match Link Settings, plus Typical Level QA, Macros and Safe Sync in beta. Skip-and-report transactions, one Undo per run.">
 <meta property="og:title" content="Abolbeil Tools — MEP tools for pyRevit">
 <meta property="og:description" content="Change pipe types, draw parallel pipe runs, change reference levels, run your own macros with one key, and step a linked model one level up or down.">
 <link rel="icon" href="at-icon.svg">
@@ -68,8 +68,8 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <div class="wrap">
     <div>
       <h1><span>Free pyRevit extension · Revit 2024–2026</span>MEP tools on their own Revit tab.</h1>
-      <p class="lead">Change pipe types without losing fittings, draw a whole bank of parallel pipes in one go, and change the reference level of the families you select without moving them. Each tool skips what it can't do safely and tells you exactly which elements, by ID.</p>
-      <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> lay a finished floor over every typical level to see what's missing, record or build macros you run with one key, step a linked model's view one level down or up, and sync without leaving a mess behind.</p>
+      <p class="lead">Change pipe types without losing fittings, draw a whole bank of parallel pipes in one go, change the reference level of the families you select without moving them, and step a linked model's view one level down or up. Each tool skips what it can't do safely and tells you exactly which elements, by ID.</p>
+      <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> lay a finished floor over every typical level to see what's missing, record or build macros you run with one key, and sync without leaving a mess behind.</p>
       <div class="cta">
         <a class="btn ac" href="Abolbeil-Tools.extension.zip" download>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -101,7 +101,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <div class="pnl sm"><div class="btns">
             <button type="button" data-tip="ld" data-go="t-lnk"><img src="at-ld.png" alt="" width="40" height="40">Link<br>Down</button>
             <button type="button" data-tip="lu" data-go="t-lnk"><img src="at-lu.png" alt="" width="40" height="40">Link<br>Up</button>
-          </div><div class="pt">Links · beta</div></div>
+          </div><div class="pt">Links</div></div>
           <div class="pnl sm"><div class="btns">
             <button type="button" data-tip="ss" data-go="t-ss"><img src="at-sync.png" alt="" width="40" height="40">Safe<br>Sync</button>
           </div><div class="pt">Sync · beta</div></div>
@@ -176,7 +176,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 </style>
 <section class="band" id="tools"><div class="wrap">
   <h2>What's on the tab</h2>
-  <p class="muted">Macros and Link Down / Up are in beta: try them on a copy of a model first. Each demo below runs the same steps the tool does in Revit, on a small example. Press <b>Run</b>.</p>
+  <p class="muted">Typical Level QA, Macros and Safe Sync are in beta: try them on a copy of a model first. Each demo below runs the same steps the tool does in Revit, on a small example. Press <b>Run</b>.</p>
   <div class="tools">
 
     <article class="tool" id="t-cpt">
@@ -309,7 +309,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 
     <article class="tool" id="t-lnk">
       <div>
-        <div class="hd"><img src="at-ld.png" alt="" width="48" height="48"><h3>Quick Out of Strata / In Strata<span class="beta">BETA</span><small>Linked Models panel · Link Down / Link Up · Revit 2024+</small></h3></div>
+        <div class="hd"><img src="at-ld.png" alt="" width="48" height="48"><h3>Quick Out of Strata / In Strata<small>Linked Models panel · Link Down / Link Up · Revit 2024+</small></h3></div>
         <p>Instead of opening VV › Revit Links › By linked view and picking the plan below or above, press one button. Choose the linked models once per project. In or out of strata is asked once for each view Sub-Discipline, taken from the code at the start of the view name: GS Gravity, PS Pressure, PE Penetration, FCP Fire Collar Plan, SC Schematics, IP Irrigation, CP Coverage Plan.</p>
         <ul>
           <li><b>Locked to one step.</b> Out of strata can show this level or one level down. In strata can show this level or one level up. The locked button greys out.</li>
@@ -401,8 +401,8 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
       <label><input type="checkbox" value="multi_pipe_draw" checked><span><b>Multi Pipe Draw</b><small>Draw several parallel pipes at once.</small></span></label>
       <label><input type="checkbox" value="change_level_ref" checked><span><b>Change Level Reference</b><small>Change the reference level without moving anything.</small></span></label>
       <label><input type="checkbox" value="macros" checked><span><b>Macros <span class="beta">BETA</span></b><small>Record, build and replay Revit actions with a shortcut key.</small></span></label>
-      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">BETA</span></b><small>Switch the AR link one level down or up (Link Down / Link Up).</small></span></label>
-      <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">BETA</span></b><small>Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.</small></span></label>
+      <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata</b><small>Switch the AR link one level down or up (Link Down / Link Up).</small></span></label>
+      <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings</b><small>Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">BETA</span></b><small>Overlay a finished reference plan on every typical level as a temporary, coloured CAD link, with its tags and dimensions.</small></span></label>
       <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">BETA</span></b><small>One click: tidy the model, sync with central and put everything back - QA overlays removed, purple-border views kept as they were, sync comment written for you.</small></span></label>
     </div>
@@ -451,7 +451,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <details><summary>Which Revit versions are supported?</summary><p>Revit 2024, 2025 and 2026, with pyRevit's standard IronPython engine. The tools use the newer Revit API names, so they keep working in Revit 2026, where Autodesk removed the old ones.</p></details>
   <details><summary>Where does Multi Pipe Draw keep my settings?</summary><p>In a small <code>_prefs.json</code> next to the tool's script, inside the extension folder. Delete it to start from the defaults.</p></details>
   <details><summary>Do macros record my mouse clicks?</summary><p>No. They record what changed: parameters, types, view properties and Visibility/Graphics. That's why a macro works in any view and at any zoom. Drawing, moving and deleting aren't recorded, and the summary after recording lists what was skipped.</p></details>
-  <details><summary>Which Revit versions do Macros and Link Down / Up support?</summary><p>They're in beta, built and tested for Revit 2024 with pyRevit's IronPython engine. Link Down / Up needs Revit 2024 or later, because it uses Revit's link display settings in the API.</p></details>
+  <details><summary>Which Revit versions do Macros and Link Down / Up support?</summary><p>Both are built and tested in Revit 2024 with pyRevit's IronPython engine, and Macros is still in beta. Link Down / Up needs Revit 2024 or later, because it uses Revit's link display settings in the API.</p></details>
   <details><summary>Why is Link Up greyed out?</summary><p>It's locked. In strata, the link can show where the view started or one level up, and out of strata where it started or one level down. The greyed button updates when you press, switch views, use Restore View Properties, or undo or redo a switch, and both are greyed outside plan views. Shift+Click the other button to change the strata choice, the linked models or the building, or to see what the tool sees.</p></details>
   <details><summary>In what order do a macro's steps run?</summary><p>Opening a view runs first. Then view and VV steps, then element steps, then Link Down / Up, then zoom and other macros. A Revit command always runs last, and only one per macro, because Revit runs a posted command after the tool has finished.</p></details>
   <details><summary>Can I share my macros?</summary><p>Yes. Macros › Export saves them in one .json file, and Macros › Import loads them on another PC. Key slots stay personal.</p></details>

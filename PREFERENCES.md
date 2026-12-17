@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.2.
+Last updated: 17 December 2026, version 2.18.3.
 
 ---
 
@@ -25,6 +25,7 @@ Last updated: 17 December 2026, version 2.18.2.
   Claude-Session: https://claude.ai/code/session_01ESZkkSzaTFc7QxSZxsYrF3
   ```
 - **Beta label:** new tools are marked **Beta** on the website until they are proven in Revit.
+- **Proven in Revit (Beta removed, 2.18.3):** Link Down / Link Up and Match Link Settings, confirmed in Revit by the owner on 17 December 2026. Still beta: Macros, Typical Level QA, Safe Sync.
 - **Test before release.** Revit isn't available in the build environment, so test with mocks, simulations and a browser. Say plainly what is still unverified in Revit.
 
 ## 2. Revit and pyRevit

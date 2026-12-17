@@ -1,9 +1,8 @@
 {
- "version": "2.18.2",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.2.zip",
- "sha256": "0572ca24be720f745dc7a652eafbebf62e487bc3ca87be2d263408d7d446a897",
+ "version": "2.18.3",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.3.zip",
+ "sha256": "fa7418da5cd3857589e9694e96ab82070324f601e942665a4ffd2a4651d57412",
  "notes": [
-  "Safe Sync now closes the other open tabs during the sync and reopens them after, by default. The view you're in stays open and keeps its zoom. Shift+Click Safe Sync to turn it off.",
-  "Includes 2.18.1: the sync hooks use pyRevit's names (doc-syncing, doc-synced), so the sync clean-up and the reminder run."
+  "Link Down / Link Up and Match Link Settings are out of beta: confirmed in Revit. Nothing else changed."
  ]
 }
