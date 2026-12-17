@@ -1,9 +1,8 @@
 {
- "version": "2.18.9",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.9.zip",
- "sha256": "3b263aacc55a5f9d21635cefdd32313b9cf2acfd3dcd6e0de85a23c64d5524fa",
+ "version": "2.18.10",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.10.zip",
+ "sha256": "bd3bc5429c369e0bcdc75665823e9428ae3c5c1b1beb9f391448e45e5d0771e6",
  "notes": [
-  "Faster: Safe Sync's warning count was saved once per warning message (thousands of entries, read on every change). It's now grouped by warning type and kept in its own file; the old file is slimmed automatically.",
-  "Safe Sync now checks that each tab really closed for the sync. A tab Revit keeps open is named in the result and in errors.log."
+  "Safe Sync: the tabs it closes now disappear from the screen before the sync starts, so you can see it working. Only the window is redrawn, not your plan, so the sync isn't slower."
  ]
 }

@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.9.
+Last updated: 17 December 2026, version 2.18.10.
 
 ---
 
@@ -118,7 +118,7 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
 - Views are always put back, even if the sync fails or is cancelled.
 - Sync: save local before and after, relinquish (setting), comment from `abolbeil_synclog` (tools that ran since the last sync, from transaction names in doc-changed), lock callback gives up after 3 minutes (`CentralModelContentionException` -> plain message).
 - Warnings: counted per **warning type** (`GetFailureDefinitionId().Guid`), never per message text: Revit puts element names in the text ("CW 1000: ..."), which gave 11,000+ entries (1.8 MB) in 2.18.0-2.18.8. The baseline lives in `sync_warnings.json`, which no hook reads; `sync_state.json` (read by doc-changed on every change) must stay tiny. Additions are listed, never blocking.
-- Tabs: `UIView.Close()` can say no without an error; Safe Sync checks its result and which tabs are still open, and names any kept-open tab in the result and in errors.log.
+- Tabs: `UIView.Close()` can say no without an error; Safe Sync checks its result and which tabs are still open, and names any kept-open tab in the result and in errors.log. Revit doesn't repaint during a sync, so after closing tabs Safe Sync lets the window repaint once (WPF dispatcher at Background priority, WinForms DoEvents as fallback; the plan itself is not redrawn) - owner's decision, so users see the tabs close.
 - Hooks: `doc-changed` notes tool names and shows the reminder toast (workshared only, at most every 30 minutes, default after 45 minutes); `doc-opened` starts the reminder clock; `doc-synced` resets it after any successful sync. The sync hook stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
 - Shift+Click: comment (prefilled) and settings: close/reopen views (on, owner's decision), reminder (on), give back what I borrowed (on).
 - Wording rule: say "purple border" next to "Temporary View Properties".
