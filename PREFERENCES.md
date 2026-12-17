@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.5.
+Last updated: 17 December 2026, version 2.18.6.
 
 ---
 
@@ -72,7 +72,7 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
   - none selected: the active view (for example, an open section);
   - several selected: a ticked list asks which;
   - a section, elevation or callout mark picked in the plan: asks "this view or the picked one".
-- **Closed views:** Revit silently ignores Temporary View Properties / temporary hide-isolate on a view that isn't open, so such steps open the view briefly, apply, return to the starting view and close the tab if it was closed. Temporary-mode steps are verified afterwards.
+- **Closed views:** Revit silently ignores Temporary View Properties / temporary hide-isolate on a view that isn't open, so such steps open the view briefly, apply, return to the starting view and close the tab if it was closed. Temporary-mode steps are verified afterwards. Temporary View Properties counts as on if any of three Revit signals says so (IsTemporaryViewPropertiesModeEnabled, TemporaryViewModes, GetTemporaryViewPropertiesId): mode switched on by an add-in can show up in only some. OFF is always sent.
 - **Toggle macros:** the same key turns it back. For a view that has to be opened first, the on/off decision is made after opening it (Revit may only report temporary mode reliably for the open view).
 - **Key slots** Macro Key 1–5; macros can be exported and imported.
 
