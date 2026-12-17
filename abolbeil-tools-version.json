@@ -1,8 +1,8 @@
 {
- "version": "2.16.5",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.5.zip",
- "sha256": "2f91fb9002ca68b74a04f9780bd2a95ca24bc46201d73168c6e500338cf02234",
+ "version": "2.16.6",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.6.zip",
+ "sha256": "97e39bae67e2d26421b8873907c34ce2fe4580dbbdfd0a8265472f09b95424fa",
  "notes": [
-  "Match Link Settings asks whether to also tick the same linked models. Yes: the ticks follow the source, and By host view links follow too; By linked view keeps each level's own linked view."
+  "Fix: Match Link Settings with 'No' now keeps each view's own ticked linked models - only Underlay and Halftone are copied."
  ]
 }
