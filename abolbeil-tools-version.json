@@ -1,10 +1,8 @@
 {
- "version": "2.16.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.0.zip",
- "sha256": "2cc42ca200c7b5d984816b0b7ef0b36623a7f0d29e370797c3f488f178c6e414",
+ "version": "2.16.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.1.zip",
+ "sha256": "c8a48b01826ded86484f0a84ad91547c80674a963b1ccdf4f75be3a40ee34bc6",
  "notes": [
-  "New button Match Link Settings: copies the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.",
-  "The link panel is now called Linked Models (Link Down, Link Up, Match Link Settings).",
-  "Recording is lighter on big models."
+  "The About panel is always the last panel on the Abolbeil tab again (Linked Models now sits before it)."
  ]
 }

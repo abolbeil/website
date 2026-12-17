@@ -52,6 +52,13 @@
     var meta = JSON.parse(await f.async('string'));
     var tab = meta.tab || 'Abolbeil.tab';
     var ex = excluded(meta.tools || [], sel, tab);
+    var titles = {};                      // pyRevit may list a panel by its title
+    for (var q = 0; q < ex.panels.length; q++) {
+      var pb = zip.file(EXT + tab + '/' + ex.panels[q] + '.panel/bundle.yaml');
+      if (!pb) continue;
+      var m = (await pb.async('string')).match(/^title:\s*["']?([^"'\n]+?)["']?\s*$/m);
+      if (m) titles[ex.panels[q]] = m[1];
+    }
     Object.keys(zip.files).forEach(function (name) {
       ex.dirs.forEach(function (d) {
         var p = EXT + d + '/';
@@ -62,7 +69,10 @@
       var y = zip.file(path);
       if (y) zip.file(path, dropLine(await y.async('string'), item));
     }
-    for (var i = 0; i < ex.panels.length; i++) await edit(EXT + tab + '/bundle.yaml', ex.panels[i]);
+    for (var i = 0; i < ex.panels.length; i++) {
+      await edit(EXT + tab + '/bundle.yaml', ex.panels[i]);
+      if (titles[ex.panels[i]]) await edit(EXT + tab + '/bundle.yaml', titles[ex.panels[i]]);
+    }
     for (var j = 0; j < ex.items.length; j++)
       await edit(EXT + tab + '/' + ex.items[j][0] + '.panel/bundle.yaml', ex.items[j][1]);
     zip.remove(EXT + 'selection.json');

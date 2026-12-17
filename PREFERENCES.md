@@ -1,0 +1,153 @@
+# Abolbeil Tools: preferences and decisions
+
+What the owner has asked for, and the rules every change to Abolbeil Tools
+(pyRevit extension) and abolbeil.com must follow. Read this before changing
+anything.
+
+Last updated: 17 December 2026, version 2.16.1.
+
+---
+
+## 1. How we work
+
+- **Always update.** Every change to the extension is:
+  1. given a version bump in `version.txt`;
+  2. built as `releases/Abolbeil-Tools-X.Y.Z.zip`;
+  3. copied as `Abolbeil-Tools.extension.zip` too;
+  4. recorded in `abolbeil-tools-version.json` (version, zip, SHA-256, short notes);
+  5. committed and pushed to `abolbeil/website` (GitHub Pages, abolbeil.com).
+- **One repo only:** everything lives in the website repo `abolbeil/website`. There is no separate extension repo.
+- **Check the deploy:** after pushing, wait a few minutes and confirm that abolbeil.com serves the new version JSON.
+- **Others push too:** pull before branching (for example, PressureSimulator pages arrive from other sessions). Branch, then fast-forward `main`, never force-push.
+- **Commit trailers:**
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01ESZkkSzaTFc7QxSZxsYrF3
+  ```
+- **Beta label:** new tools are marked **Beta** on the website until they are proven in Revit.
+- **Test before release.** Revit isn't available in the build environment, so test with mocks, simulations and a browser. Say plainly what is still unverified in Revit.
+
+## 2. Revit and pyRevit
+
+- **Revit versions:** 2024, 2025 and 2026, plus newer ones. The owner works in Revit 2024.3.
+- **Engine:** pyRevit 7.x, using its standard IronPython 2.7 engine on every version. No CPython-only code.
+- **Removed APIs:** Revit 2026 removed `ElementId.IntegerValue` and `ElementId(int)`. Always use the helpers `eid_int()` and `make_eid()`, which use `.Value` and `Int64`.
+- **.NET 8 (Revit 2025+):** set `UseShellExecute = True` when opening folders or files.
+- **IronPython rules:**
+  - Wrap every CLR property read in `try/except`.
+  - Don't use `sorted(key=lambda x: x.Name)` on CLR objects.
+  - No `float('inf')`, no `u''` literals.
+  - Use `getattr(Enum, 'None')`.
+- **Transactions:** one Undo step per command, using a TransactionGroup with skip-and-report transactions.
+- **Heavy models:**
+  - Keep work bounded (time and element limits).
+  - Ask before long jobs (more than 10 views) and show a progress bar with Cancel.
+  - Never run anything at Revit start-up.
+
+## 3. View templates: the BIM team rule
+
+- **Never change a view template by default.** The BIM team relies on them.
+- **VV on a view whose template controls the setting:** apply it inside **Temporary View Properties**. If that isn't possible, skip the view with a message.
+- **Template edits recorded in Manage › View Templates:** these are saved as **TEMPLATE** steps. Playback asks before changing any template, with Skip and Cancel options.
+- **Match Link Settings and the copy step:** a view whose template controls Revit Links is skipped.
+- **Always tell apart:**
+  - VV on the view;
+  - VV in Temporary View Properties;
+  - editing a view template;
+  - another view.
+
+## 4. Macros (Record / Play / Builder)
+
+- **What's recorded:** model changes (properties, types, VV, links, worksets, view range, Temporary View Properties), not mouse or keyboard input.
+- **Underlay and the Revit Links Halftone column:** Revit's API can't read or set them. The recorder offers a "copy the Revit Links tab from this view" step instead.
+- **"All links at once"** is saved as one "all Revit links" step, so it works in other projects.
+- **Revit Links tick box:** it hides the link *type* row, so playback sets the type row (instances as a fallback).
+- **Which view a macro applies to:**
+  - views selected in the Project Browser (or viewports on a sheet);
+  - none selected: the active view (for example, an open section);
+  - several selected: a ticked list asks which;
+  - a section, elevation or callout mark picked in the plan: asks "this view or the picked one".
+- **Toggle macros:** the same key turns it back.
+- **Key slots** Macro Key 1–5; macros can be exported and imported.
+
+## 5. Linked Models panel (folder `Links.panel`)
+
+- **Link Down / Link Up:** "Quick Out of Strata / In Strata".
+  - **Out of strata:** this level or one level **down** only.
+  - **In strata:** this level or one level **up** only.
+  - The locked button greys out in every scenario.
+- **HOME** = the linked plan the view shows before pressing anything (By host view → matching level number, e.g. LEVEL 10 → A10).
+- **Multi-building links (A/B):** stay in the chosen building, never jump.
+- **Temporary View Properties:** the switch happens inside them.
+- **In / out of strata** is asked once per view **Sub-Discipline**, taken from the view-name code:
+
+  | Code | Sub-Discipline |
+  |---|---|
+  | PS | Pressure (water) |
+  | PE | Penetration |
+  | FCP | Fire Collar Plan |
+  | GS | Gravity |
+  | SC | Schematics |
+  | IP | Irrigation |
+  | CP | Coverage Plan (fire hose reel throw) |
+
+  An unknown `CODE_1234_` prefix counts as its own Sub-Discipline. Otherwise the Sub-Discipline parameter is used.
+- **Linked models to switch:** asked once per project (Shift+Click to change).
+- **Match Link Settings:** copies the whole Revit Links tab (incl. Underlay / Halftone) from a source view to the selected views. Nothing else changes, and it's one Undo step.
+
+## 6. Names
+
+- **"Change Level Reference"**, not "Fix Level": on the button, in windows, the Undo step and the website. The folder stays `Fix Level.pushbutton`.
+- **Panel title "Linked Models"**; the strata tool is called "Quick Out of Strata / In Strata".
+- **About is always the last panel** on the Abolbeil tab.
+- **Panels with a display title** (`title:` in their `bundle.yaml`, e.g. Links.panel → "Linked Models"): list them in the tab layout under **both** the folder name and the title. pyRevit matches the title; an unmatched panel jumps to the end, after About.
+- **Never rename a released tool's folder or `id`.** Keyboard shortcuts and saved choices depend on them. Only titles may change.
+
+## 7. Updates
+
+- **Auto-updater (built in, silent):**
+  1. waits until Revit is ready, plus 1 minute;
+  2. downloads in the background, then installs while Revit is idle;
+  3. checks SHA-256, rolls back on failure, uses a lock file;
+  4. checks at most every 6 hours.
+- **After installing:** ask **Reload pyRevit now / Later**.
+- **Scope:** updates the whole extension (Piping, Levels, Macros, Linked Models, About).
+- **Git installs** are left alone.
+
+## 8. Choosing tools
+
+- **Website picker:** "Choose your tools" downloads only the ticked tools. All ticked gives the normal full zip.
+- **In Revit:** **About › Choose Tools** changes the choice later.
+- **Files:**
+  - `selection.json` in the extension folder holds `tools` (chosen) and `known` (tools that existed then). Updates keep it.
+  - `tools.json` lists the optional tools. Each tool has an `id`, a `name`, a `panel`, and either `button`, `buttons` or neither (which means the whole panel), plus `beta`, `about` and `about_ar`.
+  - The website reads the same list as `abolbeil-tools-list.json`. Copy it with each release.
+- **New tools:**
+  - Users with everything get them automatically.
+  - Users with their own set are asked once (**Add to my ribbon / Not now**).
+- **Always installed:** `lib`, `hooks`, `startup.py` and the About panel. A tool may only import from `lib`.
+- **Current optional tools:** Change Pipe Type, Multi Pipe Draw, Change Level Reference, Macros, Quick Out of Strata / In Strata, Match Link Settings.
+
+## 9. Website (abolbeil.com)
+
+- **Languages:** bilingual. English at the root, Arabic in `ar/`. Arabic text wraps English terms in `<bdi>`.
+- **Demos:** vanilla JS/SVG, no frameworks. External libraries come only from cdnjs (JSZip for the picker).
+- **Checks:** no page errors, no sideways scroll on mobile. Look at both languages after layout changes.
+
+## 10. Where the tools keep settings (per user)
+
+In `%APPDATA%\pyRevit\AbolbeilMacros\`:
+
+| File | What |
+|---|---|
+| `macros\*.json` | saved macros |
+| `key_slots.json` | Macro Key 1–5 assignments |
+| `quick_macro.txt` | macro run by Play Quick |
+| `recording.json` | recording in progress |
+| `snapshots\` | VV snapshots used while recording |
+| `link_settings.json` | per project: linked models, in/out of strata per Sub-Discipline, building |
+| `link_memory.json` | Link Down/Up position per view and link |
+| `match_links_last.json` | last source view of Match Link Settings, per project |
+| `errors.log` | errors for troubleshooting |
+
+Updater state and log are kept in the updater's own folder. Multi Pipe Draw keeps `_prefs.json` next to its script, so removing the tool resets it.
