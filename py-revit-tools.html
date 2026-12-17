@@ -283,7 +283,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <li><b>HOME is where the view starts:</b> the linked plan your view or its template shows before you press anything. If the link is <i>By host view</i>, HOME is the linked level matching your view, for example LEVEL 10 → A10.</li>
           <li><b>One building at a time.</b> If a link holds several buildings (A10, B10…), it follows the one you chose and never jumps to the other.</li>
           <li><b>Inside Temporary View Properties.</b> The template is never touched, and Restore View Properties puts the view back.</li>
-          <li><b>Match Link Settings</b> (same panel): select views in the Project Browser, click it and pick a source view (your active view is at the top of the list). Visibility, Underlay and Halftone are copied (Revit doesn't let add-ins set the last two one by one), and each view keeps its own linked view, so Level 2 still shows the Level 2 plan of the link. Nothing else on those views changes, and a view whose template controls Revit Links is skipped.</li>
+          <li><b>Match Link Settings</b> (same panel): select views in the Project Browser, click it and pick a source view (your active view is at the top of the list). Underlay and Halftone are copied (Revit doesn't let add-ins set them one by one). It asks whether to also tick the same linked models; then By host view links follow the source too. Links that are By linked view always keep each level's own linked view, so Level 2 still shows the Level 2 plan of the link. Nothing else on those views changes, and a view whose template controls Revit Links is skipped.</li>
         </ul>
       </div>
       <div class="demo">
