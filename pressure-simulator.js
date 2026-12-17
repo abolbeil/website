@@ -443,7 +443,12 @@ function solve1(st){
     }
     if(n.k==='ptank'){
       const D=DEF.ptank, cin=num(n.cin,D.cin), cout=num(n.cout,D.cout), V=Math.max(1,num(n.vol,D.vol)), pc=num(n.pc, cin-14);
-      let qp = num(n.qp, NaN); if(!Number.isFinite(qp)){ let x=pr; while(x!=null && N.get(x).k!=='pump') x=parent.get(x); const pu=x!=null?N.get(x):null; qp = pu && (pu.mode||'boost')==='curve' ? num(pu.qd,DEF.pump.qd) : D.qp; }
+      let x=pr; while(x!=null && N.get(x).k!=='pump' && N.get(x).k!=='tank') x=parent.get(x); const pu = x!=null && N.get(x).k==='pump' ? N.get(x) : null;
+      let qp = num(n.qp, NaN); if(!Number.isFinite(qp)) qp = pu && (pu.mode||DEF.pump.mode)==='curve' ? num(pu.qd,DEF.pump.qd) : D.qp;
+      if(pu && pu.mode==='out'){   // constant-pressure (VFD) set: a small side vessel against cycling at low flow, pre-charged below the set pressure
+        res.vfd = true; res.pset = num(pu.out,DEF.pump.out); res.pc = num(n.pc, 0.9*res.pset); res.pump = p;
+        if(num(n.pc,NaN) > res.pset) issues.push({lv:'warn', code:'ptpre', id});
+        res.p = p; res.ps = ps; R.nodes.set(id,res); continue; }
       const Pp=Math.min(pc,cin)+PATM, Pi=cin+PATM, Po=cout+PATM;
       res.dd = cout>cin ? V*Pp*(1/Pi-1/Po) : 0;                 // drawdown, litres (Boyle's law)
       res.run = qp>0 ? res.dd/qp : null; res.cyc = res.dd>0 ? 3600*qp/(4*res.dd) : null; res.qp = qp; res.pc = pc; res.cin=cin; res.cout=cout; res.pump = p;
@@ -544,7 +549,7 @@ function solve1(st){
   const fromOf = id=> parent.get(id) ?? rIn.get(id) ?? null;
   const nbrs = id=>{ const f=fromOf(id); return f==null ? waysOut(id) : [f, ...waysOut(id)]; };
   const allIds = [...order, ...[...retOnly].filter(x=>N.has(x))];
-  const LEAFX = new Set(['fix','hose','aav','tank','relief','drain','gauge','hammer','xtank']);
+  const LEAFX = new Set(['fix','hose','aav','tank','relief','drain','gauge','hammer','xtank','ptank']);
   const VENTS = new Set(['fix','hose','aav','tank','relief']);
   // high points (air traps): the pipe rises into a point and every way along the level run falls again
   const ventRun = new Set();
@@ -583,7 +588,10 @@ function solve1(st){
   // isolating valves for maintenance (IPC 606.1 and practice). A gate, ball or butterfly valve counts;
   // a backflow preventer assembly has its own shutoff valves. The search runs along the pipe until the next branch.
   const ISO = new Set(['gate','ball','bfly','bfp']);
-  const nk = id=>(kids.get(id)||[]).filter(c=>!LEAFX.has(N.get(c).k) || ['fix','hose','tank'].includes(N.get(c).k));   // drain, vent, gauge branches are not branches
+  // a drain, vent, gauge or vessel hanging off a tee is not a branch, nor is one behind its own valve (a vessel with a ball valve under it)
+  const sideOnly = c=>{ let x=c; for(let g=0; g<6; g++){ const u=N.get(x), k=kids.get(x)||[];
+      if(LEAFX.has(u.k)) return !['fix','hose','tank'].includes(u.k); if(!(ISO.has(u.k) || u.k==='gauge') || k.length!==1) return false; x=k[0]; } return false; };
+  const nk = id=>(kids.get(id)||[]).filter(c=>!sideOnly(c));
   const PASS = new Set(['strn','prv','soft']);    // a PRV station (valve, strainer, PRV, valve) shares its two valves
   const STOPI = new Set(['pump','meter','heat','tank']);
   const upHas = id=>{ for(let x=parent.get(id); x!=null; x=parent.get(x)){ const u=N.get(x); if(ISO.has(u.k)) return true; if(PASS.has(u.k)) continue; if(isSrc(u) || nk(x).length>1 || STOPI.has(u.k)) return false; } return false; };
@@ -688,6 +696,12 @@ function solve1(st){
       let L=0, x=n.id, g=0; while(x!=null && !src.has(x) && g++<500){ const fp=feed.get(x); if(!fp) break; const pr=R.pipes.get(fp.id); L += pr ? pr.l : 0; x=parent.get(x); }
       const r=R.nodes.get(n.id); if(r) r.hotlen=L;
       if(L > 15.24+1e-6 && set.code!=='upc') issues.push({lv:'warn', code:'hotlen', id:n.id, a:{v:L.toFixed(1)}}); } }
+  // a booster needs a pressure vessel on its discharge: fixed-speed pumps would start on every draw,
+  // and even a constant-pressure (VFD) set needs a small one for low and no flow
+  for(const n of st.nodes){ if(n.k!=='pump' || !seen.has(n.id) || (n.role||'boost')!=='boost') continue;
+    let found=false; const q=[...(kids.get(n.id)||[])];
+    while(q.length && !found){ const x=q.shift(), u=N.get(x); if(u.k==='ptank'){ found=true; break; } if(u.k==='tank' || u.k==='pump' || u.k==='fix') continue; q.push(...(kids.get(x)||[])); }
+    if(!found) issues.push({lv: n.mode==='out' ? 'info' : 'warn', code: n.mode==='out' ? 'noptankv' : 'noptank', id:n.id}); }
   // a single pump needs a check valve on its discharge, or the water column runs back through it when it stops
   // (a duplex or triplex set comes with a check valve on each pump)
   for(const n of st.nodes){ if(n.k!=='pump' || !seen.has(n.id)) continue;
@@ -827,7 +841,7 @@ en:{
   sized:'Pipes sized: smallest bore within the velocity limit, then larger where an outlet was short.',
   floorL:'Floor', gfL:'Ground', roofL:'Roof',
   nm_main:'Main', nm_meter:'Meter', nm_pump:'Pump', nm_prv:'PRV', nm_tank:'Tank', nm_roof:'Roof tank', nm_break:'Break tank', nm_heat:'Heater', nm_aav:'Air vent', nm_bfp:'RPZ', nm_riser:'Riser',
-  k_xtank:'Thermal expansion tank', k_ptank:'Pressure tank', k_tmv:'Thermostatic mixing valve', k_strn:'Strainer / filter', k_circ:'Circulating pump',
+  k_xtank:'Thermal expansion tank', k_ptank:'Pressure vessel', k_tmv:'Thermostatic mixing valve', k_strn:'Strainer / filter', k_circ:'Circulating pump',
   k_bfly:'Butterfly valve', k_balv:'Balancing valve', k_sol:'Solenoid valve', k_flt:'Float valve', k_soft:'Water softener', k_flex:'Flexible connector', k_relief:'T&P relief valve', k_hammer:'Water hammer arrestor', k_gauge:'Pressure gauge',
   nm_xtank:'Expansion tank', nm_strn:'Strainer', nm_tmv:'TMV', nm_circ:'Circulating pump', nm_balv:'Balancing valve', nm_relief:'T&P valve',
   ex5:'Hot water with return loop, 3 floors',
@@ -855,7 +869,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', i_tapclash:'{name}: set to a single tap, but a cold pipe and a hot pipe both run into it. Set Taps to a mixer, or remove one pipe.', taps:'Taps', t_mix:'Mixer: hot and cold', t_cold:'Single tap: cold', t_hot:'Single tap: hot or tempered', tapsn:'A mixer takes a cold pipe and a hot pipe into this same symbol', o_phot:'Hot tap (HW)', side:'Continues the', side_c:'cold supply', side_h:'hot supply', siden:'This pipe leaves a mixer that has both supplies: say which one it carries on', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: a mixer with a hot pipe but no cold pipe. Draw the cold pipe into it, or set Taps to a single hot tap.', i_nohottap:'{name}: it gets cold water only. Washing and bathing fixtures need hot or tempered water (IPC 607.1): draw a hot pipe into it.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', nm_ptank:'PV', pcvfd:'about 90 % of the set pressure', ptvfd:'Constant-pressure (VFD) pump set: this small vessel covers low and no flow so the pumps do not cycle. Cut-in and cut-out apply to fixed-speed pumps only.', i_noptank:'{name}: a fixed-speed booster needs a pressure vessel on its discharge, or it starts and stops on every draw. Add one after the pumps.', i_noptankv:'{name}: even a constant-pressure (VFD) set needs a small pressure vessel on its discharge for low and no flow. Add one after the pumps.', i_tapclash:'{name}: set to a single tap, but a cold pipe and a hot pipe both run into it. Set Taps to a mixer, or remove one pipe.', taps:'Taps', t_mix:'Mixer: hot and cold', t_cold:'Single tap: cold', t_hot:'Single tap: hot or tempered', tapsn:'A mixer takes a cold pipe and a hot pipe into this same symbol', o_phot:'Hot tap (HW)', side:'Continues the', side_c:'cold supply', side_h:'hot supply', siden:'This pipe leaves a mixer that has both supplies: say which one it carries on', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: a mixer with a hot pipe but no cold pipe. Draw the cold pipe into it, or set Taps to a single hot tap.', i_nohottap:'{name}: it gets cold water only. Washing and bathing fixtures need hot or tempered water (IPC 607.1): draw a hot pipe into it.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
   i_high_u:'{name}: static {p} kPa is above {max} kPa. UPC 608.2 needs a pressure regulator with a strainer.', i_fixsize_u:'{name}: a flush-valve fixture needs a branch of at least {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: hot water at public lavatories is limited to 49 °C (120 °F); it gets {t} °C. Fit a limiting device (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: a check valve, backflow preventer or regulator upstream closes the system. UPC 608.3 needs an expansion tank between it and the heater.',
@@ -969,7 +983,7 @@ ar:{
   sized:'تم تحجيم المواسير: أصغر قطر ضمن حد السرعة، ثم أكبر حيث نقص الضغط عند مخرج.',
   floorL:'الطابق', gfL:'الأرضي', roofL:'السطح',
   nm_main:'الخط العمومي', nm_meter:'العداد', nm_pump:'مضخة', nm_prv:'PRV', nm_tank:'خزان', nm_roof:'الخزان العلوي', nm_break:'الخزان الأرضي', nm_heat:'سخان', nm_aav:'مخرج هواء', nm_bfp:'RPZ', nm_riser:'الصاعد',
-  k_xtank:'خزان تمدد حراري', k_ptank:'خزان ضغط', k_tmv:'محبس خلط ثرموستاتي', k_strn:'مصفاة / فلتر', k_circ:'مضخة تدوير',
+  k_xtank:'خزان تمدد حراري', k_ptank:'وعاء ضغط', k_tmv:'محبس خلط ثرموستاتي', k_strn:'مصفاة / فلتر', k_circ:'مضخة تدوير',
   k_bfly:'محبس فراشة', k_balv:'محبس اتزان', k_sol:'محبس كهربائي (Solenoid)', k_flt:'محبس عوامة', k_soft:'جهاز تيسير المياه', k_flex:'وصلة مرنة', k_relief:'صمام أمان ضغط وحرارة (T&P)', k_hammer:'ماص مطرقة مائية', k_gauge:'مقياس ضغط',
   nm_xtank:'خزان التمدد', nm_strn:'المصفاة', nm_tmv:'TMV', nm_circ:'مضخة التدوير', nm_balv:'محبس الاتزان', nm_relief:'صمام T&P',
   ex5:'مياه ساخنة بخط راجع، 3 طوابق',
@@ -997,7 +1011,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', i_tapclash:'{name}: مضبوط كصنبور واحد، لكن تدخل إليه ماسورة باردة وماسورة ساخنة. اجعل الصنابير خلاطًا، أو احذف إحدى الماسورتين.', taps:'الصنابير', t_mix:'خلاط: ساخن وبارد', t_cold:'صنبور واحد: بارد', t_hot:'صنبور واحد: ساخن أو مخلوط', tapsn:'الخلاط تدخل إليه ماسورة باردة وماسورة ساخنة في الرمز نفسه', o_phot:'الصنبور الساخن (HW)', side:'تكمل', side_c:'التغذية الباردة', side_h:'التغذية الساخنة', siden:'تخرج هذه الماسورة من خلاط له تغذيتان: حدد أيهما تكمل', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: خلاط له ماسورة ساخنة دون ماسورة باردة. ارسم الماسورة الباردة إليه، أو اجعل الصنابير صنبورًا ساخنًا واحدًا.', i_nohottap:'{name}: تصله مياه باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1): ارسم ماسورة ساخنة إليه.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', nm_ptank:'PV', pcvfd:'نحو 90 % من ضغط الضبط', ptvfd:'مجموعة مضخات بضغط ثابت (VFD): هذا الوعاء الصغير يغطي التدفق المنخفض والمعدوم حتى لا تتكرر دورات المضخات. ضغطا التشغيل والإيقاف للمضخات ثابتة السرعة فقط.', i_noptank:'{name}: مضخة الدفع ثابتة السرعة تحتاج وعاء ضغط على خط الطرد، وإلا تعمل وتتوقف مع كل سحب. أضف وعاءً بعد المضخات.', i_noptankv:'{name}: حتى مجموعة الضغط الثابت (VFD) تحتاج وعاء ضغط صغيرًا على خط الطرد للتدفق المنخفض والمعدوم. أضف وعاءً بعد المضخات.', i_tapclash:'{name}: مضبوط كصنبور واحد، لكن تدخل إليه ماسورة باردة وماسورة ساخنة. اجعل الصنابير خلاطًا، أو احذف إحدى الماسورتين.', taps:'الصنابير', t_mix:'خلاط: ساخن وبارد', t_cold:'صنبور واحد: بارد', t_hot:'صنبور واحد: ساخن أو مخلوط', tapsn:'الخلاط تدخل إليه ماسورة باردة وماسورة ساخنة في الرمز نفسه', o_phot:'الصنبور الساخن (HW)', side:'تكمل', side_c:'التغذية الباردة', side_h:'التغذية الساخنة', siden:'تخرج هذه الماسورة من خلاط له تغذيتان: حدد أيهما تكمل', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: خلاط له ماسورة ساخنة دون ماسورة باردة. ارسم الماسورة الباردة إليه، أو اجعل الصنابير صنبورًا ساخنًا واحدًا.', i_nohottap:'{name}: تصله مياه باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1): ارسم ماسورة ساخنة إليه.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
   i_high_u:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب UPC 608.2 منظم ضغط مع مصفاة.', i_fixsize_u:'{name}: الجهاز ذو محبس الدفق يحتاج فرعًا لا يقل عن {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: المياه الساخنة في المغاسل العامة محددة بـ 49 °C (120 °F)؛ ويصلها {t} °C. ركّب جهاز تحديد حرارة (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: محبس عدم رجوع أو مانع ارتداد أو منظم قبله يجعل النظام مغلقًا. يتطلب UPC 608.3 خزان تمدد بينه وبين السخان.',
@@ -1192,7 +1206,7 @@ function sym(n){
       return `<rect x="-10" y="-14" width="20" height="28" rx="9" class="bg" ${SW}/><path d="M-4 -6 q4 4 0 8 q4 4 0 8 M4 -6 q4 4 0 8 q4 4 0 8" stroke="var(--hotc)" stroke-width="1.5" fill="none"/>`; }
     case 'aav': return `<circle r="10" class="bg" ${SW}/><path d="M0 6 V-6 M-4 -2 L0 -6 L4 -2" ${SW}/><path d="M0 10 V14" ${SW}/>`;
     case 'xtank': return `<rect x="-9" y="-13" width="18" height="25" rx="9" class="bg" ${SW}/><path d="M-9 0 q4.5 4 9 0 t9 0" ${SW} stroke-width="1.3"/><path d="M-4 -6 h8" stroke="var(--hotc)" stroke-width="1.4"/>`;
-    case 'ptank': return `<rect x="-11" y="-16" width="22" height="32" rx="11" class="bg" ${SW}/><path d="M-11 3 q5.5 4 11 0 t11 0" ${SW} stroke-width="1.3"/><text y="-3" text-anchor="middle" font-size="10" font-weight="700" style="fill:currentColor">P</text>`;
+    case 'ptank': return `<rect x="-11" y="-16" width="22" height="32" rx="11" class="bg" ${SW}/><path d="M-11 3 q5.5 4 11 0 t11 0" ${SW} stroke-width="1.3"/><text y="-3" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:currentColor">PV</text>`;
     case 'tmv': return `<circle r="12" class="bg" ${SW}/><path d="M0 -12 A12 12 0 0 0 0 12 Z" fill="color-mix(in srgb,var(--hotc) 35%,transparent)" stroke="none"/><path d="M0 -12 A12 12 0 0 1 0 12 Z" fill="color-mix(in srgb,var(--cold) 30%,transparent)" stroke="none"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:currentColor">T</text>`;
     case 'strn': return `<g transform="rotate(45)"><path d="M1 -4.2 H14 V4.2 H1" class="bg" ${SW}/><path d="M4 -1.6 H12 M4 1.6 H12" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.3 1.1"/><path d="M14 -6 H16.8 V6 H14 Z" class="bg" ${SW}/></g><rect x="-10" y="-6" width="20" height="12" rx="6" class="bg" ${SW}/><path d="M-13 -5 V5 M13 -5 V5" ${SW} stroke-width="2.4"/>`;
     case 'circ': return `<circle r="11" class="bg" ${SW}/><path d="M-5 -7 L8 0 L-5 7 Z" fill="var(--hotc)" stroke="none"/>`;
@@ -1245,7 +1259,7 @@ const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
 const snapZ = v => snap ? Math.round(v/0.05)*0.05 : Math.round(v*1000)/1000;
 const name = id => { if(typeof id==='string' && id.endsWith('#h')) return name(id.slice(0,-2))+' (HW)'; const n=N(id); if(n) return n.lab || defName(n); const p=P(id); if(p){ return `${name(p.a)} → ${name(p.b)}`; } const l=L(id); return l ? (l.lab||tr('lvl')) : id; };
 /* short tags for equipment on the drawing (full names stay in the panel and the warnings) */
-const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PT', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', drain:'DV', hammer:'WHA', gauge:'PG', hose:'HB'};
+const ABBR = {main:'MAIN', tank:'WT', pump:'P', ptank:'PV', prv:'PRV', meter:'WM', bfp:'RPZ', soft:'WS', xtank:'ET', tmv:'TMV', circ:'CP', relief:'T&P', aav:'AV', drain:'DV', hammer:'WHA', gauge:'PG', hose:'HB'};
 const HABBR = {boiler:'WH', hwu:'IWH', solar:'SWH'};
 const KEEPNM = new Set(['nm_roof','nm_break','nm_riser']);
 const NMS = new Set(Object.values(WPT).flatMap(L=>Object.keys(L).filter(k=>k.startsWith('nm_') && !KEEPNM.has(k)).map(k=>L[k])));
@@ -1460,7 +1474,7 @@ function draw(){
     const lab = drawName(n), dense = view.k < 30, minor = !!(E.TYPES[n.k]||{}).K || ['jn','tee','red','strn','balv','sol','flt','hammer','drain'].includes(n.k);
     const outlet = n.k==='fix'||n.k==='hose'||n.k==='heat';
     const below = [];
-    const fitting = (FITK.has(n.k) && isDefLab(n)) || (n.k==='fix' && (!n.lab || n.lab.trim().toUpperCase()===String((E.FIX[n.ft]||{}).ab||'').toUpperCase()));   // a fitting's default name adds nothing to its symbol: shown only when selected
+    const fitting = (FITK.has(n.k) && isDefLab(n)) || (n.k==='ptank' && (isDefLab(n) || String(n.lab).trim().toUpperCase()==='PV')) || (n.k==='fix' && (!n.lab || n.lab.trim().toUpperCase()===String((E.FIX[n.ft]||{}).ab||'').toUpperCase()));   // a fitting's default name adds nothing to its symbol: shown only when selected
     if(!(dense && minor && !s) && !(fitting && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
     const ex = R && R.exits && R.exits.get(n.id);
     if(ex && ex.size && minor && (!dense || s)) below.push({t:ex.size, cls:'psv'});
@@ -1708,7 +1722,8 @@ function nodeRO(n){
   if(n.k==='xtank' && r.vreq!=null){ rows.push([tr('o_vs'), f(r.vs,0)+' L']); rows.push([tr('o_pc'), f(r.pc,0)+' kPa']);
     rows.push([tr('o_vreq'), Number.isFinite(r.vreq)?f(r.vreq,1)+' L':'—', r.cap<r.vreq?'warn':'ok']); rows.push([tr('cap'), f(r.cap,0)+' L']); }
   if(n.k==='xtank' && r.vreq==null && r.closed===null) rows.push([tr('o_closed'), '—']);
-  if(n.k==='ptank' && r.dd!=null){ rows.push([tr('o_pump'), f(r.pump,1)+' kPa', r.pump<r.cin?'warn':'ok']); rows.push([tr('o_dd'), f(r.dd,1)+' L']);
+  if(n.k==='ptank' && r.vfd){ rows.push([tr('o_pump'), f(r.pump,1)+' kPa']); rows.push([tr('o_pc'), f(r.pc,0)+' kPa · '+tr('pcvfd')]); }
+  if(n.k==='ptank' && r.dd!=null && !r.vfd){ rows.push([tr('o_pump'), f(r.pump,1)+' kPa', r.pump<r.cin?'warn':'ok']); rows.push([tr('o_dd'), f(r.dd,1)+' L']);
     rows.push([tr('o_prun'), r.run!=null?f(r.run,0)+' s':'—', r.run!=null && r.run<+(n.mrt??E.DEF.ptank.mrt)?'warn':'ok']); if(r.cyc!=null) rows.push([tr('o_cyc'), f(r.cyc,1)]); }
   if(n.k==='tmv' && r.qmix!=null){ rows.push([tr('o_mix'), f(r.qmix,3)+' l/s · '+f(r.tm,0)+' °C']); rows.push([tr('o_hotf'), f(r.fh*100,0)+' % · '+f(r.qhot,3)+' l/s · '+f(r.tin,0)+' °C']);
     if(r.pcold!=null) rows.push([tr('o_pbal'), f(r.pin,1)+' / '+f(r.pcold,1)+' kPa · '+f(r.imb,0)+' %', r.imb>+(n.tol??E.DEF.tmv.tol)?'warn':'ok']); rows.push([tr('o_fitloss'), f(r.fit,1)+' kPa']); }
@@ -1784,7 +1799,8 @@ function nodeProps(box,n){
   if(ty==='hose') h += fld('wq_q',tr('hq'),n.q,'l/s',{step:'0.01'}) + fld('wq_req',tr('req'),n.req,'kPa',{step:'5'});
   { const D=E.DEF[ty]||{}, rn=R&&R.nodes.get(n.id)||{};
   if(ty==='xtank') h += fld('wq_cap',tr('cap'),n.cap??D.cap,'L',{step:'1',min:'1'}) + fld('wq_pmx',tr('pmx'),n.pmx??D.pmx,'kPa',{note:tr('pmxn'),step:'10'}) + fld('wq_pc',tr('pc'),n.pc,'kPa',{note:tr('pcxn'),ph:Number.isFinite(rn.ps)?f(rn.ps,0):'',step:'5'});
-  if(ty==='ptank') h += fld('wq_cin',tr('cin'),n.cin??D.cin,'kPa',{step:'5'}) + fld('wq_cout',tr('cout'),n.cout??D.cout,'kPa',{step:'5'}) + fld('wq_vol',tr('cap'),n.vol??D.vol,'L',{step:'10'})
+  if(ty==='ptank' && rn.vfd) h += `<p class="hint2">${esc(tr('ptvfd'))}</p>` + fld('wq_vol',tr('cap'),n.vol??D.vol,'L',{step:'10'}) + fld('wq_pc',tr('pc'),n.pc,'kPa',{note:tr('pcvfd'),ph:f(rn.pc,0),step:'5'});
+  else if(ty==='ptank') h += fld('wq_cin',tr('cin'),n.cin??D.cin,'kPa',{step:'5'}) + fld('wq_cout',tr('cout'),n.cout??D.cout,'kPa',{step:'5'}) + fld('wq_vol',tr('cap'),n.vol??D.vol,'L',{step:'10'})
       + fld('wq_pc',tr('pc'),n.pc,'kPa',{note:tr('pcpn'),ph:f((n.cin??D.cin)-14,0),step:'5'}) + fld('wq_qp',tr('qp'),n.qp,'l/s',{note:tr('qpn'),ph:rn.qp!=null?f(rn.qp,2):'',step:'0.1'}) + fld('wq_mrt',tr('mrt'),n.mrt??D.mrt,'s',{note:tr('mrtn'),step:'5'});
   if(ty==='tmv'){ const opts=[['','—'],...ST.nodes.filter(x=>x.id!==n.id && !['fix','hose','xtank','ptank','relief','hammer','gauge','aav','circ'].includes(x.k)).map(x=>[x.id,name(x.id)])];
     h += fld('wq_tm',tr('tm'),n.tm??D.tm,'°C',{step:'1'}) + ((R.tmvc && [...R.tmvc.values()].includes(n.id)) ? `<p class="hint2">${esc(tr('coldpiped'))}</p>` : sel_('wq_cold',tr('coldin'),opts,n.cold||'',tr('coldinn')))
@@ -2129,7 +2145,9 @@ const EX = {
     b.lv(3*H,tr('roofL')); return b.out(); },
   2:()=>{ const b=B(); const H=3.2;
     const m=b.n('main',0,-1.2,{lab:tr('nm_main'),p:200,ps:300}), cv=b.n('gate',1.4,-0.3), mt=b.n('meter',3,-0.3,{lab:tr('nm_meter')}), rp=b.n('bfp',6,-0.3,{lab:tr('nm_bfp')}), pu=b.n('pump',9,-0.3,{lab:tr('nm_pump'),role:'boost',nt:2,np:1,mode:'out',out:550});
-    b.p(m,cv,'pe',4); b.p(cv,mt,'cu',5); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const pv=b.n('ball',10.1,-0.3), d0=b.n('tee',11,-0.3), dv=b.n('drain',11,-0.9); b.p(pu,pv,'cu',5); b.p(pv,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
+    b.p(m,cv,'pe',4); b.p(cv,mt,'cu',5); b.p(mt,rp,'cu',5); b.p(rp,pu,'cu',5); const vt=b.n('tee',9.9,-0.3), vv=b.n('ball',9.9,0.6), ves=b.n('ptank',9.9,1.6,{lab:tr('nm_ptank'),vol:60});   // pressure vessel after the pumps
+    const pv=b.n('ball',10.6,-0.3), d0=b.n('tee',11.3,-0.3), dv=b.n('drain',11.3,-0.9);
+    b.p(pu,vt,'cu',5); b.p(vt,vv,'cu',1); b.p(vv,ves,'cu',1); b.p(vt,pv,'cu',5); b.p(pv,d0,'cu',5); b.p(d0,dv,'cu',0); let prev=d0;
     for(let i=0;i<7;i++){ const z=i*H; b.lv(z,FL(i)); const t=b.n('tee',12,z-0.3); b.p(prev,t,'cu',i<3?5:4); prev=t;
       let bs;   // floors 0 to 3: a valve and a PRV on the floor branch; above: a valve
       if(i<4){ const iv=b.n('ball',13.6,z-0.3), v=b.n('prv',15,z-0.3,{lab:tr('nm_prv')+' '+i,set:350}), ov=b.n('ball',16.4,z-0.3); b.p(t,iv,'cu',2); b.p(iv,v,'cu',2); b.p(v,ov,'cu',2); bs=ov; } else { const fv=b.n('ball',13.6,z-0.3); b.p(t,fv,'cu',2); bs=fv; }
@@ -2143,7 +2161,10 @@ const EX = {
     b.p(m,cv,'pe',4); b.p(cv,mt,'cu',3); b.p(mt,mv,'cu',3); b.p(mv,bt,'cu',3,{q:1.0}); b.p(bt,btv,'cu',5); b.p(btv,pu,'cu',5);
     const d0=b.n('tee',9,1.3), dv=b.n('drain',10,1.3), pv=b.n('gate',9,2.4); b.p(pu,d0,'cu',4); b.p(d0,dv,'cu',0); b.p(d0,pv,'cu',4); b.p(pv,rt,'cu',4,{q:2.0});
     const o=b.n('gate',12,top+0.6,{lab:tr('nm_riser')}); b.p(rt,o,'cu',5);
-    const bp=b.n('pump',15,Math.round((top-1.2)*1000)/1000,{role:'boost',nt:2,np:1,mode:'out',out:250}), bpv=b.n('ball',16.5,Math.round((top-1.2)*1000)/1000); b.p(o,bp,'cu',3); b.p(bp,bpv,'cu',3);
+    const bp=b.n('pump',15,Math.round((top-1.2)*1000)/1000,{role:'boost',nt:2,np:1,mode:'out',out:250}), bpv=b.n('ball',16.5,Math.round((top-1.2)*1000)/1000); b.p(o,bp,'cu',3);
+    // pressure vessel on the booster discharge
+    const zb=Math.round((top-1.2)*1000)/1000, bvt=b.n('tee',15.8,zb), bvv=b.n('ball',15.8,zb+0.8), bves=b.n('ptank',15.8,zb+1.7,{lab:tr('nm_ptank'),vol:40});
+    b.p(bp,bvt,'cu',3); b.p(bvt,bvv,'cu',1); b.p(bvv,bves,'cu',1); b.p(bvt,bpv,'cu',3);
     let prev=bpv;
     for(let i=7;i>=4;i--){ const z=i*H; const t=b.n('tee',18,z-0.3); b.p(prev,t,'cu',3); prev=t; if(i===4){ const dd=b.n('drain',18,z-0.9); b.p(t,dd,'cu',0); } const fv=b.n('ball',19.5,z-0.3); b.p(t,fv,'cu',1); branch(b, fv, z, [['shr','SHR',21.5,1.2],['wc','WC',24.5]], 'cu', 1, 0); }
     prev=o;
