@@ -26,10 +26,13 @@
         return;
       }
       ts.forEach(function (t) {
-        if (!chosen[t.id] && t.button) {
-          out.dirs.push(tab + '/' + panel + '.panel/' + t.button + '.pushbutton');
-          out.items.push([panel, t.button]);
-        }
+        if (chosen[t.id]) return;
+        // a tool owns 'buttons' (list), one 'button', or (neither) its whole panel
+        var bs = Array.isArray(t.buttons) ? t.buttons.filter(Boolean) : (t.button ? [t.button] : []);
+        bs.forEach(function (b) {
+          out.dirs.push(tab + '/' + panel + '.panel/' + b + '.pushbutton');
+          out.items.push([panel, b]);
+        });
       });
     });
     return out;

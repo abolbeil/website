@@ -1,5 +1,5 @@
 {
- "about": "Optional tools. Read by the updater, About > Choose Tools and the website picker (published as abolbeil-tools-list.json). To add a tool: give it a new id here; never rename an id or a tool's folder. Everything not listed (lib, hooks, startup, About panel) is always installed.",
+ "about": "Optional tools. Read by the updater, About > Choose Tools and the website picker (published as abolbeil-tools-list.json). A tool is a whole panel (button null), one button ('button') or several buttons ('buttons'). To add a tool: give it a new id here; never rename an id or a tool's folder. Everything not listed (lib, hooks, startup, About panel) is always installed.",
  "tab": "Abolbeil.tab",
  "tools": [
   {
@@ -45,7 +45,20 @@
    "button": null,
    "about": "Switch the AR link's linked view one level down or up (Link Down / Link Up).",
    "beta": true,
-   "about_ar": "نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي Link Down / Link Up."
+   "about_ar": "نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي Link Down / Link Up.",
+   "buttons": [
+    "AR Link Down",
+    "AR Link Up"
+   ]
+  },
+  {
+   "id": "match_links",
+   "name": "Match Link Settings",
+   "panel": "Links",
+   "button": "Match Link Settings",
+   "beta": true,
+   "about": "Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.",
+   "about_ar": "نسخ تبويب Revit Links كاملًا (بما فيه Underlay و Halftone) من منظور إلى المناظير المختارة."
   }
  ]
 }

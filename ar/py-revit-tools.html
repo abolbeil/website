@@ -277,13 +277,14 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 </article>
 <article class="tool" id="t-lnk">
 <div>
-<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Quick Out of Strata / In Strata<span class="beta">تجريبي</span><small><bdi>Link Down / Link Up</bdi> · Revit 2024 وما بعده</small></h3></div>
+<div class="hd"><img alt="" height="48" src="../at-ld.png" width="48"/><h3>Quick Out of Strata / In Strata<span class="beta">تجريبي</span><small>لوحة <bdi>Linked Models</bdi> · <bdi>Link Down / Link Up</bdi> · Revit 2024 وما بعده</small></h3></div>
 <p>بدلًا من فتح <bdi>VV › Revit Links › By linked view</bdi> واختيار المسقط الأدنى أو الأعلى، اضغط زرًا واحدًا. اختر الملفات المرتبطة مرة واحدة لكل مشروع. ويُسأل عن <bdi>In strata</bdi> أو <bdi>Out of strata</bdi> مرة واحدة لكل تخصص فرعي للمنظور (<bdi>Sub-Discipline</bdi>)، ويُؤخذ من الرمز في بداية اسم المنظور: <bdi>GS</bdi> الصرف بالجاذبية، <bdi>PS</bdi> الضغط، <bdi>PE</bdi> الفتحات، <bdi>FCP</bdi> أطواق الحريق، <bdi>SC</bdi> المخططات، <bdi>IP</bdi> الري، <bdi>CP</bdi> تغطية بكرات خراطيم الحريق.</p>
 <ul>
 <li><b>مقفل على خطوة واحدة.</b> في <bdi>Out of strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أدنى. وفي <bdi>In strata</bdi> يمكن عرض هذا المنسوب أو منسوب واحد أعلى. ويصبح الزر المقفل رماديًا.</li>
 <li><b>الأساس (HOME) هو نقطة البداية:</b> المسقط المرتبط الذي يعرضه منظورك أو قالبه قبل أن تضغط أي زر. وإن كان الملف المرتبط على <bdi>By host view</bdi> فالأساس هو المنسوب المرتبط المطابق لمنظورك، مثلًا <bdi>LEVEL 10 → A10</bdi>.</li>
 <li><b>مبنى واحد في كل مرة.</b> إن احتوى الملف المرتبط على عدة مبانٍ (A10 و B10…) فإنه يتبع المبنى الذي اخترته ولا يقفز إلى غيره.</li>
 <li><b>داخل <bdi>Temporary View Properties</bdi>.</b> لا يُمسّ القالب أبدًا، و<bdi>Restore View Properties</bdi> يعيد المنظور كما كان.</li>
+<li><b><bdi>Match Link Settings</bdi></b> (في اللوحة نفسها): اختر مناظير في <bdi>Project Browser</bdi>، اضغط الزر واختر منظور المصدر. يُنسخ تبويب <bdi>Revit Links</bdi> كاملًا بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi> اللذين لا يسمح Revit للإضافات بضبطهما منفردين. لا يتغير شيء آخر في تلك المناظير، ويُتخطّى أي منظور يتحكم قالبه في <bdi>Revit Links</bdi>.</li>
 </ul>
 </div>
 <div class="demo">
@@ -327,6 +328,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
       <label><input type="checkbox" value="change_level_ref" checked><span><b>Change Level Reference</b><small>تغيير مرجع المنسوب دون تحريك أي شيء.</small></span></label>
       <label><input type="checkbox" value="macros" checked><span><b>Macros <span class="beta">تجريبي</span></b><small>تسجيل خطوات Revit وبناؤها وإعادة تشغيلها بمفتاح اختصار.</small></span></label>
       <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">تجريبي</span></b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
+      <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">تجريبي</span></b><small>نسخ تبويب <bdi>Revit Links</bdi> كاملًا (بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi>) من منظور إلى المناظير المختارة.</small></span></label>
     </div>
     <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">نزّل اختياري</button><a href="../Abolbeil-Tools.extension.zip" download>نزّل كل الأدوات</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
   </div>

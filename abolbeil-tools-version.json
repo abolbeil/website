@@ -1,9 +1,10 @@
 {
- "version": "2.15.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.15.0.zip",
- "sha256": "572ed077b326c3366525ee4a6321ca91fe03575032049aee1a77d5df8fe62165",
+ "version": "2.16.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.0.zip",
+ "sha256": "2cc42ca200c7b5d984816b0b7ef0b36623a7f0d29e370797c3f488f178c6e414",
  "notes": [
-  "Underlay / Halftone of Revit links: Revit's API can't read them, so the recorder now offers a step that copies the whole Revit Links tab from your view to the views you play the macro on.",
-  "Builder: new step 'Copy the Revit Links tab from a view'."
+  "New button Match Link Settings: copies the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.",
+  "The link panel is now called Linked Models (Link Down, Link Up, Match Link Settings).",
+  "Recording is lighter on big models."
  ]
 }
