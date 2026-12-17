@@ -243,7 +243,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
         <p>Record what you do once, or build it step by step, then run it again with one keyboard shortcut. The recorder saves what changed in the model, not your mouse clicks, so a macro works in any view and at any zoom.</p>
         <ul>
           <li><b>Records the result:</b> parameter and type changes, view properties and Visibility/Graphics, meaning categories on or off, overrides, filters, worksets, Revit links (on or off, halftone, By host view or By linked view), the model/annotation toggles, view range and Temporary View Properties.</li>
-          <li><b>Underlay and Halftone of Revit links:</b> Revit doesn't let add-ins read these two columns, so when you change them while recording, the macro copies the whole Revit Links tab from that view to the views you play it on. Nothing else on those views changes.</li>
+          <li><b>Underlay and Halftone of Revit links:</b> Revit doesn't let add-ins read these two columns, so when you change them while recording, the macro copies them from that view to the views you play it on, and each view keeps its own linked view. Nothing else on those views changes.</li>
           <li><b>Works on the views you pick:</b> select views in the Project Browser and press the macro key to apply its view settings to them; with none selected it uses the active view. With several selected, a list asks which ones. Pick a section in a plan and it asks: this plan or that section?</li>
           <li><b>Knows VV from template editing:</b> VV on a view is replayed on the view (temporarily if its template controls it). Changes made in Manage › View Templates are saved as template steps, and playback asks before it changes any template.</li>
           <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
@@ -282,7 +282,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <li><b>HOME is where the view starts:</b> the linked plan your view or its template shows before you press anything. If the link is <i>By host view</i>, HOME is the linked level matching your view, for example LEVEL 10 → A10.</li>
           <li><b>One building at a time.</b> If a link holds several buildings (A10, B10…), it follows the one you chose and never jumps to the other.</li>
           <li><b>Inside Temporary View Properties.</b> The template is never touched, and Restore View Properties puts the view back.</li>
-          <li><b>Match Link Settings</b> (same panel): select views in the Project Browser, click it and pick a source view. The whole Revit Links tab is copied, including Underlay and Halftone, which Revit doesn't let add-ins set one by one. Nothing else on those views changes, and a view whose template controls Revit Links is skipped.</li>
+          <li><b>Match Link Settings</b> (same panel): select views in the Project Browser, click it and pick a source view. Visibility, Underlay and Halftone are copied (Revit doesn't let add-ins set the last two one by one), and each view keeps its own linked view, so Level 2 still shows the Level 2 plan of the link. Nothing else on those views changes, and a view whose template controls Revit Links is skipped.</li>
         </ul>
       </div>
       <div class="demo">

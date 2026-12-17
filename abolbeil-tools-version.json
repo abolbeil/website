@@ -1,8 +1,8 @@
 {
- "version": "2.16.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.1.zip",
- "sha256": "c8a48b01826ded86484f0a84ad91547c80674a963b1ccdf4f75be3a40ee34bc6",
+ "version": "2.16.2",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.2.zip",
+ "sha256": "95eaee50208bbc5aa86174d18020d3b078a4b045c33e54ebc1bedd58282b9091",
  "notes": [
-  "The About panel is always the last panel on the Abolbeil tab again (Linked Models now sits before it)."
+  "Fix: Match Link Settings (and the macro copy step) now keep each view's own linked view - Level 2 stays on the Level 2 plan of the link. Only visibility, Underlay and Halftone are copied."
  ]
 }
