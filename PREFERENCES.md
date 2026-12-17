@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.1.
+Last updated: 17 December 2026, version 2.18.2.
 
 ---
 
@@ -112,12 +112,12 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
 ## 5b. Sync panel (folder `Sync.panel`, beta)
 
 - **Safe Sync is one click and asks nothing in the normal case** (owner's decision). A window opens only when something needs the user; otherwise one toast.
-- Order (`lib/abolbeil_sync.py`): pause a macro recording (recording.json moved to `recording.json.safesync`, put back in `finally`) -> close open views if the setting is on -> remove `QAREF_` overlays (any borrowed by others: sync anyway, name the owner) -> purple-border views: record a V/G snapshot (`am.vg_snapshot`), the temporary template id and Link Down/Up memory, take the border off -> count warnings -> sync -> put the border back (temporary template if there was one), re-apply `am.vg_diff(now, recorded)` with `am.apply_view_step`, restore link memory, refresh buttons -> reopen views -> resume recording -> result.
+- Order (`lib/abolbeil_sync.py`): pause a macro recording (recording.json moved to `recording.json.safesync`, put back in `finally`) -> close open views except the active one (setting, on by default) -> remove `QAREF_` overlays (any borrowed by others: sync anyway, name the owner) -> purple-border views: record a V/G snapshot (`am.vg_snapshot`), the temporary template id and Link Down/Up memory, take the border off -> count warnings -> sync -> put the border back (temporary template if there was one), re-apply `am.vg_diff(now, recorded)` with `am.apply_view_step`, restore link memory, refresh buttons -> reopen views -> resume recording -> result.
 - Views are always put back, even if the sync fails or is cancelled.
 - Sync: save local before and after, relinquish (setting), comment from `abolbeil_synclog` (tools that ran since the last sync, from transaction names in doc-changed), lock callback gives up after 3 minutes (`CentralModelContentionException` -> plain message).
 - Warnings: counted per description; the baseline is saved after each Safe Sync; additions are listed, never blocking.
 - Hooks: `doc-changed` notes tool names and shows the reminder toast (workshared only, at most every 30 minutes, default after 45 minutes); `doc-opened` starts the reminder clock; `doc-synced` resets it after any successful sync. The sync hook stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
-- Shift+Click: comment (prefilled) and settings: close/reopen views (off), reminder (on), give back what I borrowed (on).
+- Shift+Click: comment (prefilled) and settings: close/reopen views (on, owner's decision), reminder (on), give back what I borrowed (on).
 - Wording rule: say "purple border" next to "Temporary View Properties".
 - Can't be brought back: Underlay (API), "Custom" link display settings.
 

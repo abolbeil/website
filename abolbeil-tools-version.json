@@ -1,8 +1,9 @@
 {
- "version": "2.18.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.1.zip",
- "sha256": "d7df1ff375f1abd30b447d93dda530d0e0f77423c3b68df7b0f189e22baa2379",
+ "version": "2.18.2",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.2.zip",
+ "sha256": "0572ca24be720f745dc7a652eafbebf62e487bc3ca87be2d263408d7d446a897",
  "notes": [
-  "Fix: the sync hooks now use pyRevit's names (doc-syncing, doc-synced), so 'Failed registering hook script' is gone and the sync clean-up and Safe Sync reminder really run. The old files are removed."
+  "Safe Sync now closes the other open tabs during the sync and reopens them after, by default. The view you're in stays open and keeps its zoom. Shift+Click Safe Sync to turn it off.",
+  "Includes 2.18.1: the sync hooks use pyRevit's names (doc-syncing, doc-synced), so the sync clean-up and the reminder run."
  ]
 }
