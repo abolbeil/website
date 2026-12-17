@@ -1,8 +1,8 @@
 {
- "version": "2.18.3",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.3.zip",
- "sha256": "fa7418da5cd3857589e9694e96ab82070324f601e942665a4ffd2a4651d57412",
+ "version": "2.18.4",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.4.zip",
+ "sha256": "de8ef3e02b04ba538111f59da49deed6822d47605812fb6f5716be8b6a5faa29",
  "notes": [
-  "Link Down / Link Up and Match Link Settings are out of beta: confirmed in Revit. Nothing else changed."
+  "Fix: a macro that switches Temporary View Properties now works on a view that isn't open (e.g. a section picked in the plan): it opens it briefly, changes it, goes back and closes it again. If Revit refuses, the report now says so."
  ]
 }
