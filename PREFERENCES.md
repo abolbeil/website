@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.0.
+Last updated: 17 December 2026, version 2.18.1.
 
 ---
 
@@ -43,6 +43,10 @@ Last updated: 17 December 2026, version 2.18.0.
   - Keep work bounded (time and element limits).
   - Ask before long jobs (more than 10 views) and show a progress bar with Cancel.
   - Never run anything at Revit start-up.
+
+### pyRevit hook names
+
+Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. pyRevit tries to load every file there and logs "Failed registering hook script" for a name it doesn't know (that happened in 2.17.0 to 2.18.0). Use for example `doc-changed`, `doc-opened`, `doc-closing`, `doc-saving`, `doc-saved`, **`doc-syncing`** (before Synchronize with Central, can cancel it) and **`doc-synced`** (after it), `view-activated`. When a hook is renamed, add its old path to `OBSOLETE_FILES` in `lib/abolbeil_update.py` so updates delete it.
 
 ## 3. View templates: the BIM team rule
 
@@ -100,7 +104,7 @@ Last updated: 17 December 2026, version 2.18.0.
 - **Typical Level QA** came from the standalone TypicalQA extension (lib package `lib/typicalqa`, buttons **Reference CAD** and **Clear Reference**). The standalone version is retired: users delete `TypicalQA.extension`.
 - **Reference CAD:** exports the reference view (a throwaway duplicate) to DWG and links it view-only into each target view, coloured. Everything it adds is named `QAREF_`.
 - **Clear Reference** removes every `QAREF_` overlay, link type, colour override and temp drawing.
-- **Hooks** `doc-opened.py` (purges leftovers) and `doc-synchronizing-with-central.py` (keeps them out of central) ship in `hooks/` and run even if the tool is not chosen, so leftovers from a colleague's model are still caught. Both do one cheap collector pass and import `typicalqa` only when a `QAREF_` overlay exists.
+- **Hooks** `doc-opened.py` (purges leftovers) and `doc-syncing.py` (keeps them out of central) ship in `hooks/` and run even if the tool is not chosen, so leftovers from a colleague's model are still caught. Both do one cheap collector pass and import `typicalqa` only when a `QAREF_` overlay exists.
 - More than 10 target views: asks first, then a pyRevit progress bar with Cancel; views already done stay done (one Undo).
 - A view whose template controls V/G is coloured inside **Temporary View Properties** (house rule 3). The views the tool turned purple are remembered per user (`temp_views` in its prefs.json), and Clear Reference puts only those back to normal, once no overlay is left. A view that was already purple keeps its border; the report says its colour goes when it is restored.
 - The sync hook offers to **stop the sync** (the event is cancellable) when overlays are left; it stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
@@ -112,7 +116,7 @@ Last updated: 17 December 2026, version 2.18.0.
 - Views are always put back, even if the sync fails or is cancelled.
 - Sync: save local before and after, relinquish (setting), comment from `abolbeil_synclog` (tools that ran since the last sync, from transaction names in doc-changed), lock callback gives up after 3 minutes (`CentralModelContentionException` -> plain message).
 - Warnings: counted per description; the baseline is saved after each Safe Sync; additions are listed, never blocking.
-- Hooks: `doc-changed` notes tool names and shows the reminder toast (workshared only, at most every 30 minutes, default after 45 minutes); `doc-opened` starts the reminder clock; `doc-synchronized-with-central` resets it after any successful sync. The sync hook stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
+- Hooks: `doc-changed` notes tool names and shows the reminder toast (workshared only, at most every 30 minutes, default after 45 minutes); `doc-opened` starts the reminder clock; `doc-synced` resets it after any successful sync. The sync hook stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
 - Shift+Click: comment (prefilled) and settings: close/reopen views (off), reminder (on), give back what I borrowed (on).
 - Wording rule: say "purple border" next to "Temporary View Properties".
 - Can't be brought back: Underlay (API), "Custom" link display settings.
