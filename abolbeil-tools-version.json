@@ -1,8 +1,8 @@
 {
- "version": "2.16.3",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.3.zip",
- "sha256": "23e0147b705c5b28ac78b525b6974492b73cc3ed262c4d20539d92d7812f37cc",
+ "version": "2.16.4",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.4.zip",
+ "sha256": "9998c90144d47ab96ad0faa1749d053b1e576380a7da1ccf966829a474a836c8",
  "notes": [
-  "Change Level Reference: new button 'Use active view's level' picks the level of the plan you are in."
+  "Match Link Settings: your active view is now first in the source list (then the last used), and only views of the same kind as the targets are listed."
  ]
 }

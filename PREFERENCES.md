@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.16.3.
+Last updated: 17 December 2026, version 2.16.4.
 
 ---
 
@@ -93,7 +93,7 @@ Last updated: 17 December 2026, version 2.16.3.
 
   An unknown `CODE_1234_` prefix counts as its own Sub-Discipline. Otherwise the Sub-Discipline parameter is used.
 - **Linked models to switch:** asked once per project (Shift+Click to change).
-- **Match Link Settings:** copies Revit Links visibility, Underlay and Halftone from a source view to the selected views. It's a trick (copy the whole tab, then put back each view's own Display Settings at once), fully automatic: **each view keeps its own linked view** (Level 2 stays on the Level 2 linked plan). No manual backup or restore. Nothing else changes, and it's one Undo step.
+- **Match Link Settings:** copies Revit Links visibility, Underlay and Halftone from a source view to the selected views. It's a trick (copy the whole tab, then put back each view's own Display Settings at once), fully automatic: **each view keeps its own linked view** (Level 2 stays on the Level 2 linked plan). No manual backup or restore. The source list puts the **active view** first, then the last used, and only lists views of the same kind as the targets. Nothing else changes, and it's one Undo step.
 
 ## 6. Names
 
