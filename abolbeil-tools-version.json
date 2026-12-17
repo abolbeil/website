@@ -1,8 +1,8 @@
 {
- "version": "2.16.2",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.2.zip",
- "sha256": "95eaee50208bbc5aa86174d18020d3b078a4b045c33e54ebc1bedd58282b9091",
+ "version": "2.16.3",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.16.3.zip",
+ "sha256": "23e0147b705c5b28ac78b525b6974492b73cc3ed262c4d20539d92d7812f37cc",
  "notes": [
-  "Fix: Match Link Settings (and the macro copy step) now keep each view's own linked view - Level 2 stays on the Level 2 plan of the link. Only visibility, Underlay and Halftone are copied."
+  "Change Level Reference: new button 'Use active view's level' picks the level of the plan you are in."
  ]
 }

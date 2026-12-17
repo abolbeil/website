@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.16.2.
+Last updated: 17 December 2026, version 2.16.3.
 
 ---
 
@@ -97,6 +97,7 @@ Last updated: 17 December 2026, version 2.16.2.
 
 ## 6. Names
 
+- **Change Level Reference** has a **Use active view's level** button (greyed out for views with no level).
 - **"Change Level Reference"**, not "Fix Level": on the button, in windows, the Undo step and the website. The folder stays `Fix Level.pushbutton`.
 - **Panel title "Linked Models"**; the strata tool is called "Quick Out of Strata / In Strata".
 - **About is always the last panel** on the Abolbeil tab.
