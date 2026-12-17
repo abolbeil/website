@@ -887,7 +887,7 @@ en:{
   tu_welcome:'New here? A 5-minute hands-on tutorial builds a small water supply with you, step by step. You can open it any time from Start.',
   tu_intro_h:'Welcome to PressureSimulator', tu_intro:'You will build a small water supply and watch its pressures update as you work. Each step waits until you have done it. Your current drawing is put aside and comes back at the end.',
   tu_main_h:'Add the water source', tu_main:'Drag the City main from the symbols list onto the drawing, near the bottom left. (On a phone, tap it.)',
-  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', sys:'System', sys_auto:'Auto', sysn:'Auto follows the water the pipe carries. PW and NPCW carry on to the Auto pipes after it.', sy_cw:'cold water', sy_hw:'hot water', sy_ww:'warm (tempered) water', sy_hwr:'hot water return', sy_pw:'potable water', sy_npcw:'non-potable cold water', newpipes:'New pipes:', pipes_n:'pipes in the selection: change them all', keep:'keep as is', sw_cold:'cold', sw_hot:'hot', sw_warm:'warm', i_sysmis:'{name}: marked {s}, but it carries {t} water. Check the system or the connection.', i_npnoback:'{name}: potable water feeds a non-potable system here. Put a backflow preventer (RPZ) or a break tank at the change.', i_npcross:'{name}: non-potable water feeds a potable pipe. Potable and non-potable systems must not be connected.', i_npfix:'{name}: fed from non-potable water. Non-potable water is only for flushing WCs and urinals, irrigation and similar uses (IPC Chapter 13).', nm_ptank:'PV', pcvfd:'about 90 % of the set pressure', ptvfd:'Constant-pressure (VFD) pump set: this small vessel covers low and no flow so the pumps do not cycle. Cut-in and cut-out apply to fixed-speed pumps only.', i_noptank:'{name}: a fixed-speed booster needs a pressure vessel on its discharge, or it starts and stops on every draw. Add one after the pumps.', i_noptankv:'{name}: even a constant-pressure (VFD) set needs a small pressure vessel on its discharge for low and no flow. Add one after the pumps.', i_tapclash:'{name}: set to a single tap, but a cold pipe and a hot pipe both run into it. Set Taps to a mixer, or remove one pipe.', taps:'Taps', t_mix:'Mixer: hot and cold', t_cold:'Single tap: cold', t_hot:'Single tap: hot or tempered', tapsn:'A mixer takes a cold pipe and a hot pipe into this same symbol', o_phot:'Hot tap (HW)', side:'Continues the', side_c:'cold supply', side_h:'hot supply', siden:'This pipe leaves a mixer that has both supplies: say which one it carries on', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: a mixer with a hot pipe but no cold pipe. Draw the cold pipe into it, or set Taps to a single hot tap.', i_nohottap:'{name}: it gets cold water only. Washing and bathing fixtures need hot or tempered water (IPC 607.1): draw a hot pipe into it.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
+  tu_press_h:'Set its pressure', tu_press:'The panel on the right shows the selected symbol. Type the “Main pressure, minimum”, for example 300 kPa: the lowest pressure the water authority guarantees.', eg:'e.g. {v}', m_newp:'New project', bysys:'By system (design basis)', s_matc:'Cold water pipes', s_matn_:'New pipes take these materials from the water they carry, unless the pipe tool sets one', s_math:'Hot, warm and return pipes', s_matnp:'Non-potable pipes', same_cold:'Same as cold', s_apply:'Apply these materials to the pipes already drawn', s_applied:'{n} pipes changed', sys:'System', sys_auto:'Auto', sysn:'Auto follows the water the pipe carries. PW and NPCW carry on to the Auto pipes after it.', sy_cw:'cold water', sy_hw:'hot water', sy_ww:'warm (tempered) water', sy_hwr:'hot water return', sy_pw:'potable water', sy_npcw:'non-potable cold water', newpipes:'New pipes:', pipes_n:'pipes in the selection: change them all', keep:'keep as is', sw_cold:'cold', sw_hot:'hot', sw_warm:'warm', i_sysmis:'{name}: marked {s}, but it carries {t} water. Check the system or the connection.', i_npnoback:'{name}: potable water feeds a non-potable system here. Put a backflow preventer (RPZ) or a break tank at the change.', i_npcross:'{name}: non-potable water feeds a potable pipe. Potable and non-potable systems must not be connected.', i_npfix:'{name}: fed from non-potable water. Non-potable water is only for flushing WCs and urinals, irrigation and similar uses (IPC Chapter 13).', nm_ptank:'PV', pcvfd:'about 90 % of the set pressure', ptvfd:'Constant-pressure (VFD) pump set: this small vessel covers low and no flow so the pumps do not cycle. Cut-in and cut-out apply to fixed-speed pumps only.', i_noptank:'{name}: a fixed-speed booster needs a pressure vessel on its discharge, or it starts and stops on every draw. Add one after the pumps.', i_noptankv:'{name}: even a constant-pressure (VFD) set needs a small pressure vessel on its discharge for low and no flow. Add one after the pumps.', i_tapclash:'{name}: set to a single tap, but a cold pipe and a hot pipe both run into it. Set Taps to a mixer, or remove one pipe.', taps:'Taps', t_mix:'Mixer: hot and cold', t_cold:'Single tap: cold', t_hot:'Single tap: hot or tempered', tapsn:'A mixer takes a cold pipe and a hot pipe into this same symbol', o_phot:'Hot tap (HW)', side:'Continues the', side_c:'cold supply', side_h:'hot supply', siden:'This pipe leaves a mixer that has both supplies: say which one it carries on', i_pumpcheck:'{name}: a single pump needs a check valve on its discharge, or the water runs back through it when it stops.', i_nocoldtap:'{name}: a mixer with a hot pipe but no cold pipe. Draw the cold pipe into it, or set Taps to a single hot tap.', i_nohottap:'{name}: it gets cold water only. Washing and bathing fixtures need hot or tempered water (IPC 607.1): draw a hot pipe into it.', warmw:'warm (mixed)', coldtmv:'cold, to the mixing valve', coldpiped:'Cold inlet: piped. It carries the cold share of the mix, and its friction counts in the pressure balance.', s_code:'Plumbing code', s_coden:'Sets the fixture units, the demand curve, the minimum pressure and the checks',
   i_high_u:'{name}: static {p} kPa is above {max} kPa. UPC 608.2 needs a pressure regulator with a strainer.', i_fixsize_u:'{name}: a flush-valve fixture needs a branch of at least {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: hot water at public lavatories is limited to 49 °C (120 °F); it gets {t} °C. Fit a limiting device (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: a check valve, backflow preventer or regulator upstream closes the system. UPC 608.3 needs an expansion tank between it and the heater.',
@@ -1029,7 +1029,7 @@ ar:{
   tu_welcome:'جديد هنا؟ جولة عملية مدتها 5 دقائق تبني معك شبكة مياه صغيرة خطوة بخطوة. يمكنك فتحها في أي وقت من «ابدأ».',
   tu_intro_h:'مرحبًا بك في محاكي ضغط الماء', tu_intro:'ستبني شبكة مياه صغيرة وتشاهد ضغوطها تتحدث أثناء عملك. كل خطوة تنتظر حتى تنفذها. يُحفظ رسمك الحالي جانبًا ويعود في النهاية.',
   tu_main_h:'أضف مصدر المياه', tu_main:'اسحب «الخط العمومي» من قائمة الرموز إلى الرسم، قرب أسفل اليسار. (على الهاتف، انقر عليه.)',
-  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', sys:'النظام', sys_auto:'تلقائي', sysn:'التلقائي يتبع المياه التي تحملها الماسورة. ويستمر PW وNPCW إلى المواسير التلقائية بعدها.', sy_cw:'مياه باردة', sy_hw:'مياه ساخنة', sy_ww:'مياه دافئة (مخلوطة)', sy_hwr:'راجع المياه الساخنة', sy_pw:'مياه صالحة للشرب', sy_npcw:'مياه باردة غير صالحة للشرب', newpipes:'المواسير الجديدة:', pipes_n:'مواسير في التحديد: غيّرها كلها', keep:'دون تغيير', sw_cold:'باردة', sw_hot:'ساخنة', sw_warm:'دافئة', i_sysmis:'{name}: مُعلَّمة {s}، لكنها تحمل مياهًا {t}. راجع النظام أو التوصيل.', i_npnoback:'{name}: مياه الشرب تغذي هنا نظامًا غير صالح للشرب. ضع مانع ارتداد (RPZ) أو خزان كسر عند نقطة التغيير.', i_npcross:'{name}: مياه غير صالحة للشرب تغذي ماسورة مياه شرب. لا يجوز توصيل النظامين ببعضهما.', i_npfix:'{name}: يتغذى من مياه غير صالحة للشرب. هذه المياه لطرد المراحيض والمباول والري وما شابه فقط (IPC Chapter 13).', nm_ptank:'PV', pcvfd:'نحو 90 % من ضغط الضبط', ptvfd:'مجموعة مضخات بضغط ثابت (VFD): هذا الوعاء الصغير يغطي التدفق المنخفض والمعدوم حتى لا تتكرر دورات المضخات. ضغطا التشغيل والإيقاف للمضخات ثابتة السرعة فقط.', i_noptank:'{name}: مضخة الدفع ثابتة السرعة تحتاج وعاء ضغط على خط الطرد، وإلا تعمل وتتوقف مع كل سحب. أضف وعاءً بعد المضخات.', i_noptankv:'{name}: حتى مجموعة الضغط الثابت (VFD) تحتاج وعاء ضغط صغيرًا على خط الطرد للتدفق المنخفض والمعدوم. أضف وعاءً بعد المضخات.', i_tapclash:'{name}: مضبوط كصنبور واحد، لكن تدخل إليه ماسورة باردة وماسورة ساخنة. اجعل الصنابير خلاطًا، أو احذف إحدى الماسورتين.', taps:'الصنابير', t_mix:'خلاط: ساخن وبارد', t_cold:'صنبور واحد: بارد', t_hot:'صنبور واحد: ساخن أو مخلوط', tapsn:'الخلاط تدخل إليه ماسورة باردة وماسورة ساخنة في الرمز نفسه', o_phot:'الصنبور الساخن (HW)', side:'تكمل', side_c:'التغذية الباردة', side_h:'التغذية الساخنة', siden:'تخرج هذه الماسورة من خلاط له تغذيتان: حدد أيهما تكمل', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: خلاط له ماسورة ساخنة دون ماسورة باردة. ارسم الماسورة الباردة إليه، أو اجعل الصنابير صنبورًا ساخنًا واحدًا.', i_nohottap:'{name}: تصله مياه باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1): ارسم ماسورة ساخنة إليه.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
+  tu_press_h:'اضبط ضغطه', tu_press:'تعرض اللوحة الجانبية الرمز المحدد. اكتب «ضغط الخط العمومي، الأدنى»، مثلًا 300 kPa: أقل ضغط تضمنه جهة المياه.', eg:'مثال: {v}', m_newp:'مشروع جديد', bysys:'حسب النظام (أساس التصميم)', s_matc:'مواسير المياه الباردة', s_matn_:'تأخذ المواسير الجديدة هذه المواد حسب المياه التي تحملها، ما لم تحدد أداة الرسم مادة', s_math:'مواسير الساخن والدافئ والراجع', s_matnp:'مواسير المياه غير الصالحة للشرب', same_cold:'مثل البارد', s_apply:'طبّق هذه المواد على المواسير المرسومة', s_applied:'تم تغيير {n} ماسورة', sys:'النظام', sys_auto:'تلقائي', sysn:'التلقائي يتبع المياه التي تحملها الماسورة. ويستمر PW وNPCW إلى المواسير التلقائية بعدها.', sy_cw:'مياه باردة', sy_hw:'مياه ساخنة', sy_ww:'مياه دافئة (مخلوطة)', sy_hwr:'راجع المياه الساخنة', sy_pw:'مياه صالحة للشرب', sy_npcw:'مياه باردة غير صالحة للشرب', newpipes:'المواسير الجديدة:', pipes_n:'مواسير في التحديد: غيّرها كلها', keep:'دون تغيير', sw_cold:'باردة', sw_hot:'ساخنة', sw_warm:'دافئة', i_sysmis:'{name}: مُعلَّمة {s}، لكنها تحمل مياهًا {t}. راجع النظام أو التوصيل.', i_npnoback:'{name}: مياه الشرب تغذي هنا نظامًا غير صالح للشرب. ضع مانع ارتداد (RPZ) أو خزان كسر عند نقطة التغيير.', i_npcross:'{name}: مياه غير صالحة للشرب تغذي ماسورة مياه شرب. لا يجوز توصيل النظامين ببعضهما.', i_npfix:'{name}: يتغذى من مياه غير صالحة للشرب. هذه المياه لطرد المراحيض والمباول والري وما شابه فقط (IPC Chapter 13).', nm_ptank:'PV', pcvfd:'نحو 90 % من ضغط الضبط', ptvfd:'مجموعة مضخات بضغط ثابت (VFD): هذا الوعاء الصغير يغطي التدفق المنخفض والمعدوم حتى لا تتكرر دورات المضخات. ضغطا التشغيل والإيقاف للمضخات ثابتة السرعة فقط.', i_noptank:'{name}: مضخة الدفع ثابتة السرعة تحتاج وعاء ضغط على خط الطرد، وإلا تعمل وتتوقف مع كل سحب. أضف وعاءً بعد المضخات.', i_noptankv:'{name}: حتى مجموعة الضغط الثابت (VFD) تحتاج وعاء ضغط صغيرًا على خط الطرد للتدفق المنخفض والمعدوم. أضف وعاءً بعد المضخات.', i_tapclash:'{name}: مضبوط كصنبور واحد، لكن تدخل إليه ماسورة باردة وماسورة ساخنة. اجعل الصنابير خلاطًا، أو احذف إحدى الماسورتين.', taps:'الصنابير', t_mix:'خلاط: ساخن وبارد', t_cold:'صنبور واحد: بارد', t_hot:'صنبور واحد: ساخن أو مخلوط', tapsn:'الخلاط تدخل إليه ماسورة باردة وماسورة ساخنة في الرمز نفسه', o_phot:'الصنبور الساخن (HW)', side:'تكمل', side_c:'التغذية الباردة', side_h:'التغذية الساخنة', siden:'تخرج هذه الماسورة من خلاط له تغذيتان: حدد أيهما تكمل', i_pumpcheck:'{name}: المضخة المفردة تحتاج محبس عدم رجوع على خط الطرد، وإلا ترجع المياه عبرها عند توقفها.', i_nocoldtap:'{name}: خلاط له ماسورة ساخنة دون ماسورة باردة. ارسم الماسورة الباردة إليه، أو اجعل الصنابير صنبورًا ساخنًا واحدًا.', i_nohottap:'{name}: تصله مياه باردة فقط. أجهزة الغسيل والاستحمام تحتاج مياهًا ساخنة أو مخلوطة (IPC 607.1): ارسم ماسورة ساخنة إليه.', warmw:'دافئ (مخلوط)', coldtmv:'بارد، إلى محبس الخلط', coldpiped:'مدخل البارد: بماسورة. تحمل نصيب البارد من الخلط، ويُحسب احتكاكها في اتزان الضغط.', s_code:'كود السباكة', s_coden:'يحدد وحدات التحميل ومنحنى الطلب وأدنى ضغط والفحوص',
   i_high_u:'{name}: الضغط الساكن {p} kPa أعلى من {max} kPa. يتطلب UPC 608.2 منظم ضغط مع مصفاة.', i_fixsize_u:'{name}: الجهاز ذو محبس الدفق يحتاج فرعًا لا يقل عن {min} (UPC Table 610.3).',
   i_pubtemp_u:'{name}: المياه الساخنة في المغاسل العامة محددة بـ 49 °C (120 °F)؛ ويصلها {t} °C. ركّب جهاز تحديد حرارة (ASSE 1070) (UPC 407.3).',
   i_expansion_u:'{name}: محبس عدم رجوع أو مانع ارتداد أو منظم قبله يجعل النظام مغلقًا. يتطلب UPC 608.3 خزان تمدد بينه وبين السخان.',
@@ -1271,12 +1271,14 @@ function symAuto(n, pd){
 const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" class="sym" style="color:var(--draw)">${sym(Object.assign({k},extra||{}))}</svg>`;
 
 /* ---------- state ---------- */
-const SET0 = ()=>({code:'ipc', method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1});
+// pipe defaults are kept with the project: material by system (matc cold, math hot/warm/return, matn non-potable, '' = as cold),
+// and the pipe tool's own choice (tsys system, tmat material, '' = by system; tbo bore in mm)
+const SET0 = ()=>({code:'ipc', method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1, matc:'cu', math:'cu', matn:'', tsys:'', tmat:'', tbo:19.94});
 let ST = {set:SET0(), nodes:[], pipes:[], levels:[], zones:[], seq:1};
 let R = null, sel = new Set(), mode = 'sel', snap = true, view = {k:34, px:90, py:420};
 let show = {p:true, s:false, lab:true, col:false};
 const SYSL = ['cw','hw','ww','hwr','pw','npcw'];
-let pipeFrom = null, rubber = null, box = null, undoS = [], redoS = [], lastPipe = {mat:'cu', sz:1, sys:''};
+let pipeFrom = null, rubber = null, box = null, undoS = [], redoS = [];
 const nid = p => p + (ST.seq++);
 const N = id => ST.nodes.find(n=>n.id===id), P = id => ST.pipes.find(p=>p.id===id), L = id => ST.levels.find(l=>l.id===id), Zn = id => (ST.zones||[]).find(z=>z.id===id);
 const snapX = v => snap ? Math.round(v/0.25)*0.25 : Math.round(v*1000)/1000;
@@ -1303,6 +1305,8 @@ function clean(d){
   const okK = Object.keys(E.TYPES), num=(v,a,b,def)=>{ v=+v; return Number.isFinite(v)?Math.max(a,Math.min(b,v)):def; };
   const s = Object.assign(SET0(), {});
   const ds = (d&&d.set)||{};
+  const MK=Object.keys(E.MAT); if(MK.includes(ds.matc)) s.matc=ds.matc; if(MK.includes(ds.math)) s.math=ds.math; if(MK.includes(ds.matn)) s.matn=ds.matn;
+  if(MK.includes(ds.tmat)) s.tmat=ds.tmat; if(SYSL.includes(ds.tsys)) s.tsys=ds.tsys; if(Number.isFinite(+ds.tbo) && +ds.tbo>5 && +ds.tbo<400) s.tbo=+ds.tbo;
   s.code = ds.code==='upc'?'upc':'ipc'; s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
   s.tc=num(ds.tc,1,40,15); s.th=num(ds.th,30,95,55); s.vc=num(ds.vc,0.3,6,2.4); s.vh=num(ds.vh,0.3,6,1.5); s.vhh=num(ds.vhh,0.2,6,0.9); s.pmax=num(ds.pmax,100,2000,552); s.div=num(ds.div,0.1,3,1);
   const nodes = (Array.isArray(d&&d.nodes)?d.nodes:[]).slice(0,600).map(n=>{ if(n&&(n.k==='teer'||n.k==='teeb')) return Object.assign({},n,{k:'tee',K:undefined}); return n; }).filter(n=>n&&okK.includes(n.k)).map(n=>{
@@ -1384,7 +1388,7 @@ host.innerHTML = `
 </div>
 <div class="pbar" id="wp_pbar" hidden><b>${esc(tr('newpipes'))}</b>
   <label>${esc(tr('sys'))} <select id="wb_sys"><option value="">${esc(tr('sys_auto'))}</option>${SYSL.map(k=>`<option value="${k}">${k.toUpperCase()} · ${esc(tr('sy_'+k))}</option>`).join('')}</select></label>
-  <label>${esc(tr('mat'))} <select id="wb_mat">${Object.keys(E.MAT).map(k=>`<option value="${k}">${esc(tr('m_'+k))}</option>`).join('')}</select></label>
+  <label>${esc(tr('mat'))} <select id="wb_mat"><option value="">${esc(tr('bysys'))}</option>${Object.keys(E.MAT).map(k=>`<option value="${k}">${esc(tr('m_'+k))}</option>`).join('')}</select></label>
   <label>${esc(tr('sz'))} <select id="wb_sz"></select></label></div>
 <div class="wpgrid">
   <div class="card wppal"><h3>${esc(tr('pal'))}</h3><p class="hint2" style="margin:0 0 6px">${esc(tr('palHint'))}</p>
@@ -1622,6 +1626,7 @@ function redraw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf=0; draw
 
 /* ---------- recompute + panels ---------- */
 let hashT = 0;
+function save(){ clearTimeout(hashT); hashT = setTimeout(saveHash, 300); }   // settings that do not change the hydraulics
 function changed(opts={}){
   R = E.solve(ST);
   draw(); renderResults(); if(!opts.keepProps) renderProps();
@@ -1702,7 +1707,7 @@ function renderProps(){
     if(ps.length){ box.insertAdjacentHTML('beforeend', `<p class="hint2">${ps.length} ${esc(tr('pipes_n'))}</p><div class="fg">`
         + sel_('wq_bmat',tr('mat'),[['',tr('keep')],...Object.keys(E.MAT).map(k=>[k,tr('m_'+k)])],'')
         + sel_('wq_bsys',tr('sys'),[['-',tr('keep')],['',tr('sys_auto')],...SYSL.map(k=>[k,k.toUpperCase()+' · '+tr('sy_'+k)])],'-') + `</div>`);
-      $('wq_bmat').onchange=e=>{ const v=e.target.value; if(!v) return; pushUndo(); ps.forEach(p=>{ const old=E.bore(p); p.mat=v; p.sz=nearSize(v,old); }); lastPipe.mat=v; changed(); };
+      $('wq_bmat').onchange=e=>{ const v=e.target.value; if(!v) return; pushUndo(); ps.forEach(p=>{ const old=E.bore(p); p.mat=v; p.sz=nearSize(v,old); }); changed(); };
       $('wq_bsys').onchange=e=>{ const v=e.target.value; if(v==='-') return; pushUndo(); ps.forEach(p=>setSys(p,v)); changed(); }; }
     $('wq_dup').onclick=duplicate; $('wq_del').onclick=delSel; refreshRO=()=>{}; if($('wq_zg')) $('wq_zg').onclick=()=>groupZone(ids); return; }
   const id = ids[0], n = id && N(id), p = id && P(id), l = id && L(id), zz = id && Zn(id);
@@ -1727,6 +1732,10 @@ function renderProps(){
    <details open><summary>${esc(tr('basis'))}</summary><div class="grp" style="margin-top:10px">
     ${sel_('ws_method',tr('s_method'),[['dw',tr('s_dw')],['hw',tr('s_hw')]],s.method)}
     ${sel_('ws_code',tr('s_code'),[['ipc','IPC 2021'],['upc','UPC 2021']],s.code||'ipc',tr('s_coden'))}
+    ${sel_('ws_matc',tr('s_matc'),Object.keys(E.MAT).map(k=>[k,tr('m_'+k)]),s.matc,tr('s_matn_'))}
+    ${sel_('ws_math',tr('s_math'),Object.keys(E.MAT).filter(k=>E.MAT[k].hot).map(k=>[k,tr('m_'+k)]),s.math)}
+    ${sel_('ws_matn',tr('s_matnp'),[['',tr('same_cold')],...Object.keys(E.MAT).map(k=>[k,tr('m_'+k)])],s.matn||'')}
+    <div class="f w2"><button type="button" class="btn" id="ws_apply">${esc(tr('s_apply'))}</button></div>
     ${sel_('ws_occ',tr('s_occ'),[['priv',tr('s_priv')],['pub',tr('s_pub')]],s.occ)}
     ${sel_('ws_curve',tr('s_curve'),[['auto',tr('s_auto')],['tank',tr('s_tank')],['valve',tr('s_valve')]],s.curve)}
     ${fld('ws_div',tr('s_div'),s.div,'×',{note:tr('s_divn'),step:'0.05',min:'0.1'})}
@@ -1738,7 +1747,11 @@ function renderProps(){
     ${fld('wf_n',tr('fl_n'),4,'',{step:'1',min:'1'})}${fld('wf_h',tr('fl_h'),3.2,'m',{step:'0.1'})}${fld('wf_b',tr('fl_b'),0,'m',{step:'0.1'})}
     <button type="button" class="ib" id="wf_go">${esc(tr('fl_go'))}</button></div></details>`;
   const setNum=(k,v,a,b)=>{ v=+v; if(v!==''&&Number.isFinite(v)) s[k]=Math.max(a,Math.min(b,v)); };
-  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_code',v=>{ s.code=v; renderProps(); },'change'); bind('ws_curve',v=>{ s.curve=v; },'change');
+  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_code',v=>{ s.code=v; renderProps(); },'change');
+  bind('ws_matc',v=>{ s.matc=v; syncPbar(); },'change'); bind('ws_math',v=>{ s.math=v; },'change'); bind('ws_matn',v=>{ s.matn=v; },'change');
+  if($('ws_apply')) $('ws_apply').onclick=()=>{ if(!ST.pipes.length) return; pushUndo(); let k=0;
+    for(const p of ST.pipes){ const r=R&&R.pipes&&R.pipes.get(p.id), sy=(R&&R.ret&&R.ret.has(p.id))?'hwr':(r&&r.sys)||p.sys||'cw', m=matFor(sy); if(p.mat!==m){ const old=E.bore(p); p.mat=m; p.sz=nearSize(m,old); k++; } }
+    changed(); toast(tr('s_applied').replace('{n}',k)); }; bind('ws_curve',v=>{ s.curve=v; },'change');
   bind('ws_div',v=>setNum('div',v,0.1,3)); bind('ws_tc',v=>setNum('tc',v,1,40)); bind('ws_th',v=>setNum('th',v,30,95));
   bind('ws_vc',v=>setNum('vc',v,0.3,6)); bind('ws_vh',v=>setNum('vh',v,0.3,6)); bind('ws_vhh',v=>setNum('vhh',v,0.2,6)); bind('ws_pmax',v=>setNum('pmax',v,100,2000));
   $('wf_go').onclick=()=>{ const n0=Math.max(1,Math.min(60,+$('wf_n').value|0)), h=+$('wf_h').value||3.2, b=+$('wf_b').value||0; pushUndo();
@@ -1892,13 +1905,13 @@ function pipeProps(box,p){
     ${sel_('wq_sys',tr('sys'),[['',tr('sys_auto')+(R&&R.pipes.get(p.id)&&R.pipes.get(p.id).sys&&!p.sys?' ('+String(R.ret&&R.ret.has(p.id)?'hwr':R.pipes.get(p.id).sys).toUpperCase()+')':'')],...SYSL.map(k=>[k,k.toUpperCase()+' · '+tr('sy_'+k)])], p.sys||(p.ret?'hwr':''), tr('sysn'))}
     ${sel_('wq_ins',tr('ins'),[['','—'],...['gate','ball','bfly','check','balv','prv','strn','meter','bfp','tmv','sol','flex','el90','tee','jn','pump','circ'].map(k=>[k,tr('k_'+k)])],'')}
     </div><div id="wq_ro">${pipeRO(p)}</div><div class="btns">${btn('wq_rev','redo',tr('rev'))}${btn('wq_del','del',tr('del'),'danger')}</div>`;
-  bind('wq_mat',v=>{ const old=E.bore(p); p.mat=v; const S=E.MAT[v].sizes; let bi=0,bd=1e9; S.forEach((s,i)=>{ const d=Math.abs(s[1]-old); if(d<bd){bd=d;bi=i;} }); p.sz=bi; lastPipe.mat=p.mat; lastPipe.sz=p.sz; syncPbar(); setTimeout(renderProps); },'change');
-  bind('wq_sz',v=>{ p.sz=+v|0; lastPipe.mat=p.mat; lastPipe.sz=p.sz; syncPbar(); },'change');
+  bind('wq_mat',v=>{ const old=E.bore(p); p.mat=v; const S=E.MAT[v].sizes; let bi=0,bd=1e9; S.forEach((s,i)=>{ const d=Math.abs(s[1]-old); if(d<bd){bd=d;bi=i;} }); p.sz=bi; ST.set.tbo=E.bore(p); syncPbar(); setTimeout(renderProps); },'change');
+  bind('wq_sz',v=>{ p.sz=+v|0; ST.set.tbo=E.bore(p); syncPbar(); },'change');
   bind('wq_l',v=>{ if(v==='') delete p.l; else if(Number.isFinite(+v)) p.l=Math.max(0,+v); });
   bind('wq_xl',v=>{ if(v==='') delete p.xl; else if(Number.isFinite(+v)) p.xl=Math.max(0,+v); });
   bind('wq_q',v=>{ if(v==='') delete p.q; else if(Number.isFinite(+v)) p.q=Math.max(0,+v); });
   bind('wq_r',v=>{ if(v) p.r=v; else delete p.r; },'change');
-  bind('wq_sys',v=>{ setSys(p,v); lastPipe.sys=v; syncPbar(); setTimeout(renderProps); },'change'); bind('wq_side',v=>{ if(v==='hot') p.side='hot'; else delete p.side; },'change');
+  bind('wq_sys',v=>{ setSys(p,v); setTimeout(renderProps); },'change'); bind('wq_side',v=>{ if(v==='hot') p.side='hot'; else delete p.side; },'change');
   $('wq_ins').onchange=e=>{ const k=e.target.value; if(!k) return; insertOnPipe(p,k,{}); };
   $('wq_rev').onclick=()=>{ pushUndo(); [p.a,p.b]=[p.b,p.a]; changed(); };
   $('wq_del').onclick=delSel;
@@ -1952,8 +1965,12 @@ function insertOnPipe(p,k,extra){
 function setSys(p, v){ if(SYSL.includes(v)) p.sys=v; else delete p.sys; if(v==='hwr'){ p.ret=1; } else if(p.ret && v) delete p.ret; else if(v==='' && p.ret) delete p.ret; }
 function nearSize(mat, old){ const S=E.MAT[mat].sizes; let bi=0,bd=1e9; S.forEach((x,i)=>{ const d=Math.abs(x[1]-old); if(d<bd){bd=d;bi=i;} }); return bi; }
 function syncPbar(){ const b=$('wp_pbar'); if(!b) return; b.hidden = mode!=='pipe'; if(b.hidden) return;
-  $('wb_sys').value=lastPipe.sys||''; $('wb_mat').value=lastPipe.mat;
-  $('wb_sz').innerHTML=E.MAT[lastPipe.mat].sizes.map((x,i)=>`<option value="${i}"${i===lastPipe.sz?' selected':''}>${esc(x[0])}</option>`).join(''); }
+  const s=ST.set, m=s.tmat||s.matc, si=nearSize(m,s.tbo); $('wb_sys').value=s.tsys||''; $('wb_mat').value=s.tmat||'';
+  $('wb_sz').innerHTML=E.MAT[m].sizes.map((x,i)=>`<option value="${i}"${i===si?' selected':''}>${esc(x[0])}</option>`).join(''); }
+// the material a new pipe gets: the pipe tool's own choice, or the design basis material for the water it will carry
+function sysAt(from){ const s=ST.set; if(s.tsys) return s.tsys; const F=N(from); if(F.k==='heat'||F.k==='tmv') return F.k==='tmv'?'ww':'hw';
+  const ip=ST.pipes.find(q=>q.b===from); if(!ip) return 'cw'; if(ip.ret||ip.sys==='hwr') return 'hwr'; const r=R&&R.pipes&&R.pipes.get(ip.id); return (r&&r.sys) || ip.sys || 'cw'; }
+const matFor = sy=>{ const s=ST.set; return ['hw','ww','hwr'].includes(sy) ? s.math : sy==='npcw' ? (s.matn||s.matc) : s.matc; };
 function addPipe(a,b){
   if(a===b) return; if(ST.pipes.some(p=>(p.a===a&&p.b===b)||(p.a===b&&p.b===a))) return;
   const A=N(a), B=N(b); if(!A||!B) return;
@@ -1962,9 +1979,10 @@ function addPipe(a,b){
   let from=a, to=b; const fedB = E.isSrc(B) || ST.pipes.some(p=>p.b===b);
   const fedA = E.isSrc(A) || ST.pipes.some(p=>p.b===a);
   if(!fedA && fedB){ from=b; to=a; }
-  const p = {id:nid('p'), a:from, b:to, mat:lastPipe.mat, sz:lastPipe.sz}; if(lastPipe.sys) setSys(p, lastPipe.sys);
+  const p = {id:nid('p'), a:from, b:to}; if(ST.set.tsys) setSys(p, ST.set.tsys);
   const F=N(from), T=N(to), inF=ST.pipes.filter(q=>q.b===from);
-  if(F.k==='circ' || T.k==='circ' || (inF.length && inF.every(q=>q.ret || N(q.a).k==='circ'))){ p.ret=1; p.sz=0; }
+  if(F.k==='circ' || T.k==='circ' || (inF.length && inF.every(q=>q.ret || N(q.a).k==='circ'))){ p.ret=1; }
+  p.mat = ST.set.tmat || matFor(p.ret ? 'hwr' : sysAt(from)); p.sz = p.ret && !ST.set.tmat ? 0 : nearSize(p.mat, ST.set.tbo);
   ST.pipes.push(p); sel = new Set([p.id]); changed();
 }
 function delSel(){
@@ -2152,9 +2170,9 @@ host.querySelectorAll('.pi').forEach(b=>{
 
 /* ---------- toolbar ---------- */
 function setMode(m){ mode=m; pipeFrom=null; ['sel','pipe','level','box','zone'].forEach(x=>$('wm_'+x).setAttribute('aria-pressed',String(x===m))); stage.className='stage m-'+m; syncPbar(); draw(); }
-$('wb_sys').onchange=e=>{ lastPipe.sys=e.target.value; };
-$('wb_mat').onchange=e=>{ const old=E.bore({mat:lastPipe.mat,sz:lastPipe.sz}); lastPipe.mat=e.target.value; lastPipe.sz=nearSize(lastPipe.mat,old); syncPbar(); };
-$('wb_sz').onchange=e=>{ lastPipe.sz=+e.target.value|0; };
+$('wb_sys').onchange=e=>{ ST.set.tsys=e.target.value; save(); };
+$('wb_mat').onchange=e=>{ ST.set.tmat=e.target.value; syncPbar(); save(); };
+$('wb_sz').onchange=e=>{ const s=ST.set; s.tbo=E.bore({mat:s.tmat||s.matc, sz:+e.target.value|0}); save(); };
 ['sel','pipe','level','box','zone'].forEach(m=>$('wm_'+m).onclick=()=>setMode(m));
 $('wa_undo').onclick=undo; $('wa_redo').onclick=redo; $('wa_del').onclick=delSel; $('wa_dup').onclick=duplicate; $('wa_rot').onclick=rotate;
 $('wa_fit').onclick=fitView; $('wa_zin').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25); $('wa_zout').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,0.8);
