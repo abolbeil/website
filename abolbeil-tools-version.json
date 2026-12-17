@@ -1,8 +1,8 @@
 {
- "version": "2.18.7",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.7.zip",
- "sha256": "3c2a76ec62e92790d01d80e428b2cb60964293bb61e25e9344aac0eaf0144e96",
+ "version": "2.18.8",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.8.zip",
+ "sha256": "c6c279495d09f594a24f4c2cde80752028ae5d9ca1e22e76a0181fa8dc54033a",
  "notes": [
-  "Faster: macros change Temporary View Properties of a section picked in the plan directly again - no view is opened. Opening the view is only a fallback if Revit ignores the change."
+  "Fix: a section / elevation / callout picked in the plan now finds the view that owns that mark, even when several views share its name (e.g. two 'Section 3')."
  ]
 }
