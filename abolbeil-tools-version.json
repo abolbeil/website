@@ -1,8 +1,8 @@
 {
- "version": "2.18.6",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.6.zip",
- "sha256": "683d3ec1fc8645b6354e01e203066e5bce010a139bff122dafec297c31bc61bc",
+ "version": "2.18.7",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.7.zip",
+ "sha256": "3c2a76ec62e92790d01d80e428b2cb60964293bb61e25e9344aac0eaf0144e96",
  "notes": [
-  "Fix: 'Temporary View Properties OFF' now also works when the temporary mode was switched on by a macro (Revit reports that state differently). It always asks Revit to switch off, and checks three ways."
+  "Faster: macros change Temporary View Properties of a section picked in the plan directly again - no view is opened. Opening the view is only a fallback if Revit ignores the change."
  ]
 }
