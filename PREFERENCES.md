@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.17.0.
+Last updated: 17 December 2026, version 2.17.1.
 
 ---
 
@@ -102,7 +102,14 @@ Last updated: 17 December 2026, version 2.17.0.
 - **Clear Reference** removes every `QAREF_` overlay, link type, colour override and temp drawing.
 - **Hooks** `doc-opened.py` (purges leftovers) and `doc-synchronizing-with-central.py` (keeps them out of central) ship in `hooks/` and run even if the tool is not chosen, so leftovers from a colleague's model are still caught. Both do one cheap collector pass and import `typicalqa` only when a `QAREF_` overlay exists.
 - More than 10 target views: asks first, then a pyRevit progress bar with Cancel; views already done stay done (one Undo).
-- A view whose template controls V/G is not changed; the report names the template.
+- A view whose template controls V/G is coloured inside **Temporary View Properties** (house rule 3). The views the tool turned purple are remembered per user (`temp_views` in its prefs.json), and Clear Reference puts only those back to normal, once no overlay is left. A view that was already purple keeps its border; the report says its colour goes when it is restored.
+- The sync hook offers to **stop the sync** (the event is cancellable) when overlays are left; it stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
+
+## 5b. Sync panel (folder `Sync.panel`, beta)
+
+- **Safe Sync** (`lib/abolbeil_sync.py`): before syncing, (1) stops if a macro is being recorded (save it first, or throw it away), (2) removes `QAREF_` overlays and asks if any are left, (3) lists views with the purple border and asks in plain words: "Put these views back to normal, then sync" / "Sync and leave the purple border on" / "Don't sync", then (4) syncs like Revit: save local before and after, give back what was borrowed. Shift+Click: comment, keep borrowed.
+- Wording rule: say "purple border" next to "Temporary View Properties"; every choice says what will happen.
+- Planned for 2.18.0: bring Link Down/Up and other temporary settings back after the sync; optional close-and-reopen of open views.
 
 ## 6. Names
 
@@ -136,7 +143,7 @@ Last updated: 17 December 2026, version 2.17.0.
   - Users with everything get them automatically.
   - Users with their own set are asked once (**Add to my ribbon / Not now**).
 - **Always installed:** `lib`, `hooks`, `startup.py` and the About panel. A tool may only import from `lib`.
-- **Current optional tools:** Change Pipe Type, Multi Pipe Draw, Change Level Reference, Macros, Quick Out of Strata / In Strata, Match Link Settings, Typical Level QA (beta, id `typical_qa`, whole `Typical Levels` panel).
+- **Current optional tools:** Change Pipe Type, Multi Pipe Draw, Change Level Reference, Macros, Quick Out of Strata / In Strata, Match Link Settings, Typical Level QA (beta, id `typical_qa`, whole `Typical Levels` panel), Safe Sync (beta, id `safe_sync`, whole `Sync` panel).
 
 ## 9. Website (abolbeil.com)
 

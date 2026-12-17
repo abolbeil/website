@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abolbeil Tools for pyRevit</title>
-<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Change Level Reference, plus Typical Level QA, Macros and Link Down / Up in beta. Skip-and-report transactions, one Undo per run.">
+<meta name="description" content="A free pyRevit extension of MEP tools for Revit: Change Pipe Type, Multi Pipe Draw and Change Level Reference, plus Typical Level QA, Macros, Link Down / Up and Safe Sync in beta. Skip-and-report transactions, one Undo per run.">
 <meta property="og:title" content="Abolbeil Tools — MEP tools for pyRevit">
 <meta property="og:description" content="Change pipe types, draw parallel pipe runs, change reference levels, run your own macros with one key, and step a linked model one level up or down.">
 <link rel="icon" href="at-icon.svg">
@@ -69,7 +69,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <div>
       <h1><span>Free pyRevit extension · Revit 2024–2026</span>MEP tools on their own Revit tab.</h1>
       <p class="lead">Change pipe types without losing fittings, draw a whole bank of parallel pipes in one go, and change the reference level of the families you select without moving them. Each tool skips what it can't do safely and tells you exactly which elements, by ID.</p>
-      <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> lay a finished floor over every typical level to see what's missing, record or build macros you run with one key, and step a linked model's view one level down or up.</p>
+      <p class="lead" style="margin-top:-.4em"><b style="color:#fff">New, in beta:</b> lay a finished floor over every typical level to see what's missing, record or build macros you run with one key, step a linked model's view one level down or up, and sync without leaving a mess behind.</p>
       <div class="cta">
         <a class="btn ac" href="Abolbeil-Tools.extension.zip" download>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -102,6 +102,9 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
             <button type="button" data-tip="ld" data-go="t-lnk"><img src="at-ld.png" alt="" width="40" height="40">Link<br>Down</button>
             <button type="button" data-tip="lu" data-go="t-lnk"><img src="at-lu.png" alt="" width="40" height="40">Link<br>Up</button>
           </div><div class="pt">Links · beta</div></div>
+          <div class="pnl sm"><div class="btns">
+            <button type="button" data-tip="ss" data-go="t-ss"><img src="at-sync.png" alt="" width="40" height="40">Safe<br>Sync</button>
+          </div><div class="pt">Sync · beta</div></div>
         </div>
         <p class="tip" id="tip" aria-live="polite"><b>Abolbeil tab.</b> Point at a button to see what it does. Click it to jump to its demo.</p>
       </div>
@@ -251,7 +254,8 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <li><b>Your view is never touched.</b> The export comes from a throwaway copy of the reference view. You choose once per project which linked models go in, and <b>Choose contents…</b> picks the categories (Model only or Annotation only in one click).</li>
           <li><b>Match other levels</b> ticks every view whose name differs from the reference by one number, so the gravity set and the penetration set stay apart.</li>
           <li><b>Nothing stays in the model.</b> Clear Reference removes every <code>QAREF_</code> overlay, its CAD link type and the temporary drawings. Leftovers are also offered for clean-up when a model is opened, and before Synchronize with Central.</li>
-          <li><b>Skip and report.</b> One Undo step. More than 10 views: it asks first and shows a progress bar with Cancel. A view whose template controls Visibility/Graphics isn't changed, and the report names the template.</li>
+          <li><b>Templates stay untouched.</b> A view whose template controls Visibility/Graphics gets its colour inside Temporary View Properties (the purple border), and Clear Reference puts it back to normal.</li>
+          <li><b>Skip and report.</b> One Undo step. More than 10 views: it asks first and shows a progress bar with Cancel.</li>
         </ul>
       </div>
       <div class="demo">
@@ -327,8 +331,48 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
       </div>
     </article>
 
+    <article class="tool" id="t-ss">
+      <div>
+        <div class="hd"><img src="at-sync.png" alt="" width="48" height="48"><h3>Safe Sync<span class="beta">BETA</span><small>Sync panel</small></h3></div>
+        <p>Revit's own Sync can't tidy anything up: once it starts, add-ins aren't allowed to change the model. Safe Sync runs first, tidies up, then syncs with central exactly like Revit's Sync.</p>
+        <ul>
+          <li><b>No QA overlays in central.</b> Typical Level QA overlays are removed first. If one can't be removed (usually another person owns it), it asks before syncing.</li>
+          <li><b>Purple borders, in plain words.</b> Syncing while a view has the purple border (Temporary View Properties) can make Revit put another view template on it. Safe Sync lists those views and lets you choose: <b>put them back to normal, then sync</b>, <b>sync and leave the border on</b>, or <b>don't sync</b>.</li>
+          <li><b>Won't spoil a macro.</b> If a macro is being recorded, it stops first so the sync doesn't end up in your macro.</li>
+          <li><b>Same as Revit's Sync.</b> Saves the local file before and after, and gives back what you borrowed. <span class="kbd">Shift</span>+Click to add a comment or keep what you borrowed. Give it the <span class="kbd">SY</span> shortcut if you like.</li>
+          <li><b>Using Revit's own Sync anyway?</b> If QA overlays are still placed, you're asked whether to stop the sync, so nothing reaches central unasked.</li>
+        </ul>
+      </div>
+      <div class="demo" id="ssBox">
+        <div class="bar">
+          <label><input type="checkbox" id="ssOv" checked> 3 QA overlays placed</label>
+          <label><input type="checkbox" id="ssPu" checked> 2 views with the purple border</label>
+          <button type="button" class="run" id="ssRun"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Safe Sync</button>
+        </div>
+        <div class="ssBody"><ul class="ssList" id="ssList" aria-live="polite"></ul><div class="ssDlg" id="ssDlg" role="dialog" aria-label="Safe Sync question" hidden></div></div>
+        <div class="stat mono" id="ssStat" aria-live="polite"></div>
+      </div>
+    </article>
+
   </div>
 </div></section>
+
+<style>
+.ssBody{padding:14px;min-height:250px;background:light-dark(#fbfcfd,#0f1620);display:grid;gap:12px;align-content:start}
+.ssList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
+.ssList li{display:flex;gap:9px;align-items:flex-start;animation:rin .3s ease}
+.ssList li span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-weight:700;font-size:13px;color:#fff;background:light-dark(#157f3b,#2f9e5b)}
+.ssList li.skip span{background:light-dark(#8b95a3,#56637a)}.ssList li.stop span{background:light-dark(#b42318,#d0453a)}
+.ssDlg{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;display:grid;gap:8px;box-shadow:0 14px 30px -20px #0008;border-top:4px solid #8e44ad}
+.ssDlg[hidden]{display:none}
+.ssDlg p{margin:0;font-size:14.5px}.ssDlg .muted{color:var(--muted)}
+.ssDlg button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f7f9fb,#111823);font:600 14px Inter,sans-serif;color:var(--acct)}
+.ssDlg button:hover,.ssDlg button:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
+.ssDlg button small{font-weight:400;color:var(--muted);font-size:13px}
+#ssBox .bar label input{accent-color:var(--acc);width:17px;height:17px}
+.run:disabled{opacity:.55;cursor:wait}
+@media (prefers-reduced-motion:reduce){.ssList li{animation:none}}
+</style>
 
 <style>
 .inst{background:var(--card)}
@@ -360,6 +404,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
       <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">BETA</span></b><small>Switch the AR link one level down or up (Link Down / Link Up).</small></span></label>
       <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">BETA</span></b><small>Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">BETA</span></b><small>Overlay a finished reference plan on every typical level as a temporary, coloured CAD link, with its tags and dimensions.</small></span></label>
+      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">BETA</span></b><small>Tidy the model, then sync with central: removes Typical Level QA overlays and asks about views with the purple border.</small></span></label>
     </div>
     <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">Download my selection</button><a href="Abolbeil-Tools.extension.zip" download>Download everything</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
   </div>
@@ -387,7 +432,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <li><strong>No surprise fittings.</strong> Change Pipe Type only touches fittings connected to the pipes it converts, and only the types you map.</li>
     <li><strong>Nothing moves in Change Level Reference.</strong> Each element's height is checked after the change and rolled back if it shifted.</li>
     <li><strong>Templates stay untouched.</strong> Macros and Link Down / Up never change a view template. When a template controls the settings, they work in Temporary View Properties, so Restore View Properties puts everything back. Changing a template is a per-macro opt-in that asks every time.</li>
-    <li><strong>Reference overlays don't stay.</strong> Typical Level QA names everything it adds <code>QAREF_</code>. Clear Reference removes it all, and a model opened with leftovers offers to clean them up.</li>
+    <li><strong>Reference overlays don't stay.</strong> Typical Level QA names everything it adds <code>QAREF_</code>. Clear Reference and Safe Sync remove it all, a sync with overlays still placed asks whether to stop, and a model opened with leftovers offers to clean them up.</li>
     <li><strong>Macros never record themselves.</strong> Playback is ignored by the recorder, Undo while recording removes the step, and a leftover recording after a crash is offered to save or discard.</li>
     <li><strong>Plain, readable Python.</strong> Every tool is a <code>script.py</code> you can open and read.</li>
   </ul>
@@ -410,7 +455,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
   <details><summary>Why is Link Up greyed out?</summary><p>It's locked. In strata, the link can show where the view started or one level up, and out of strata where it started or one level down. The greyed button updates when you press, switch views, use Restore View Properties, or undo or redo a switch, and both are greyed outside plan views. Shift+Click the other button to change the strata choice, the linked models or the building, or to see what the tool sees.</p></details>
   <details><summary>In what order do a macro's steps run?</summary><p>Opening a view runs first. Then view and VV steps, then element steps, then Link Down / Up, then zoom and other macros. A Revit command always runs last, and only one per macro, because Revit runs a posted command after the tool has finished.</p></details>
   <details><summary>Can I share my macros?</summary><p>Yes. Macros › Export saves them in one .json file, and Macros › Import loads them on another PC. Key slots stay personal.</p></details>
-  <details><summary>Does Typical Level QA leave anything in my model?</summary><p>Not if you press <b>Clear Reference</b> before you issue. It removes every <code>QAREF_</code> overlay in all views, the CAD link types in Manage Links, the colour overrides it set and the temporary drawings in <code>%TEMP%\QuestTypicalQA\</code>. If Revit was closed with overlays still placed, the next person to open the model is offered a clean-up. Your link and content choices are kept per project in <code>%APPDATA%\QuestTypicalQA\prefs.json</code>, never in the model.</p></details>
+  <details><summary>Does Typical Level QA leave anything in my model?</summary><p>Not if you press <b>Clear Reference</b> before you issue. It removes every <code>QAREF_</code> overlay in all views, the CAD link types in Manage Links, the colour overrides it set and the temporary drawings in <code>%TEMP%\QuestTypicalQA\</code>. <b>Safe Sync</b> does this for you before every sync, and Revit's own Sync asks whether to stop if overlays are still placed. If Revit was closed with overlays still placed, the next person to open the model is offered a clean-up. Your link and content choices are kept per project in <code>%APPDATA%\QuestTypicalQA\prefs.json</code>, never in the model.</p></details>
   <details><summary>I used the standalone TypicalQA extension. What now?</summary><p>Delete the old <code>TypicalQA.extension</code> folder from your Extensions folder and reload pyRevit. The same tool is now on the Abolbeil tab and keeps your saved choices.</p></details>
   <details><summary>How do I get updates?</summary><p>Automatically, for the whole extension. Abolbeil Tools never updates during Revit start-up. It waits until Revit is ready and nothing is running, waits 1 more minute, then checks abolbeil.com, at most every 6 hours. The download runs in the background and its SHA-256 checksum is checked. The files are installed at the next quiet moment, and everything is rolled back if a file can't be written. When it's done, a window asks <b>Reload pyRevit now</b> or <b>Later</b>. Reload now switches the new version on in a few seconds, and your open models are not affected. The <b>Check Updates</b> button checks now, and Shift+Click turns automatic updates on or off. Your macros, settings and Multi Pipe Draw preferences are kept. Versions from before 2.5.0 need one manual install of the zip.</p></details>
   <details><summary>Should I save first?</summary><p>Yes. Save or sync before running a tool on a whole project. Every run is one Undo step, but a saved model is the best safety net.</p></details>
@@ -438,7 +483,8 @@ const TIPS={cpt:'<b>Change Pipe Type.</b> Converts pipes and their connected fit
  ld:'<b>Link Down.</b> Switches the chosen links one level down, inside Temporary View Properties. Greys out when locked.',
  lu:'<b>Link Up.</b> Switches the chosen links one level up, with the in / out of strata lock.',
  rc:'<b>Reference CAD.</b> Lays your finished reference plan, with its tags and dimensions, over every typical plan as a temporary coloured CAD overlay.',
- clr:'<b>Clear Reference.</b> Removes every QA reference overlay from the model, in all views. Press it before you issue.'};
+ clr:'<b>Clear Reference.</b> Removes every QA reference overlay from the model, in all views. Press it before you issue.',
+ ss:'<b>Safe Sync.</b> Tidies the model, then syncs with central: removes QA reference overlays and asks about views with the purple border.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
@@ -714,5 +760,6 @@ if(lk){
 </script>
 <script src="abolbeil-picker.js" defer></script>
 <script src="typical-qa-demo.js" defer></script>
+<script src="safe-sync-demo.js" defer></script>
 </body>
 </html>

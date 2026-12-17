@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>أدوات Abolbeil لبرنامج pyRevit — أدوات MEP مجانية لبرنامج Revit</title>
-<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتغيير مرجع المنسوب، إضافةً إلى فحص المناسيب المتكررة والماكرو و Link Down / Up بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
+<meta content="إضافة pyRevit مجانية تضم أدوات MEP لبرنامج Revit: تغيير نوع الماسورة، ورسم مواسير متعددة، وتغيير مرجع المنسوب، إضافةً إلى فحص المناسيب المتكررة والماكرو و Link Down / Up و Safe Sync بنسخة تجريبية. معاملات تتخطى المتعذر وتبلغ عنه، وتراجع واحد لكل تشغيل." name="description"/>
 <meta content="أدوات Abolbeil — أدوات MEP لبرنامج pyRevit" property="og:title"/>
 <meta content="غيّر أنواع المواسير، وارسم مسارات مواسير متوازية، وصحّح المناسيب المرجعية، وشغّل ماكرو خاصًا بك بمفتاح واحد، وانقل الملف المرتبط منسوبًا واحدًا لأعلى أو لأسفل." property="og:description"/>
 <link href="../at-icon.svg" rel="icon"/>
@@ -78,7 +78,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div>
 <h1><span>إضافة pyRevit مجانية · Revit 2024–2026</span>أدوات MEP في تبويب خاص بها داخل Revit.</h1>
 <p class="lead">غيّر أنواع المواسير دون أن تفقد قطع الوصل، وارسم مجموعة كاملة من المواسير المتوازية دفعة واحدة، وغيّر المنسوب المرجعي للعائلات التي تختارها دون تحريكها. كل أداة تتخطى ما لا تستطيع فعله بأمان، وتخبرك بالعناصر بالضبط، برقم كل عنصر (ID).</p>
-<p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> ضع منسوبًا منجزًا فوق كل منسوب متكرر لترى الناقص، وسجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى.</p>
+<p class="lead" style="margin-top:-.4em"><b style="color:#fff">جديد، بنسخة تجريبية:</b> ضع منسوبًا منجزًا فوق كل منسوب متكرر لترى الناقص، وسجّل أو ابنِ ماكرو تشغّله بمفتاح واحد، وانقل منظور الملف المرتبط منسوبًا واحدًا لأسفل أو لأعلى، وزامن دون أن تترك فوضى خلفك.</p>
 <div class="cta">
 <a class="btn ac" download="" href="../Abolbeil-Tools.extension.zip">
 <svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg> تنزيل Abolbeil-Tools.extension.zip</a>
@@ -110,6 +110,9 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <button data-go="t-lnk" data-tip="ld" type="button"><img alt="" height="40" src="../at-ld.png" width="40"/>Link<br/>Down</button>
 <button data-go="t-lnk" data-tip="lu" type="button"><img alt="" height="40" src="../at-lu.png" width="40"/>Link<br/>Up</button>
 </div><div class="pt">Links · beta</div></div>
+<div class="pnl sm"><div class="btns">
+<button data-go="t-ss" data-tip="ss" type="button"><img alt="" height="40" src="../at-sync.png" width="40"/>Safe<br/>Sync</button>
+</div><div class="pt">Sync · beta</div></div>
 </div>
 <p aria-live="polite" class="tip" id="tip"><b>تبويب Abolbeil.</b> أشر إلى أي زر لترى ما يفعله، وانقره للانتقال إلى عرضه التجريبي.</p>
 </div>
@@ -254,7 +257,8 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><b>منظورك لا يُمسّ.</b> التصدير يتم من نسخة مؤقتة من المنظور المرجعي. تختار مرة لكل مشروع النماذج المرتبطة التي تدخل الرسم، و <bdi>Choose contents…</bdi> يحدد الفئات (النموذج فقط أو التعليقات فقط بنقرة).</li>
 <li><b><bdi>Match other levels</bdi></b> يحدد كل منظور يختلف اسمه عن المرجع برقم واحد، فتبقى مجموعة الصرف منفصلة عن مجموعة الاختراقات.</li>
 <li><b>لا شيء يبقى في النموذج.</b> <bdi>Clear Reference</bdi> يزيل كل طبقة <code>QAREF_</code> ونوع رابط CAD الخاص بها والرسومات المؤقتة. وتُعرض البقايا للتنظيف عند فتح النموذج وقبل <bdi>Synchronize with Central</bdi>.</li>
-<li><b>تخطٍّ وتقرير.</b> خطوة تراجع واحدة. أكثر من 10 مناظير: يسأل أولًا ويعرض شريط تقدم مع إلغاء. المنظور الذي يتحكم قالبه في <bdi>Visibility/Graphics</bdi> لا يُغيَّر، ويذكر التقرير اسم القالب.</li>
+<li><b>القوالب لا تُمسّ.</b> المنظور الذي يتحكم قالبه في <bdi>Visibility/Graphics</bdi> يُلوَّن داخل <bdi>Temporary View Properties</bdi> (الإطار البنفسجي)، و <bdi>Clear Reference</bdi> يعيده إلى وضعه الطبيعي.</li>
+<li><b>تخطٍّ وتقرير.</b> خطوة تراجع واحدة. أكثر من 10 مناظير: يسأل أولًا ويعرض شريط تقدم مع إلغاء.</li>
 </ul>
 </div>
 <div class="demo">
@@ -327,8 +331,46 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <div aria-live="polite" class="stat mono" id="lkStat">منظورك: LEVEL 10. الملف المعماري المرتبط يعرض A10 (الأساس).</div>
 </div>
 </article>
+<article class="tool" id="t-ss">
+<div>
+<div class="hd"><img alt="" height="48" src="../at-sync.png" width="48"/><h3><bdi>Safe Sync</bdi><span class="beta">تجريبي</span><small>لوحة <bdi>Sync</bdi></small></h3></div>
+<p>مزامنة Revit نفسها لا تستطيع ترتيب أي شيء: بمجرد أن تبدأ لا يُسمح للإضافات بتعديل النموذج. <bdi>Safe Sync</bdi> يعمل قبلها، يرتّب النموذج، ثم يزامن مع الملف المركزي تمامًا مثل مزامنة Revit.</p>
+<ul>
+<li><b>لا طبقات فحص في الملف المركزي.</b> تُزال طبقات فحص المناسيب المتكررة أولًا. وإن تعذّرت إزالة إحداها (غالبًا لأن شخصًا آخر يملكها) يسأل قبل المزامنة.</li>
+<li><b>الإطار البنفسجي بكلمات واضحة.</b> المزامنة والمنظور عليه الإطار البنفسجي (<bdi>Temporary View Properties</bdi>) قد تجعل Revit يضع قالب منظور آخر عليه. يعرض <bdi>Safe Sync</bdi> هذه المناظير ويترك لك الخيار: <b>أعِدها إلى الوضع الطبيعي ثم زامن</b>، أو <b>زامن واترك الإطار</b>، أو <b>لا تزامن</b>.</li>
+<li><b>لا يفسد الماكرو.</b> إن كان ماكرو قيد التسجيل، يتوقف أولًا حتى لا تدخل المزامنة في الماكرو.</li>
+<li><b>مثل مزامنة Revit.</b> يحفظ الملف المحلي قبل المزامنة وبعدها، ويعيد ما استعرته. <span class="kbd">Shift</span>+نقرة لإضافة تعليق أو الاحتفاظ بما استعرته. ويمكنك إعطاؤه الاختصار <span class="kbd">SY</span>.</li>
+<li><b>تستخدم مزامنة Revit نفسها؟</b> إن كانت طبقات الفحص ما زالت موضوعة، تُسأل هل توقف المزامنة، فلا يصل شيء إلى الملف المركزي دون سؤالك.</li>
+</ul>
+</div>
+<div class="demo" id="ssBox">
+<div class="bar">
+<label><input type="checkbox" id="ssOv" checked> 3 طبقات فحص موضوعة</label>
+<label><input type="checkbox" id="ssPu" checked> منظوران بالإطار البنفسجي</label>
+<button class="run" id="ssRun" type="button"><svg aria-hidden="true" height="14" viewBox="0 0 24 24" width="14"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg><bdi>Safe Sync</bdi></button>
+</div>
+<div class="ssBody"><ul class="ssList" id="ssList" aria-live="polite"></ul><div class="ssDlg" id="ssDlg" role="dialog" aria-label="سؤال Safe Sync" hidden></div></div>
+<div aria-live="polite" class="stat mono" id="ssStat"></div>
+</div>
+</article>
 </div>
 </div></section>
+<style>
+.ssBody{padding:14px;min-height:250px;background:light-dark(#fbfcfd,#0f1620);display:grid;gap:12px;align-content:start}
+.ssList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
+.ssList li{display:flex;gap:9px;align-items:flex-start;animation:rin .3s ease}
+.ssList li span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-weight:700;font-size:13px;color:#fff;background:light-dark(#157f3b,#2f9e5b)}
+.ssList li.skip span{background:light-dark(#8b95a3,#56637a)}.ssList li.stop span{background:light-dark(#b42318,#d0453a)}
+.ssDlg{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;display:grid;gap:8px;box-shadow:0 14px 30px -20px #0008;border-top:4px solid #8e44ad}
+.ssDlg[hidden]{display:none}
+.ssDlg p{margin:0;font-size:14.5px}.ssDlg .muted{color:var(--muted)}
+.ssDlg button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f7f9fb,#111823);font:600 14px Inter,sans-serif;color:var(--acct)}
+.ssDlg button:hover,.ssDlg button:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
+.ssDlg button small{font-weight:400;color:var(--muted);font-size:13px}
+#ssBox .bar label input{accent-color:var(--acc);width:17px;height:17px}
+.run:disabled{opacity:.55;cursor:wait}
+@media (prefers-reduced-motion:reduce){.ssList li{animation:none}}
+</style>
 <style>
 .inst{background:var(--card)}
 .inst ol{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
@@ -359,6 +401,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
       <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">تجريبي</span></b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
       <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">تجريبي</span></b><small>نسخ تبويب <bdi>Revit Links</bdi> كاملًا (بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi>) من منظور إلى المناظير المختارة.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">تجريبي</span></b><small>تركيب مسقط مرجعي منجز فوق كل منسوب متكرر كرابط CAD مؤقت وملوّن، بما فيه الوسوم والأبعاد.</small></span></label>
+      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">تجريبي</span></b><small>ترتيب النموذج ثم المزامنة مع الملف المركزي: يزيل طبقات فحص المناسيب المتكررة ويسأل عن المناظير ذات الإطار البنفسجي.</small></span></label>
     </div>
     <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">نزّل اختياري</button><a href="../Abolbeil-Tools.extension.zip" download>نزّل كل الأدوات</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
   </div>
@@ -385,7 +428,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <li><strong>لا قطع وصل مفاجئة.</strong> أداة تغيير نوع الماسورة لا تمس إلا قطع الوصل المتصلة بالمواسير التي تحوّلها، وفقط الأنواع التي تطابقها.</li>
 <li><strong>لا شيء يتحرك في تغيير مرجع المنسوب.</strong> يُتحقق من ارتفاع كل عنصر بعد التغيير، ويُلغى التغيير إن تحرك.</li>
 <li><strong>القوالب لا تُمسّ.</strong> الماكرو و Link Down / Up لا يغيّران قالب المنظور أبدًا. إن كان القالب يتحكم في الإعدادات فإنهما يعملان داخل <bdi>Temporary View Properties</bdi>، فيعيد <bdi>Restore View Properties</bdi> كل شيء كما كان. تغيير القالب إذن خاص لكل ماكرو، ويسأل في كل مرة.</li>
-<li><strong>طبقات المرجع لا تبقى.</strong> فحص المناسيب المتكررة يسمّي كل ما يضيفه <code>QAREF_</code>. <bdi>Clear Reference</bdi> يزيلها كلها، والنموذج الذي يُفتح وفيه بقايا يعرض تنظيفها.</li>
+<li><strong>طبقات المرجع لا تبقى.</strong> فحص المناسيب المتكررة يسمّي كل ما يضيفه <code>QAREF_</code>. <bdi>Clear Reference</bdi> و <bdi>Safe Sync</bdi> يزيلانها كلها، والمزامنة وهي ما زالت موضوعة تسألك هل توقفها، والنموذج الذي يُفتح وفيه بقايا يعرض تنظيفها.</li>
 <li><strong>الماكرو لا يسجّل نفسه.</strong> المسجّل يتجاهل التشغيل، والتراجع أثناء التسجيل يحذف الخطوة، والتسجيل المتبقي بعد انهيار البرنامج يُعرض للحفظ أو الحذف.</li>
 <li><strong>كود Python واضح ومقروء.</strong> كل أداة ملف <code>script.py</code> يمكنك فتحه وقراءته.</li>
 </ul>
@@ -407,7 +450,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <details><summary>لماذا زر Link Up رمادي؟</summary><p>لأنه مقفل. في <bdi>In strata</bdi> يعرض الملف المرتبط منسوبك أو منسوبًا واحدًا أعلى، وفي <bdi>Out of strata</bdi> منسوبك أو منسوبًا واحدًا أدنى. يتحدّث الزر الرمادي عند الضغط، وعند تبديل المنظور، وعند <bdi>Restore View Properties</bdi>، وعند التراجع عن التبديل أو إعادته، ويكون الزران رماديين خارج المساقط. انقر الزر الآخر مع <bdi>Shift</bdi> لتغيير الخيار أو الملفات المرتبطة أو المبنى، أو لعرض ما تراه الأداة.</p></details>
 <details><summary>بأي ترتيب تعمل خطوات الماكرو؟</summary><p>فتح المنظور يعمل أولًا، ثم خطوات المنظور و VV، ثم خطوات العناصر، ثم Link Down / Up، ثم التكبير والماكرو الأخرى. أمر Revit يعمل دائمًا في النهاية، وأمر واحد فقط لكل ماكرو، لأن Revit يشغّل الأمر بعد انتهاء الأداة.</p></details>
 <details><summary>هل يمكنني مشاركة الماكرو؟</summary><p>نعم. <bdi>Macros › Export</bdi> يحفظها في ملف .json واحد، و <bdi>Macros › Import</bdi> يحمّلها على جهاز آخر. مفاتيح الماكرو تبقى خاصة بكل مستخدم.</p></details>
-<details><summary>هل يترك فحص المناسيب المتكررة شيئًا في نموذجي؟</summary><p>لا، إن ضغطت <bdi>Clear Reference</bdi> قبل الإصدار. يزيل كل طبقة <code>QAREF_</code> في كل المناظير، وأنواع روابط CAD في <bdi>Manage Links</bdi>، وتجاوزات الألوان التي وضعها، والرسومات المؤقتة في <code dir="ltr">%TEMP%\QuestTypicalQA\</code>. وإن أُغلق Revit والطبقات ما زالت موضوعة، يُعرض التنظيف على أول من يفتح النموذج. اختياراتك للروابط والمحتوى تُحفظ لكل مشروع في <code dir="ltr">%APPDATA%\QuestTypicalQA\prefs.json</code>، لا في النموذج أبدًا.</p></details>
+<details><summary>هل يترك فحص المناسيب المتكررة شيئًا في نموذجي؟</summary><p>لا، إن ضغطت <bdi>Clear Reference</bdi> قبل الإصدار. يزيل كل طبقة <code>QAREF_</code> في كل المناظير، وأنواع روابط CAD في <bdi>Manage Links</bdi>، وتجاوزات الألوان التي وضعها، والرسومات المؤقتة في <code dir="ltr">%TEMP%\QuestTypicalQA\</code>. و <bdi>Safe Sync</bdi> يفعل ذلك عنك قبل كل مزامنة، ومزامنة Revit نفسها تسألك هل توقفها إن كانت الطبقات ما زالت موضوعة. وإن أُغلق Revit والطبقات ما زالت موضوعة، يُعرض التنظيف على أول من يفتح النموذج. اختياراتك للروابط والمحتوى تُحفظ لكل مشروع في <code dir="ltr">%APPDATA%\QuestTypicalQA\prefs.json</code>، لا في النموذج أبدًا.</p></details>
 <details><summary>كنت أستخدم إضافة TypicalQA المستقلة. ماذا أفعل؟</summary><p>احذف مجلد <code>TypicalQA.extension</code> القديم من مجلد Extensions وأعد تحميل pyRevit. الأداة نفسها صارت في تبويب Abolbeil وتحتفظ باختياراتك المحفوظة.</p></details>
 <details><summary>كيف أحصل على التحديثات؟</summary><p>تلقائيًا، وللإضافة كاملة. لا تتحدّث أدوات Abolbeil أثناء بدء تشغيل Revit أبدًا. تنتظر حتى يصبح Revit جاهزًا ولا يعمل أي أمر، ثم تنتظر دقيقة أخرى، ثم تتحقق من abolbeil.com، مرة كل 6 ساعات على الأكثر. يجري التنزيل في الخلفية، ويُتحقق من بصمة الملف <bdi>SHA-256</bdi>. تُثبَّت الملفات في أول لحظة هادئة تالية، ويُتراجع عن كل شيء إن تعذّرت كتابة أي ملف. عند الانتهاء تسألك نافذة: <b>Reload pyRevit now</b> أو <b>Later</b>. إعادة التحميل الآن تشغّل الإصدار الجديد خلال ثوانٍ، ولا تتأثر النماذج المفتوحة. زر <b>Check Updates</b> يتحقق فورًا، والنقر مع <bdi>Shift</bdi> يشغّل التحديث التلقائي أو يوقفه. يبقى الماكرو والإعدادات وتفضيلات رسم المواسير المتعددة كما هي. الإصدارات الأقدم من 2.5.0 تحتاج إلى تثبيت الملف المضغوط يدويًا مرة واحدة.</p></details>
 <details><summary>هل أحفظ أولًا؟</summary><p>نعم. احفظ أو زامن قبل تشغيل أي أداة على مشروع كامل. كل تشغيل خطوة تراجع واحدة، لكن النموذج المحفوظ هو أفضل شبكة أمان.</p></details>
@@ -433,7 +476,8 @@ const TIPS={cpt:'<b>تغيير نوع الماسورة.</b> تحوّل المو�
  ld:'<b>Link Down.</b> تنقل الملفات المرتبطة المختارة منسوبًا واحدًا لأسفل داخل Temporary View Properties. يصبح الزر رماديًا عند القفل.',
  lu:'<b>Link Up.</b> تنقل الملفات المرتبطة المختارة منسوبًا واحدًا لأعلى، مع قفل In / Out of strata.',
  rc:'<b>Reference CAD.</b> تضع مسقطك المرجعي المنجز، بوسومه وأبعاده، فوق كل مسقط متكرر كطبقة CAD مؤقتة ملوّنة.',
- clr:'<b>Clear Reference.</b> تزيل كل طبقات المرجع من النموذج في كل المناظير. اضغطها قبل الإصدار.'};
+ clr:'<b>Clear Reference.</b> تزيل كل طبقات المرجع من النموذج في كل المناظير. اضغطها قبل الإصدار.',
+ ss:'<b>Safe Sync.</b> ترتّب النموذج ثم تزامن مع الملف المركزي: تزيل طبقات المرجع وتسأل عن المناظير ذات الإطار البنفسجي.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
@@ -709,5 +753,6 @@ if(lk){
 </script>
 <script src="../abolbeil-picker.js" defer></script>
 <script src="../typical-qa-demo.js" defer></script>
+<script src="../safe-sync-demo.js" defer></script>
 </body>
 </html>

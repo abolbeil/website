@@ -68,6 +68,15 @@
    "about": "Overlay a finished reference plan on every typical level as a temporary, coloured CAD link, with its tags and dimensions.",
    "beta": true,
    "about_ar": "تركيب مسقط مرجعي منجز فوق كل منسوب متكرر كرابط CAD مؤقت وملوّن، بما فيه الوسوم والأبعاد."
+  },
+  {
+   "id": "safe_sync",
+   "name": "Safe Sync",
+   "panel": "Sync",
+   "button": null,
+   "about": "Tidy the model, then sync with central: removes Typical Level QA overlays and asks about views with the purple border.",
+   "beta": true,
+   "about_ar": "ترتيب النموذج ثم المزامنة مع الملف المركزي: يزيل طبقات فحص المناسيب المتكررة ويسأل عن المناظير ذات الإطار البنفسجي."
   }
  ]
 }

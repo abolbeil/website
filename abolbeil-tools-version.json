@@ -1,10 +1,10 @@
 {
- "version": "2.17.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.17.0.zip",
- "sha256": "786dd4c0b207f9b449e19d135498710238f8f4c26e5702e3f0c88ac77d25a8dd",
+ "version": "2.17.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.17.1.zip",
+ "sha256": "a3986c9a8831f176d990c34ada638a0269fa0475624071bf9253da5f74d81d19",
  "notes": [
-  "New (beta): Typical Level QA on a new Typical Levels panel. Reference CAD lays a finished reference plan, with its tags and dimensions, over every typical plan as a temporary coloured CAD overlay; Clear Reference removes every overlay before you issue.",
-  "If you used the standalone TypicalQA extension, delete that folder: the tool is now on the Abolbeil tab.",
-  "Includes 2.16.6: Match Link Settings with 'No' keeps each view's own ticked linked models."
+  "New (beta): Safe Sync on a new Sync panel. Tidies the model, then syncs with central: removes Typical Level QA overlays, asks about views with the purple border (Temporary View Properties), and stops if a macro is being recorded.",
+  "Syncing with Revit's own Sync while QA overlays are placed now asks whether to stop the sync.",
+  "Typical Level QA: a view whose template controls Visibility/Graphics is coloured inside Temporary View Properties; Clear Reference puts it back to normal."
  ]
 }
