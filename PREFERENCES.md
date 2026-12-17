@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.8.
+Last updated: 17 December 2026, version 2.18.9.
 
 ---
 
@@ -117,7 +117,8 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
 - Order (`lib/abolbeil_sync.py`): pause a macro recording (recording.json moved to `recording.json.safesync`, put back in `finally`) -> close open views except the active one (setting, on by default) -> remove `QAREF_` overlays (any borrowed by others: sync anyway, name the owner) -> purple-border views: record a V/G snapshot (`am.vg_snapshot`), the temporary template id and Link Down/Up memory, take the border off -> count warnings -> sync -> put the border back (temporary template if there was one), re-apply `am.vg_diff(now, recorded)` with `am.apply_view_step`, restore link memory, refresh buttons -> reopen views -> resume recording -> result.
 - Views are always put back, even if the sync fails or is cancelled.
 - Sync: save local before and after, relinquish (setting), comment from `abolbeil_synclog` (tools that ran since the last sync, from transaction names in doc-changed), lock callback gives up after 3 minutes (`CentralModelContentionException` -> plain message).
-- Warnings: counted per description; the baseline is saved after each Safe Sync; additions are listed, never blocking.
+- Warnings: counted per **warning type** (`GetFailureDefinitionId().Guid`), never per message text: Revit puts element names in the text ("CW 1000: ..."), which gave 11,000+ entries (1.8 MB) in 2.18.0-2.18.8. The baseline lives in `sync_warnings.json`, which no hook reads; `sync_state.json` (read by doc-changed on every change) must stay tiny. Additions are listed, never blocking.
+- Tabs: `UIView.Close()` can say no without an error; Safe Sync checks its result and which tabs are still open, and names any kept-open tab in the result and in errors.log.
 - Hooks: `doc-changed` notes tool names and shows the reminder toast (workshared only, at most every 30 minutes, default after 45 minutes); `doc-opened` starts the reminder clock; `doc-synced` resets it after any successful sync. The sync hook stays quiet while Safe Sync syncs (AppDomain flag `ABOLBEIL_SAFE_SYNC`).
 - Shift+Click: comment (prefilled) and settings: close/reopen views (on, owner's decision), reminder (on), give back what I borrowed (on).
 - Wording rule: say "purple border" next to "Temporary View Properties".
@@ -178,7 +179,8 @@ In `%APPDATA%\pyRevit\AbolbeilMacros\`:
 | `link_memory.json` | Link Down/Up position per view and link |
 | `match_links_last.json` | last source view of Match Link Settings, per project |
 | `safe_sync.json` | Safe Sync settings (close views, reminder, give back) |
-| `sync_state.json` | per model: tools run since the last sync, last sync/open time, warnings baseline |
+| `sync_state.json` | per model: tools run since the last sync, last sync/open time (read by a hook: keep it tiny) |
+| `sync_warnings.json` | per model: warnings by type after the last Safe Sync |
 | `errors.log` | errors for troubleshooting |
 | `play.log` | one line per played view: which views, temporary mode before/after |
 

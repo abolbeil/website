@@ -1,8 +1,9 @@
 {
- "version": "2.18.8",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.8.zip",
- "sha256": "c6c279495d09f594a24f4c2cde80752028ae5d9ca1e22e76a0181fa8dc54033a",
+ "version": "2.18.9",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.9.zip",
+ "sha256": "3b263aacc55a5f9d21635cefdd32313b9cf2acfd3dcd6e0de85a23c64d5524fa",
  "notes": [
-  "Fix: a section / elevation / callout picked in the plan now finds the view that owns that mark, even when several views share its name (e.g. two 'Section 3')."
+  "Faster: Safe Sync's warning count was saved once per warning message (thousands of entries, read on every change). It's now grouped by warning type and kept in its own file; the old file is slimmed automatically.",
+  "Safe Sync now checks that each tab really closed for the sync. A tab Revit keeps open is named in the result and in errors.log."
  ]
 }
