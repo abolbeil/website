@@ -1,8 +1,9 @@
 {
- "version": "2.18.4",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.4.zip",
- "sha256": "de8ef3e02b04ba538111f59da49deed6822d47605812fb6f5716be8b6a5faa29",
+ "version": "2.18.5",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.5.zip",
+ "sha256": "d7536dd305f22777a1127f3efab8ea55097f92b8da45b4249b891a4feac23cfa",
  "notes": [
-  "Fix: a macro that switches Temporary View Properties now works on a view that isn't open (e.g. a section picked in the plan): it opens it briefly, changes it, goes back and closes it again. If Revit refuses, the report now says so."
+  "Fix: toggle macros that switch Temporary View Properties on a view that isn't active (e.g. a section picked in the plan) now decide on/off after opening that view, so 'Disable Temp View' really turns it off.",
+  "Playback now writes play.log in the macros folder (which views, temporary mode before/after) to help find problems."
  ]
 }

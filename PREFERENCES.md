@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.4.
+Last updated: 17 December 2026, version 2.18.5.
 
 ---
 
@@ -73,7 +73,7 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
   - several selected: a ticked list asks which;
   - a section, elevation or callout mark picked in the plan: asks "this view or the picked one".
 - **Closed views:** Revit silently ignores Temporary View Properties / temporary hide-isolate on a view that isn't open, so such steps open the view briefly, apply, return to the starting view and close the tab if it was closed. Temporary-mode steps are verified afterwards.
-- **Toggle macros:** the same key turns it back.
+- **Toggle macros:** the same key turns it back. For a view that has to be opened first, the on/off decision is made after opening it (Revit may only report temporary mode reliably for the open view).
 - **Key slots** Macro Key 1–5; macros can be exported and imported.
 
 ## 5. Linked Models panel (folder `Links.panel`)
@@ -180,5 +180,6 @@ In `%APPDATA%\pyRevit\AbolbeilMacros\`:
 | `safe_sync.json` | Safe Sync settings (close views, reminder, give back) |
 | `sync_state.json` | per model: tools run since the last sync, last sync/open time, warnings baseline |
 | `errors.log` | errors for troubleshooting |
+| `play.log` | one line per played view: which views, temporary mode before/after |
 
 Typical Level QA keeps its per-project choices in `%APPDATA%\QuestTypicalQA\prefs.json` and temporary drawings in `%TEMP%\QuestTypicalQA\` (kept from the standalone tool so existing choices survive). Updater state and log are kept in the updater's own folder. Multi Pipe Draw keeps `_prefs.json` next to its script, so removing the tool resets it.
