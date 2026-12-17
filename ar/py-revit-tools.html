@@ -334,22 +334,26 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 <article class="tool" id="t-ss">
 <div>
 <div class="hd"><img alt="" height="48" src="../at-sync.png" width="48"/><h3><bdi>Safe Sync</bdi><span class="beta">تجريبي</span><small>لوحة <bdi>Sync</bdi></small></h3></div>
-<p>مزامنة Revit نفسها لا تستطيع ترتيب أي شيء: بمجرد أن تبدأ لا يُسمح للإضافات بتعديل النموذج. <bdi>Safe Sync</bdi> يعمل قبلها، يرتّب النموذج، ثم يزامن مع الملف المركزي تمامًا مثل مزامنة Revit.</p>
+<p>نقرة واحدة: يرتّب النموذج، ويزامن مع الملف المركزي تمامًا مثل مزامنة Revit، ثم يعيد كل شيء كما كان. مزامنة Revit نفسها لا تستطيع ذلك، لأنه بمجرد أن تبدأ لا يُسمح للإضافات بتعديل النموذج.</p>
 <ul>
-<li><b>لا طبقات فحص في الملف المركزي.</b> تُزال طبقات فحص المناسيب المتكررة أولًا. وإن تعذّرت إزالة إحداها (غالبًا لأن شخصًا آخر يملكها) يسأل قبل المزامنة.</li>
-<li><b>الإطار البنفسجي بكلمات واضحة.</b> المزامنة والمنظور عليه الإطار البنفسجي (<bdi>Temporary View Properties</bdi>) قد تجعل Revit يضع قالب منظور آخر عليه. يعرض <bdi>Safe Sync</bdi> هذه المناظير ويترك لك الخيار: <b>أعِدها إلى الوضع الطبيعي ثم زامن</b>، أو <b>زامن واترك الإطار</b>، أو <b>لا تزامن</b>.</li>
-<li><b>لا يفسد الماكرو.</b> إن كان ماكرو قيد التسجيل، يتوقف أولًا حتى لا تدخل المزامنة في الماكرو.</li>
-<li><b>مثل مزامنة Revit.</b> يحفظ الملف المحلي قبل المزامنة وبعدها، ويعيد ما استعرته. <span class="kbd">Shift</span>+نقرة لإضافة تعليق أو الاحتفاظ بما استعرته. ويمكنك إعطاؤه الاختصار <span class="kbd">SY</span>.</li>
-<li><b>تستخدم مزامنة Revit نفسها؟</b> إن كانت طبقات الفحص ما زالت موضوعة، تُسأل هل توقف المزامنة، فلا يصل شيء إلى الملف المركزي دون سؤالك.</li>
+<li><b>لا شيء تجيب عنه.</b> اضغطه مرة واحدة. تحصل على نتيجة قصيرة في النهاية، ولا تظهر نافذة إلا إن احتاج شيء إليك.</li>
+<li><b>لا طبقات فحص في الملف المركزي.</b> تُزال طبقات فحص المناسيب المتكررة أولًا. وما استعاره شخص آخر منها موجود أصلًا في الملف المركزي، فيزامن ويخبرك من استعارها.</li>
+<li><b>المناظير ذات الإطار البنفسجي تبقى كما تركتها.</b> المزامنة والإطار البنفسجي (<bdi>Temporary View Properties</bdi>) قائم قد تجعل Revit يضع قالب منظور آخر. يسجّل <bdi>Safe Sync</bdi> الإعدادات المؤقتة، ويزيل الإطار للمزامنة، ثم يعيد الإطار والإعدادات بعدها، ومنها <bdi>Link Down / Link Up</bdi>.</li>
+<li><b>لا يفسد الماكرو.</b> يتوقف التسجيل مؤقتًا أثناء المزامنة ويستمر بعدها.</li>
+<li><b>تعليق يُكتب عنك</b> من أدوات Abolbeil التي استخدمتها، و<b>التحذيرات الجديدة</b> التي أضفتها تظهر في النتيجة.</li>
+<li><b>الملف المركزي مشغول؟</b> ينتظر حتى 3 دقائق ثم يتوقف ويخبرك، بدل أن يتجمّد Revit.</li>
+<li><span class="kbd">Shift</span>+نقرة للإعدادات: تعديل التعليق، وإغلاق المناظير المفتوحة أثناء المزامنة وإعادة فتحها بعدها (مغلق افتراضيًا)، وتذكير بالمزامنة بعد 45 دقيقة (مفعّل)، وإعادة ما استعرته (مفعّل). ويمكنك إعطاؤه الاختصار <span class="kbd">SY</span>.</li>
 </ul>
 </div>
 <div class="demo" id="ssBox">
 <div class="bar">
-<label><input type="checkbox" id="ssOv" checked> 3 طبقات فحص موضوعة</label>
-<label><input type="checkbox" id="ssPu" checked> منظوران بالإطار البنفسجي</label>
+<label><input type="checkbox" id="ssOv" checked> 3 طبقات فحص</label>
+<label><input type="checkbox" id="ssPu" checked> منظوران بإطار بنفسجي</label>
+<label><input type="checkbox" id="ssRec"> تسجيل ماكرو</label>
+<label><input type="checkbox" id="ssBusy"> الملف المركزي مشغول</label>
 <button class="run" id="ssRun" type="button"><svg aria-hidden="true" height="14" viewBox="0 0 24 24" width="14"><path d="M7 4l13 8-13 8z" fill="currentColor"></path></svg><bdi>Safe Sync</bdi></button>
 </div>
-<div class="ssBody"><ul class="ssList" id="ssList" aria-live="polite"></ul><div class="ssDlg" id="ssDlg" role="dialog" aria-label="سؤال Safe Sync" hidden></div></div>
+<div class="ssBody"><div class="ssViews purple" id="ssViews" aria-hidden="true"><span>GS_LEVEL 3<i>A2 · Link Down</i></span><span>GS_LEVEL 7<i>A6 · Link Down</i></span></div><ul class="ssList" id="ssList" aria-live="polite"></ul></div>
 <div aria-live="polite" class="stat mono" id="ssStat"></div>
 </div>
 </article>
@@ -360,13 +364,9 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 .ssList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
 .ssList li{display:flex;gap:9px;align-items:flex-start;animation:rin .3s ease}
 .ssList li span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-weight:700;font-size:13px;color:#fff;background:light-dark(#157f3b,#2f9e5b)}
+.ssViews{display:flex;gap:10px;flex-wrap:wrap}.ssViews span{flex:1 1 130px;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:3px solid var(--line);background:var(--card);font:600 13px "IBM Plex Mono",monospace;transition:border-color .35s}.ssViews span i{font:500 12px Inter,sans-serif;color:var(--muted);font-style:normal}.ssViews.purple span{border-color:#8e44ad}
+.ssList li.wait span{background:light-dark(#0e7383,#0e7383)}.ssList li.info span{background:light-dark(#b45309,#d97706)}
 .ssList li.skip span{background:light-dark(#8b95a3,#56637a)}.ssList li.stop span{background:light-dark(#b42318,#d0453a)}
-.ssDlg{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;display:grid;gap:8px;box-shadow:0 14px 30px -20px #0008;border-top:4px solid #8e44ad}
-.ssDlg[hidden]{display:none}
-.ssDlg p{margin:0;font-size:14.5px}.ssDlg .muted{color:var(--muted)}
-.ssDlg button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f7f9fb,#111823);font:600 14px Inter,sans-serif;color:var(--acct)}
-.ssDlg button:hover,.ssDlg button:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
-.ssDlg button small{font-weight:400;color:var(--muted);font-size:13px}
 #ssBox .bar label input{accent-color:var(--acc);width:17px;height:17px}
 .run:disabled{opacity:.55;cursor:wait}
 @media (prefers-reduced-motion:reduce){.ssList li{animation:none}}
@@ -401,7 +401,7 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
       <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">تجريبي</span></b><small>نقل الملف المعماري المرتبط منسوبًا واحدًا للأسفل أو للأعلى بزرَّي <bdi dir="ltr" style="white-space:nowrap">Link Down / Link Up</bdi>.</small></span></label>
       <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">تجريبي</span></b><small>نسخ تبويب <bdi>Revit Links</bdi> كاملًا (بما فيه <bdi>Underlay</bdi> و <bdi>Halftone</bdi>) من منظور إلى المناظير المختارة.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">تجريبي</span></b><small>تركيب مسقط مرجعي منجز فوق كل منسوب متكرر كرابط CAD مؤقت وملوّن، بما فيه الوسوم والأبعاد.</small></span></label>
-      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">تجريبي</span></b><small>ترتيب النموذج ثم المزامنة مع الملف المركزي: يزيل طبقات فحص المناسيب المتكررة ويسأل عن المناظير ذات الإطار البنفسجي.</small></span></label>
+      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">تجريبي</span></b><small>نقرة واحدة: ترتيب النموذج، والمزامنة مع الملف المركزي، وإعادة كل شيء كما كان - تُزال طبقات الفحص، وتبقى المناظير ذات الإطار البنفسجي كما تركتها، ويُكتب تعليق المزامنة عنك.</small></span></label>
     </div>
     <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">نزّل اختياري</button><a href="../Abolbeil-Tools.extension.zip" download>نزّل كل الأدوات</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
   </div>
@@ -477,7 +477,7 @@ const TIPS={cpt:'<b>تغيير نوع الماسورة.</b> تحوّل المو�
  lu:'<b>Link Up.</b> تنقل الملفات المرتبطة المختارة منسوبًا واحدًا لأعلى، مع قفل In / Out of strata.',
  rc:'<b>Reference CAD.</b> تضع مسقطك المرجعي المنجز، بوسومه وأبعاده، فوق كل مسقط متكرر كطبقة CAD مؤقتة ملوّنة.',
  clr:'<b>Clear Reference.</b> تزيل كل طبقات المرجع من النموذج في كل المناظير. اضغطها قبل الإصدار.',
- ss:'<b>Safe Sync.</b> ترتّب النموذج ثم تزامن مع الملف المركزي: تزيل طبقات المرجع وتسأل عن المناظير ذات الإطار البنفسجي.'};
+ ss:'<b>Safe Sync.</b> نقرة واحدة: ترتيب النموذج والمزامنة مع الملف المركزي وإعادة كل شيء كما كان، دون أي سؤال.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);

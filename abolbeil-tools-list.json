@@ -74,9 +74,9 @@
    "name": "Safe Sync",
    "panel": "Sync",
    "button": null,
-   "about": "Tidy the model, then sync with central: removes Typical Level QA overlays and asks about views with the purple border.",
+   "about": "One click: tidy the model, sync with central and put everything back - QA overlays removed, purple-border views kept as they were, sync comment written for you.",
    "beta": true,
-   "about_ar": "ترتيب النموذج ثم المزامنة مع الملف المركزي: يزيل طبقات فحص المناسيب المتكررة ويسأل عن المناظير ذات الإطار البنفسجي."
+   "about_ar": "نقرة واحدة: ترتيب النموذج، والمزامنة مع الملف المركزي، وإعادة كل شيء كما كان - تُزال طبقات الفحص، وتبقى المناظير ذات الإطار البنفسجي كما تركتها، ويُكتب تعليق المزامنة عنك."
   }
  ]
 }

@@ -1,10 +1,10 @@
 {
- "version": "2.17.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.17.1.zip",
- "sha256": "a3986c9a8831f176d990c34ada638a0269fa0475624071bf9253da5f74d81d19",
+ "version": "2.18.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.0.zip",
+ "sha256": "4baa5b4490ee890968ea32b0b6a7fb2cf8673cddf4055669d18ff4c141e6f30e",
  "notes": [
-  "New (beta): Safe Sync on a new Sync panel. Tidies the model, then syncs with central: removes Typical Level QA overlays, asks about views with the purple border (Temporary View Properties), and stops if a macro is being recorded.",
-  "Syncing with Revit's own Sync while QA overlays are placed now asks whether to stop the sync.",
-  "Typical Level QA: a view whose template controls Visibility/Graphics is coloured inside Temporary View Properties; Clear Reference puts it back to normal."
+  "Safe Sync is now one click with no questions: QA overlays removed; views with the purple border keep their temporary settings (taken off for the sync, put back after, Link Down / Up included); a macro recording is paused and carries on.",
+  "Sync comment written for you from the Abolbeil tools you ran; new warnings you added are listed; if central is busy it waits up to 3 minutes instead of forever.",
+  "Shift+Click settings: close open views during the sync and reopen them after (off), sync reminder after 45 minutes (on), give back what you borrowed (on)."
  ]
 }

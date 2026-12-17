@@ -334,22 +334,26 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
     <article class="tool" id="t-ss">
       <div>
         <div class="hd"><img src="at-sync.png" alt="" width="48" height="48"><h3>Safe Sync<span class="beta">BETA</span><small>Sync panel</small></h3></div>
-        <p>Revit's own Sync can't tidy anything up: once it starts, add-ins aren't allowed to change the model. Safe Sync runs first, tidies up, then syncs with central exactly like Revit's Sync.</p>
+        <p>One click: it tidies the model, syncs with central exactly like Revit's Sync, and puts everything back. Revit's own Sync can't do this, because once it starts, add-ins aren't allowed to change the model.</p>
         <ul>
-          <li><b>No QA overlays in central.</b> Typical Level QA overlays are removed first. If one can't be removed (usually another person owns it), it asks before syncing.</li>
-          <li><b>Purple borders, in plain words.</b> Syncing while a view has the purple border (Temporary View Properties) can make Revit put another view template on it. Safe Sync lists those views and lets you choose: <b>put them back to normal, then sync</b>, <b>sync and leave the border on</b>, or <b>don't sync</b>.</li>
-          <li><b>Won't spoil a macro.</b> If a macro is being recorded, it stops first so the sync doesn't end up in your macro.</li>
-          <li><b>Same as Revit's Sync.</b> Saves the local file before and after, and gives back what you borrowed. <span class="kbd">Shift</span>+Click to add a comment or keep what you borrowed. Give it the <span class="kbd">SY</span> shortcut if you like.</li>
-          <li><b>Using Revit's own Sync anyway?</b> If QA overlays are still placed, you're asked whether to stop the sync, so nothing reaches central unasked.</li>
+          <li><b>Nothing to answer.</b> Press it once. You get a short result at the end, and a window only if something needs you.</li>
+          <li><b>No QA overlays in central.</b> Typical Level QA overlays are removed first. Any another person has borrowed are already in central, so it syncs and tells you who has them.</li>
+          <li><b>Purple-border views stay as you left them.</b> Syncing with the purple border (Temporary View Properties) can make Revit put another view template on a view. Safe Sync records the temporary settings, takes the border off for the sync, and puts the border and settings back after, Link Down / Link Up included.</li>
+          <li><b>Won't spoil a macro.</b> A recording is paused during the sync and carries on after.</li>
+          <li><b>Comment written for you</b> from the Abolbeil tools you ran, and <b>new warnings</b> you added are listed in the result.</li>
+          <li><b>Central busy?</b> It waits up to 3 minutes, then stops and says so, instead of freezing Revit.</li>
+          <li><span class="kbd">Shift</span>+Click for settings: edit the comment, close open views during the sync and reopen them after (off by default), a sync reminder after 45 minutes (on), give back what you borrowed (on). Give it the <span class="kbd">SY</span> shortcut if you like.</li>
         </ul>
       </div>
       <div class="demo" id="ssBox">
         <div class="bar">
-          <label><input type="checkbox" id="ssOv" checked> 3 QA overlays placed</label>
-          <label><input type="checkbox" id="ssPu" checked> 2 views with the purple border</label>
+          <label><input type="checkbox" id="ssOv" checked> 3 QA overlays</label>
+          <label><input type="checkbox" id="ssPu" checked> 2 purple-border views</label>
+          <label><input type="checkbox" id="ssRec"> Recording a macro</label>
+          <label><input type="checkbox" id="ssBusy"> Central busy</label>
           <button type="button" class="run" id="ssRun"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Safe Sync</button>
         </div>
-        <div class="ssBody"><ul class="ssList" id="ssList" aria-live="polite"></ul><div class="ssDlg" id="ssDlg" role="dialog" aria-label="Safe Sync question" hidden></div></div>
+        <div class="ssBody"><div class="ssViews purple" id="ssViews" aria-hidden="true"><span>GS_LEVEL 3<i>A2 · Link Down</i></span><span>GS_LEVEL 7<i>A6 · Link Down</i></span></div><ul class="ssList" id="ssList" aria-live="polite"></ul></div>
         <div class="stat mono" id="ssStat" aria-live="polite"></div>
       </div>
     </article>
@@ -362,13 +366,9 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
 .ssList{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
 .ssList li{display:flex;gap:9px;align-items:flex-start;animation:rin .3s ease}
 .ssList li span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-weight:700;font-size:13px;color:#fff;background:light-dark(#157f3b,#2f9e5b)}
+.ssViews{display:flex;gap:10px;flex-wrap:wrap}.ssViews span{flex:1 1 130px;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:3px solid var(--line);background:var(--card);font:600 13px "IBM Plex Mono",monospace;transition:border-color .35s}.ssViews span i{font:500 12px Inter,sans-serif;color:var(--muted);font-style:normal}.ssViews.purple span{border-color:#8e44ad}
+.ssList li.wait span{background:light-dark(#0e7383,#0e7383)}.ssList li.info span{background:light-dark(#b45309,#d97706)}
 .ssList li.skip span{background:light-dark(#8b95a3,#56637a)}.ssList li.stop span{background:light-dark(#b42318,#d0453a)}
-.ssDlg{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;display:grid;gap:8px;box-shadow:0 14px 30px -20px #0008;border-top:4px solid #8e44ad}
-.ssDlg[hidden]{display:none}
-.ssDlg p{margin:0;font-size:14.5px}.ssDlg .muted{color:var(--muted)}
-.ssDlg button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f7f9fb,#111823);font:600 14px Inter,sans-serif;color:var(--acct)}
-.ssDlg button:hover,.ssDlg button:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
-.ssDlg button small{font-weight:400;color:var(--muted);font-size:13px}
 #ssBox .bar label input{accent-color:var(--acc);width:17px;height:17px}
 .run:disabled{opacity:.55;cursor:wait}
 @media (prefers-reduced-motion:reduce){.ssList li{animation:none}}
@@ -404,7 +404,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
       <label><input type="checkbox" value="strata" checked><span><b>Quick Out of Strata / In Strata <span class="beta">BETA</span></b><small>Switch the AR link one level down or up (Link Down / Link Up).</small></span></label>
       <label><input type="checkbox" value="match_links" checked><span><b>Match Link Settings <span class="beta">BETA</span></b><small>Copy the whole Revit Links tab (incl. Underlay and Halftone) from one view to the selected views.</small></span></label>
       <label><input type="checkbox" value="typical_qa" checked><span><b>Typical Level QA <span class="beta">BETA</span></b><small>Overlay a finished reference plan on every typical level as a temporary, coloured CAD link, with its tags and dimensions.</small></span></label>
-      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">BETA</span></b><small>Tidy the model, then sync with central: removes Typical Level QA overlays and asks about views with the purple border.</small></span></label>
+      <label><input type="checkbox" value="safe_sync" checked><span><b>Safe Sync <span class="beta">BETA</span></b><small>One click: tidy the model, sync with central and put everything back - QA overlays removed, purple-border views kept as they were, sync comment written for you.</small></span></label>
     </div>
     <div class="pick-row"><button class="btn ac" id="pick-dl" type="button">Download my selection</button><a href="Abolbeil-Tools.extension.zip" download>Download everything</a><span class="pick-msg" id="pick-msg" role="status" aria-live="polite"></span></div>
   </div>
@@ -484,7 +484,7 @@ const TIPS={cpt:'<b>Change Pipe Type.</b> Converts pipes and their connected fit
  lu:'<b>Link Up.</b> Switches the chosen links one level up, with the in / out of strata lock.',
  rc:'<b>Reference CAD.</b> Lays your finished reference plan, with its tags and dimensions, over every typical plan as a temporary coloured CAD overlay.',
  clr:'<b>Clear Reference.</b> Removes every QA reference overlay from the model, in all views. Press it before you issue.',
- ss:'<b>Safe Sync.</b> Tidies the model, then syncs with central: removes QA reference overlays and asks about views with the purple border.'};
+ ss:'<b>Safe Sync.</b> One click: tidies the model, syncs with central and puts everything back, without asking anything.'};
 document.querySelectorAll('.rib button').forEach(b=>{
   const show=()=>{$('tip').innerHTML=TIPS[b.dataset.tip];};
   b.addEventListener('mouseenter',show); b.addEventListener('focus',show);
