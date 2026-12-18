@@ -1,11 +1,10 @@
 {
- "version": "2.21.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.0.zip",
- "sha256": "c92d2ba48c5840f6000e70d7690ee5d6e51781585401e825ca35ddea4d0ea71e",
+ "version": "2.21.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.1.zip",
+ "sha256": "abda245e35d534f8f1fe71159da8b249721435566bd2beb38c3fed172c3932f5",
  "notes": [
-  "Macro Builder: kept the steps Record can catch and gave them more options (renumber prefix / suffix / step / order, split without a short last piece, tag align with equal spacing, sheet steps on numbered or all sheets, latest revision).",
-  "Record now catches by hand: typing SW-01, SW-02..., Split Element, lining up tags, deleting a duplicate tag, sheet parameters and revisions.",
-  "Five ready-made macros: Number the stack, Pre-issue check, Split long runs, Tidy tags, Issue sheets.",
-  "Fixed: recorded filter steps (from 2.20.0) play their colours and visibility again."
+  "Record keeps what you really did. Renumber, split every N, align tags and remove duplicate tags are only suggested at Stop; No keeps your own action.",
+  "One Split Element by hand is recorded as that one cut (distance from the start, or the middle). Builder: split once, a set number of times, in the middle, or every N.",
+  "Remove duplicate tags shows how many tags it would delete and asks first."
  ]
 }
