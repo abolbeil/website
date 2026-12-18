@@ -1,9 +1,9 @@
 {
- "version": "2.21.2",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.2.zip",
- "sha256": "8214237ab2451529a573d3622f9f934a951054fd39ffa5dfbf668b16ee44228a",
+ "version": "2.21.3",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.3.zip",
+ "sha256": "dd1a726c3ffd11bbf82edaf5763ace76960f71eb35027b2d6d242d03510cccb4",
  "notes": [
-  "Typed numbers while recording (SW-01, SW-02...): Stop asks Number in order or Leave it out.",
-  "Numbering uses Identification Number by default (Builder and the Number the stack example)."
+  "Number stacks and downpipes by picking runs: click the first and the last pipe of each stack / DP, Esc when done. Each run gets one number (SW-01, SW-02...).",
+  "Only the route between your two clicks is numbered, so stacks that combine at the transfer level stay separate."
  ]
 }
