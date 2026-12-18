@@ -1,8 +1,9 @@
 {
- "version": "2.21.5",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.5.zip",
- "sha256": "d4ab9af5edc124211e43379d2e3299de52dce2d2e9f07a3aa6e84abab95d25b8",
+ "version": "2.22.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.22.0.zip",
+ "sha256": "8713c63c068b2ceecfaa311a7fe4c7877af23af869247ffaac0d89cf9750b8cb",
  "notes": [
-  "Record also catches Modify > Copy (exact distance), Delete (the selected elements) and renaming the active view (saved as find / replace)."
+  "Record now catches Paste Aligned to Selected Levels / Current View, Override Graphics in View by Element, Unhide Elements and Tag All Not Tagged.",
+  "Fixed: Override Graphics by Element no longer offers a Revit Links copy step by mistake."
  ]
 }
