@@ -1,8 +1,9 @@
 {
- "version": "2.20.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.20.0.zip",
- "sha256": "f6c7a47eb76ee3577ea720b431b45144d5c9d04918abcf61aea2cec881096682",
+ "version": "2.20.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.20.1.zip",
+ "sha256": "895100a3f827074153915c58d9deccef50de6fd7ecfd4c720dc0db7a7bdb9d88",
  "notes": [
-  "Macro Builder: 21 new steps (81 in total) - select by parameter value / level / workset / type / system, middle elevation or invert, split pipes with couplings, renumber along the run, spot elevations, align tags, sheet parameters and revisions, gravity-slope / untagged / warnings checks, PNG and IFC export, and questions asked when the macro starts ({name})."
+  "Safety: the elevation step never changes sloped pipes (falls are kept) and refuses heights over 20 m (an absolute IL typed by mistake).",
+  "Safety: when a macro's Select steps pick more than 10 elements to change, it asks first and shows how many."
  ]
 }
