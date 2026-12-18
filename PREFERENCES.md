@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 18 December 2026, version 2.20.1.
+Last updated: 18 December 2026, version 2.21.0.
 
 ---
 
@@ -73,7 +73,7 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
   - several selected: a ticked list asks which;
   - a section, elevation or callout mark picked in the plan: asks "this view or the picked one". The mark is matched to the view that owns it (GetDependentElements), never by name alone.
 - **Views that aren't active:** temporary-mode steps change them **directly** (fast, the owner's preference). Only if the check afterwards shows Revit ignored it, the view is opened briefly, changed, and the starting view and tabs are restored. Temporary-mode steps are verified afterwards. Temporary View Properties counts as on if any of three Revit signals says so (IsTemporaryViewPropertiesModeEnabled, TemporaryViewModes, GetTemporaryViewPropertiesId): mode switched on by an add-in can show up in only some. OFF is always sent.
-- **Step library (81 step types):** the second part lives in `lib/abolbeil_steps.py` (select by parameter / level / workset / type / system; middle elevation or invert; disconnect; split with couplings; renumber along the run; spot elevations; align tags; remove duplicate tags; add a filter to a view; sheet parameter / revision on selected sheets; checks for unsloped gravity pipes, untagged elements, warnings; PNG / IFC export; ask a value or "continue?" when the macro starts, answers used as `{name}`). `abolbeil_actions` routes unknown kinds there; add new kinds to its kind lists. **Safety rules:** a step that changes elements the macro found by itself asks first when more than 10 would change; the elevation step never touches sloped pipes and refuses heights over 20 m (an absolute IL typed by mistake). New bulk-changing steps must respect the same idea.
+- **Step library (70 step types):** the second part lives in `lib/abolbeil_steps.py`. Keep only steps the recorder can catch when done by hand (renumber, split, align tags, remove duplicate tags, sheet parameter, sheet revision: see `rec_start` / `rec_extra` / `rec_finish`), plus Builder-only checks (slope, untagged, warnings) and "continue?". Don't add steps that can't be recorded (the user removed select-by, elevation/invert, disconnect, spot elevations, PNG/IFC export and ask-a-value in 2.21.0). Never reuse a kind name the recorder already makes (2.20.0 broke recorded filter steps by reusing `vg_filter_add`). Ready-made macros live in `lib/abolbeil_examples.json` and are copied once (`examples_seeded.json`), so a deleted one stays deleted. `abolbeil_actions` routes unknown kinds to `abolbeil_steps`; add new kinds to its kind lists. **Safety rule:** a step that changes elements the macro found by itself asks first when more than 10 would change. New bulk-changing steps must respect the same idea.
 - **Toggle macros:** the same key turns it back.
 - **Key slots** Macro Key 1–9 (`SLOT_COUNT = 9`, one button each so every key can have a Revit shortcut); macros can be exported and imported.
 

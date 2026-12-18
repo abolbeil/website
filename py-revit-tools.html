@@ -281,7 +281,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
           <li><b>Works on the views you pick:</b> select views in the Project Browser and press the macro key to apply its view settings to them; with none selected it uses the active view. With several selected, a list asks which ones. Pick a section in a plan and it asks: this plan or that section?</li>
           <li><b>Knows VV from template editing:</b> VV on a view is replayed on the view (temporarily if its template controls it). Changes made in Manage › View Templates are saved as template steps, and playback asks before it changes any template.</li>
           <li><b>Toggle keys.</b> One key hides Mechanical Equipment, and the same key shows it again.</li>
-          <li><b>Macro Builder with 81 step types:</b> switch steps on or off, change values, reorder, or add steps without recording. New: select by parameter value, level, workset, type or system; set middle elevation or invert; split pipes with couplings; renumber along the run; spot elevations at pipe ends; align tags; sheet parameters and revisions; checks for unsloped gravity pipes, untagged elements and warnings; PNG and IFC export; and questions asked when the macro starts, such as "Which diameter?".
+          <li><b>Macro Builder with 70 step types:</b> switch steps on or off, change values, reorder, or add steps without recording. Renumber along the run (prefix, suffix, start, step, digits, order), split pipes every N (couplings on or off, no short last piece), align tags (row or column, equal spacing), remove duplicate tags, set sheet parameters ({user}, {date}) and add or remove revisions on selected, numbered or all sheets. Record catches the same actions done by hand: typing SW-01, SW-02..., Split Element, lining up tags, deleting a duplicate tag, editing a sheet or ticking a revision. Checks (gravity pipes flatter than 1:100, untagged elements, warnings) and "continue?" questions are added in the Builder. Five ready-made macros: Number the stack, Pre-issue check, Split long runs, Tidy tags, Issue sheets.
             <ul>
               <li><b>VV:</b> categories, filters, worksets and whole links; line colour and weight, fill colour, transparency.</li>
               <li><b>View:</b> detail level, visual style, crop, templates and temporary isolate.</li>
@@ -292,7 +292,7 @@ code{font-size:.9em;background:light-dark(#eaf0f5,#1c2636);padding:1px 6px;borde
               <li><b>Export &amp; checks:</b> PDF, DWG, schedules to CSV, element counts, open connectors.</li>
               <li><b>Run:</b> another macro, or one Revit command such as Thin Lines or Synchronize.</li>
             </ul></li>
-          <li><b>Five Macro Keys</b> plus Play Quick, each with its own shortcut. Import and export macros to share them with your team.</li>
+          <li><b>Nine Macro Keys</b> plus Play Quick, each with its own shortcut. Import and export macros to share them with your team.</li>
           <li><b>View templates are never changed.</b> If a template controls the settings, the macro turns on Temporary View Properties and applies its changes there. Restore View Properties puts the view back. Changing templates needs a per-macro opt-in.</li>
         </ul>
       </div>
