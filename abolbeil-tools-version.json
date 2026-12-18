@@ -1,10 +1,9 @@
 {
- "version": "2.21.1",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.1.zip",
- "sha256": "abda245e35d534f8f1fe71159da8b249721435566bd2beb38c3fed172c3932f5",
+ "version": "2.21.2",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.2.zip",
+ "sha256": "8214237ab2451529a573d3622f9f934a951054fd39ffa5dfbf668b16ee44228a",
  "notes": [
-  "Record keeps what you really did. Renumber, split every N, align tags and remove duplicate tags are only suggested at Stop; No keeps your own action.",
-  "One Split Element by hand is recorded as that one cut (distance from the start, or the middle). Builder: split once, a set number of times, in the middle, or every N.",
-  "Remove duplicate tags shows how many tags it would delete and asks first."
+  "Typed numbers while recording (SW-01, SW-02...): Stop asks Number in order or Leave it out.",
+  "Numbering uses Identification Number by default (Builder and the Number the stack example)."
  ]
 }
