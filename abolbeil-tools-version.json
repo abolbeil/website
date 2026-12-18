@@ -1,8 +1,8 @@
 {
- "version": "2.18.10",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.18.10.zip",
- "sha256": "bd3bc5429c369e0bcdc75665823e9428ae3c5c1b1beb9f391448e45e5d0771e6",
+ "version": "2.19.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.19.0.zip",
+ "sha256": "4c3b3ae43f8da9c2a2fec35e309b8b0bcad1bf9bf2ecdbcaa26e07adb38d56e3",
  "notes": [
-  "Safe Sync: the tabs it closes now disappear from the screen before the sync starts, so you can see it working. Only the window is redrawn, not your plan, so the sync isn't slower."
+  "Macro Keys: now 9 keys (Macro Key 6 to 9 added). Your keys 1 to 5 stay as they are; give the new ones a shortcut in View > User Interface > Keyboard Shortcuts."
  ]
 }

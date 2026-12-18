@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 17 December 2026, version 2.18.10.
+Last updated: 18 December 2026, version 2.19.0.
 
 ---
 
@@ -74,7 +74,7 @@ Hook files in `hooks/` must use pyRevit's own names, not Revit's event names. py
   - a section, elevation or callout mark picked in the plan: asks "this view or the picked one". The mark is matched to the view that owns it (GetDependentElements), never by name alone.
 - **Views that aren't active:** temporary-mode steps change them **directly** (fast, the owner's preference). Only if the check afterwards shows Revit ignored it, the view is opened briefly, changed, and the starting view and tabs are restored. Temporary-mode steps are verified afterwards. Temporary View Properties counts as on if any of three Revit signals says so (IsTemporaryViewPropertiesModeEnabled, TemporaryViewModes, GetTemporaryViewPropertiesId): mode switched on by an add-in can show up in only some. OFF is always sent.
 - **Toggle macros:** the same key turns it back.
-- **Key slots** Macro Key 1–5; macros can be exported and imported.
+- **Key slots** Macro Key 1–9 (`SLOT_COUNT = 9`, one button each so every key can have a Revit shortcut); macros can be exported and imported.
 
 ## 5. Linked Models panel (folder `Links.panel`)
 
@@ -171,7 +171,7 @@ In `%APPDATA%\pyRevit\AbolbeilMacros\`:
 | File | What |
 |---|---|
 | `macros\*.json` | saved macros |
-| `key_slots.json` | Macro Key 1–5 assignments |
+| `key_slots.json` | Macro Key 1–9 assignments |
 | `quick_macro.txt` | macro run by Play Quick |
 | `recording.json` | recording in progress |
 | `snapshots\` | VV snapshots used while recording |
