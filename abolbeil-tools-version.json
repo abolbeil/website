@@ -1,9 +1,9 @@
 {
- "version": "2.21.3",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.3.zip",
- "sha256": "dd1a726c3ffd11bbf82edaf5763ace76960f71eb35027b2d6d242d03510cccb4",
+ "version": "2.21.4",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.21.4.zip",
+ "sha256": "cc6ff13a8ee848c1f70c74b51ee6b0be8c6e5622b37fa6745a29a917f600dcd6",
  "notes": [
-  "Number stacks and downpipes by picking runs: click the first and the last pipe of each stack / DP, Esc when done. Each run gets one number (SW-01, SW-02...).",
-  "Only the route between your two clicks is numbered, so stacks that combine at the transfer level stay separate."
+  "Record now also catches Pin / Unpin, Hide in View (elements), tags you place, insulation added or removed, text notes and Duplicate of the active view.",
+  "Ready-made example macros removed. Unchanged copies are deleted; ones you edited or put on a key are kept."
  ]
 }
