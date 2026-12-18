@@ -1,8 +1,8 @@
 {
- "version": "2.19.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.19.0.zip",
- "sha256": "4c3b3ae43f8da9c2a2fec35e309b8b0bcad1bf9bf2ecdbcaa26e07adb38d56e3",
+ "version": "2.20.0",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.20.0.zip",
+ "sha256": "f6c7a47eb76ee3577ea720b431b45144d5c9d04918abcf61aea2cec881096682",
  "notes": [
-  "Macro Keys: now 9 keys (Macro Key 6 to 9 added). Your keys 1 to 5 stay as they are; give the new ones a shortcut in View > User Interface > Keyboard Shortcuts."
+  "Macro Builder: 21 new steps (81 in total) - select by parameter value / level / workset / type / system, middle elevation or invert, split pipes with couplings, renumber along the run, spot elevations, align tags, sheet parameters and revisions, gravity-slope / untagged / warnings checks, PNG and IFC export, and questions asked when the macro starts ({name})."
  ]
 }
