@@ -435,14 +435,14 @@ air vent at high points, drain valve at riser bases and low points</code></div>
 <span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
 </div></footer>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script src="../pressure-simulator.js?v=95ffdeb8"></script>
+<script src="../pressure-simulator.js?v=c93ada69"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 let tt; const toast=m=>{ $('toast').textContent=m; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),2200); };
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act;
-  if(a==='print') window.print();
+  if(a==='print'){ if(window.WPRES&&WPRES.printMenu) WPRES.printMenu(); else window.print(); }
   if(a==='reset'&&window.WPRES) WPRES.reset();
   if(a==='link'){ if(window.WPRES&&WPRES.hash()) history.replaceState(null,'','#t=pres&w='+WPRES.hash());
     try{ await navigator.clipboard.writeText(location.href); toast('تم نسخ الرابط: يفتح هذا الرسم بأرقامك'); }catch(e){ toast('انسخ الرابط من شريط العنوان لمشاركة هذا الرسم'); } }
