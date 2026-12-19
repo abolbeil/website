@@ -1,9 +1,10 @@
 {
- "version": "2.22.0",
- "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.22.0.zip",
- "sha256": "8713c63c068b2ceecfaa311a7fe4c7877af23af869247ffaac0d89cf9750b8cb",
+ "version": "2.22.1",
+ "zip": "https://abolbeil.com/releases/Abolbeil-Tools-2.22.1.zip",
+ "sha256": "0c589f1f6a88d3701b9b2ed8d00045a85d8082eaf7d1827608174b3880c7c1c4",
  "notes": [
-  "Record now catches Paste Aligned to Selected Levels / Current View, Override Graphics in View by Element, Unhide Elements and Tag All Not Tagged.",
-  "Fixed: Override Graphics by Element no longer offers a Revit Links copy step by mistake."
+  "Record: after Undo / Redo it re-reads the model, so the next action is compared correctly (e.g. ticking a revision again).",
+  "Record: deleting a view or sheet is no longer saved as \"delete the selected elements\"; renaming the active sheet is no longer also saved as a view rename.",
+  "Record: V/G changes made with elements selected are no longer saved as an element override; switching to another open model no longer mixes it into the recording."
  ]
 }

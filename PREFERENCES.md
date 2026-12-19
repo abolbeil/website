@@ -4,7 +4,7 @@ What the owner has asked for, and the rules every change to Abolbeil Tools
 (pyRevit extension) and abolbeil.com must follow. Read this before changing
 anything.
 
-Last updated: 18 December 2026, version 2.22.0.
+Last updated: 18 December 2026, version 2.22.1.
 
 ---
 
