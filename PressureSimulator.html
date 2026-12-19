@@ -420,14 +420,14 @@ air vent at high points, drain valve at riser bases and low points</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=95ffdeb8"></script>
+<script src="pressure-simulator.js?v=c93ada69"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 let tt; const toast=m=>{ $('toast').textContent=m; $('toast').classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>$('toast').classList.remove('on'),2200); };
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
   const a=b.dataset.act;
-  if(a==='print') window.print();
+  if(a==='print'){ if(window.WPRES&&WPRES.printMenu) WPRES.printMenu(); else window.print(); }
   if(a==='reset'&&window.WPRES) WPRES.reset();
   if(a==='link'){ if(window.WPRES&&WPRES.hash()) history.replaceState(null,'','#t=pres&w='+WPRES.hash());
     try{ await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this drawing with your numbers'); }catch(e){ toast('Copy the address bar to share this drawing'); } }
