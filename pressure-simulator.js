@@ -1517,7 +1517,8 @@ const LAY = {
   tank: [['cl_tank0'],['cl_tank1']]
 };
 function layKey(n){ if(n.k==='tmv'||n.k==='heat'||n.k==='tank') return n.k; if(isMixer(n)) return ['shr','bt','wm','cf'].includes(n.ft) ? 'shower' : 'basin'; return null; }
-function layOf(n){ const k=layKey(n); if(!k) return null; const L=LAY[k]; return {key:k, list:L, i:((n.cl|0)%L.length+L.length)%L.length}; }
+const LAY0 = {tank:1};   // default arrangement: a tank's inlet high on the side, opposite its outlet
+function layOf(n){ const k=layKey(n); if(!k) return null; const L=LAY[k], c = n.cl!=null ? (n.cl|0) : (LAY0[k]||0); return {key:k, list:L, i:(c%L.length+L.length)%L.length}; }
 function portsOf(n){
   const lo = layOf(n); if(!lo) return null;
   const x=sx(n.x), y=sy(n.z), fl = !!n.flip, rot=v=>{ const a=((n.rot||0)%360)*Math.PI/180, c=Math.round(Math.cos(a)), s=Math.round(Math.sin(a)); return [v[0]*c - v[1]*s, v[0]*s + v[1]*c]; };
@@ -1525,7 +1526,7 @@ function portsOf(n){
   if(n.k==='tank'){ const b=tankBox(n);
     // the outlet leaves the side its pipe goes to, just above the floor (sediment stays behind), unless the tank was flipped by hand
     const op = ST.pipes.find(p=>p.a===n.id), ip = ST.pipes.find(p=>p.b===n.id), sideL = n.flip!=null ? !!n.flip : null;
-    const outL = sideL!=null ? sideL : !!(op && N(op.b) && N(op.b).x < n.x), inL = sideL!=null ? !sideL : !!(ip && N(ip.a) && N(ip.a).x < n.x);
+    const outL = sideL!=null ? sideL : !!(op && N(op.b) && N(op.b).x < n.x), inL = lo.i===1 ? !outL : (sideL!=null ? !sideL : !!(ip && N(ip.a) && N(ip.a).x < n.x));
     const xs = L=> L ? b.x0 : b.x1, ds = L=> L ? 'l' : 'r';
     const IN = lo.i===0 ? {id:'in', lab:'IN', x: inL ? b.x0+b.w*0.25 : b.x1-b.w*0.25, y:b.y0, dir:'u', at:'in'}
                         : {id:'in', lab:'IN', x: xs(inL), y:b.y0+3, dir: ds(inL), at:'in'};   // side inlet, above the overflow
@@ -1692,7 +1693,7 @@ function drawTank(o,n,r,s){
   o.push(`<path d="M${xL.toFixed(1)} ${b.y0.toFixed(1)} V${yb.toFixed(1)} H${xR.toFixed(1)} V${b.y0.toFixed(1)}" fill="none" stroke="var(--draw)" stroke-width="2.2" stroke-linejoin="round"/>`);
   o.push(`<line x1="${(xL+1).toFixed(1)}" x2="${(xR-1).toFixed(1)}" y1="${yH.toFixed(1)}" y2="${yH.toFixed(1)}" stroke="var(--blue)" stroke-width="2"/>`);
   o.push(`<line x1="${(xL+1).toFixed(1)}" x2="${(xR-1).toFixed(1)}" y1="${yLw.toFixed(1)}" y2="${yLw.toFixed(1)}" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="5 4"/>`);
-  if(b.h>=60 && b.w>=60){ o.push(`<text class="psv" x="${(xR+5).toFixed(1)}" y="${(yH+4).toFixed(1)}">HWL</text><text class="psv" x="${(xR+5).toFixed(1)}" y="${(yLw+4).toFixed(1)}">LWL</text>`); }
+  if(b.h>=60 && b.w>=60){ o.push(`<text class="psv" x="${(xR-4).toFixed(1)}" y="${(yH-3).toFixed(1)}" text-anchor="end">HWL</text><text class="psv" x="${(xR-4).toFixed(1)}" y="${(yLw-3).toFixed(1)}" text-anchor="end">LWL</text>`); }
   { const ps=portsOf(n)||[], out=ps.find(q=>q.id==='out'), inn=ps.find(q=>q.id==='in'), L = inn && inn.dir!=='u' ? inn.dir==='r' : !!(out && out.dir==='l'), xo = L ? xL : xR, yo = b.y0+Math.max(9,b.h*0.2), d = L ? -1 : 1;
     o.push(`<path d="M${xo.toFixed(1)} ${yo.toFixed(1)} h${(d*9).toFixed(1)} v6" fill="none" stroke="var(--draw)" stroke-width="2"/><text class="psv" x="${(xo+d*11).toFixed(1)}" y="${(yo+3).toFixed(1)}" text-anchor="${L?'end':'start'}">OF</text>`); }
   if(s) o.push(`<rect class="ring" x="${(xL-5).toFixed(1)}" y="${(b.y0-5).toFixed(1)}" width="${(b.w+10).toFixed(1)}" height="${(b.h+10).toFixed(1)}" rx="6"/>`);
