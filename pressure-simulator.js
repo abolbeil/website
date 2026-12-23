@@ -76,6 +76,12 @@ const MAT = {
   pe:   {eps:0.007, C:150, hot:0, sizes:[['25',20.4],['32',26.2],['40',32.6],['50',40.8],['63',51.4],['75',61.4],['90',73.6],['110',90.0],['160',130.8]]},
   gs:   {eps:0.15, C:120, hot:1, sizes:[['1/2"',15.80],['3/4"',20.93],['1"',26.64],['1-1/4"',35.05],['1-1/2"',40.89],['2"',52.50],['2-1/2"',62.71],['3"',77.93],['4"',102.26],['6"',154.05]]}
 };
+/* Long-service allowance (typical values after years of use: scale and slime on smooth pipe, rust on steel) */
+const AGED = {cu:{eps:0.03,C:130}, ppr:{eps:0.02,C:140}, pex:{eps:0.02,C:140}, cpvc:{eps:0.02,C:140}, pvc:{eps:0.02,C:140}, pe:{eps:0.02,C:140}, gs:{eps:0.5,C:100}};
+const rough = (mat, set) => { const k = MAT[mat] ? mat : 'cu'; return set && set.age==='aged' ? AGED[k] : MAT[k]; };
+const OD2IN = {16:0.375,20:0.5,25:0.75,32:1,40:1.25,50:1.5,63:2,75:2.5,90:3,110:4,160:6};
+const nomIn = p=>{ const nm=sizeName(p); if(/"$/.test(nm)){ const t=nm.replace('"',''); const [w,fr]=t.includes('-')?t.split('-'):(t.includes('/')?['0',t]:[t,'0/1']); const [a,b]=fr.split('/'); return (+w)+(+a)/(+b); } return OD2IN[+nm] ?? 0; };
+const FIXMIN = {wcfv:1, wcfvb:1, ur:0.75};   // IPC Table 604.5: smallest supply of flush-valve fixtures, inches
 const bore = p => { const m=MAT[p.mat]||MAT.cu; const s=m.sizes[Math.max(0,Math.min(m.sizes.length-1, p.sz|0))]; return s[1]; };
 const sizeName = p => { const m=MAT[p.mat]||MAT.cu; return m.sizes[Math.max(0,Math.min(m.sizes.length-1, p.sz|0))][0]; };
 
@@ -118,6 +124,9 @@ function routeOf(p,a,b){
   if(p.r==='hv'||p.r==='vh') return p.r;
   return (isSrc(a) || a.k==='pump' || (Math.abs(dz)>Math.abs(dx) && b.k!=='fix')) ? 'vh' : 'hv';
 }
+/* 90-degree bends a pipe makes between its two symbols, as drawn: each is an elbow with its own loss */
+function bendsOf(p,a,b){ if(b.k==='tank' && a.k!=='tank') return a.z > b.z+tankGeo(b).th+0.05 ? (Math.abs(b.x-a.x)>0.05?1:0) : (Math.abs(b.x-a.x)>0.05?2:0);
+  return Math.abs(b.x-a.x)>0.05 && Math.abs(b.z-a.z)>0.05 ? 1 : 0; }
 const axisDir = (ax,v)=>[ax, v>0?1:v<0?-1:0];
 function firstDir(p,a,b){ const dx=b.x-a.x, dz=b.z-a.z, r=routeOf(p,a,b);
   if(r==='straight') return Math.abs(dx)>=Math.abs(dz) ? axisDir('x',dx) : axisDir('z',dz);
@@ -172,7 +181,7 @@ function splitTaps(st){
   return {st:Object.assign({}, st, {nodes, pipes}), dual, clash};
 }
 function solve(st0){
-  const sp = splitTaps(st0), R = solve1(sp.st); R.dual = sp.dual;
+  const sp = splitTaps(st0), R = solve1(sp.st); R.dual = sp.dual; R.st = sp.st;
   if(sp.clash.size){ const pb=new Map((st0.pipes||[]).map(p=>[p.id,p.b]));
     for(let i=R.issues.length-1;i>=0;i--){ const x=R.issues[i]; if((x.code==='twofeed' && sp.clash.has(x.id)) || (x.code==='loop' && sp.clash.has(pb.get(x.id))) || (x.code==='nohottap' && sp.clash.has(x.id))) R.issues.splice(i,1); }
     sp.clash.forEach(id=>R.issues.push({lv:'warn', code:'tapclash', id})); }
@@ -180,7 +189,7 @@ function solve(st0){
   return R;
 }
 function solve1(st){
-  const set = Object.assign({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1}, st.set||{});
+  const set = Object.assign({method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1, age:'new', bend:'on'}, st.set||{});
   const N = new Map(st.nodes.map(n=>[n.id,n]));
   const allP = st.pipes.filter(p=>N.has(p.a)&&N.has(p.b)&&p.a!==p.b);
   // hot-water return: pipes marked as return, pipes touching a circulating pump, and the pipes that continue them
@@ -317,9 +326,9 @@ function solve1(st){
     r.l = (p.l!=null && p.l!=='' && Number.isFinite(+p.l) && +p.l>=0) ? +p.l : r.lauto;
     r.le = r.l + Math.max(0, +p.xl||0);
     r.re = r.v*d/w.nu;
-    r.f = frictionF(r.re, (MAT[p.mat]||MAT.cu).eps/1000/d);
+    r.f = frictionF(r.re, rough(p.mat,set).eps/1000/d);
     const hfDW = r.f*(r.le/d)*r.v*r.v/(2*G);                                         // m
-    const C = (MAT[p.mat]||MAT.cu).C, Qm = q/1000;
+    const C = rough(p.mat,set).C, Qm = q/1000;
     const hfHW = q>0 ? 10.67*r.le*Math.pow(Qm,1.852)/(Math.pow(C,1.852)*Math.pow(d,4.8704)) : 0;  // m (SI form)
     r.dpDW = hfDW*w.rho*G/1000; r.dpHW = hfHW*w.rho*G/1000;
     r.dp = set.method==='hw' ? r.dpHW : r.dpDW;
@@ -351,6 +360,8 @@ function solve1(st){
         ex.kind = kind; ex.parts.push([kind, K, K*hv]); dp += K*hv;
       }
       if(n.k==='tank'){ ex.parts.push(['entr', 0.5, 0.5*hv]); dp += 0.5*hv; }
+      r.bends = bendsOf(p, n, N.get(p.b));
+      if(r.bends && set.bend!=='off'){ const K = r.bends*TYPES.el90.K; ex.parts.push(['bend', K, K*hv]); dp += K*hv; }
       if(fin && n.k!=='tank' && n.k!=='main' && n.k!=='pump'){
         const a = fin.d, b = r.d;
         if(b < a-0.05){ const be=b/a, K=0.5*(1-be*be); ex.parts.push(['contr', K, K*hv]); dp += K*hv; }
@@ -554,7 +565,7 @@ function solve1(st){
   }
   const fricAt = (p, q, t)=>{ const w=water(t), d=bore(p)/1000, A=Math.PI*d*d/4, a0=N.get(p.a), b0=N.get(p.b);
     const lauto=Math.abs(b0.x-a0.x)+Math.abs(b0.z-a0.z), l=(p.l!=null&&p.l!==''&&Number.isFinite(+p.l)&&+p.l>=0)?+p.l:lauto, le=l+Math.max(0,+p.xl||0);
-    const v=A>0?q/1000/A:0, re=v*d/w.nu, f=frictionF(re,(MAT[p.mat]||MAT.cu).eps/1000/d), C=(MAT[p.mat]||MAT.cu).C;
+    const v=A>0?q/1000/A:0, re=v*d/w.nu, f=frictionF(re,rough(p.mat,set).eps/1000/d), C=rough(p.mat,set).C;
     const dpDW=f*(le/d)*v*v/(2*G)*w.rho*G/1000, dpHW=q>0?10.67*le*Math.pow(q/1000,1.852)/(Math.pow(C,1.852)*Math.pow(d,4.8704))*w.rho*G/1000:0;
     return {id:p.id, q, t, d:d*1000, v, re, f, l, lauto, le, dpDW, dpHW, dp: set.method==='hw'?dpHW:dpDW}; };
   for(const n of st.nodes){ if(n.k!=='tmv') continue; const r=R.nodes.get(n.id); if(!r) continue;
@@ -653,12 +664,9 @@ function solve1(st){
       if(ISO.has(cn.k) || downHas(c,false)) continue;
       issues.push({lv:'info', code:'isoval', id:c, a:{where:'{iv_floor}'}}); } }
   // ---- further IPC checks ----
-  const OD2IN = {16:0.375,20:0.5,25:0.75,32:1,40:1.25,50:1.5,63:2,75:2.5,90:3,110:4,160:6};
-  const nomIn = p=>{ const nm=sizeName(p); if(/"$/.test(nm)){ const t=nm.replace('"',''); const [w,fr]=t.includes('-')?t.split('-'):(t.includes('/')?['0',t]:[t,'0/1']); const [a,b]=fr.split('/'); return (+w)+(+a)/(+b); } return OD2IN[+nm] ?? 0; };
   // IPC 603.1: water service at least 3/4 inch
   for(const n of st.nodes){ if(n.k!=='main') continue; for(const p of pipes.filter(q=>q.a===n.id)) if(nomIn(p) < 0.75-1e-9) issues.push({lv:'warn', code:'svcsize', id:p.id}); }
   // IPC Table 604.5: minimum fixture supply sizes that the size list can fall below
-  const FIXMIN = {wcfv:1, wcfvb:1, ur:0.75};
   for(const n of st.nodes){ if(n.k!=='fix' || !FIXMIN[n.ft]) continue; const fp=feed.get(n.id); if(fp && nomIn(fp) < FIXMIN[n.ft]-1e-9) issues.push({lv:'warn', code:'fixsize', id:n.id, a:{min:FIXMIN[n.ft]===1?'1"':'3/4"'}}); }
   // IPC 604.9: a water hammer arrestor where quick-closing valves are used (on the branch serving them)
   const quick = n=> (n.k==='fix' && ((FIX[n.ft]||{}).valve || n.ft==='dw' || n.ft==='wm')) || n.k==='sol';
@@ -712,6 +720,7 @@ function solve1(st){
     let dps=0, dpf=0; const sup=[]; for(let x=S; x!==H && x!=null; x=parent.get(x)){ const fp=feed.get(x); if(fp) sup.push(fp); }
     sup.forEach(p=>{ dps += fricAt(p,Q,th).dp; if(p.b!==S) dpf += fitAt(p.b,Q,th,p); });
     rp.forEach(p=>{ if(p.b!==c.id && p.b!==E0) dpf += fitAt(p.b,Q,th-dt,p); });
+    if(set.bend!=='off'){ const bl=(p,t)=>{ const w=water(t), d=bore(p)/1000, v=Q/1000/(Math.PI*d*d/4); return bendsOf(p,N.get(p.a),N.get(p.b))*TYPES.el90.K*w.rho*v*v/2/1000; }; sup.forEach(p=>dpf+=bl(p,th)); rp.forEach(p=>dpf+=bl(p,th-dt)); }
     dpf += fitAt(H, Q, th, rp[rp.length-1]);    // the loop passes through the heater
     let dpr=0; rp.forEach(p=>{ const r=fricAt(p,Q,th-dt); r.ret=true; r.hot=true; r.fu=0; r.cont=Q; r.vmax=set.vh; dpr += r.dp; R.pipes.set(p.id,r); retDone.add(p.id);
       if(r.v>set.vh+1e-9) issues.push({lv:'warn', code:'vel', id:p.id}); });
@@ -791,30 +800,238 @@ function solve1(st){
 }
 const num = (v,d)=> (v!==''&&v!=null&&Number.isFinite(+v)) ? +v : d;
 
-/* Pipe sizing: smallest bore within the velocity limit, then upsize along short runs until every outlet has its pressure */
+/* friction gradient in Pa per metre at flow q (l/s), bore d (mm), temperature t */
+function gradPa(q, d, mat, t, set){ if(!(q>0)) return 0; const w=water(t), D=d/1000, v=q/1000/(Math.PI*D*D/4), R=rough(mat,set);
+  if(set.method==='hw') return 10.67*Math.pow(q/1000,1.852)/(Math.pow(R.C,1.852)*Math.pow(D,4.8704))*w.rho*G;
+  return frictionF(v*D/w.nu, R.eps/1000/D)*w.rho*v*v/(2*D); }
+
+/* Pipe sizing, in the order an engineer does it:
+   1 smallest size inside the velocity limit, the friction-rate limit (when set) and the code's smallest sizes;
+   2 upsize along the path of each short outlet, the pipe with the largest gradient first;
+   3 no pipe smaller than the one it feeds (up to a tank or a pump);
+   4 trim: step each pipe back down where every outlet still has its pressure. */
 function autosize(st){
-  const S = JSON.parse(JSON.stringify(st));
+  const S = JSON.parse(JSON.stringify(st)), set = S.set||{}, rmax = num(set.rmax,0);
+  const NM = new Map(S.nodes.map(n=>[n.id,n])), PM = new Map(S.pipes.map(p=>[p.id,p]));
+  const sizes = p => (MAT[p.mat]||MAT.cu).sizes, floor = new Map();
   let R = solve(S);
-  S.pipes.forEach(p=>{ const m=MAT[p.mat]||MAT.cu, r=R.pipes.get(p.id); if(!r) return;
-    let i=0; for(;i<m.sizes.length-1;i++){ const d=m.sizes[i][1]/1000; if(r.q/1000/(Math.PI*d*d/4) <= r.vmax) break; } p.sz=i; });
-  for(let it=0; it<400; it++){
+  S.pipes.forEach(p=>{ const Z=sizes(p), r=R.pipes.get(p.id); if(!r) return; const A=NM.get(p.a), Bn=NM.get(p.b);
+    const min = A && A.k==='main' ? 0.75 : Bn && Bn.k==='fix' ? (FIXMIN[Bn.ft]||0) : 0;
+    let i=0; for(;i<Z.length-1;i++){ const d=Z[i][1]/1000; if(r.q/1000/(Math.PI*d*d/4) <= r.vmax && (!(rmax>0) || gradPa(r.q, Z[i][1], p.mat, r.t, Object.assign({method:'dw'},set)) <= rmax) && nomIn({mat:p.mat,sz:i}) >= min-1e-9) break; }
+    p.sz=i; floor.set(p.id,i); });
+  const short = R => [...R.nodes.entries()].filter(([,r])=>r.margin!=null && r.margin<-0.01).sort((a,b)=>a[1].margin-b[1].margin);
+  const stuck = new Set();
+  for(let it=0; it<600; it++){
     R = solve(S);
-    const low = [...R.nodes.entries()].filter(([id,r])=>r.margin!=null && r.margin<-0.01);
-    if(!low.length) break;
-    // worst outlet, walk its path, upsize the pipe that loses the most pressure and can still grow
-    low.sort((a,b)=>a[1].margin-b[1].margin);
-    let x = low[0][0], best=null;
-    while(x!=null){ const fp = R.feed.get(x); if(fp){ const r=R.pipes.get(fp.id), m=MAT[fp.mat]||MAT.cu;
-        if((fp.sz|0) < m.sizes.length-1 && (!best || r.dp > best.r.dp)) best={p:fp,r}; } x = R.parent.get(x); }
-    if(!best || best.r.dp < 0.05) break;
-    best.p.sz = (best.p.sz|0)+1;
+    const low = short(R).filter(([id])=>!stuck.has(id)); if(!low.length) break;
+    // the worst outlets first; on a large job several are treated in one pass, a pipe at most once
+    const done = new Set();
+    for(const [id0] of low.slice(0, Math.max(1, Math.ceil(low.length/10)))){ let x=id0, best=null;
+      while(x!=null){ const fp = R.feed.get(x), q = fp && PM.get(fp.id);
+        if(q){ const r=R.pipes.get(q.id), g = r.dp/Math.max(0.3, r.le||r.l||0.3); if((q.sz|0) < sizes(q).length-1 && r.dp>0.02 && (!best || g > best.g)) best={p:q,g}; } x = R.parent.get(x); }
+      if(!best) stuck.add(id0);     // pipes cannot fix this outlet: it needs more head
+      else if(!done.has(best.p.id)){ done.add(best.p.id); best.p.sz = (best.p.sz|0)+1; } }
   }
+  const feeds = new Map(); R.feed.forEach((fp,id)=>{ if(fp) feeds.set(fp.id, R.feed.get(fp.a)); });
+  const carry = p => { const f=feeds.get(p.id), u=NM.get(p.a); return f && u && u.k!=='tank' && u.k!=='pump' ? PM.get(f.id) : null; };
+  for(const id of (R.order||[]).slice().reverse()){ const fp=R.feed.get(id), p=fp&&PM.get(fp.id), up=p&&carry(p); if(!up || !(R.pipes.get(p.id)||{}).q) continue;
+    while(bore(up) < bore(p)-0.6 && (up.sz|0) < sizes(up).length-1 && sizes(up)[(up.sz|0)+1][1] <= bore(p)*1.12) up.sz++; }
+  const base = short(solve(S)).length, t0 = Date.now();
+  const big = S.pipes.filter(p=>(p.sz|0) > (floor.get(p.id)??99)).sort((a,b)=>bore(b)-bore(a));
+  const kidsOf = new Map(); S.pipes.forEach(p=>{ const u=feeds.has(p.id)&&carry(p); if(u){ if(!kidsOf.has(u.id)) kidsOf.set(u.id,[]); kidsOf.get(u.id).push(p); } });
+  for(const p of big){ while((p.sz|0) > floor.get(p.id) && Date.now()-t0 < 1200){ p.sz--;
+      if((kidsOf.get(p.id)||[]).some(c=>(R.pipes.get(c.id)||{}).q>0 && bore(c) > bore(p)+0.6) || short(solve(S)).length > base){ p.sz++; break; } } }
   return S;
 }
 
-return {G, GPM, PSI, PATM, pvap, METERS, meterQ3, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc, tankGeo, routeOf, tankConn};
+return {G, GPM, PSI, PATM, pvap, METERS, meterQ3, water, gamma, demandLps, FIX, MAT, TYPES, DEF, bore, sizeName, frictionF, solve, autosize, isSrc, tankGeo, routeOf, tankConn, AGED, rough, bendsOf, nomIn, gradPa, num:(v,d)=>num(v,d)};
 })();
 if(typeof module!=='undefined') module.exports = WPE;
+/* ===== Professional layer: marks, critical path, system curve, design cases, compliance, take-off, files =====
+   Pure functions on a drawing (st) and its solution (R): no page access, so they can be tested on their own. */
+const WPP = (()=>{
+const E = (typeof WPE!=='undefined') ? WPE : require('./engine.js');
+const num = E.num;
+
+/* marks: one short number for every pipe and item, counted from the source along the flow */
+const PRE = {main:'M', tank:'TK', ptank:'PV', prv:'PRV', meter:'WM', bfp:'BFP', strn:'STR', soft:'WS', heat:'WH', xtank:'ET', tmv:'TMV', circ:'CP', relief:'RV', aav:'AV', drain:'DV',
+  hammer:'WHA', gauge:'PG', gate:'GV', ball:'BV', bfly:'BFV', globe:'GLV', check:'CV', balv:'BLV', sol:'SV', flt:'FV', flex:'FX', hose:'HB', el90:'E', el45:'E', tee:'T', red:'R', jn:'J'};
+function marks(st, R){
+  const M = new Map(), c = {}, next = p => { c[p]=(c[p]||0)+1; return p+'-'+String(c[p]).padStart(2,'0'); };
+  const base = id => String(id).replace(/#h$/,''), nodes = new Map(st.nodes.map(n=>[n.id,n])), pipes = new Map(st.pipes.map(p=>[p.id,p]));
+  const node = id => { const n=nodes.get(base(id)); if(!n || M.has(n.id)) return; M.set(n.id, next(n.k==='pump' ? (n.role==='lift'?'TP':'BP') : n.k==='fix' ? (E.FIX[n.ft]||E.FIX.lav).ab : PRE[n.k]||'X')); };
+  const pipe = p => { if(p && pipes.has(p.id) && !M.has(p.id)) M.set(p.id, next('P')); };
+  (R.order||[]).forEach(id=>{ pipe(R.feed.get(id)); node(id); });
+  st.pipes.forEach(pipe); st.nodes.forEach(n=>node(n.id));
+  return M;
+}
+
+/* the calculation from the source (or the last open tank) to one outlet, one line per pipe:
+   end = start - outlet and bend losses + level - pipe friction + (what the item at the end adds or takes) */
+function pathTo(R, id){
+  const N = new Map(R.st.nodes.map(n=>[n.id,n])), rows=[]; let x=id, cum=0;
+  if(!R.nodes.get(id)) return null;
+  while(x!=null){ const fp=R.feed.get(x); if(!fp) break; const r=R.pipes.get(fp.id), a=N.get(fp.a), b=N.get(x), ua=R.nodes.get(a.id), ub=R.nodes.get(x);
+    if(!r||!ua||!ub) break;
+    const exit=r.exitDp||0, lift=E.gamma(r.t)*(a.z-b.z);
+    rows.unshift({pipe:fp.id, a:a.id, b:x, za:a.z, zb:b.z, r, start:ua.p, exit, lift, dp:r.dp, at:ub.pin, dev:ub.p-ub.pin, end:ub.p, le:r.le, l:r.l});
+    if(a.k==='tank' || a.k==='main') break; x=a.id; }
+  rows.forEach(w=>{ cum+=w.l; w.cum=cum; });
+  const src = rows.length ? rows[0].a : id, o=R.nodes.get(id), s=R.nodes.get(src);
+  const sum = k => rows.reduce((t,w)=>t+w[k],0);
+  return {id, src, rows, start:s.p, end:o.p, req:o.req, margin:o.margin, lift:sum('lift'), dp:sum('dp'), exit:sum('exit'), dev:sum('dev'), len:cum,
+    dw:rows.reduce((t,w)=>t+w.r.dpDW,0), hw:rows.reduce((t,w)=>t+w.r.dpHW,0), residual: s.p + sum('lift') - sum('dp') - sum('exit') + sum('dev') - o.p};
+}
+
+/* pump: its own curve and the system curve it works against. H(Q) = static + friction x (Q/Qduty)^2, set by the outlet that needs the most */
+function pumpCurve(R, id){
+  const N = new Map(R.st.nodes.map(n=>[n.id,n])), n=N.get(id), r=R.nodes.get(id), fp=R.feed.get(id); if(!n||n.k!=='pump'||!r||!fp) return null;
+  const Q0=R.pipes.get(fp.id).q; if(!(Q0>0)) return null;
+  const rise = (x, stop)=>{ let lift=0, root=null; while(x!=null && x!==stop){ const f=R.feed.get(x); if(!f) break; const a=N.get(f.a);
+      lift += E.gamma(R.pipes.get(f.id).t)*(a.z-N.get(x).z); x=a.id; root=a; if(['tank','main','pump','prv'].includes(a.k)) break; } return {lift,root}; };
+  // targets on this pump's side: outlets, tanks to fill, and the inlet of a PRV (it needs its set pressure plus the least difference)
+  let best=null; const kids=new Map(); R.parent.forEach((p,c)=>{ if(p!=null){ if(!kids.has(p)) kids.set(p,[]); kids.get(p).push(c); } });
+  const stack=[...(kids.get(id)||[])];
+  while(stack.length){ const x=stack.pop(), b=N.get(x), rb=R.nodes.get(x); if(!rb) continue; let need=null, go=true;
+    if(b.k==='tank'){ need=E.gamma(R.set.tc)*rb.tank.th; go=false; }
+    else if(b.k==='prv'){ need=(rb.target??num(b.set,E.DEF.prv.set))+Math.max(0,num(b.dmin,E.DEF.prv.dmin)); go=false; }
+    else if(b.k==='pump') go=false; else if(b.k==='ptank' && !rb.vfd && (kids.get(x)||[]).length) return null;
+    else if(rb.req!=null) need=rb.req;
+    if(need!=null && Number.isFinite(rb.pin)){ const m = rb.pin - (b.k==='heat'||b.k==='tank'?(rb.fit||0):0) - need; if(!best || m<best.m) best={x,need,m}; }
+    if(go) stack.push(...(kids.get(x)||[])); }
+  if(!best) return null;
+  const dn=rise(best.x,id), up=rise(id,null), root=up.root&&R.nodes.get(up.root.id); if(!root) return null;
+  // everything between the static head and the total needed at the duty flow is loss, and grows with the square of the flow
+  const need0 = r.boost - best.m, stat = best.need - dn.lift - up.lift - root.p, fr = need0 - stat;
+  const D=E.DEF.pump, mode=n.mode||D.mode, np=r.np||1, ser=!!r.ser; let curve=null;
+  if(mode==='curve'){ const P0=num(n.p0,D.p0), Pd=Math.min(P0,num(n.pd,D.pd)), Qd=Math.max(0.01,num(n.qd,D.qd)); curve=Q=>{ const q=ser?Q:Q/np; return (ser?np:1)*(P0-(P0-Pd)*Math.pow(q/Qd,2)); }; }
+  const sys = Q=>stat+fr*Math.pow(Q/Q0,2); let op=null;
+  if(curve){ let a=0,b=Q0*6; if(curve(0)>sys(0)){ for(let i=0;i<60;i++){ const m=(a+b)/2; if(curve(m)>sys(m)) a=m; else b=m; } op=[a,curve(a)]; } }
+  return {Q0, boost:r.boost, need:need0, stat, fr, sys, curve, op, target:best.x, np, ser, rho:E.gamma(R.pipes.get(fp.id).t)};
+}
+
+/* design cases: the same drawing under harder conditions */
+function cases(st){
+  const copy = f => { const s=JSON.parse(JSON.stringify(st)); s.set=s.set||{}; f(s); return s; }, has = k => st.nodes.some(k), out=[];
+  const low = s => s.nodes.forEach(n=>{ if(n.k==='main'){ if((n.mm||'fixed')==='test'){ n.pt=num(n.pt,E.DEF.main.pt)*0.9; n.pr=num(n.pr,E.DEF.main.pr)*0.9; } else n.p=num(n.p,E.DEF.main.p)*0.9; } });
+  const dem = s => { s.set.div=num(s.set.div,1)*1.2; }, age = s => { s.set.age='aged'; };
+  const run = (key, s) => { const R=E.solve(s); let short=0, high=0, fast=0, vmax=0; R.nodes.forEach(r=>{ if(r.margin!=null){ if(r.margin<-0.01) short++; if(r.ps>R.set.pmax+0.01) high++; } }); R.pipes.forEach(r=>{ if(r.v>vmax) vmax=r.v; if(r.q>0&&r.v>r.vmax+1e-9) fast++; });
+    const c=R.crit?R.nodes.get(R.crit):null; out.push({key, crit:R.crit, p:c?c.p:null, req:c?c.req:null, margin:c?c.margin:null, short, high, fast, vmax, bad:R.issues.filter(i=>i.lv==='bad').length, vac:!!(c&&c.p<R.pvac)}); };
+  run('base', copy(()=>{}));
+  if(has(n=>n.k==='main')) run('main', copy(low));
+  run('dem', copy(dem));
+  if((st.set||{}).age!=='aged') run('age', copy(age));
+  if(has(n=>n.k==='pump' && Math.round(num(n.np,1))>1 && Math.round(num(n.nt,num(n.np,1)))<=Math.round(num(n.np,1)) && n.arr!=='ser')) run('pump', copy(s=>s.nodes.forEach(n=>{ if(n.k==='pump'){ const np=Math.round(num(n.np,1)), nt=Math.round(num(n.nt,np)); if(np>1 && nt<=np && n.arr!=='ser'){ n.np=np-1; n.nt=np-1; } } })));
+  run('all', copy(s=>{ low(s); dem(s); age(s); }));
+  return out;
+}
+
+/* compliance table: every check the program runs, by requirement, with its clause in each code */
+const RULES = [
+  ['r_press','IPC 604.3','UPC 608.1',['low','neg','vacuum','abovetank'], s=>s.out],
+  ['r_static','IPC 604.8','UPC 608.2',['high'], s=>s.out],
+  ['r_velo','CDA','CDA',['vel','suctvel','transition'], s=>s.pipe],
+  ['r_service','IPC 603.1','',['svcsize'], s=>s.k.main],
+  ['r_branch','IPC T604.5','UPC T610.3',['fixsize'], s=>s.fv],
+  ['r_relief','IPC 504.4','UPC 608.3',['norelief','reliefset','reliefclose'], s=>s.store],
+  ['r_expan','IPC 607.3','UPC 608.3',['expansion','xsmall','xpmax','xpre','xrelief','xopen'], s=>s.store],
+  ['r_hotlen','IPC 607.2','',['hotlen'], s=>s.k.heat],
+  ['r_temper','IPC 419.5','UPC 407.3',['pubtemp'], s=>s.publav],
+  ['r_mix','ASSE 1017','ASSE 1017',['tmvbal','tmvcold','tmvhot','tmvnohot','tmvcap'], s=>s.k.tmv],
+  ['r_hotcold','IPC 607.1','UPC 601.2',['nocoldtap','nohottap','tapclash','portmis'], s=>s.k.heat],
+  ['r_hammer','IPC 604.9','UPC 609.10',['hammer'], s=>s.quick],
+  ['r_cross','IPC 608','UPC 603',['npcross','npnoback','npfix','sysmis'], s=>s.pipe],
+  ['r_iso','IPC 606.1','UPC 606',['isoval'], s=>s.pipe],
+  ['r_boost','IPC 606.5.5','',['lpcut'], s=>s.k.pump],
+  ['r_pump','HI 9.6','HI 9.6',['npsh','npsht','npshl','suction','pumpcap','pumpright','pumpidle','pumpcheck','nostandby','noptank','noptankv','ptorder','ptpre','ptrun','ptlow','ptcut','liftnotank','boosttank'], s=>s.k.pump],
+  ['r_tank','IPC 606.5','UPC 607',['tankfill','tanklv'], s=>s.k.tank],
+  ['r_circ','ASPE','ASPE',['circlow','retopen','retnoheat','retnopump'], s=>s.k.circ||s.ret],
+  ['r_equip','','',['meterq3','meterq4','prvcap','prvopen','ratedq','strncap','heatrate','hwumax','hwumin','hotmat','hotT'], s=>s.pipe],
+  ['r_vent','','',['airtrap','novent','nodrain'], s=>s.pipe],
+  ['r_model','','',['nosrc','unreached','loop','twofeed','mainfed','short','mainp','mainext'], ()=>true]
+];
+const accKey = i => i.code+'|'+(i.id||'');
+function compliance(st, R, acc){
+  const k={}; st.nodes.forEach(n=>k[n.k]=(k[n.k]||0)+1); acc=acc||{};
+  const s={k, out:(k.fix||0)+(k.hose||0)+(k.heat||0), pipe:st.pipes.length, ret:(R.ret&&R.ret.size)||0,
+    fv:st.nodes.some(n=>n.k==='fix'&&['wcfv','wcfvb','ur'].includes(n.ft)), store:st.nodes.some(n=>n.k==='heat'&&n.hsub!=='hwu'), publav:(st.set||{}).occ==='pub'&&st.nodes.some(n=>n.k==='fix'&&n.ft==='lav'),
+    quick:st.nodes.some(n=>n.k==='sol'||(n.k==='fix'&&((E.FIX[n.ft]||{}).valve||n.ft==='dw'||n.ft==='wm')))};
+  const upc=(st.set||{}).code==='upc', known=new Set(RULES.flatMap(r=>r[3])), rows = RULES.map(r=>({key:r[0], ref:upc?r[2]:r[1], codes:new Set(r[3]), on:!!r[4](s)}));
+  rows.forEach(w=>{ w.list=R.issues.filter(i=>w.codes.has(i.code) || (w.key==='r_model' && !known.has(i.code))); });
+  rows.forEach(w=>{ w.open=w.list.filter(i=>!acc[accKey(i)]); w.acc=w.list.length-w.open.length; w.ref=w.ref||'';
+    w.st = w.open.some(i=>i.lv==='bad') ? 'bad' : w.open.some(i=>i.lv==='warn') ? 'warn' : w.open.length ? 'info' : w.acc ? 'acc' : w.on ? 'ok' : 'na'; });
+  return rows;
+}
+const refOf = (code, upc) => { const r=RULES.find(r=>r[3].includes(code)); return r ? (upc?r[2]:r[1]) : ''; };
+
+/* material take-off: pipe by system, material and size; items by kind and size. A drawn bend counts as an elbow. */
+function takeoff(st, R){
+  const N=new Map(st.nodes.map(n=>[n.id,n])), P=new Map(), I=new Map(), feed=new Map(); st.pipes.forEach(p=>{ if(!feed.has(p.b)) feed.set(p.b,p); });
+  const add=(k,kind,sz,mat,q)=>{ if(!I.has(k)) I.set(k,{kind,sz,mat,n:0}); I.get(k).n+=q; };
+  for(const p of st.pipes){ const r=R.pipes.get(p.id), sys=(r&&r.sys)||p.sys||'cw', sz=E.sizeName(p), k=[sys,p.mat,p.sz|0].join('|'); const a=N.get(p.a), b=N.get(p.b); if(!a||!b) continue;
+    if(!P.has(k)) P.set(k,{sys,mat:p.mat,sz,d:E.bore(p),l:0,n:0}); const e=P.get(k); e.l+= r?r.l:Math.abs(a.x-b.x)+Math.abs(a.z-b.z); e.n++;
+    const bn=E.bendsOf(p,a,b); if(bn) add('el90|'+p.mat+'|'+sz,'el90',sz,p.mat,bn); }
+  for(const n of st.nodes){ const fp=feed.get(n.id) || st.pipes.find(p=>p.a===n.id), ex=R.exits&&R.exits.get(n.id), sz=(ex&&ex.size)||(fp?E.sizeName(fp):''), mat=fp?fp.mat:'';
+    if(n.k==='jn') continue;
+    const kind = n.k==='fix' ? 'fix:'+n.ft : n.k==='heat' ? 'heat:'+(n.hsub||'boiler') : n.k==='pump' ? 'pump:'+(n.role||'boost') : n.k, fit=['el90','el45','tee','red'].includes(n.k);
+    const eq=n.k==='fix'||['main','tank','pump','ptank','heat','xtank'].includes(n.k); add([kind, eq?'':sz, fit?mat:''].join('|'), kind, eq?'':sz, fit?mat:'', n.k==='fix'?Math.max(1,num(n.n,1)):n.k==='pump'?Math.max(1,num(n.nt,num(n.np,1))):1); }
+  const ord=['cw','pw','hw','ww','hwr','npcw'];
+  return {pipes:[...P.values()].sort((a,b)=>ord.indexOf(a.sys)-ord.indexOf(b.sys)||a.mat.localeCompare(b.mat)||a.d-b.d), items:[...I.values()].sort((a,b)=>a.kind.localeCompare(b.kind)||a.sz.localeCompare(b.sz))};
+}
+
+/* ---------- files: .xlsx (Office Open XML in a stored zip) and .dxf (R12), written here, no library ---------- */
+const CRC=(()=>{ const t=new Uint32Array(256); for(let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[i]=c>>>0; } return t; })();
+const crc32=b=>{ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zip(files){ const te=new TextEncoder(), parts=[], cd=[]; let off=0;
+  const u=(n,b)=>{ const a=[]; for(let i=0;i<b;i++) a.push((n>>>(8*i))&255); return a; };
+  for(const [nm,txt] of files){ const d=te.encode(txt), n=te.encode(nm), c=crc32(d), h=[...u(20,2),...u(0x0800,2),0,0,0,0,...u(0x5C21,2),...u(c,4),...u(d.length,4),...u(d.length,4),...u(n.length,2),0,0];
+    parts.push(new Uint8Array([80,75,3,4,...h]),n,d); cd.push(new Uint8Array([80,75,1,2,...u(20,2),...h,...u(0,2),...u(0,2),...u(0,2),...u(0,4),...u(off,4)]),n); off+=30+n.length+d.length; }
+  const cl=cd.reduce((t,x)=>t+x.length,0); const all=[...parts,...cd,new Uint8Array([80,75,5,6,0,0,0,0,...u(files.length,2),...u(files.length,2),...u(cl,4),...u(off,4),0,0])];
+  const o=new Uint8Array(all.reduce((t,x)=>t+x.length,0)); let k=0; all.forEach(x=>{ o.set(x,k); k+=x.length; }); return o; }
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=i=>{ let s=''; i++; while(i){ const r=(i-1)%26; s=String.fromCharCode(65+r)+s; i=(i-r-1)/26; } return s; };
+/* cell: text, number, null, or {v, f (formula), s (style)}; styles below */
+const XS={txt:0,head:1,title:2,n0:3,n1:4,n2:5,n3:6,bold:7,ok:8,warn:9,bad:10,b1:11,b2:12,wrap:13,n4:14};
+function xlsx(sheets, rtl){
+  const F=[['',164,'0'],['',165,'0.0'],['',166,'0.00'],['',167,'0.000'],['',168,'0.0000']];
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="5">${F.map(x=>`<numFmt numFmtId="${x[1]}" formatCode="${x[2]}"/>`).join('')}</numFmts>`
+   +`<fonts count="7"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF0A62C9"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF08673A"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF9A5B00"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFC4142D"/><name val="Arial"/></font></fonts>`
+   +`<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B3D74"/><bgColor indexed="64"/></patternFill></fill></fills>`
+   +`<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD0D7E2"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+   +(()=>{ const X=[[0,0,0,1],[0,1,2,0,'<alignment horizontal="center" vertical="center" wrapText="1"/>'],[0,2,0,0],[164,0,0,1],[165,0,0,1],[166,0,0,1],[167,0,0,1],[0,3,0,1],[0,4,0,1],[0,5,0,1],[0,6,0,1],[165,3,0,1],[166,3,0,1],[0,0,0,1,'<alignment vertical="top" wrapText="1"/>'],[168,0,0,1]];
+      return `<cellXfs count="${X.length}">${X.map(x=>`<xf numFmtId="${x[0]}" fontId="${x[1]}" fillId="${x[2]}" borderId="${x[3]}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${x[4]?` applyAlignment="1">${x[4]}</xf>`:'/>'}`).join('')}</cellXfs>`; })()
+   +`<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const used=new Set(), nm=sheets.map((s,i)=>{ let t=String(s.name).replace(/[\\\/?*\[\]:']/g,' ').slice(0,31).trim()||('Sheet'+(i+1)); while(used.has(t.toLowerCase())) t=t.slice(0,28)+' '+(i+1); used.add(t.toLowerCase()); return t; });
+  const sheet=s=>{ let mw=0; const body=s.rows.map((r,i)=>{ mw=Math.max(mw,r.length); return `<row r="${i+1}">${r.map((c,j)=>{ if(c==null||c==='') return ''; const o=(typeof c==='object')?c:{v:c}, ref=col(j)+(i+1), v=o.v;
+      if(o.f) return `<c r="${ref}" s="${o.s??XS.n1}"><f>${xe(o.f)}</f>${Number.isFinite(v)?`<v>${v}</v>`:''}</c>`;
+      if(typeof v==='number') return Number.isFinite(v)?`<c r="${ref}" s="${o.s??XS.n2}"><v>${v}</v></c>`:'';
+      return `<c r="${ref}" s="${o.s??0}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; }).join('')}</row>`; }).join('');
+    const h=s.head||0; return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${rtl?' rightToLeft="1"':''} showGridLines="0">${h?`<pane ySplit="${h}" topLeftCell="A${h+1}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+      +`<cols>${Array.from({length:Math.max(1,mw)},(_,j)=>`<col min="${j+1}" max="${j+1}" width="${(s.w&&s.w[j])||12}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData>${h&&s.rows.length>h?`<autoFilter ref="A${h}:${col(s.rows[h-1].length-1)}${s.last||s.rows.length}"/>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter></worksheet>`; };
+  return zip([['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${nm.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+   ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nm.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+   ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${nm.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${nm.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',styles], ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheet(s)])]);
+}
+/* DXF: ents = {t:'pl', l:layer, p:[[x,y]...], c:closed} | {t:'tx', l, x, y, h, s, a:'l'|'c'|'r'} | {t:'ci', l, x, y, r}; millimetres */
+function dxf(ents, layers){
+  const o=[], w=(c,v)=>o.push(String(c),String(v)), n=v=>(Math.round(v*1000)/1000).toString(), T=s=>[...String(s)].map(ch=>{ const u=ch.codePointAt(0); return u>126 ? (u<=0xffff?'\\U+'+u.toString(16).toUpperCase().padStart(4,'0'):'?') : u<32?' ':ch; }).join('').slice(0,250);
+  let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12; const ext=(x,y)=>{ x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y); };
+  ents.forEach(e=>{ if(e.t==='pl') e.p.forEach(q=>ext(q[0],q[1])); else ext(e.x,e.y); }); if(x0>x1){ x0=y0=0;x1=y1=1; }
+  w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(9,'$EXTMIN');w(10,n(x0));w(20,n(y0));w(9,'$EXTMAX');w(10,n(x1));w(20,n(y1));w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'TABLES');w(0,'TABLE');w(2,'LTYPE');w(70,1);w(0,'LTYPE');w(2,'CONTINUOUS');w(70,0);w(3,'Solid');w(72,65);w(73,0);w(40,0);w(0,'ENDTAB');
+  w(0,'TABLE');w(2,'LAYER');w(70,layers.length);layers.forEach(([l,c])=>{ w(0,'LAYER');w(2,l);w(70,0);w(62,c);w(6,'CONTINUOUS'); });w(0,'ENDTAB');w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'ENTITIES');
+  for(const e of ents){
+    if(e.t==='pl'){ if(e.p.length<2) continue; w(0,'POLYLINE');w(8,e.l);w(66,1);w(10,0);w(20,0);w(30,0);w(70,e.c?1:0); e.p.forEach(q=>{ w(0,'VERTEX');w(8,e.l);w(10,n(q[0]));w(20,n(q[1]));w(30,0); }); w(0,'SEQEND');w(8,e.l); }
+    else if(e.t==='ci'){ w(0,'CIRCLE');w(8,e.l);w(10,n(e.x));w(20,n(e.y));w(30,0);w(40,n(e.r)); }
+    else if(e.t==='tx'){ const s=T(e.s); if(!s.trim()) continue; const a={l:0,c:1,r:2}[e.a||'l']; w(0,'TEXT');w(8,e.l);w(10,n(e.x));w(20,n(e.y));w(30,0);w(40,n(e.h));w(1,s); if(a){ w(72,a);w(11,n(e.x));w(21,n(e.y));w(31,0); } } }
+  w(0,'ENDSEC');w(0,'EOF'); return o.join('\r\n')+'\r\n'; }
+
+return {marks, pathTo, pumpCurve, cases, compliance, refOf, accKey, takeoff, xlsx, XS, dxf, RULES};
+})();
+if(typeof module!=='undefined') module.exports = WPP;
 /* ===== Water supply pressure: text (English / Arabic). Units and digits stay Latin. ===== */
 const WPT = {
 en:{
@@ -1101,6 +1318,53 @@ ar:{
   tu_share_h:'المشاركة والطباعة', tu_share:'انسخ رابطًا يعيد فتح هذا الرسم تمامًا، أو اطبعه: يُطبع كما تراه على الشاشة.',
   tu_end_h:'أنت جاهز', tu_end:'ابنِ شبكتك الخاصة أو ابدأ من مثال. يُفحص كل تغيير وفق الكود الذي تختاره في أساس التصميم (IPC أو UPC) أثناء العمل. يمكنك إعادة هذه الجولة من «ابدأ».'
 }};
+/* text for the professional layer (English / Arabic). Units, codes and digits stay Latin. */
+Object.assign(WPT.en, {
+  r_dem:'Peak demand from the sources', dk:'Results', dk_q:'Filter the table', dk_copy:'Copy table', dk_copied:'Table copied: paste it into Excel', dk_nocopy:'The browser did not allow copying. Use the Excel export instead', dk_none:'Nothing to list',
+  dt_checks:'Checks', dt_path:'Critical path', dt_out:'Outlets', dt_pipes:'Pipes', dt_equip:'Equipment', dt_mto:'Take-off', dt_cases:'Design cases',
+  c_mk:'Mark', c_place:'Floor / zone', c_qty:'Qty', c_fu:'Fixture units', c_need:'Required', c_ok:'Result', c_grad:'Friction rate', c_start:'Start', c_lift:'Level', c_fric:'Pipe friction', c_fitl:'Outlets and bends', c_dev:'Item at the end', c_end:'End', c_vlim:'Velocity limit', c_duty:'Duty and data', c_runs:'Runs', c_case:'Case', c_crit:'Critical outlet', c_nshort:'Outlets short', c_nfast:'Pipes too fast',
+  total:'Total', rp_tbl:'Table', tu_share:'Copy a link that reopens this exact drawing. Under Project you can save it as a file, print a calculation report to sign, and export to Excel or CAD.', off:'Off', sh_mk:'Marks', o_bends:'Bends as drawn', k_bend:'bend', k_tpump:'Transfer (lifting) pump',
+  d_res:'residual', d_stat:'static', d_each:'each', d_shaft:'shaft', d_mode_curve:'fixed speed', d_mode_out:'constant pressure (VFD)', d_mode_boost:'fixed rise', d_mode_head:'fixed head',
+  st_err:'{n} errors to resolve. See Checks below.', st_warn:'{n} warnings to review.',
+  ck_bad:'Error', ck_warn:'Warning', ck_info:'Advice', ck_acc:'Accepted', ck_show:'Show', ck_accb:'Accept…', ck_re:'Reopen', ck_why:'Reason', ck_ph:'Why is this acceptable? The reason is printed in the report', ck_save:'Accept', ck_none:'No findings: every check passes.', ck_lv:'Level', ck_t:'Finding',
+  pa_to:'Path to', pa_crit:'The critical outlet', pa_sum:'Starts at {a} and arrives with {b}; {r} is required, so the margin is {m}. Pipe friction on the path: {dw} by Darcy-Weisbach, {hw} by Hazen-Williams.',
+  pa_eq:'End = start + level − pipe friction − outlets and bends ± item at the end (valve, meter, pump...). The path begins at the source or at the last open tank, where the pressure starts again.', pa_xl:'Path to {m}. Required {r}. The Start, End and Total cells are formulas.',
+  ch_len:'Length along the path', ch_head:'Level and head', ch_hgl:'Hydraulic grade', ch_need:'Needed at outlet', ch_pipe:'Pipe level', ch_path:'Hydraulic grade line along the path', ch_ph:'Pressure rise', ch_pump:'Pump and system curves', ch_pc:'Pump', ch_sys:'System',
+  ch_pumpn:'Duty: {q} at {h}. The system needs {n} to serve {t} ({s} of it static), so the pump has {m} to spare.', ch_pumpo:'Left to itself it would settle at {q}, {h}.',
+  mt_p:'Pipe', mt_i:'Fittings, valves and equipment', mt_n:'Net quantities from the drawing. A bend in a pipe counts as one elbow. Add your own allowance for waste, couplings and supports.',
+  cs_n:'The same drawing, solved again under harder conditions. A pump set to a constant outlet pressure holds it in every case, so check its duty flow too.', cs_base:'Design case', cs_main:'City main 10 % lower', cs_dem:'Peak demand 20 % higher', cs_age:'Pipes after years of use (rougher bore)', cs_pump:'One duty pump out of service (sets without a standby)', cs_all:'Lower main, higher demand and aged pipes together', cs_ok:'Every outlet served', cs_fail:'Outlets short',
+  b_code:'Code, units and demand', b_lim:'Limits and temperatures', b_loss:'Losses', b_mat:'Pipe materials', s_un:'Units', s_si:'Metric (kPa, l/s, m)', s_us:'US (psi, gpm, ft)', s_rmax:'Max friction rate', s_rmaxn:'Also used by Size pipes. Leave empty for no limit', s_age:'Pipe condition', s_agen:'Aged uses typical long-service roughness and C values', age_new:'New pipe', age_aged:'Aged pipe', s_bend:'Bends drawn in a pipe', bend_on:'Count each as an elbow (K 0.75)', bend_off:'Do not count (I add them by hand)',
+  pj:'Project', pj_un:'Untitled project', pj_h:'Project details', pj_det:'Project details', pj_dets:'Name, client, engineer, revision, assumptions', pj_name:'Project name', pj_no:'Project number', pj_client:'Client', pj_loc:'Location', pj_co:'Company', pj_by:'Prepared by', pj_chk:'Checked by', pj_app:'Approved by', pj_rev:'Revision', pj_date:'Date', pj_stat:'Status (for example: for review)', pj_notes:'Assumptions and notes',
+  pj_note:'Printed in the report and saved with the drawing, in its file and in its link. Anyone you send the link to can read them.', pj_ok:'Save details', pj_open:'Open a project file', pj_opens:'Or drop the file on the drawing', pj_save:'Save project file', pj_last:'Reopen my last drawing', pj_saved:'Project file saved to your downloads', pj_opened:'Project opened', pj_badfile:'This is not a PressureSimulator project file', pj_conf:'Replace the drawing on screen with this file? You can undo it.',
+  rep:'Calculation report', rep_s:'Title block, code checks, calculations, schedules', ex_xls:'Export to Excel', ex_xlss:'All schedules, with formulas in the calculation', ex_dxf:'Export to CAD (DXF)', ex_dxfs:'True scale in millimetres, one layer per system', ex_done:'File saved to your downloads',
+  xl_sum:'Summary', rp_h:'Water supply pressure calculation', rp_res:'Result', rp_vok:'Every outlet receives its required flow and pressure, and no check is open.', rp_vbad:'{n} outlets do not reach their required pressure.', rp_sum:'{o} outlets and {p} pipes checked. Peak demand from the sources: {q}.', rp_comp:'Checks against the code and design limits', rp_compn:'Automatic checks on this drawing. They do not replace a full review by the engineer of record.', co_req:'Requirement', co_ref:'Reference', co_ok:'Pass', co_na:'Not applicable', co_warn:'Review', co_bad:'Fail', co_info:'Advice', co_acc:'Accepted by the engineer', rp_find:'Findings', rp_draw:'Drawing', rp_drawn:'Levels and lengths to scale. Marks match the schedules. Numbers above the symbols are residual pressures.', rp_path:'Calculation to the critical outlet, {m}', rp_out:'Outlet schedule', rp_pipes:'Pipe schedule', rp_equip:'Equipment schedule', rp_meth:'Method, limits and sign-off',
+  rp_metht:'Demand: fixture units and the demand table of the selected code, never less than the largest single outlet served. Friction: Darcy-Weisbach with the Colebrook-White friction factor, or Hazen-Williams, on real bores. Valves, fittings and bends: K values on the velocity head; meters, valves and heaters: rated loss scaled by the square of the flow. Water properties follow its temperature.',
+  rp_lim:'The network is solved as a tree: loops and ring mains are not balanced. Water hammer, noise and pipe stress are not calculated. K values and equipment data are typical unless entered: confirm them against the manufacturers’ data.', rp_sig:'Signature and date', rp_by:'Calculated with PressureSimulator (beta) · abolbeil.com', rp_print:'Print or save as PDF', rp_close:'Close', rs_draw:'Drawing', rs_path:'Critical path', rs_sched:'Schedules', rs_mto:'Take-off', rs_cases:'Design cases',
+  r_press:'Residual pressure at every outlet', r_static:'Static pressure at outlets', r_velo:'Pipe velocity', r_service:'Smallest water service', r_branch:'Supply size to flush-valve fixtures', r_relief:'Temperature and pressure relief on storage heaters', r_expan:'Thermal expansion in closed systems', r_hotlen:'Hot pipe length to each outlet', r_temper:'Temperature at public lavatories', r_mix:'Mixing valve supplies', r_hotcold:'Hot and cold supply to fixtures', r_hammer:'Water hammer arrestors', r_cross:'Cross-connection and system separation', r_iso:'Isolating valves', r_boost:'Booster low-suction cutoff', r_pump:'Pump duty, suction, standby and vessel', r_tank:'Tank filling and levels', r_circ:'Hot-water circulation', r_equip:'Equipment within its ratings', r_vent:'Air vents and drain points', r_model:'Drawing and input data'
+});
+Object.assign(WPT.ar, {
+  r_dem:'الطلب الأقصى من المصادر', dk:'النتائج', dk_q:'تصفية الجدول', dk_copy:'نسخ الجدول', dk_copied:'نُسخ الجدول: الصقه في Excel', dk_nocopy:'لم يسمح المتصفح بالنسخ. استخدم التصدير إلى Excel', dk_none:'لا يوجد ما يُعرض',
+  dt_checks:'الفحوص', dt_path:'المسار الحرج', dt_out:'المخارج', dt_pipes:'المواسير', dt_equip:'المعدات', dt_mto:'حصر الكميات', dt_cases:'حالات التصميم',
+  c_mk:'الرمز', c_place:'الطابق / المنطقة', c_qty:'العدد', c_fu:'وحدات التجهيزات', c_need:'المطلوب', c_ok:'النتيجة', c_grad:'معدل الاحتكاك', c_start:'البداية', c_lift:'المنسوب', c_fric:'احتكاك الماسورة', c_fitl:'التفرعات والأكواع', c_dev:'العنصر في النهاية', c_end:'النهاية', c_vlim:'حد السرعة', c_duty:'التشغيل والبيانات', c_runs:'القطع', c_case:'الحالة', c_crit:'المخرج الحرج', c_nshort:'مخارج ناقصة', c_nfast:'مواسير سريعة',
+  total:'المجموع', rp_tbl:'جدول', tu_share:'انسخ رابطًا يعيد فتح هذا الرسم تمامًا. ومن قائمة «المشروع» يمكنك حفظه ملفًا، وطباعة تقرير حسابي للتوقيع، والتصدير إلى Excel أو CAD.', off:'بلا حد', sh_mk:'الرموز', o_bends:'الأكواع كما رُسمت', k_bend:'كوع', k_tpump:'مضخة نقل (رفع)',
+  d_res:'أثناء التدفق', d_stat:'ساكن', d_each:'لكل مضخة', d_shaft:'على العمود', d_mode_curve:'سرعة ثابتة', d_mode_out:'ضغط ثابت (VFD)', d_mode_boost:'رفع ثابت', d_mode_head:'ارتفاع ثابت',
+  st_err:'أخطاء يجب حلها: {n}. انظر الفحوص أدناه.', st_warn:'تحذيرات للمراجعة: {n}.',
+  ck_bad:'خطأ', ck_warn:'تحذير', ck_info:'نصيحة', ck_acc:'مقبول هندسيًا', ck_show:'أظهره', ck_accb:'قبول…', ck_re:'إعادة فتح', ck_why:'السبب', ck_ph:'لماذا هذا مقبول؟ يُطبع السبب في التقرير', ck_save:'قبول', ck_none:'لا ملاحظات: كل الفحوص ناجحة.', ck_lv:'المستوى', ck_t:'الملاحظة',
+  pa_to:'المسار إلى', pa_crit:'المخرج الحرج', pa_sum:'يبدأ عند {a} ويصل {b}، والمطلوب {r}، فالهامش {m}. احتكاك المواسير على المسار: {dw} حسب Darcy-Weisbach، و{hw} حسب Hazen-Williams.',
+  pa_eq:'النهاية = البداية + المنسوب − احتكاك الماسورة − التفرعات والأكواع ± العنصر في النهاية (محبس، عداد، مضخة...). يبدأ المسار من المصدر أو من آخر خزان مفتوح، حيث يبدأ الضغط من جديد.', pa_xl:'المسار إلى {m}. المطلوب {r}. خلايا البداية والنهاية والمجموع معادلات.',
+  ch_len:'الطول على المسار', ch_head:'المنسوب والضاغط', ch_hgl:'خط الضاغط', ch_need:'المطلوب', ch_pipe:'منسوب الماسورة', ch_path:'خط التدرج الهيدروليكي على المسار', ch_ph:'رفع الضغط', ch_pump:'منحنيات المضخة والنظام', ch_pc:'المضخة', ch_sys:'النظام',
+  ch_pumpn:'التشغيل: {q} عند {h}. يحتاج النظام {n} لخدمة {t} (منها {s} ساكنة)، ففائض المضخة {m}.', ch_pumpo:'لو تُركت وحدها لاستقرت عند {q} و{h}.',
+  mt_p:'المواسير', mt_i:'القطع والمحابس والمعدات', mt_n:'كميات صافية من الرسم. كل انحناء في ماسورة يُحسب كوعًا واحدًا. أضف نسبتك للهدر والوصلات والحوامل.',
+  cs_n:'الرسم نفسه محسوبًا من جديد في ظروف أصعب. المضخة المضبوطة على ضغط خروج ثابت تحافظ عليه في كل الحالات، فافحص تدفق تشغيلها أيضًا.', cs_base:'حالة التصميم', cs_main:'ضغط الخط العمومي أقل بنسبة 10 %', cs_dem:'الطلب الأقصى أعلى بنسبة 20 %', cs_age:'المواسير بعد سنوات من الاستخدام (خشونة أعلى)', cs_pump:'تعطل مضخة عاملة (للمجموعات بلا احتياط)', cs_all:'ضغط أقل وطلب أعلى ومواسير قديمة معًا', cs_ok:'كل المخارج مخدومة', cs_fail:'مخارج ناقصة',
+  b_code:'الكود والوحدات والطلب', b_lim:'الحدود ودرجات الحرارة', b_loss:'الفواقد', b_mat:'مواد المواسير', s_un:'الوحدات', s_si:'مترية (kPa, l/s, m)', s_us:'أمريكية (psi, gpm, ft)', s_rmax:'أقصى معدل احتكاك', s_rmaxn:'يستخدمه أيضًا زر تحديد المقاسات. اتركه فارغًا لعدم التحديد', s_age:'حالة المواسير', s_agen:'المواسير القديمة تستخدم قيمًا معتادة للخشونة وC بعد الخدمة الطويلة', age_new:'مواسير جديدة', age_aged:'مواسير قديمة', s_bend:'الانحناءات المرسومة في الماسورة', bend_on:'يُحسب كل منها كوعًا (K 0.75)', bend_off:'لا تُحسب (أضيفها يدويًا)',
+  pj:'المشروع', pj_un:'مشروع بلا اسم', pj_h:'بيانات المشروع', pj_det:'بيانات المشروع', pj_dets:'الاسم والعميل والمهندس والمراجعة والافتراضات', pj_name:'اسم المشروع', pj_no:'رقم المشروع', pj_client:'العميل', pj_loc:'الموقع', pj_co:'الشركة', pj_by:'إعداد', pj_chk:'مراجعة', pj_app:'اعتماد', pj_rev:'رقم المراجعة', pj_date:'التاريخ', pj_stat:'الحالة (مثل: للمراجعة)', pj_notes:'الافتراضات والملاحظات',
+  pj_note:'تُطبع في التقرير وتُحفظ مع الرسم، في ملفه وفي رابطه. كل من ترسل إليه الرابط يستطيع قراءتها.', pj_ok:'حفظ البيانات', pj_open:'فتح ملف مشروع', pj_opens:'أو أسقط الملف على الرسم', pj_save:'حفظ ملف المشروع', pj_last:'إعادة فتح آخر رسم لي', pj_saved:'حُفظ ملف المشروع في التنزيلات', pj_opened:'فُتح المشروع', pj_badfile:'هذا ليس ملف مشروع من محاكي ضغط الماء', pj_conf:'هل تستبدل الرسم الحالي بهذا الملف؟ يمكنك التراجع.',
+  rep:'التقرير الحسابي', rep_s:'بيانات المشروع وفحوص الكود والحسابات والجداول', ex_xls:'تصدير إلى Excel', ex_xlss:'كل الجداول، مع معادلات في الحساب', ex_dxf:'تصدير إلى CAD (DXF)', ex_dxfs:'مقياس حقيقي بالملليمتر، طبقة لكل نظام', ex_done:'حُفظ الملف في التنزيلات',
+  xl_sum:'الملخص', rp_h:'حساب ضغط تغذية المياه', rp_res:'النتيجة', rp_vok:'كل مخرج يحصل على التدفق والضغط المطلوبين، ولا توجد ملاحظات مفتوحة.', rp_vbad:'عدد المخارج التي لا تبلغ الضغط المطلوب: {n}.', rp_sum:'المخارج المفحوصة: {o}، والمواسير: {p}. الطلب الأقصى من المصادر: {q}.', rp_comp:'الفحوص مقابل الكود وحدود التصميم', rp_compn:'فحوص آلية على هذا الرسم. لا تغني عن المراجعة الكاملة من المهندس المسؤول.', co_req:'المتطلب', co_ref:'المرجع', co_ok:'ناجح', co_na:'لا ينطبق', co_warn:'للمراجعة', co_bad:'غير ناجح', co_info:'نصيحة', co_acc:'مقبول من المهندس', rp_find:'الملاحظات', rp_draw:'الرسم', rp_drawn:'المناسيب والأطوال بمقياس حقيقي. الرموز تطابق الجداول. الأرقام فوق الرموز هي الضغوط أثناء التدفق.', rp_path:'الحساب حتى المخرج الحرج، {m}', rp_out:'جدول المخارج', rp_pipes:'جدول المواسير', rp_equip:'جدول المعدات', rp_meth:'الطريقة والحدود والتوقيع',
+  rp_metht:'الطلب: وحدات التجهيزات وجدول الطلب في الكود المختار، ولا يقل عن أكبر مخرج منفرد. الاحتكاك: Darcy-Weisbach مع معامل Colebrook-White، أو Hazen-Williams، على الأقطار الداخلية الحقيقية. المحابس والقطع والأكواع: قيم K على ضاغط السرعة. العدادات والمحابس والسخانات: الفقد المقنن مضروبًا في مربع نسبة التدفق. خواص الماء تتبع درجة حرارته.',
+  rp_lim:'تُحل الشبكة على شكل شجرة: لا توزَّع التدفقات في الحلقات المغلقة. لا تُحسب المطرقة المائية ولا الضوضاء ولا إجهادات المواسير. قيم K وبيانات المعدات قيم معتادة ما لم تُدخلها: تأكد منها من بيانات الصانعين.', rp_sig:'التوقيع والتاريخ', rp_by:'حُسب بواسطة محاكي ضغط الماء (نسخة تجريبية) · abolbeil.com', rp_print:'طباعة أو حفظ PDF', rp_close:'إغلاق', rs_draw:'الرسم', rs_path:'المسار الحرج', rs_sched:'الجداول', rs_mto:'الكميات', rs_cases:'حالات التصميم',
+  r_press:'الضغط أثناء التدفق عند كل مخرج', r_static:'الضغط الساكن عند المخارج', r_velo:'السرعة في المواسير', r_service:'أصغر مقاس لخط التغذية', r_branch:'مقاس تغذية تجهيزات محبس الدفق', r_relief:'صمام أمان الحرارة والضغط على سخانات التخزين', r_expan:'التمدد الحراري في الأنظمة المغلقة', r_hotlen:'طول ماسورة الماء الساخن حتى كل مخرج', r_temper:'درجة الحرارة عند المغاسل العامة', r_mix:'تغذية محابس الخلط', r_hotcold:'التغذية الباردة والساخنة للتجهيزات', r_hammer:'مانعات المطرقة المائية', r_cross:'منع التلوث والفصل بين الأنظمة', r_iso:'محابس العزل', r_boost:'فصل المضخة عند انخفاض ضغط السحب', r_pump:'تشغيل المضخات والسحب والاحتياط ووعاء الضغط', r_tank:'ملء الخزانات ومناسيبها', r_circ:'تدوير الماء الساخن', r_equip:'المعدات ضمن حدودها المقننة', r_vent:'محابس الهواء ونقاط التصريف', r_model:'الرسم والبيانات المدخلة'
+});
 /* ===== Water supply pressure: editor (true-scale elevation drawing) ===== */
 (()=>{
 'use strict';
@@ -1108,7 +1372,18 @@ const host = document.getElementById('wp'); if(!host) return;
 const HASH_AT_LOAD = location.hash;
 const E = WPE, LANG = (document.documentElement.lang||'en').slice(0,2)==='ar' ? 'ar' : 'en', T = WPT[LANG];
 const tr = (k,o)=>{ let s = T[k]!=null ? T[k] : (WPT.en[k]!=null ? WPT.en[k] : k); if(o) for(const x in o) s = s.split('{'+x+'}').join(o[x]); return s; };
-const f = (v,d)=> Number.isFinite(v) ? v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
+const f = (v,d)=> Number.isFinite(v) ? v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/^-(?=[0.,]*$)/,'') : '—';
+/* units: the engine always works in SI. The display can be US customary; numbers with a unit are converted on the way out, typed values on the way in */
+const UN = {'kPa':['psi',0.1450377,0,1], 'Pa/m':['psi/100ft',0.00442075,0,2], 'kPa/m':['psi/ft',0.0442075,0,3], 'l/s':['gpm',15.850323,0,1], 'l/h':['gph',0.264172,0,1], 'm/s':['ft/s',3.28084,0,1], 'm³/h':['gpm',4.402868,0,1], 'm³':['gal',264.172,0,0],
+  'm':['ft',3.28084,0,1], 'mm':['in',0.0393701,0,3], 'L':['gal',0.264172,0,1], 'kW':['hp',1.341022,0,2], 'W/m':['BTU/h·ft',1.039957,0,1], 'W':['BTU/h',3.412142,0,0], '°C':['°F',1.8,32,0]};
+const US = ()=> ST.set.un==='us', uv = (v,u)=> US() && UN[u] && Number.isFinite(v) ? v*UN[u][1]+UN[u][2] : v, uu = u=> US() && UN[u] ? UN[u][0] : (u||''), ud = (u,d)=> US() && UN[u] ? UN[u][3] : d;
+const fu = (v,u,d)=> f(uv(v,u), ud(u,d));   // number only, in the display unit
+const URX = /((?:[-+]?\d[\d,]*\.?\d*\s*(?:×|\/|–)\s*)*[-+]?\d[\d,]*\.?\d*)\s?(kPa\/m|kPa|Pa\/m|l\/s|l\/h|m\/s|m³\/h|m³|mm|kW|W\/m|°C|m|L|W)(?![\w³\/"(])/g;
+const NUR = new RegExp('((?:[-+−]?\\d[\\d,]*\\.?\\d*\\s*(?:×|\\/|–)\\s*)*[-+−]?\\d[\\d,]*\\.?\\d*)\\s?('+[...Object.keys(UN),...Object.values(UN).map(x=>x[0])].sort((a,b)=>b.length-a.length).join('|')+')(?![\\w³\\/"(])','g');
+const uTxt = t => LANG==='ar' ? String(uTx0(t)).replace(NUR,'\u2066$&\u2069') : uTx0(t);   // in Arabic text a number and its unit stay in left-to-right order
+function uTx0(t){ if(!US()) return t;
+  t = String(t).replace(/[\d.]+ (?:m|kPa|°C) \(([\d.]+ (?:ft|psi|°F))\)/g,'$1').replace(/([\d.]+ psi) \([\d.]+ kPa\)/g,'$1');
+  return t.replace(URX,(all,nums,u)=> nums.replace(/[-+]?\d[\d,]*\.?\d*/g, x=>{ const v=+x.replace(/,/g,''); return (x[0]==='+'&&v>=0?'+':'')+f(v*UN[u][1]+UN[u][2], UN[u][3]); })+' '+UN[u][0]); }
 const esc = s=> String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -1127,7 +1402,7 @@ const css = `
 #wp .ib[disabled]{opacity:.4;pointer-events:none}
 #wp .ib.icon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #wp select.ib{appearance:auto;padding:6px 8px}
-#wp .wpgrid{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:14px;align-items:start}
+#wp .wpgrid{display:grid;grid-template-columns:204px minmax(0,1fr) 330px;gap:14px;align-items:start}
 @media(max-width:1180px){#wp .wpgrid{grid-template-columns:180px minmax(0,1fr)}#wp .wpprops{grid-column:1/-1}}
 @media(max-width:760px){#wp .wpgrid{grid-template-columns:1fr}}
 #wp .wppal{padding:12px;max-height:calc(clamp(420px,66vh,720px) + 44px);overflow-y:auto;scrollbar-width:thin}
@@ -1152,13 +1427,15 @@ const css = `
 #wp .stage{position:relative;height:clamp(420px,66vh,720px);overflow:hidden;border-radius:0 0 16px 16px}
 #wp .stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
 #wp .stage.m-pipe svg,#wp .stage.m-level svg{cursor:crosshair}
-#wp .stage .cvhint{position:absolute;left:10px;bottom:8px;right:120px;font-size:12px;color:var(--muted);pointer-events:none;text-align:start}
+#wp .stage .cvhint{position:absolute;left:62px;bottom:8px;right:120px;font-size:12px;color:var(--muted);pointer-events:none;text-align:start}
 #wp .stage input.lbl{position:absolute;z-index:3;font:600 13px "IBM Plex Sans",sans-serif;padding:3px 6px;border:2px solid var(--blue);border-radius:7px;background:var(--card);color:inherit;width:160px;transform:translate(-50%,0)}
 #wp .ghost{position:fixed;z-index:50;pointer-events:none;width:34px;height:34px;transform:translate(-50%,-50%);opacity:.85}
-#wp .wpprops{padding:14px 16px}
+#wp .wpprops{padding:14px 16px;max-height:calc(clamp(420px,66vh,720px) + 44px);overflow-y:auto;scrollbar-width:thin;box-sizing:border-box}
+@media(max-width:1180px){#wp .wpprops{max-height:none}}
 #wp .wpprops h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
-#wp .wpprops .f{grid-template-columns:1fr 112px 40px}
-#wp .wpprops .f.w2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+#wp .wpprops .f{grid-template-columns:minmax(0,1fr) 100px 52px;gap:8px}
+#wp .wpprops .f.w2{grid-template-columns:1fr;gap:4px}
+#wp .wpprops details .grp{margin-top:10px}
 #wp .wpprops .f.w2 select{text-align:start;text-align-last:auto;font:600 13.5px "IBM Plex Sans",sans-serif}
 #wp .wpprops .f input[type=text]{text-align:start;font-family:"IBM Plex Sans",sans-serif}
 #wp .wpprops .ro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 6%,transparent);border:1px solid var(--line)}
@@ -1184,7 +1461,6 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 #wp table.ref td.ok{color:var(--ok);font-weight:600} #wp table.ref td.bad{color:var(--bad);font-weight:600} #wp table.ref td.warn{color:var(--warn);font-weight:600}
 #wp table.ref tbody tr{cursor:pointer}
 #wp table.ref tbody tr:hover td{background:color-mix(in srgb,var(--blue) 6%,transparent)}
-#wp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
 .wpsvg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--draw);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
 .wpsvg .sym text{stroke:none}
 .wpsvg .mono{font-family:"IBM Plex Mono",monospace}
@@ -1204,7 +1480,7 @@ html[dir=rtl] #wp .wpprops .ro b{text-align:left}
 #wp .wbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #wp.wpfull{position:fixed;inset:0;z-index:55;margin:0;max-width:none;overflow:auto;padding:10px 12px;background:var(--bg,#0b1220);box-sizing:border-box}
 #wp.wpfull .wpgrid{grid-template-columns:220px minmax(0,1fr) 330px}
-#wp.wpfull .stage{height:calc(100vh - 150px);min-height:420px}
+#wp.wpfull .stage{height:calc(100vh - 176px);min-height:420px}
 #wp.wpfull .wppal{max-height:calc(100vh - 110px)}
 #wp.wpfull .wpprops{max-height:calc(100vh - 110px);overflow:auto}
 @media(max-width:1100px){#wp.wpfull .wpgrid{grid-template-columns:180px minmax(0,1fr)}}
@@ -1252,7 +1528,7 @@ html.wpfull-on{overflow:hidden}
 .wpsvg .box{fill:color-mix(in srgb,var(--sel) 10%,transparent);stroke:var(--sel);stroke-dasharray:4 3}
 .wpsvg .sbar{stroke:var(--draw);stroke-width:2}
 @media (prefers-reduced-motion:reduce){.wpsvg .pflow{animation:none;display:none}}
-@media print{#toast,.toast{display:none!important}main,.band{padding-top:0!important;padding-bottom:0!important}.wrap,main,section,.tool,.card:has(#wp){max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}#wp .wpprint,#wp .wpbar,#wp .pbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}html.pr-draw .tool header p{display:none!important}html.pr-draw #wp .wpres,html.pr-draw #wp .wpwarn,html.pr-draw #wp .wptab,html.pr-sum #wp .wptab{display:none!important}#wp .stage{border:0;box-shadow:none}#wp .wpgrid{display:block}#wp .stage{height:auto}#wp .stage svg{height:100%}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
+@media print{#toast,.toast{display:none!important}main,.band{padding-top:0!important;padding-bottom:0!important}.wrap,main,section,.tool,.card:has(#wp){max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}#wp .wpprint,#wp .wpbar,#wp .pbar,#wp .wppal,#wp .wpprops,#wp .toggles,#wp .cvhint,#wp .wpwarn button.more{display:none!important}html.pr-draw .tool header p{display:none!important}html.pr-draw #wp .wpres,html.pr-draw #wp .dock,html.pr-sum #wp .dock,#wp .dtabs,#wp .dtools,#wp .ackb{display:none!important}#wp .dpan{display:block!important;max-height:none!important;overflow:visible!important}#wp .stage{border:0;box-shadow:none}#wp .wpgrid{display:block}#wp .stage{height:auto}#wp .stage svg{height:100%}#wp .wpcv{break-inside:avoid}#wp .wpwarn .status{break-inside:avoid}}
 `;
 const sty = document.createElement('style'); sty.textContent = css + '\n#wp .wpstart{position:relative}\n#wp #wa_start{background:color-mix(in srgb,var(--blue) 14%,var(--card));border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}\n#wp .wpmenu{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;min-width:270px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}\n#wp .wpmenu button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:8px;font-size:14px}\n#wp .wpmenu button:hover,#wp .wpmenu button:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent)}\n#wp .wpmenu button svg{width:20px;height:20px;grid-row:span 2}\n#wp .wpmenu button b{font-weight:600}\n#wp .wpmenu button small{color:var(--muted);font-size:12.5px;grid-column:2}\n#wp .wpmenu button.sub{grid-template-columns:1fr;padding:6px 10px 6px 42px;font-size:13.5px}\n[dir=rtl] #wp .wpmenu button.sub{padding:6px 42px 6px 10px}\n#wp .wpmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}\n#wp .wpmenu .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:6px 12px 8px;font-size:13px}\n#wp .wpmenu .keys kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px;white-space:nowrap;direction:ltr}\n.wptut-spot{position:fixed;z-index:9998;border-radius:12px;pointer-events:none;box-shadow:0 0 0 3px var(--blue),0 0 0 9999px rgba(4,9,20,.50);transition:left .25s,top .25s,width .25s,height .25s}\n.wptut-spot.pulse{animation:wptutp 1.6s ease-in-out infinite}\n@keyframes wptutp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 70%,transparent),0 0 0 9999px rgba(4,9,20,.50)}}\n.wptut-bub{position:fixed;z-index:9999;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;transition:left .25s,top .25s}\n.wptut-bub .tc{display:flex;align-items:center;gap:8px;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}\n.wptut-bub .tc .bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}\n.wptut-bub .tc .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}\n.wptut-bub h4{margin:8px 0 4px;font:600 17px "IBM Plex Sans",sans-serif}\n.wptut-bub p{margin:0 0 8px}\n.wptut-bub .st{display:flex;gap:8px;align-items:center;margin:6px 0 10px;padding:7px 10px;border-radius:9px;font-size:13.5px;background:color-mix(in srgb,var(--amber,#e0a100) 14%,transparent)}\n.wptut-bub .st.ok{background:color-mix(in srgb,var(--green,#2e9d5b) 18%,transparent)}\n.wptut-bub .st b{font-variant-numeric:tabular-nums}\n.wptut-bub .bt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.wptut-bub .bt .sp{flex:1}\n.wptut-bub button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:600 13.5px "IBM Plex Sans",sans-serif}\n.wptut-bub button.pr{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#06121f)}\n.wptut-bub button.pr.soft{opacity:.6}\n.wptut-bub .st.shake{animation:wptuts .4s}\n@keyframes wptuts{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}\n.wptut-bub button.ln{border-color:transparent;color:var(--muted);padding-inline:6px}\n.wptut-bub button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}\n.wptut-bub.dock{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}\n.wptut-bub.welcome{right:18px;bottom:18px;left:auto;top:auto}\n[dir=rtl] .wptut-bub.welcome{left:18px;right:auto}\n@media print{.wptut-spot,.wptut-bub{display:none!important}}\n'; document.head.appendChild(sty);
 
@@ -1330,10 +1606,11 @@ const iconFor = (k,extra)=>`<svg viewBox="-17 -17 34 34" aria-hidden="true" clas
 /* ---------- state ---------- */
 // pipe defaults are kept with the project: material by system (matc cold, math hot/warm/return, matn non-potable, '' = as cold),
 // and the pipe tool's own choice (tsys system, tmat material, '' = by system; tbo bore in mm)
-const SET0 = ()=>({code:'ipc', method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1, matc:'cu', math:'cu', matn:'', tsys:'', tmat:'', tbo:19.94});
-let ST = {set:SET0(), nodes:[], pipes:[], levels:[], zones:[], seq:1};
+const SET0 = ()=>({code:'ipc', method:'dw', occ:'priv', curve:'auto', tc:15, th:55, vc:2.4, vh:1.5, vhh:0.9, pmax:552, div:1, matc:'cu', math:'cu', matn:'', tsys:'', tmat:'', tbo:19.94, un:'si', rmax:0, age:'new', bend:'on'});
+const PRJ = ['name','no','client','loc','co','by','chk','app','rev','stat','date','notes'];   // project details, printed in the report's title block
+let ST = {set:SET0(), nodes:[], pipes:[], levels:[], zones:[], prj:{}, acc:{}, seq:1};
 let R = null, sel = new Set(), mode = 'sel', snap = true, view = {k:34, px:90, py:420};
-let show = {p:true, s:false, lab:true, col:false};
+let show = {p:true, s:false, lab:true, col:false, mk:false};
 const SYSL = ['cw','hw','ww','hwr','pw','npcw'];
 let pipeFrom = null, rubber = null, box = null, undoS = [], redoS = [];
 let run = null;   // a pipe run being drawn: {last: node id, dir: 'h'|'v'|null, fresh: Set of the bend points it created}
@@ -1356,11 +1633,11 @@ function pumpSet(n){ const np=Math.max(1,Math.round(+n.np||1)), nt=Math.max(np,M
 function drawName(n){ if(n.k==='pump') return (isDefLab(n) ? (n.role==='lift'?'TP':'BP') : n.lab) + pumpSet(n); if(!isDefLab(n)) return n.lab; if(n.k==='heat') return HABBR[n.hsub||'boiler']; return ABBR[n.k] || defName(n); }
 function defName(n){ if(n.k==='fix') return (E.FIX[n.ft]||E.FIX.lav).ab; return tr('k_'+n.k); }
 
-function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, zones:ST.zones||[], seq:ST.seq}); }
+function snapshot(){ return JSON.stringify({set:ST.set, nodes:ST.nodes, pipes:ST.pipes, levels:ST.levels, zones:ST.zones||[], ...(Object.keys(ST.prj||{}).length?{prj:ST.prj}:{}), ...(Object.keys(ST.acc||{}).length?{acc:ST.acc}:{}), seq:ST.seq}); }
 function pushUndo(){ const t=snapshot(); if(undoS.length && undoS[undoS.length-1]===t) return;   // no empty steps
   undoS.push(t); let bytes=undoS.reduce((a,x)=>a+x.length,0);   // keep at most 120 steps and about 16 MB of history
   while(undoS.length>1 && (undoS.length>120 || bytes>8e6)){ bytes-=undoS.shift().length; } redoS = []; }
-function loadSnap(s){ const d = JSON.parse(s); ST = {set:Object.assign(SET0(), d.set||{}), nodes:d.nodes||[], pipes:d.pipes||[], levels:d.levels||[], zones:d.zones||[], seq:d.seq||1}; }
+function loadSnap(s){ const d = JSON.parse(s); ST = {set:Object.assign(SET0(), d.set||{}), nodes:d.nodes||[], pipes:d.pipes||[], levels:d.levels||[], zones:d.zones||[], prj:d.prj||{}, acc:d.acc||{}, seq:d.seq||1}; }
 function undo(){ if(!undoS.length) return; redoS.push(snapshot()); loadSnap(undoS.pop()); sel.clear(); run=null; pipeFrom=null; rubber=null; changed(); }
 function redo(){ if(!redoS.length) return; undoS.push(snapshot()); loadSnap(redoS.pop()); sel.clear(); run=null; pipeFrom=null; rubber=null; changed(); }
 
@@ -1375,6 +1652,7 @@ function clean(d){
   if(MK.includes(ds.tmat)) s.tmat=ds.tmat; if(SYSL.includes(ds.tsys)) s.tsys=ds.tsys; if(Number.isFinite(+ds.tbo) && +ds.tbo>5 && +ds.tbo<400) s.tbo=+ds.tbo;
   s.code = ds.code==='upc'?'upc':'ipc'; s.method = ds.method==='hw'?'hw':'dw'; s.occ = ds.occ==='pub'?'pub':'priv'; s.curve = ['tank','valve'].includes(ds.curve)?ds.curve:'auto';
   s.tc=num(ds.tc,1,40,15); s.th=num(ds.th,30,95,55); s.vc=num(ds.vc,0.3,6,2.4); s.vh=num(ds.vh,0.3,6,1.5); s.vhh=num(ds.vhh,0.2,6,0.9); s.pmax=num(ds.pmax,100,2000,552); s.div=num(ds.div,0.1,3,1);
+  s.un = ds.un==='us'?'us':'si'; s.age = ds.age==='aged'?'aged':'new'; s.bend = ds.bend==='off'?'off':'on'; s.rmax = num(ds.rmax,0,5000,0);
   // ids go into attributes: only letters, digits and _ . - are kept (a link cannot smuggle quotes or markup); each kind has its own map
   const MAPS = {}; let idn = 0;
   const sidIn = (ns,v)=>{ const m=MAPS[ns]||(MAPS[ns]=new Map()), raw=String(v==null?'':v); if(m.has(raw)) return m.get(raw); let t=raw.slice(0,12);
@@ -1413,7 +1691,11 @@ function clean(d){
   all.forEach(id=>{ const m=/^[a-z]+(\d+)$/.exec(id); if(m) seq=Math.max(seq, +m[1]+1); });
   // ids must be unique
   const u=new Set(); for(const o of [...nodes,...pipes,...levels,...zones]){ if(u.has(o.id)) o.id='d'+(seq++); u.add(o.id); }
-  return {set:s, nodes, pipes, levels, zones, seq};
+  const prj={}, dp=(d&&d.prj&&typeof d.prj==='object')?d.prj:{}; PRJ.forEach(k=>{ if(!own(dp,k)||dp[k]==null) return; const v = k==='notes' ? String(dp[k]).split('\n').slice(0,40).map(x=>safeTxt(x,300)).join('\n').slice(0,2000) : safeTxt(dp[k],90); if(v) prj[k]=v; });
+  // accepted checks: code|id -> the engineer's reason. Ids are remapped like everything else
+  const acc={}, da=(d&&d.acc&&typeof d.acc==='object')?d.acc:{}; Object.keys(da).slice(0,400).forEach(k=>{ const m=/^([a-z0-9]{2,20})\|(.*)$/.exec(k); if(!m) return; const hot=/#h$/.test(m[2]), raw=m[2].replace(/#h$/,''); let id=raw; for(const ns of ['n','p','l','z']) if(MAPS[ns]&&MAPS[ns].has(raw)){ id=MAPS[ns].get(raw); break; }
+    if(id && !u.has(id)) return; const t=safeTxt(da[k],200); if(t) acc[m[1]+'|'+id+(hot?'#h':'')]=t; });
+  return {set:s, nodes, pipes, levels, zones, prj, acc, seq};
 }
 
 /* ---------- layout ---------- */
@@ -1453,10 +1735,12 @@ const I = {
   redo:'<path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(0 -4)"/>',
   del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   dup:'<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 00-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/>',
-  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  full:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  file:'<path d="M3 6h6l2 3h10v10H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  rep:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h7M9 8h3" stroke="currentColor" stroke-width="2"/>',
   rot:'<path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   flip:'<path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  fit:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  fit:'<path d="M3 8V4h4M21 8V4h-4M3 16v4h4M21 16v4h-4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="8" width="9" height="8" fill="currentColor"/>',
   zin:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5M7 10h6M10 7v6" stroke="currentColor" stroke-width="2"/>',
   zout:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5M7 10h6" stroke="currentColor" stroke-width="2"/>',
   snap:'<path d="M4 4h16v16H4zM4 12h16M12 4v16" fill="none" stroke="currentColor" stroke-width="1.6"/>',
@@ -1464,12 +1748,17 @@ const I = {
 };
 const ib = (id,ic,label,extra='')=>`<button type="button" class="ib${extra.includes('icon')?' icon':''}" id="${id}" title="${esc(label)}" aria-label="${esc(label)}" ${extra.replace('icon','')}><svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg><span>${esc(label)}</span></button>`;
 
+const DTABS = ['checks','path','out','pipes','equip','mto','cases'];
 host.innerHTML = `
 <div class="wpbar" role="toolbar" aria-label="Drawing tools">
   <div class="wpstart">${ib('wa_start','start',tr('start'),'aria-haspopup="true" aria-expanded="false"')}<div class="wpmenu" id="wa_menu" role="menu" hidden></div></div>
   ${ib('wa_new','new',tr('m_newp'))}
   <select class="ib" id="wa_ex" aria-label="${esc(tr('ex'))}"><option value="">${esc(tr('ex_pick'))}</option>${[1,2,3,4,5].map(i=>`<option value="${i}">${esc(tr('ex'+i))}</option>`).join('')}</select>
   ${ib('wa_size','size',tr('size'))}
+  <span class="sep"></span>
+  <div class="wpstart">${ib('wa_prj','file',tr('pj'),'aria-haspopup="true" aria-expanded="false"')}<div class="wpmenu" id="wa_pmenu" role="menu" hidden></div></div>
+  ${ib('wa_rep','rep',tr('rep'))}
+  <button type="button" class="ptitle" id="wp_ptitle"></button>
   <span class="brk"></span>
   <div class="grp" role="group">${ib('wm_sel','sel',tr('mode_sel'),'aria-pressed="true"')}${ib('wm_pipe','pipe',tr('mode_pipe'),'aria-pressed="false"')}${ib('wm_level','level',tr('mode_level'),'aria-pressed="false" icon')}${ib('wm_box','box',tr('mode_box'),'aria-pressed="false" icon')}${ib('wm_zone','zone',tr('mode_zone'),'aria-pressed="false" icon')}</div>
   <span class="sep"></span>
@@ -1494,26 +1783,28 @@ host.innerHTML = `
         <label><input type="checkbox" id="wt_s"> ${esc(tr('sh_s'))}</label>
         <label><input type="checkbox" id="wt_lab" checked> ${esc(tr('sh_lab'))}</label>
         <label><input type="checkbox" id="wt_col"> ${esc(tr('sh_col'))}</label>
+        <label><input type="checkbox" id="wt_mk"> ${esc(tr('sh_mk'))}</label>
         <span style="margin-inline-start:auto">${esc(tr('scaleNote'))}</span>
       </div>
       <div class="stage" id="wstage" dir="ltr"><svg id="w_svg" class="wpsvg" role="img" aria-label="${esc(tr('scaleNote'))}" tabindex="0"></svg><div class="cvhint" id="wp_cvh">${esc(tr('canvasHint'))}</div></div>
     </div>
-    <div class="wpres">
-      <div class="res">
-        <div class="main"><span>${esc(tr('r_crit'))}</span><b id="wp_o_p">—</b></div>
-        <div><span>${esc(tr('r_req'))}</span><b id="wp_o_r">—</b></div>
-        <div><span>${esc(tr('r_stat'))}</span><b id="wp_o_s">—</b></div>
-        <div><span>${esc(tr('r_vel'))}</span><b id="wp_o_v">—</b></div>
-      </div>
-      <div class="status" id="wp_status"></div>
-      <div class="wpwarn" id="wp_warn"></div>
-    </div>
   </div>
   <div class="card wpprops" id="wp_props" aria-live="polite"></div>
 </div>
-<div class="two">
-  <div class="card wptab" tabindex="0" role="region" aria-label="${esc(tr('t_out'))}"><h3>${esc(tr('t_out'))}</h3><table class="ref" id="wp_tout"><thead><tr><th scope="col">${esc(tr('c_name'))}</th><th scope="col">${esc(tr('c_lvl'))}</th><th scope="col">${esc(tr('c_p'))}</th><th scope="col">${esc(tr('c_ps'))}</th><th scope="col">${esc(tr('c_req'))}</th><th scope="col">${esc(tr('c_res'))}</th></tr></thead><tbody></tbody></table></div>
-  <div class="card wptab" tabindex="0" role="region" aria-label="${esc(tr('t_pipes'))}"><h3>${esc(tr('t_pipes'))}</h3><table class="ref" id="wp_tpipe"><thead><tr><th scope="col">${esc(tr('c_from'))}</th><th scope="col">${esc(tr('c_sz'))}</th><th scope="col">${esc(tr('c_l'))}</th><th scope="col">${esc(tr('c_q'))}</th><th scope="col">${esc(tr('c_v'))}</th><th scope="col">${esc(tr('c_dp'))}</th></tr></thead><tbody></tbody></table></div>
+<div class="wpres">
+  <div class="res">
+    <div class="main"><span>${esc(tr('r_crit'))}</span><b id="wp_o_p">—</b></div>
+    <div><span>${esc(tr('r_req'))}</span><b id="wp_o_r">—</b></div>
+    <div><span>${esc(tr('r_stat'))}</span><b id="wp_o_s">—</b></div>
+    <div><span>${esc(tr('r_vel'))}</span><b id="wp_o_v">—</b></div>
+    <div><span>${esc(tr('r_dem'))}</span><b id="wp_o_q">—</b></div>
+  </div>
+  <div class="status" id="wp_status"></div>
+</div>
+<div class="card dock" id="wp_dock">
+  <div class="dtabs" role="tablist" aria-label="${esc(tr('dk'))}">${DTABS.map((k,i)=>`<button type="button" role="tab" id="wd_t_${k}" data-dt="${k}" aria-controls="wd_p_${k}" aria-selected="${i===0}" tabindex="${i?-1:0}">${esc(tr('dt_'+k))}<i></i></button>`).join('')}</div>
+  <div class="dtools" id="wd_tools"><input type="search" id="wd_q" placeholder="${esc(tr('dk_q'))}" aria-label="${esc(tr('dk_q'))}" autocomplete="off"><button type="button" class="ib" id="wd_copy"><svg viewBox="0 0 24 24" aria-hidden="true">${I.dup}</svg><span>${esc(tr('dk_copy'))}</span></button></div>
+  ${DTABS.map((k,i)=>`<div class="dpan wptab${k==='checks'?' wpwarn':''}" role="tabpanel" id="wd_p_${k}" aria-labelledby="wd_t_${k}" tabindex="0"${i?' hidden':''}></div>`).join('')}
 </div>`;
 
 const svg = $('w_svg'), stage = $('wstage');
@@ -1623,7 +1914,6 @@ function draw0(){
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const o = [];
   // grid every metre when readable
-  const step = [0.5,1,2,5,10,20,50].find(s=>s*view.k>=34) || 100;
   if(view.k>=14){ const g=view.k>=30?1:(view.k>=14?2:5);
     for(let x=Math.ceil(wx(0)/g)*g; x<=wx(W); x+=g) o.push(`<line class="grid" x1="${sx(x).toFixed(1)}" y1="0" x2="${sx(x).toFixed(1)}" y2="${H}"/>`);
     for(let z=Math.ceil(wz(H)/g)*g; z<=wz(0); z+=g) o.push(`<line class="grid" x1="0" y1="${sy(z).toFixed(1)}" x2="${W}" y2="${sy(z).toFixed(1)}"/>`); }
@@ -1636,7 +1926,7 @@ function draw0(){
   // levels
   for(const l of ST.levels){ const y=sy(l.z); if(y<-20||y>H+20) continue; const s=sel.has(l.id);
     o.push(`<g data-l="${l.id}" style="cursor:ns-resize"><line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="transparent" stroke-width="14"/><line class="lv${s?' sel':''}" x1="56" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`+
-      `<text class="lvt mono" x="60" y="${(y-5).toFixed(1)}" direction="ltr">${l.z>=0?'+':''}${f(l.z,2)} m</text><text class="lvt" x="128" y="${(y-5).toFixed(1)}" text-anchor="start" direction="ltr">\u2068${esc(l.lab||tr('lvl'))}\u2069</text></g>`); }
+      `<text class="lvt mono" x="60" y="${(y-5).toFixed(1)}" direction="ltr">${l.z>=0?'+':''}${uTxt(f(l.z,2)+' m')}</text><text class="lvt" x="128" y="${(y-5).toFixed(1)}" text-anchor="start" direction="ltr">\u2068${esc(l.lab||tr('lvl'))}\u2069</text></g>`); }
   // pipes
   const LB = [];   // labels to place without overlaps
   const R0 = R || {pipes:new Map(), nodes:new Map(), issues:[]};
@@ -1653,8 +1943,8 @@ function draw0(){
     o.push(`<path d="M-5 -4.5 L3 0 L-5 4.5" transform="translate(${m.x.toFixed(1)},${m.y.toFixed(1)}) rotate(${ang.toFixed(0)})" fill="none" stroke="var(--card)" stroke-width="2.2"/>`);
     if(show.lab){ const vert = Math.abs(m.dy)>Math.abs(m.dx);
       const sc = (isRet ? 'HWR' : String(r.sys||'cw').toUpperCase())+' ';
-      const full = `${sc}${E.sizeName(p)} · ${f(r.q||0,2)} l/s · ${f(r.v||0,2)} m/s`, short = sc+E.sizeName(p);
-      LB.push({pri:9, sel:sel.has(p.id), alts:[full, short], cls:'plab mono', cands: vert
+      const mk = show.mk ? markOf(p.id)+' · ' : '', full = `${mk}${sc}${E.sizeName(p)} · ${fu(r.q||0,'l/s',2)} ${uu('l/s')} · ${fu(r.v||0,'m/s',2)} ${uu('m/s')}`, short = mk+sc+E.sizeName(p);
+      LB.push({pri:9, sel:sel.has(p.id), alts: show.mk ? [full, short, markOf(p.id)] : [full, short], cls:'plab mono', cands: vert
         ? [[m.x+8,m.y,'start','mid'],[m.x-8,m.y,'end','mid']]
         : [[m.x,m.y+6,'middle','top'],[m.x,m.y-6,'middle','bottom']]}); }
     o.push(`<polyline class="ph" data-p="${p.id}" points="${ptsStr(pts)}"/>`);
@@ -1689,12 +1979,13 @@ function draw0(){
     const fitting = (FITK.has(n.k) && isDefLab(n)) || (n.k==='ptank' && (isDefLab(n) || String(n.lab).trim().toUpperCase()==='PV')) || (n.k==='fix' && (!n.lab || n.lab.trim().toUpperCase()===String((E.FIX[n.ft]||{}).ab||'').toUpperCase()));   // a fitting's default name adds nothing to its symbol: shown only when selected
     if(!(dense && minor && !s) && !(fitting && !s)) below.push({t:lab.length>22?lab.slice(0,21)+'…':lab, cls:'nlab'});
     const ex = R && R.exits && R.exits.get(n.id);
+    if(show.mk && n.k!=='jn' && !(dense && ['tee','el90','el45','red'].includes(n.k))) below.push({t:markOf(n.id), cls:'psv'});
     if(ex && ex.size && minor && (!dense || s)) below.push({t:ex.size, cls:'psv'});
     if(below.length) LB.push({pri: outlet?3:(minor?7:5), sel:s, lines:below, cands:[[x,y+17,'middle','top'],[x+17,y+4,'start','top'],[x-17,y+4,'end','top'],[x+17,y+16,'start','top'],[x-17,y+16,'end','top'],[x,y+31,'middle','top'],[x,y+45,'middle','top'],[x+30,y+30,'start','top'],[x-30,y+30,'end','top']]});
     if(show.p && r && Number.isFinite(r.p) && !(dense && minor && !s)){
       const c = r.margin!=null ? (r.margin<0?'bad':'ok') : (r.p<0?'bad':'');
       const above = [];
-      if(show.s) above.push({t:dense?f(r.ps,0):f(r.ps,1)+' kPa', cls:'psv'});
+      if(show.s) above.push({t:dense?fu(r.ps,'kPa',0):fu(r.ps,'kPa',1)+' '+uu('kPa'), cls:'psv'});
       if(r.hotTap){ const hc = r.hotTap.margin!=null ? (r.hotTap.margin<0?'bad':'ok') : '';
         if(dense) above.push({t:pS(r,0)+'/'+pS(r.hotTap,0), cls:'pv '+(c==='bad'||hc==='bad'?'bad':c)});   // cold/hot on one line when zoomed out
         else { above.push({t:pS(r,1,1)+' CW', cls:'pv '+c}); above.push({t:pS(r.hotTap,1,1)+' HW', cls:'pv '+hc}); } }
@@ -1710,10 +2001,11 @@ function draw0(){
   if(box){ const x=Math.min(box.x1,box.x2), y=Math.min(box.y1,box.y2); o.push(`<rect class="box${box.zone?' zbox':''}" x="${x}" y="${y}" width="${Math.abs(box.x2-box.x1)}" height="${Math.abs(box.y2-box.y1)}"/>`); }
   // elevation ruler (left) and scale bar (bottom)
   o.push(`<rect x="0" y="0" width="52" height="${H}" fill="var(--card)" opacity=".88"/><line class="ruler" x1="52" y1="0" x2="52" y2="${H}"/>`);
-  for(let z=Math.ceil(wz(H)/step)*step; z<=wz(0); z+=step){ const y=sy(z); if(y<24) continue; o.push(`<line class="ruler" x1="44" x2="52" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="rt mono" x="42" y="${(y+4).toFixed(1)}" text-anchor="end">${f(z,step<1?1:0)}</text>`); }
-  o.push(`<text class="rt" x="6" y="14">${esc(tr('vscale'))}</text>`);
-  const bar = step*view.k, bx = W-bar-22, by = H-30;
-  o.push(`<line class="sbar" x1="${bx}" x2="${bx+bar}" y1="${by}" y2="${by}"/><line class="sbar" x1="${bx}" x2="${bx}" y1="${by-5}" y2="${by+5}"/><line class="sbar" x1="${bx+bar}" x2="${bx+bar}" y1="${by-5}" y2="${by+5}"/><text class="rt mono" x="${bx+bar/2}" y="${by-8}" text-anchor="middle">${f(step,step<1?1:0)} m</text>`);
+  const ul = US() ? 0.3048 : 1, stp = [0.5,1,2,5,10,20,50,100,200].find(q=>q*ul*view.k>=34) || 500;   // the ruler steps in whole metres or whole feet
+  for(let i=Math.ceil(wz(H)/ul/stp); i*stp*ul<=wz(0); i++){ const y=sy(i*stp*ul); if(y<24) continue; o.push(`<line class="ruler" x1="44" x2="52" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="rt mono" x="42" y="${(y+4).toFixed(1)}" text-anchor="end">${f(i*stp,stp<1?1:0)}</text>`); }
+  o.push(`<text class="rt" x="6" y="14">${esc(tr('vscale').replace('(m)','('+uu('m')+')'))}</text>`);
+  const bar = stp*ul*view.k, bx = W-bar-22, by = H-30;
+  o.push(`<line class="sbar" x1="${bx}" x2="${bx+bar}" y1="${by}" y2="${by}"/><line class="sbar" x1="${bx}" x2="${bx}" y1="${by-5}" y2="${by+5}"/><line class="sbar" x1="${bx+bar}" x2="${bx+bar}" y1="${by-5}" y2="${by+5}"/><text class="rt mono" x="${bx+bar/2}" y="${by-8}" text-anchor="middle">${f(stp,stp<1?1:0)} ${uu('m')}</text>`);
   svg.innerHTML = o.join('');
 }
 function drawTank(o,n,r,s){
@@ -1728,7 +2020,7 @@ function drawTank(o,n,r,s){
   { const ps=portsOf(n)||[], out=ps.find(q=>q.id==='out'), inn=ps.find(q=>q.id==='in'), L = inn && inn.dir!=='u' ? inn.dir==='r' : !!(out && out.dir==='l'), xo = L ? xL : xR, yo = b.y0+Math.max(9,b.h*0.2), d = L ? -1 : 1;
     o.push(`<path d="M${xo.toFixed(1)} ${yo.toFixed(1)} h${(d*9).toFixed(1)} v6" fill="none" stroke="var(--draw)" stroke-width="2"/><text class="psv" x="${(xo+d*11).toFixed(1)}" y="${(yo+3).toFixed(1)}" text-anchor="${L?'end':'start'}">OF</text>`); }
   if(s) o.push(`<rect class="ring" x="${(xL-5).toFixed(1)}" y="${(b.y0-5).toFixed(1)}" width="${(b.w+10).toFixed(1)}" height="${(b.h+10).toFixed(1)}" rx="6"/>`);
-  const lab = drawName(n);
+  const lab = (show.mk ? markOf(n.id)+' · ' : '')+drawName(n);
   o.push(`<text class="nlab" x="${sx(n.x).toFixed(1)}" y="${(yb+(mode==='pipe'||s?29:17)).toFixed(1)}" text-anchor="middle">${esc(lab.length>22?lab.slice(0,21)+'…':lab)}</text>`);
   if(show.p && r && Number.isFinite(r.p)) o.push(`<text class="pv" x="${sx(n.x).toFixed(1)}" y="${(b.y0-7).toFixed(1)}" text-anchor="middle">${view.k<30?pS(r,0):pS(r,1,1)}</text>`);
   o.push(`<title>${esc(name(n.id))}</title></g>`);
@@ -1823,7 +2115,7 @@ function changed(opts={}){
 }
 
 const isVac = r => r && R && R.pvac!=null && r.p < R.pvac - 0.05;
-const pS = (r, d, unit) => isVac(r) ? tr('vac') : f(r.p, d) + (unit ? ' kPa' : '');
+const pS = (r, d, unit) => isVac(r) ? tr('vac') : fu(r.p, 'kPa', d) + (unit ? ' '+uu('kPa') : '');
 function issueText(i){
   const n = i.id ? esc(name(i.id)) : '';
   const rn = i.id ? (R.nodes.get(i.id)||{}) : {}, rp = i.id ? (R.pipes.get(i.id)||{}) : {};
@@ -1833,21 +2125,191 @@ function issueText(i){
   const upc = ST.set.code==='upc', key = 'i_'+i.code;
   let txt = tr(upc && (T[key+'_u']!=null || WPT.en[key+'_u']!=null) ? key+'_u' : key, a);
   if(upc) txt = txt.replace(/\s*\((?:IPC|Table 604|Table E103)[^)]*\)/g,'').replace(/\s*IPC [0-9.]+(?:,\s*[0-9.]+)*:?/g,'');
-  return txt;
+  return uTxt(txt);
 }
-let showAll = false;
+/* ---------- results: summary, status, and the dock with its tabs ---------- */
+const prosty = document.createElement('style'); prosty.textContent = `
+main#tools>.wrap{max-width:min(1720px,96vw);width:auto}
+#wp .ptitle{all:unset;cursor:pointer;font:600 14px "IBM Plex Sans",sans-serif;color:var(--muted);padding:6px 8px;border-radius:8px;max-width:min(46ch,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wp .ptitle:hover{color:inherit}#wp .ptitle:focus-visible{outline:2px solid var(--blue)}
+#wp .res{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#wp .dock{padding:0;overflow:hidden}
+#wp .dtabs{display:flex;gap:2px;padding:8px 10px 0;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+#wp .dtabs button{all:unset;cursor:pointer;white-space:nowrap;font:600 14px "IBM Plex Sans",sans-serif;color:var(--muted);padding:9px 13px 10px;border-bottom:3px solid transparent;border-radius:8px 8px 0 0}
+#wp .dtabs button:hover{color:inherit;background:color-mix(in srgb,var(--blue) 7%,transparent)}
+#wp .dtabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+#wp .dtabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+#wp .dtabs i{font-style:normal;font:600 12px "IBM Plex Mono",monospace;margin-inline-start:6px;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink,inherit)}
+#wp .dtabs i:empty{display:none}#wp .dtabs i.bad{background:var(--bad);color:light-dark(#fff,#1a0008)}#wp .dtabs i.warn{background:var(--warn);color:light-dark(#fff,#1a1000)}
+#wp .dtools{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 14px 0}
+#wp .dtools[hidden]{display:none}
+#wp .dtools input{min-width:0;flex:0 1 260px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg,transparent);color:inherit;font:500 14px "IBM Plex Sans",sans-serif}
+#wp .dtools input:focus{outline:2px solid var(--blue);outline-offset:1px}
+#wp .dpan{padding:12px 14px 14px;max-height:min(62vh,640px);overflow:auto;scrollbar-width:thin}
+#wp .dpan[hidden]{display:none}
+#wp .dpan:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#wp.wpwarn,#wp .dpan.wpwarn{margin:0;gap:6px;align-content:start}
+#wp .dpan table.ref{font-size:14px;min-width:0}
+#wp .dpan table.ref th,#wp .dpan table.ref td{padding:6px 9px;white-space:nowrap}
+#wp .dpan table.ref td.wr{white-space:normal;min-width:150px}
+#wp .dpan table.ref th{position:sticky;top:-12px;background:var(--card);z-index:1;text-transform:none;letter-spacing:0;font-size:13px}
+#wp .dpan table.ref th button{all:unset;cursor:pointer;color:inherit;font-weight:600}
+#wp .dpan table.ref th button:hover{color:var(--blue)}#wp .dpan table.ref th button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#wp .dpan table.ref th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}#wp .dpan table.ref th[aria-sort=descending] button::after{content:" ▼";font-size:10px}
+#wp .dpan table.ref td.s,#wp .dpan table.ref th.s{text-align:start}
+[dir=rtl] #wp .dpan table.ref td.nw{direction:ltr;text-align:right}
+#wp .dpan table.ref tr.on td{background:color-mix(in srgb,var(--sel) 16%,transparent)}
+#wp .dpan table.ref tr.tot td{font-weight:600;border-top:2px solid var(--line)}
+#wp .dpan h4{margin:14px 0 6px;font:600 15px "IBM Plex Sans",sans-serif}#wp .dpan h4:first-child{margin-top:0}
+#wp .dpan p.nt{margin:0 0 10px;color:var(--muted);font-size:13.5px;max-width:90ch}
+#wp .ck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;border:1px solid var(--line);border-inline-start:4px solid var(--ckc);border-radius:10px;padding:8px 12px;font-size:14px}
+#wp .ck.bad{--ckc:var(--bad)}#wp .ck.warn{--ckc:var(--warn)}#wp .ck.info{--ckc:var(--blue)}#wp .ck.acc{--ckc:var(--muted)}
+#wp .ck .sv{font:600 12.5px "IBM Plex Sans",sans-serif;color:var(--ckc);min-width:5.4em;padding-top:2px}
+#wp .ck .sv small{display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--muted);direction:ltr;text-align:start}
+#wp .ck .ackb{display:flex;gap:6px}
+#wp .ck .ackb button,#wp .ackf button{all:unset;cursor:pointer;font:600 13px "IBM Plex Sans",sans-serif;color:var(--blue);padding:5px 8px;border-radius:7px;min-height:18px}
+#wp .ck .ackb button:hover,#wp .ackf button:hover{background:color-mix(in srgb,var(--blue) 10%,transparent)}#wp .ck button:focus-visible{outline:2px solid var(--blue)}
+#wp .ck em{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:2px}
+#wp .ackf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#wp .ackf input{flex:1 1 240px;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--inpl);background:var(--inp);color:inherit;font:500 14px "IBM Plex Sans",sans-serif}
+.pch{display:block;width:100%;height:auto;direction:ltr;max-width:1180px}.pch.p{max-width:480px}
+.pch text{font:500 11px "IBM Plex Sans",sans-serif;fill:var(--muted)}
+.pch .v{font-family:"IBM Plex Mono",monospace}.pch .g{stroke:var(--line);stroke-width:1}.pch .ax{stroke:var(--muted);stroke-width:1}
+.pch .a{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linejoin:round}.pch .b{fill:none;stroke:light-dark(#b35900,#ffb45e);stroke-width:2;stroke-dasharray:7 4;stroke-linejoin:round}.pch .c{fill:none;stroke:var(--muted);stroke-width:2.4}
+.pch text.ta{fill:var(--blue);font-weight:600}.pch text.tb{fill:light-dark(#8f4700,#ffb45e);font-weight:600}.pch text.tc{font-weight:600}
+#wp .psel1{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;font-weight:600;font-size:14px}
+#wp .psel1 select{max-width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--inpl);background:var(--inp);color:inherit;font:600 14px "IBM Plex Sans",sans-serif}
+#wp .eqch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:14px}#wp .eqch figure{margin:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#wp .eqch figcaption,.rp figcaption{font:600 13.5px "IBM Plex Sans",sans-serif;margin-bottom:4px}
+#wp .box.wide{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}
+#wp .pjf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 14px}
+#wp .pjf label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}#wp .pjf label.w{grid-column:1/-1}
+#wp .pjf input,#wp .pjf textarea{box-sizing:border-box;width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--inpl);background:var(--inp);color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif}
+#wp .pjf textarea{min-height:96px;resize:vertical}#wp .pjf :is(input,textarea):focus{outline:2px solid var(--blue);outline-offset:1px}
+`; document.head.appendChild(prosty);
+
+/* marks (P-01, WC-03...) follow the flow from the source and are worked out when first needed after a change */
+let MK=null, MKR=null; function markOf(id){ if(!R) return ''; if(MKR!==R){ MK=WPP.marks(ST,R); MKR=R; } const t=String(id), h=t.endsWith('#h'); return (MK.get(h?t.slice(0,-2):t)||'')+(h?' HW':''); }
+const levelOf = z => { let b=null; ST.levels.forEach(l=>{ if(l.z<=z+0.05 && (!b||l.z>b.z)) b=l; }); return b ? (b.lab||tr('lvl')) : ''; };
+const placeOf = n => { const z=(ST.zones||[]).find(q=>inZone(q,n)); return [levelOf(n.z), z&&z.lab].filter(Boolean).join(' · '); };
+const itemName = n => { const d=defName(n); return n.k==='fix' ? tr('f_'+n.ft)+(n.lab&&n.lab!==d?' · '+n.lab:'') : palName(n.k,n)+(isDefLab(n)?'':' · '+n.lab); };
+/* mark plus name, unless the name only repeats the mark's letters */
+const tag = id => { const m=markOf(id), n=name(id).replace(/ \(HW\)$/,''); return m.replace(/-\d+( HW)?$/,'')===n ? m : m+' '+n; };
+const accOf = i => (ST.acc||{})[WPP.accKey(i)];
+const kindName = k => { const [a,b]=k.split(':'); return a==='fix'?tr('f_'+b):a==='heat'?tr('h_'+b):a==='pump'?tr(b==='lift'?'k_tpump':'k_pump'):tr('k_'+a); };
+const goTo = id => { const g=String(id).replace(/#h$/,''); if(!N(g)&&!P(g)) return; sel=new Set([g]); focusOn(g); renderProps(); draw(); if(['out','pipes','equip','path'].includes(tab)) renderTab(tab); };
+
+/* tables: cols {k, t title, u unit, d decimals, s (text column)}; a cell is a number, text, or {v, c class} */
+const TS = {};
+const thead = c => esc(c.t)+(c.u?` <span dir="ltr">(${esc(uu(c.u))})</span>`:'');
+const cellTxt = (c,x) => { const v=x&&typeof x==='object'?x.v:x; return typeof v==='number' ? (c.u?fu(v,c.u,c.d):f(v,c.d||0)) : v==null?'':String(v); };
+function table(id, cols, rows, {sort=true, foot=null}={}){
+  const st=TS[id]; let rs=rows; if(sort && st){ const val=r=>{ const x=r.c[st.k]; return x&&typeof x==='object'?x.v:x; }; rs=[...rows].sort((a,b)=>{ const x=val(a),y=val(b); return st.d*((typeof x==='number'&&typeof y==='number')?x-y:String(x??'').localeCompare(String(y??''),undefined,{numeric:true})); }); }
+  const q = sort && $('wd_q') ? normS($('wd_q').value).trim() : ''; if(q) rs=rs.filter(r=>q.split(' ').every(w=>normS(cols.map(c=>cellTxt(c,r.c[c.k])).join(' ')).includes(w)));
+  const row=(r,cl='')=>`<tr${r.id?` data-id="${esc(String(r.id).replace(/#h$/,''))}"`:''} class="${[cl,r.id&&sel.has(String(r.id).replace(/#h$/,''))?'on':''].filter(Boolean).join(' ')}">${cols.map(c=>{ const x=r.c[c.k]; return `<td class="${[c.s?'s':'mono',c.w?'wr':'',c.nw?'nw':c.nb?'nb':'',(x&&x.c)||''].filter(Boolean).join(' ')}"${c.s?'':' dir="ltr"'}>${esc(cellTxt(c,x))}</td>`; }).join('')}</tr>`;
+  return `<table class="ref" id="${id}"><thead><tr>${cols.map(c=>`<th scope="col" class="${c.s?'s':''}"${sort&&st&&st.k===c.k?` aria-sort="${st.d>0?'ascending':'descending'}"`:''}>${sort?`<button type="button" data-so="${c.k}">${thead(c)}</button>`:thead(c)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>row(r)).join('')||`<tr><td class="s" colspan="${cols.length}">${esc(tr('dk_none'))}</td></tr>`}${foot&&!q?row(foot,'tot'):''}</tbody></table>`;
+}
+const col=(k,t,u,d,o={})=>Object.assign({k,t:tr(t),u,d},o), S1={s:1}, NW={s:1,nw:1};
+
+/* ---- the data behind each table, shared by the dock, the report and the Excel file ---- */
+const DATA = {
+  out(){ const ids=[]; ST.nodes.forEach(n=>{ const r=R.nodes.get(n.id); if(r&&r.req!=null){ ids.push(n.id); if(R.dual&&R.dual.get(n.id)&&R.nodes.get(R.dual.get(n.id))) ids.push(R.dual.get(n.id)); } });
+    const rows=ids.map(id=>{ const n=N(id.replace(/#h$/,'')), r=R.nodes.get(id), bad=r.margin<-0.01, hi=r.ps>R.set.pmax+0.01, h=id.endsWith('#h');
+      return {id, m:r.margin, c:{mk:markOf(id), nm:n.k==='fix'?name(id):itemName(n), pl:placeOf(n), z:n.z, n:n.k==='fix'?Math.max(1,+n.n||1):1, q:r.q!=null?r.q:(n.k==='hose'?+(n.q??E.DEF.hose.q):r.qh), fu:r.fuc?r.fuc.fu:null, p:isVac(r)?{v:tr('vac'),c:'bad'}:{v:r.p}, req:r.req, mg:{v:isVac(r)?null:r.margin,c:bad?'bad':'ok'}, ps:{v:r.ps,c:hi?'warn':''}, st:{v:bad?tr('short'):hi?tr('high'):tr('ok'),c:bad?'bad':hi?'warn':'ok'}}}; }).sort((a,b)=>a.m-b.m);
+    return {cols:[col('mk','c_mk','',0,NW),col('nm','c_name','',0,S1),col('pl','c_place','',0,S1),col('z','c_lvl','m',2),col('n','c_qty','',0),col('fu','c_fu','',2),col('q','c_q','l/s',2),col('p','c_p','kPa',1),col('req','c_need','kPa',1),col('mg','o_marg','kPa',1),col('ps','c_ps','kPa',1),col('st','c_ok','',0,S1)], rows}; },
+  pipes(){ const rows=ST.pipes.filter(p=>R.pipes.get(p.id)&&N(p.a)&&N(p.b)).map(p=>{ const r=R.pipes.get(p.id), fast=r.q>0&&r.v>r.vmax+1e-9, g=r.le>0?r.dp/r.le*1000:0;
+      return {id:p.id, c:{mk:markOf(p.id), ft:markOf(p.a)+' → '+markOf(p.b), sy:String(r.sys||'cw').toUpperCase(), mt:tr('m_'+p.mat).replace(/ *\(.*\)$/,''), sz:E.sizeName(p), d:r.d, l:r.l, fu:r.fu||0, q:r.q, v:{v:r.v,c:fast?'warn':''}, vm:r.vmax, g:{v:g,c:R.set.rmax>0&&r.q>0&&g>R.set.rmax*1.001?'warn':''}, dp:r.dp}}; }).sort((a,b)=>String(a.c.mk).localeCompare(String(b.c.mk),undefined,{numeric:true}));
+    return {cols:[col('mk','c_mk','',0,NW),col('ft','c_from','',0,NW),col('sy','sys','',0,S1),col('mt','mat','',0,{s:1,nb:1}),col('sz','c_sz','',0),col('d','o_bore','mm',2),col('l','c_l','m',2),col('fu','c_fu','',2),col('q','c_q','l/s',2),col('v','c_v','m/s',2),col('vm','c_vlim','m/s',1),col('g','c_grad','Pa/m',0),col('dp','c_dp','kPa',2)], rows}; },
+  path(id){ const w=WPP.pathTo(R,id); if(!w) return null; const cols=[col('mk','c_mk','',0,NW),col('ft','c_from','',0,NW),col('sz','c_sz','',0),col('l','c_l','m',2),col('q','c_q','l/s',2),col('v','c_v','m/s',2),col('st','c_start','kPa',2),col('li','c_lift','kPa',2),col('dp','c_fric','kPa',2),col('ex','c_fitl','kPa',2),col('dv','c_dev','kPa',2),col('en','c_end','kPa',2)];
+    const PN=new Map(R.st.pipes.map(p=>[p.id,p]));
+    const rows=w.rows.map(x=>({id:x.pipe, c:{mk:markOf(x.pipe), ft:markOf(x.a)+' → '+markOf(x.b), sz:E.sizeName(PN.get(x.pipe)), l:x.l, q:x.r.q, v:x.r.v, st:x.start, li:x.lift, dp:-x.dp, ex:-x.exit, dv:x.dev, en:x.end}}));
+    return {w, cols, rows, foot:{c:{mk:'', ft:tr('total'), l:w.len, li:w.lift, dp:-w.dp, ex:-w.exit, dv:w.dev, en:w.end}}}; },
+  equip(){ const K=['main','tank','pump','ptank','prv','meter','bfp','strn','soft','heat','xtank','tmv','circ','relief','balv','sol','flt'], rows=ST.nodes.filter(n=>K.includes(n.k)).map(n=>({id:n.id, c:{mk:markOf(n.id), nm:itemName(n), pl:placeOf(n), z:n.z, du:uTxt(eqDuty(n))}})).sort((a,b)=>String(a.c.mk).localeCompare(String(b.c.mk),undefined,{numeric:true}));
+    return {cols:[col('mk','c_mk','',0,NW),col('nm','c_name','',0,S1),col('pl','c_place','',0,S1),col('z','c_lvl','m',2),col('du','c_duty','',0,{s:1,w:1})], rows}; },
+  mto(){ const t=WPP.takeoff(ST,R); return {pipes:{cols:[col('sy','sys','',0,S1),col('mt','mat','',0,S1),col('sz','c_sz','',0),col('d','o_bore','mm',2),col('l','c_l','m',1),col('n','c_runs','',0)], rows:t.pipes.map(p=>({c:{sy:p.sys.toUpperCase(),mt:tr('m_'+p.mat),sz:p.sz,d:p.d,l:p.l,n:p.n}})), foot:{c:{sy:tr('total'),l:t.pipes.reduce((a,p)=>a+p.l,0),n:t.pipes.reduce((a,p)=>a+p.n,0)}}},
+      items:{cols:[col('nm','c_name','',0,S1),col('mt','mat','',0,S1),col('sz','c_sz','',0),col('n','c_qty','',0)], rows:t.items.map(p=>({c:{nm:kindName(p.kind),mt:p.mat?tr('m_'+p.mat):'',sz:p.sz||'—',n:p.n}}))}}; },
+  cases(){ const list=WPP.cases(ST); return {list, cols:[col('nm','c_case','',0,{s:1,w:1}),col('cr','c_crit','',0,S1),col('p','c_p','kPa',1),col('mg','o_marg','kPa',1),col('sh','c_nshort','',0),col('v','r_vel','m/s',2),col('fa','c_nfast','',0),col('st','c_ok','',0,S1)],
+      rows:list.map(x=>({c:{nm:tr('cs_'+x.key), cr:x.crit?tag(x.crit):'—', p:x.vac?tr('vac'):x.p, mg:{v:x.vac?null:x.margin,c:x.margin<0?'bad':'ok'}, sh:{v:x.short,c:x.short?'bad':''}, v:x.vmax, fa:{v:x.fast,c:x.fast?'warn':''}, st:x.crit==null?'—':x.short?{v:tr('cs_fail'),c:'bad'}:{v:tr('cs_ok'),c:'ok'}}}))}; }
+};
+const L2R = t => LANG==='ar' ? '\u2066'+t+'\u2069' : t;
+function eqDuty(n){ const r=R.nodes.get(n.id)||{}, D=E.DEF[n.k]||{}, v=(k)=>E.num(n[k],D[k]), fp=R.feed.get(n.id), q=fp&&R.pipes.get(fp.id)?R.pipes.get(fp.id).q:0, j=a=>a.filter(Boolean).join(' · ');
+  switch(n.k){
+    case 'main': return j([f(r.p,0)+' kPa '+tr('d_res'), f(r.ps,0)+' kPa '+tr('d_stat'), f(r.qout||0,2)+' l/s']);
+    case 'tank': { const t=E.tankGeo(n); return j([f(t.gross,1)+' m³', tr('o_store')+' '+f(t.store,1)+' m³', f(t.tl,2)+' × '+f(t.tw,2)+' × '+f(t.th,2)+' m', r.lasts!=null?tr('o_last')+' '+L2R(r.lasts>=120?f(r.lasts/60,1)+' h':f(r.lasts,0)+' min'):'']); }
+    case 'pump': return j([tr('o_psetv',{d:r.np||1,s:r.ns||0,c:''}).trim(), f(r.qEach||0,2)+' l/s '+tr('d_each'), f(r.hEach||0,0)+' kPa ('+f((r.hEach||0)/E.gamma(15),1)+' m)', f(r.kwEach||0,2)+' kW '+tr('d_shaft'), L2R('NPSHa '+f(r.npsha,1)+' m / NPSHr '+f(v('npshr'),1)+' m'), tr('d_mode_'+(n.mode||D.mode))]);
+    case 'ptank': return j([f(v('vol'),0)+' L', r.pc!=null?tr('pc')+' '+f(r.pc,0)+' kPa':'', r.dd!=null&&!r.vfd?tr('o_dd')+' '+f(r.dd,1)+' L':'']);
+    case 'prv': return j([tr('prvset')+' '+f(v('set'),0)+' kPa', f(r.pin,0)+' → '+f(r.p,0)+' kPa', f(q,2)+' l/s', r.reg===false?tr('o_reg')+': '+tr('no'):'']);
+    case 'meter': return j([n.msz!=null&&n.msz!==''&&E.METERS[n.msz|0]?E.METERS[n.msz|0][0]:'', L2R('Q3 '+f(E.meterQ3(n)*3.6,1)+' m³/h'), f(q,2)+' l/s', '−'+f(r.fit,1)+' kPa']);
+    case 'heat': return j([n.hsub==='hwu'?'':f(v('vol'),0)+' L', f(E.num(n.ht,ST.set.th),0)+' °C', f(q,2)+' l/s', tr('rate')+' '+f(v('rate'),0)+' kPa', '−'+f(r.fit,1)+' kPa']);
+    case 'xtank': return j([f(v('cap'),0)+' L', Number.isFinite(r.vreq)?tr('o_vreq')+' '+f(r.vreq,1)+' L':'', r.pc!=null?tr('pc')+' '+f(r.pc,0)+' kPa':'']);
+    case 'tmv': return j([f(r.tm??v('tm'),0)+' °C', f(r.qmix||0,2)+' l/s', '−'+f(r.fit,1)+' kPa']);
+    case 'circ': return r.Q==null ? '—' : j([f(r.Q,3)+' l/s', tr('o_hreq')+' '+f(r.hreq,2)+' m', tr('o_loss')+' '+f(r.W,0)+' W']);
+    case 'relief': return tr('rset')+' '+f(v('set'),0)+' kPa';
+    case 'balv': return 'Kv '+f(v('kv'),1)+' · '+(r.fit!=null?'−'+f(r.fit,1)+' kPa':'');
+    default: return j([f(q,2)+' l/s', r.fit!=null?'−'+f(r.fit,1)+' kPa':'']); } }
+
+/* ---- charts: plain SVG, axis ticks on round numbers, lines named where they end ---- */
+const nice = (a,b,n)=>{ const s=(b-a)/n||1, m=Math.pow(10,Math.floor(Math.log10(s))), st=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=s-1e-12)||10*m, o=[]; for(let v=Math.ceil(a/st-1e-9)*st; v<=b+st*1e-6; v+=st) o.push(Math.round(v*1e6)/1e6+0); return {t:o, d:Math.max(0,Math.min(3,-Math.floor(Math.log10(st)+1e-9)+(m*2.5===st?1:0)))}; };
+function frame(W,H,m,x0,x1,y0,y1,xl,yl){ const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b), tx=nice(x0,x1,W>500?8:5), ty=nice(y0,y1,5);
+  return {X,Y,s:ty.t.map(v=>`<line class="g" x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="v" x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${f(v,ty.d)}</text>`).join('')+tx.t.map(v=>`<text class="v" x="${X(v).toFixed(1)}" y="${H-m.b+15}" text-anchor="middle">${f(v,tx.d)}</text>`).join('')+`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><text x="${W-m.r}" y="${H-4}" text-anchor="end">${esc(xl)}</text><text x="4" y="12">${esc(yl)}</text>`}; }
+const line = pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+function pathChart(w, W=980, H=250){ if(!w||!w.rows.length) return ''; const g=E.gamma(R.set.tc), h=[], z=[]; let x=0; z.push([0,w.rows[0].za]); h.push([0,w.rows[0].za+w.rows[0].start/g]);
+  w.rows.forEach(r=>{ const x1=r.cum; h.push([x, r.za+(r.start-r.exit)/g]); h.push([x1, r.zb+r.at/g]); if(Math.abs(r.dev)>1e-6) h.push([x1, r.zb+r.end/g]); z.push([x1,r.zb]); x=x1; });
+  const C=a=>a.map(p=>[uv(p[0],'m'),uv(p[1],'m')]), hh=C(h), zz=C(z), need=uv(w.rows[w.rows.length-1].zb+(w.req||0)/g,'m'), all=[...hh,...zz].map(p=>p[1]).concat(need), lo=Math.min(...all), hi=Math.max(...all), pad=(hi-lo)*0.08||1, xe=uv(w.len,'m')||1;
+  const F=frame(W,H,{l:48,r:138,t:22,b:36},0,xe,lo-pad,hi+pad,tr('ch_len')+' ('+uu('m')+')',tr('ch_head')+' ('+uu('m')+')'), P=a=>line(a.map(p=>[F.X(p[0]),F.Y(p[1])])); const ye=F.Y(hh[hh.length-1][1]), yn=F.Y(need), yz=F.Y(zz[zz.length-1][1]); let t=[ye,yn,yz]; if(Math.abs(t[0]-t[1])<14){ const m=(t[0]+t[1])/2, up=t[0]<=t[1]; t[0]=m+(up?-7:7); t[1]=m+(up?7:-7); } if(Math.abs(t[2]-Math.max(t[0],t[1]))<14) t[2]=Math.max(t[0],t[1])+14;
+  return `<svg class="pch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr('ch_path'))}">${F.s}<path class="c" d="${P(zz)}"/><path class="a" d="${P(hh)}"/><line class="b" x1="${F.X(xe*0.94).toFixed(1)}" x2="${F.X(xe).toFixed(1)}" y1="${yn.toFixed(1)}" y2="${yn.toFixed(1)}"/><text class="ta" x="${W-132}" y="${t[0]+4}">${esc(tr('ch_hgl'))}</text><text class="tb" x="${W-132}" y="${t[1]+4}">${esc(tr('ch_need'))}</text><text class="tc" x="${W-132}" y="${t[2]+4}">${esc(tr('ch_pipe'))}</text></svg>`; }
+function pumpChart(id, W=360, H=230){ const c=WPP.pumpCurve(R,id); if(!c) return ''; const qm=Math.max(c.Q0*1.6, c.op?c.op[0]*1.15:0), s=[], k=[]; for(let i=0;i<=40;i++){ const q=qm*i/40; s.push([q,c.sys(q)]); if(c.curve){ const h=c.curve(q); if(h>=0) k.push([q,h]); } }
+  const hi=Math.max(c.boost,...s.map(p=>p[1]),...k.map(p=>p[1]))*1.12, lo=Math.min(0,...s.map(p=>p[1])), F=frame(W,H,{l:46,r:12,t:24,b:36},0,uv(qm,'l/s'),uv(lo,'kPa'),uv(hi,'kPa'),tr('c_q')+' ('+uu('l/s')+')',tr('ch_ph')+' ('+uu('kPa')+')'), P=a=>line(a.map(p=>[F.X(uv(p[0],'l/s')),F.Y(uv(p[1],'kPa'))]));
+  const dx=F.X(uv(c.Q0,'l/s')), dy=F.Y(uv(c.boost,'kPa')), ny=F.Y(uv(c.need,'kPa'));
+  return `<svg class="pch p" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr('ch_pump'))}">${F.s}<path class="b" d="${P(s)}"/>${k.length?`<path class="a" d="${P(k)}"/><text class="ta" x="${F.X(uv(k[4][0],'l/s')).toFixed(1)}" y="${(F.Y(uv(k[4][1],'kPa'))-7).toFixed(1)}">${esc(tr('ch_pc'))}</text>`:''}<text class="tb" x="${(F.X(uv(s[40][0],'l/s'))).toFixed(1)}" y="${(F.Y(uv(s[40][1],'kPa'))+ (s[40][1]-s[30][1] > (hi-lo)*0.06 ? -7 : 18)).toFixed(1)}" text-anchor="end">${esc(tr('ch_sys'))}</text>`
+    +`<line x1="${dx.toFixed(1)}" x2="${dx.toFixed(1)}" y1="${dy.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ok)" stroke-width="2"/><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--blue)" stroke-width="2.4"/><circle cx="${dx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4" fill="light-dark(#b35900,#ffb45e)"/></svg><p class="hint2">${esc(uTxt(tr('ch_pumpn',{q:f(c.Q0,2)+' l/s', h:f(c.boost,0)+' kPa', n:f(c.need,0)+' kPa', m:(c.boost-c.need>=0?'+':'')+f(c.boost-c.need,0)+' kPa', t:markOf(c.target), s:f(c.stat,0)+' kPa'}))+(c.op?' '+uTxt(tr('ch_pumpo',{q:f(c.op[0],2)+' l/s', h:f(c.op[1],0)+' kPa'})):''))}</p>`; }
+
+/* ---- the dock ---- */
+let tab='checks', pathId=null, stale=new Set(DTABS), ackK=null, dockT=0;
+const LV={bad:0,warn:1,info:2};
+function openIssues(){ return R.issues.filter(i=>!accOf(i)); }
+function renderTab(k){ const el=$('wd_p_'+k); if(!el||!R) return; stale.delete(k); const top=el.scrollTop; let h='';
+  if(k==='checks'){ const list=[...R.issues].sort((a,b)=>(!!accOf(a)-!!accOf(b))||LV[a.lv]-LV[b.lv]), upc=ST.set.code==='upc', seen=new Set();
+    h=list.map(i=>{ const key=WPP.accKey(i), a=accOf(i), ref=WPP.refOf(i.code,upc); if(seen.has(key)) return ''; seen.add(key);
+      return `<div class="ck ${a?'acc':i.lv}"><span class="sv">${esc(tr(a?'ck_acc':'ck_'+i.lv))}${ref?`<small>${esc(ref)}</small>`:''}</span><div>${i.id?`<b dir="ltr">${esc(markOf(i.id))}</b> `:''}${issueText(i)}${a?`<em>${esc(tr('ck_why'))}: ${esc(a)}</em>`:''}</div><div class="ackb">${i.id?`<button type="button" data-go="${esc(i.id)}">${esc(tr('ck_show'))}</button>`:''}<button type="button" data-ack="${esc(key)}">${esc(tr(a?'ck_re':'ck_accb'))}</button></div>${ackK===key&&!a?`<form class="ackf"><input id="wd_ack" maxlength="200" required aria-label="${esc(tr('ck_ph'))}" placeholder="${esc(tr('ck_ph'))}"><button type="submit">${esc(tr('ck_save'))}</button><button type="button" data-ackx>${esc(tr('pr_cancel'))}</button></form>`:''}</div>`; }).join('')
+      || `<p class="nt">${esc(tr(ST.nodes.length?'ck_none':'st_none'))}</p>`; }
+  else if(k==='path'){ const o=DATA.out().rows; if(!pathId || !R.nodes.get(pathId) || R.nodes.get(pathId).req==null) pathId=null; const id=pathId||R.crit, d=id&&DATA.path(id);
+    h = d ? `<div class="psel1"><label for="wd_po">${esc(tr('pa_to'))}</label><select id="wd_po"><option value="">${esc(tr('pa_crit'))}</option>${o.map(r=>`<option value="${esc(r.id)}"${r.id===pathId?' selected':''}>${esc([r.c.mk,r.c.nm,r.c.pl].filter(Boolean).join(' · '))}</option>`).join('')}</select></div>${pathChart(d.w)}<p class="nt">${esc(uTxt(tr('pa_sum',{a:f(d.w.start,1)+' kPa', b:f(d.w.end,1)+' kPa', r:f(d.w.req,1)+' kPa', m:(d.w.margin>=0?'+':'')+f(d.w.margin,1)+' kPa', dw:f(d.w.dw,1)+' kPa', hw:f(d.w.hw,1)+' kPa'})))}</p>${table('wp_tpath',d.cols,d.rows,{sort:false,foot:d.foot})}` : `<p class="nt">${esc(tr('st_none'))}</p>`; }
+  else if(k==='out'){ const d=DATA.out(); h=table('wp_tout',d.cols,d.rows); }
+  else if(k==='pipes'){ const d=DATA.pipes(); h=table('wp_tpipe',d.cols,d.rows); }
+  else if(k==='equip'){ const d=DATA.equip(); h=table('wp_teq',d.cols,d.rows); const ch=ST.nodes.filter(n=>n.k==='pump').map(n=>[n,pumpChart(n.id)]).filter(x=>x[1]); if(ch.length) h+=`<div class="eqch">${ch.map(([n,s])=>`<figure><figcaption>${esc(markOf(n.id)+' · '+itemName(n))}</figcaption>${s}</figure>`).join('')}</div>`; }
+  else if(k==='mto'){ const d=DATA.mto(); h=`<h4>${esc(tr('mt_p'))}</h4>${table('wp_tmp',d.pipes.cols,d.pipes.rows,{foot:d.pipes.foot})}<h4>${esc(tr('mt_i'))}</h4>${table('wp_tmi',d.items.cols,d.items.rows)}<p class="nt" style="margin-top:10px">${esc(tr('mt_n'))}</p>`; }
+  else if(k==='cases'){ const d=DATA.cases(); h=`<p class="nt">${esc(tr('cs_n'))}</p>${table('wp_tcs',d.cols,d.rows,{sort:false})}`; }
+  el.innerHTML=h; el.scrollTop=top; }
+function showTab(k, focus){ if(!DTABS.includes(k)) return; tab=k; DTABS.forEach(x=>{ const t=$('wd_t_'+x), on=x===k; t.setAttribute('aria-selected',String(on)); t.tabIndex=on?0:-1; $('wd_p_'+x).hidden=!on; if(on&&focus) t.focus(); });
+  $('wd_tools').hidden = !['out','pipes','equip','mto','path','cases'].includes(k); $('wd_q').hidden = !['out','pipes','equip','mto'].includes(k); renderTab(k); }
+{ const D=$('wp_dock');
+  D.querySelector('.dtabs').addEventListener('click',e=>{ const b=e.target.closest('[data-dt]'); if(b) showTab(b.dataset.dt); });
+  D.querySelector('.dtabs').addEventListener('keydown',e=>{ const i=DTABS.indexOf(tab), rt=document.documentElement.dir==='rtl', m={ArrowRight:rt?-1:1,ArrowLeft:rt?1:-1}[e.key]; if(m){ e.preventDefault(); e.stopPropagation(); showTab(DTABS[(i+m+DTABS.length)%DTABS.length],true); } });
+  $('wd_q').addEventListener('input',()=>renderTab(tab)); $('wd_tools').hidden=true;
+  $('wd_copy').onclick=async()=>{ const t=[...$('wd_p_'+tab).querySelectorAll('table')].map(x=>[...x.rows].map(r=>[...r.cells].map(c=>c.textContent.trim().replace(/^[=+@]/,"'$&").replace(/\s+/g,' ')).join('\t')).join('\n')).join('\n\n'); try{ await navigator.clipboard.writeText(t); toast(tr('dk_copied')); }catch(e){ toast(tr('dk_nocopy')); } };
+  D.addEventListener('change',e=>{ if(e.target.id==='wd_po'){ pathId=e.target.value||null; renderTab('path'); $('wd_po').focus(); } });
+  D.addEventListener('submit',e=>{ e.preventDefault(); const v=safeTxt($('wd_ack').value.trim(),200); if(!v||!ackK) return; pushUndo(); ST.acc=ST.acc||{}; ST.acc[ackK]=v; ackK=null; changed({keepProps:true}); });
+  D.addEventListener('click',e=>{ const so=e.target.closest('[data-so]'), go=e.target.closest('[data-go]'), ak=e.target.closest('[data-ack]'), row=e.target.closest('tr[data-id]');
+    if(so){ const id=so.closest('table').id, k=so.dataset.so; TS[id] = TS[id]&&TS[id].k===k ? {k,d:-TS[id].d} : {k,d:1}; renderTab(tab); const b=$(id).querySelector(`[data-so="${k}"]`); if(b) b.focus(); return; }
+    if(go){ goTo(go.dataset.go); return; }
+    if(ak){ const k=ak.dataset.ack; if((ST.acc||{})[k]){ pushUndo(); delete ST.acc[k]; changed({keepProps:true}); } else { ackK=k; renderTab('checks'); const i=$('wd_ack'); if(i) i.focus(); } return; }
+    if(e.target.closest('[data-ackx]')){ ackK=null; renderTab('checks'); return; }
+    if(row) goTo(row.dataset.id); }); }
+
 function renderResults(){
   const outs = ST.nodes.filter(n=>{ const r=R.nodes.get(n.id); return r && r.req!=null; });
   const c = R.crit ? R.nodes.get(R.crit) : null;
   const setV = (id,v,u,cls)=>{ const el=$(id); el.innerHTML = v + (u?`<small>${u}</small>`:''); el.style.color = cls?`var(--${cls})`:''; };
-  if(c){ setV('wp_o_p', isVac(c)?tr('vac'):f(c.p,1), isVac(c)?'':'kPa', c.margin<0?'bad':null); setV('wp_o_r', f(c.req,1), 'kPa · '+esc(name(R.crit))); }
+  if(c){ setV('wp_o_p', isVac(c)?esc(tr('vac')):fu(c.p,'kPa',1), isVac(c)?'':uu('kPa'), c.margin<0?'bad':null); setV('wp_o_r', fu(c.req,'kPa',1), uu('kPa')+' · '+esc(tag(R.crit))); }
   else { setV('wp_o_p','—'); setV('wp_o_r','—'); }
   let ms=null; outs.forEach(n=>{ const r=R.nodes.get(n.id); if(ms==null||r.ps>ms) ms=r.ps; });
-  setV('wp_o_s', ms==null?'—':f(ms,1), ms==null?'':'kPa', ms!=null&&ms>R.set.pmax?'warn':null);
-  let mv=0, mvr=null; R.pipes.forEach(r=>{ if(r.v>mv){ mv=r.v; mvr=r; } });
-  setV('wp_o_v', f(mv,2), 'm/s', mvr && mv>mvr.vmax ? 'warn':null);
-  const stt = $('wp_status');
-  const low = R.issues.filter(i=>i.code==='low');
+  setV('wp_o_s', ms==null?'—':fu(ms,'kPa',1), ms==null?'':uu('kPa'), ms!=null&&ms>R.set.pmax?'warn':null);
+  let mv=0, over=false; R.pipes.forEach(r=>{ if(r.v>mv) mv=r.v; if(r.q>0&&r.v>r.vmax+1e-9) over=true; });
+  setV('wp_o_v', fu(mv,'m/s',2), uu('m/s'), over?'warn':null);
+  let q=0, any=false; ST.nodes.forEach(n=>{ const r=R.nodes.get(n.id); if(E.isSrc(n) && r && R.parent.get(n.id)==null && r.qout!=null){ q+=r.qout; any=true; } });
+  setV('wp_o_q', any?fu(q,'l/s',2):'—', any?uu('l/s'):'');
+  const stt = $('wp_status'), open=openIssues(), low = R.issues.filter(i=>i.code==='low'), nb=open.filter(i=>i.lv==='bad').length, nw=open.filter(i=>i.lv==='warn').length, ni=open.length-nb-nw;
   if(!outs.length || !ST.nodes.some(E.isSrc)){ stt.className='status warn'; stt.textContent = tr('st_none'); }
   else if(low.length){
     let fx = '';
@@ -1855,40 +2317,169 @@ function renderResults(){
       fx = b ? (b.k==='prv'?tr('fx_prv',{name:nm,need}) : b.k==='tank'?tr('fx_tank',{name:nm,head}) : tr('fx_pump',{name:nm,need}))
              : (R.fix.root==='main'?tr('fx_main',{need}) : tr('fx_tank',{name:nm,head}));
       fx += ' ' + tr('fx_size');
-      let vr=0, vv=0; for(let x=R.crit, g=0; x && g<300; g++){ const fp=ST.pipes.find(q=>q.b===x); if(!fp) break; const rr=R.pipes.get(fp.id); if(rr && rr.vmax>0 && rr.v/rr.vmax>vr){ vr=rr.v/rr.vmax; vv=rr.v; } x=fp.a; }
+      let vr=0, vv=0; for(let x=R.crit, g=0; x && g<300; g++){ const fp=R.feed.get(x); if(!fp) break; const rr=R.pipes.get(fp.id); if(rr && rr.vmax>0 && rr.v/rr.vmax>vr){ vr=rr.v/rr.vmax; vv=rr.v; } x=fp.a; }
       if(vr>1.5) fx = tr('fx_sizefirst',{v:f(vv,2)}) + ' ' + fx.replace(' '+tr('fx_size'),''); }
-    stt.className='status bad'; stt.innerHTML = `<div>${tr('st_low',{n:low.length,name:esc(name(R.crit)),need:f(R.fix?R.fix.need:0,1)})}<small>${fx}</small></div>`;
-  } else { stt.className = R.issues.some(i=>i.lv!=='info')?'status warn':'status ok'; stt.textContent = tr('st_ok'); }
-  // checks list: amber boxes, worst first
-  const rank = {bad:0, warn:1, info:2};
-  const list = R.issues.filter(i=>!(i.code==='low' && false)).sort((a,b)=>rank[a.lv]-rank[b.lv]);
-  const lim = showAll ? list.length : 6;
-  $('wp_warn').innerHTML = list.slice(0,lim).map(i=>`<div class="status ${i.lv==='info'?'warn':i.lv}" data-go="${esc(i.id||'')}" role="button" tabindex="0">${issueText(i)}</div>`).join('') +
-    (list.length>6 ? `<button type="button" class="more" id="wp_more">${esc(showAll?tr('less'):tr('more',{n:list.length}))}</button>` : '');
-  const mb=$('wp_more'); if(mb) mb.onclick=()=>{ showAll=!showAll; renderResults(); };
-  $('wp_warn').querySelectorAll('[data-go]').forEach(d=>{ const go=()=>{ if(d.dataset.go){ const g=d.dataset.go.replace(/#h$/,''); sel=new Set([g]); focusOn(g); renderProps(); draw(); } }; d.onclick=go; d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
-  // tables
-  const ob = $('wp_tout').querySelector('tbody');
-  R.dual && R.dual.forEach((vid,id)=>{ if(R.nodes.get(vid) && outs.some(o=>o.id===id)) outs.push({id:vid, z:(N(id)||{}).z}); });
-  ob.innerHTML = outs.sort((a,b)=>R.nodes.get(a.id).margin-R.nodes.get(b.id).margin).map(n=>{ const r=R.nodes.get(n.id); const bad=r.margin<-0.01, hi=r.ps>R.set.pmax+0.01;
-    return `<tr data-id="${String(n.id).replace(/#h$/,'')}"><td>${esc(name(n.id))}</td><td class="mono">${f(n.z,2)}</td><td class="mono">${pS(r,1)}</td><td class="mono">${f(r.ps,1)}</td><td class="mono">${f(r.req,1)}</td><td class="${bad?'bad':hi?'warn':'ok'}">${bad?tr('short'):hi?tr('high'):tr('ok')}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
-  const pb = $('wp_tpipe').querySelector('tbody');
-  pb.innerHTML = ST.pipes.filter(p=>R.pipes.get(p.id)).map(p=>{ const r=R.pipes.get(p.id); const vw=r.q>0&&r.v>r.vmax;
-    return `<tr data-id="${p.id}"><td>${esc(name(p.id))}</td><td class="mono">${esc(E.sizeName(p))}</td><td class="mono">${f(r.l,2)} m</td><td class="mono">${f(r.q,2)} l/s</td><td class="mono ${vw?'warn':''}">${f(r.v,2)} m/s</td><td class="mono">${f(r.dp,1)} kPa</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:start;color:var(--muted)">—</td></tr>`;
-  document.querySelectorAll('#wp_tout tbody tr[data-id], #wp_tpipe tbody tr[data-id]').forEach(tr0=>tr0.onclick=()=>{ sel=new Set([tr0.dataset.id]); focusOn(tr0.dataset.id); renderProps(); draw(); });
+    stt.className='status bad'; stt.innerHTML = `<div>${uTxt(tr('st_low',{n:low.length,name:esc(name(R.crit)),need:f(R.fix?R.fix.need:0,1)}))}<small>${uTxt(fx)}</small></div>`;
+  } else if(nb){ stt.className='status bad'; stt.textContent=tr('st_err',{n:nb}); }
+  else { stt.className = nw?'status warn':'status ok'; stt.textContent = tr('st_ok') + (nw?' '+tr('st_warn',{n:nw}):''); }
+  const b=$('wd_t_checks').querySelector('i'); b.textContent = open.length||''; b.className = nb?'bad':nw?'warn':'';
+  $('wp_ptitle').textContent = [ (ST.prj||{}).no, (ST.prj||{}).name ].filter(Boolean).join(' · ') || tr('pj_un');
+  DTABS.forEach(k=>stale.add(k));
+  if(tab==='cases' && ST.nodes.length>120){ clearTimeout(dockT); dockT=setTimeout(()=>{ if(stale.has(tab)) renderTab(tab); },400); } else renderTab(tab);
 }
+
+/* ---------- project: details, files, exports ---------- */
+function dialog(id, title, body, foot, wide){ let m=$(id); if(m) m.remove(); m=document.createElement('div'); m.id=id; m.className='wpprint'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby',id+'_h');
+  m.innerHTML=`<div class="box${wide?' wide':''}"><h3 id="${id}_h">${esc(title)}</h3>${body}<div class="row">${foot}</div></div>`; $('wp').appendChild(m); const back=document.activeElement;
+  const close=()=>{ m.remove(); if(back&&back.focus) back.focus(); }; m.addEventListener('mousedown',e=>{ if(e.target===m) close(); });
+  m.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Escape'){ e.preventDefault(); close(); } if(e.key==='Tab'){ const F=[...m.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled), a=F[0], z=F[F.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
+  return {m, close}; }
+const today = ()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function projectDlg(then){ let me={}; try{ me=JSON.parse(localStorage.getItem('ps_me')||'{}')||{}; }catch(e){} const p=Object.assign({co:me.co||'',by:me.by||'',date:today(),rev:'0'}, ST.prj||{});
+  const F=(k,w,t='text')=>`<label class="${w?'w':''}">${esc(tr('pj_'+k))}${k==='notes'?`<textarea id="pj_${k}" maxlength="2000">${esc(p[k]||'')}</textarea>`:`<input id="pj_${k}" type="${t}" maxlength="90" value="${esc(p[k]||'')}">`}</label>`;
+  const {m,close}=dialog('wp_pj', tr('pj_h'), `<div class="pjf">${F('name',1)}${F('no')}${F('client')}${F('loc')}${F('co')}${F('by')}${F('chk')}${F('app')}${F('rev')}${F('date',0,'date')}${F('stat')}${F('notes',1)}</div><p class="hint2">${esc(tr('pj_note'))}</p>`,
+    `<button type="button" class="btn pri" id="pj_go">${esc(tr('pj_ok'))}</button><button type="button" class="btn" id="pj_x">${esc(tr('pr_cancel'))}</button>`, true);
+  $('pj_name').focus(); $('pj_x').onclick=close;
+  $('pj_go').onclick=()=>{ pushUndo(); const o={}; PRJ.forEach(k=>{ const v=$('pj_'+k).value.trim(); if(v) o[k]=v; }); ST.prj=o; ST=clean(ST); try{ localStorage.setItem('ps_me',JSON.stringify({co:o.co||'',by:o.by||''})); }catch(e){} close(); changed({keepProps:true}); if(typeof then==='function') then(); }; }
+const fileBase = ()=> ([(ST.prj||{}).no,(ST.prj||{}).name].filter(Boolean).join(' ')||'water supply').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)||'water supply';
+function download(name, data, type){ const u=URL.createObjectURL(new Blob([data],{type})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),20000); }
+function saveFile(){ download(fileBase()+'.psim.json', JSON.stringify({app:'PressureSimulator', format:1, saved:new Date().toISOString(), drawing:JSON.parse(snapshot())},null,1), 'application/json'); toast(tr('pj_saved')); }
+async function readFile(file){ let d=null; try{ if(file.size<=5e6){ d=JSON.parse(await file.text()); d = d && d.drawing ? d.drawing : d; } }catch(e){ d=null; }
+  if(!d || !Array.isArray(d.nodes) || !Array.isArray(d.pipes)){ toast(tr('pj_badfile')); return false; } if(undoS.length && ST.nodes.length && !confirm(tr('pj_conf'))) return false; pushUndo(); load(d,true); toast(tr('pj_opened')); return true; }
+const filePick=document.createElement('input'); filePick.type='file'; filePick.accept='.json,application/json'; filePick.hidden=true; host.appendChild(filePick); filePick.onchange=()=>{ const x=filePick.files[0]; filePick.value=''; if(x) readFile(x); };
+stage.addEventListener('dragover',e=>{ if([...(e.dataTransfer||{types:[]}).types].includes('Files')) e.preventDefault(); }); stage.addEventListener('drop',e=>{ const x=e.dataTransfer&&e.dataTransfer.files[0]; if(x){ e.preventDefault(); readFile(x); } });
+let LAST=null; try{ LAST=JSON.parse(localStorage.getItem('ps_last')||'null'); if(!LAST||typeof LAST.d!=='string') LAST=null; }catch(e){ LAST=null; }
+{ const pm=$('wa_pmenu'), pb=$('wa_prj'); const open=on=>{ pm.hidden=!on; pb.setAttribute('aria-expanded',String(on)); if(on){ const it=(a,ic,k,sub)=>`<button type="button" role="menuitem" data-p="${a}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg><b>${esc(tr(k))}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+      pm.innerHTML=it('det','file','pj_det',tr('pj_dets'))+'<hr>'+it('open','start','pj_open',tr('pj_opens'))+it('save','dup','pj_save','Ctrl+S')+(LAST?it('last','undo','pj_last',new Date(LAST.t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})):'')+'<hr>'+it('rep','rep','rep',tr('rep_s'))+it('xls','box','ex_xls',tr('ex_xlss'))+it('dxf','level','ex_dxf',tr('ex_dxfs')); pm.querySelector('button').focus(); } };
+  pb.addEventListener('click',e=>{ e.stopPropagation(); openMenu(false); open(pm.hidden); }); document.addEventListener('click',e=>{ if(!pm.hidden && !pm.contains(e.target)) open(false); });
+  pm.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Escape'){ open(false); pb.focus(); } if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const b=[...pm.querySelectorAll('button')], i=b.indexOf(document.activeElement); b[(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length].focus(); } });
+  pm.addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; open(false); const a=b.dataset.p;
+    if(a==='det') projectDlg(); else if(a==='open') filePick.click(); else if(a==='save') saveFile(); else if(a==='rep') openReport(); else if(a==='xls') saveXlsx(); else if(a==='dxf') saveDxf();
+    else if(a==='last'){ let d=null; try{ d=JSON.parse(LAST.d); }catch(x){} if(d){ pushUndo(); load(d,true); } } }); }
+$('wp_ptitle').onclick=()=>projectDlg(); $('wp_ptitle').title=tr('pj_det'); $('wa_rep').onclick=()=>openReport();
+
+/* ---- Excel: the calculation path keeps live formulas, so a checker can follow and change it ---- */
+const needDraw = ()=>{ if(ST.nodes.length && R) return true; toast(tr('st_none')); return false; };
+function basisRows(){ const s=ST.set, aut=R.curve==='valve'?tr('s_valve'):tr('s_tank'); return [[tr('s_code'), s.code==='upc'?'UPC 2021':'IPC 2021'],[tr('s_occ'),tr(s.occ==='pub'?'s_pub':'s_priv')],[tr('s_curve'),aut],[tr('s_div'),'× '+f(s.div,2)],[tr('s_method'),tr(s.method==='hw'?'s_hw':'s_dw')],[tr('s_age'),tr(s.age==='aged'?'age_aged':'age_new')],[tr('s_bend'),tr(s.bend==='off'?'bend_off':'bend_on')],
+   [tr('s_vc'),uTxt(f(s.vc,1)+' m/s')],[tr('s_vh'),uTxt(f(s.vh,1)+' m/s')],[uTxt(tr('s_vhh')),uTxt(f(s.vhh,1)+' m/s')],[tr('s_rmax'),s.rmax>0?uTxt(f(s.rmax,0)+' Pa/m'):tr('off')],[tr('s_pmax'),uTxt(f(s.pmax,0)+' kPa')],[tr('s_tc'),uTxt(f(s.tc,0)+' °C')],[tr('s_th'),uTxt(f(s.th,0)+' °C')]]; }
+function compRows(){ const c=WPP.compliance(ST,R,ST.acc); return c.map(w=>({w, nm:tr(w.key), ref:w.ref, st:tr('co_'+w.st)+(w.open.length?' ('+w.open.length+')':'')+(w.acc?' · '+tr('ck_acc')+' '+w.acc:'')})); }
+const plain = h => { const d=document.createElement('div'); d.innerHTML=h; return d.textContent; };
+function xlsxBytes(){ const X=WPP.XS, S=[], sty=(c,d)=>c==='bad'?X.bad:c==='warn'?X.warn:c==='ok'?X.ok:[X.n0,X.n1,X.n2,X.n3][Math.min(3,d||0)], P0=ST.prj||{};
+  const sh=(name,cols,rows,w,foot,note)=>{ const R0=[[{v:name,s:X.title}],[note?{v:note,s:0}:null],[],cols.map(c=>({v:c.t+(c.u?' ('+uu(c.u)+')':''),s:X.head}))]; const line=(r,b)=>cols.map(c=>{ const x=r.c[c.k], v=x&&typeof x==='object'?x.v:x, cl=x&&typeof x==='object'?x.c:''; if(v==null||v==='') return b?{v:'',s:X.bold}:null; const d=c.u?ud(c.u,c.d):c.d; return typeof v==='number' ? {v:c.u?uv(v,c.u):v, s:(cl&&typeof v!=='number')?sty(cl):b?(d>1?X.b2:X.b1):sty('',d)} : {v, s:cl?sty(cl):b?X.bold:0}; });
+    rows.forEach(r=>R0.push(line(r))); const last=R0.length; if(foot) R0.push(line(foot,true)); S.push({name,rows:R0,w,head:4,last}); return R0; };
+  const c=R.crit&&R.nodes.get(R.crit); S.push({name:tr('xl_sum'), w:[34,46,16], rows:[[{v:P0.name||tr('rep'),s:X.title}],[],...PRJ.filter(k=>k!=='name'&&P0[k]).map(k=>[{v:tr('pj_'+k),s:X.bold},{v:P0[k],s:X.wrap}]),[],[{v:tr('rp_res'),s:X.head},{v:'',s:X.head}],
+      ...(c?[[tr('r_crit'),{v:uv(c.p,'kPa'),s:X.n1},uu('kPa')],[tr('r_req'),{v:uv(c.req,'kPa'),s:X.n1},uu('kPa')+' · '+tag(R.crit)],[tr('o_marg'),{v:uv(c.margin,'kPa'),s:c.margin<0?X.bad:X.n1},uu('kPa')]]:[]),[],
+      [{v:tr('basis'),s:X.head},{v:'',s:X.head}],...basisRows(),[],[{v:tr('rp_comp'),s:X.head},{v:tr('co_ref'),s:X.head},{v:tr('c_ok'),s:X.head}],...compRows().map(r=>[{v:r.nm,s:X.wrap},r.ref,{v:r.st,s:r.w.st==='bad'?X.bad:r.w.st==='warn'?X.warn:r.w.st==='ok'?X.ok:0}]),[],[{v:tr('rp_by'),s:0}]]});
+  if(R.crit){ const d=DATA.path(R.crit), rows=sh(tr('dt_path'),d.cols,d.rows,[9,18,10,10,10,10,12,12,12,14,14,12],d.foot,uTxt(tr('pa_xl',{m:tag(R.crit), r:f(d.w.req,1)+' kPa'}))); const n=d.rows.length;   // G start, H lift, I friction, J fittings, K item, L end
+    for(let i=0;i<n;i++){ const r=5+i, o=rows[4+i]; if(i) o[6]={v:uv(d.w.rows[i].start,'kPa'),f:'L'+(r-1),s:X.n2}; o[11]={v:uv(d.w.rows[i].end,'kPa'),f:`G${r}+SUM(H${r}:K${r})`,s:X.n2}; }
+    if(n){ const t=rows[4+n], sum=(k,v)=>({v,f:`SUM(${k}5:${k}${4+n})`,s:X.b2}); t[3]=sum('D',uv(d.w.len,'m')); t[7]=sum('H',uv(d.w.lift,'kPa')); t[8]=sum('I',uv(-d.w.dp,'kPa')); t[9]=sum('J',uv(-d.w.exit,'kPa')); t[10]=sum('K',uv(d.w.dev,'kPa')); t[11]={v:uv(d.w.end,'kPa'),f:`G5+SUM(H${5+n}:K${5+n})`,s:X.b2}; } }
+  let d=DATA.out(); sh(tr('dt_out'),d.cols,d.rows,[10,20,20,10,8,10,10,12,12,12,12,12]); d=DATA.pipes(); sh(tr('dt_pipes'),d.cols,d.rows,[9,18,9,18,10,10,10,10,10,11,9,14,11]);
+  d=DATA.equip(); sh(tr('dt_equip'),d.cols,d.rows,[9,30,20,10,90]);
+  d=DATA.mto(); { const r=sh(tr('dt_mto')+' 1 '+tr('mt_p'),d.pipes.cols,d.pipes.rows,[10,20,12,12,14,10],d.pipes.foot), n=d.pipes.rows.length; if(n){ r[4+n][4]={v:uv(d.pipes.foot.c.l,'m'),f:`SUM(E5:E${4+n})`,s:X.b1}; r[4+n][5]={v:d.pipes.foot.c.n,f:`SUM(F5:F${4+n})`,s:X.b1}; } } sh((tr('dt_mto')+' 2 '+tr('mt_i')).slice(0,31),d.items.cols,d.items.rows,[32,18,26,10],null,tr('mt_n'));
+  d=DATA.cases(); sh(tr('dt_cases'),d.cols,d.rows,[52,18,12,12,14,14,14,18]);
+  const upc=ST.set.code==='upc'; S.push({name:tr('dt_checks'), w:[14,16,12,90,50], head:4, rows:[[{v:tr('dt_checks'),s:X.title}],[],[],[tr('ck_lv'),tr('co_ref'),tr('c_mk'),tr('ck_t'),tr('ck_why')].map(v=>({v,s:X.head})),...[...R.issues].sort((a,b)=>LV[a.lv]-LV[b.lv]).map(i=>{ const a=accOf(i); return [{v:tr(a?'ck_acc':'ck_'+i.lv),s:a?0:i.lv==='bad'?X.bad:i.lv==='warn'?X.warn:0},WPP.refOf(i.code,upc),markOf(i.id),{v:plain(issueText(i)),s:X.wrap},{v:a||'',s:X.wrap}]; })]});
+  return WPP.xlsx(S, LANG==='ar'); }
+function saveXlsx(){ if(!needDraw()) return; download(fileBase()+'.xlsx', xlsxBytes(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast(tr('ex_done')); }
+
+/* ---- the drawing by itself: at any size, without selection marks ---- */
+function withView(W,H,fn){ const v={...view}, s=sel, m=mode, sh={...show}, pf=printFreeze, ru=rubber; sel=new Set(); mode='sel'; rubber=null; printFreeze={W,H}; try{ return fn(); } finally { view=v; sel=s; mode=m; show=sh; printFreeze=pf; rubber=ru; draw(); } }
+const drawingSvg = (W,H)=> withView(W,H,()=>{ show={p:true,s:false,lab:true,col:false,mk:true}; fitView(true); return svg.outerHTML.replace(/ id="w_svg"/,'').replace(/ tabindex="0"/,'').replace(/<title>[^<]*<\/title>/g,''); });
+
+/* ---- CAD: DXF in millimetres, one layer per pipe system; symbols are traced from the drawing, so they look the same ---- */
+function dxfText(){ const xs=ST.nodes.map(n=>n.x), zs=[...ST.nodes.map(n=>n.z),...ST.levels.map(l=>l.z)], x0=Math.min(...xs)-4, x1=Math.max(...xs)+6, z0=Math.min(...zs)-4, z1=Math.max(...zs)+6, k=60, out=[];
+  return withView(Math.round((x1-x0)*k),Math.round((z1-z0)*k),()=>{ view={k,px:-x0*k,py:z1*k}; show={p:false,s:false,lab:false,col:false,mk:false}; draw();
+    const mm=p=>[wx(p[0])*1000, wz(p[1])*1000], H=170, root=svg.getScreenCTM().inverse();
+    ST.levels.forEach(l=>{ out.push({t:'pl',l:'LEVELS',p:[[x0*1000,l.z*1000],[x1*1000,l.z*1000]]}); out.push({t:'tx',l:'LEVELS',x:x0*1000,y:l.z*1000+60,h:H,s:`${l.z>=0?'+':''}${fu(l.z,'m',2)} ${uu('m')}  ${l.lab||''}`}); });
+    (ST.zones||[]).forEach(z=>{ out.push({t:'pl',l:'ZONES',c:1,p:[[z.x0,z.z0],[z.x1,z.z0],[z.x1,z.z1],[z.x0,z.z1]].map(q=>[q[0]*1000,q[1]*1000])}); out.push({t:'tx',l:'ZONES',x:z.x0*1000+80,y:z.z1*1000+60,h:H,s:z.lab||'ZONE'}); });
+    ST.pipes.forEach(p=>{ if(!N(p.a)||!N(p.b)) return; const r=R.pipes.get(p.id)||{}, L='PIPE-'+String(r.sys||'cw').toUpperCase(), pts=route(p), m=midOf(pts), c=mm([m.x,m.y]); out.push({t:'pl',l:L,p:pts.map(mm)}); if(r.l>0.8 || !r.l) out.push({t:'tx',l:'PIPE-TEXT',x:c[0]+(Math.abs(m.dy)>Math.abs(m.dx)?90:0),y:c[1]+(Math.abs(m.dy)>Math.abs(m.dx)?0:70),h:110,a:Math.abs(m.dy)>Math.abs(m.dx)?'l':'c',s:`${markOf(p.id)} ${String(r.sys||'cw').toUpperCase()} ${E.sizeName(p)}`}); });
+    svg.querySelectorAll('g.nd').forEach(g=>{ const n=N(g.dataset.n); g.querySelectorAll('path,line,polyline,circle,rect,text').forEach(el=>{ if(el.closest('.port')||/ring|crit/.test(el.getAttribute('class')||'')||el.getAttribute('fill')==='transparent') return; const M=root.multiply(el.getScreenCTM()), T=(x,y)=>mm([M.a*x+M.c*y+M.e, M.b*x+M.d*y+M.f]), L=n.k==='fix'||n.k==='hose'?'FIXTURES':'EQUIPMENT', a=q=>+(el.getAttribute(q)||0);
+        if(el.tagName==='text'){ if(g.contains(el) && !(el.getAttribute('class')||'').match(/nlab|pv\b|psv/)){ const c=T(a('x'),a('y')); out.push({t:'tx',l:L,x:c[0],y:c[1],h:(parseFloat(el.getAttribute('font-size'))||11)*0.7/k*1000,a:'c',s:el.textContent}); } return; }
+        if(el.tagName==='circle'){ const c=T(a('cx'),a('cy')); out.push({t:'ci',l:L,x:c[0],y:c[1],r:a('r')/k*1000}); return; }
+        if(el.tagName==='line'){ out.push({t:'pl',l:L,p:[T(a('x1'),a('y1')),T(a('x2'),a('y2'))]}); return; }
+        if(el.tagName==='rect'){ const x=a('x'),y=a('y'),w=a('width'),h=a('height'); out.push({t:'pl',l:L,c:1,p:[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h)]}); return; }
+        const parts = el.tagName==='path' ? (el.getAttribute('d')||'').split(/(?=M)/) : ['M'+(el.getAttribute('points')||'')];
+        for(const d of parts){ if(!d.trim()) continue; const t=document.createElementNS('http://www.w3.org/2000/svg','path'); t.setAttribute('d',d); const len=t.getTotalLength(); if(!(len>0)) continue; const ns=Math.max(1,Math.ceil(len/0.75)), P=[]; for(let i=0;i<=ns;i++){ const q=t.getPointAtLength(len*i/ns); P.push([q.x,q.y]); }
+          const S=[P[0]]; for(let i=1;i<P.length-1;i++){ const u=S[S.length-1], v=P[i], w=P[i+1], cr=Math.abs((v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0])); if(cr>0.02*Math.hypot(w[0]-u[0],w[1]-u[1])) S.push(v); } S.push(P[P.length-1]); out.push({t:'pl',l:L,p:S.map(q=>T(q[0],q[1]))}); } });
+      if(n.k!=='jn'){ const tank=n.k==='tank', small=['tee','el90','el45','red'].includes(n.k); if(!small) out.push({t:'tx',l:'TEXT',x:n.x*1000,y:n.z*1000-(tank?330:460),h:120,a:'c',s:markOf(n.id)+(isDefLab(n)||n.lab===defName(n)?'':' '+n.lab)}); } });
+    return WPP.dxf(out, [['0',7],['LEVELS',8],['ZONES',9],['PIPE-CW',5],['PIPE-HW',1],['PIPE-WW',6],['PIPE-HWR',30],['PIPE-PW',4],['PIPE-NPCW',3],['PIPE-TEXT',8],['EQUIPMENT',7],['FIXTURES',7],['TEXT',7]]); }); }
+function saveDxf(){ if(!needDraw()) return; download(fileBase()+'.dxf', dxfText(), 'application/dxf'); toast(tr('ex_done')); }
+
+/* ---------- calculation report: a document to check, sign and file ---------- */
+const repcss = `
+#wp_report{position:fixed;inset:0;z-index:70;background:#5b6675;overflow:auto;color-scheme:light;--hotc:#c62828;--warmc:#8e24aa;--npc:#2e7d32;--cold:#0a62c9;--sel:#e07800;--ink:#14202e}
+#wp_report .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:#08101e;color:#e8f0fb;font:500 14px "IBM Plex Sans",sans-serif}
+#wp_report .bar button{all:unset;cursor:pointer;font:600 14px "IBM Plex Sans",sans-serif;padding:8px 14px;border-radius:9px;border:1px solid #ffffff44}
+#wp_report .bar button.pri{background:#0a62c9;border-color:#0a62c9}#wp_report .bar button:hover{border-color:#fff}#wp_report .bar button:focus-visible,#wp_report .bar :is(input,select):focus-visible{outline:2px solid #7fe6dc;outline-offset:2px}
+#wp_report .bar label{display:inline-flex;gap:6px;align-items:center;min-height:28px}#wp_report .bar input{width:18px;height:18px;margin:0}#wp_report .bar select{font:600 14px "IBM Plex Sans",sans-serif;padding:6px 8px;border-radius:8px;background:#14233d;color:#fff;border:1px solid #ffffff44}
+#wp_report .bar .sp{flex:1}
+.rp{box-sizing:border-box;width:min(1040px,calc(100% - 24px));margin:18px auto 40px;background:#fff;color:#14202e;padding:clamp(18px,4vw,46px);font:400 13.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;box-shadow:0 20px 60px #0007}
+.rp h1{font-size:26px;margin:0 0 2px;line-height:1.2}.rp h2{font-size:17px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #0a62c9;break-after:avoid}.rp h3{font-size:14px;margin:14px 0 6px;break-after:avoid}
+.rp p{margin:0 0 8px;max-width:95ch}.rp .mu{color:#4d5c6e}
+.rp .tw{overflow-x:auto}
+.rp table{border-collapse:collapse;width:100%;font-size:12px}
+.rp th{background:#e9eff7;text-align:end;font-weight:600;padding:5px 7px;border:1px solid #c7d1de;vertical-align:bottom}.rp td{padding:4px 7px;border:1px solid #d6dde7;text-align:end;font-variant-numeric:tabular-nums}
+.rp :is(th,td).s{text-align:start}.rp td.mono{white-space:nowrap;font-family:inherit}.rp td.nb{white-space:nowrap}.rp td.nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate}[dir=rtl] .rp td.nw{text-align:right}.rp tr{break-inside:avoid}.rp thead{display:table-header-group}
+.rp td.ok{color:#08673a;font-weight:600}.rp td.warn{color:#8a5200;font-weight:600}.rp td.bad{color:#b51027;font-weight:600}.rp tr.tot td{font-weight:700;background:#f4f7fb}
+.rp .tb{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #9fb0c4;margin:14px 0 4px}.rp .tb div{padding:6px 10px;border:1px solid #d6dde7;margin:-0.5px;min-width:0;overflow-wrap:anywhere}.rp .tb small{display:block;color:#4d5c6e;font-size:11px}
+.rp .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.rp .kv div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #e1e7ef;padding:3px 0}.rp .kv b{font-weight:600;text-align:end}
+.rp .big{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.rp .big div{border:1px solid #c7d1de;border-radius:8px;padding:8px 10px}.rp .big small{display:block;color:#4d5c6e;font-size:11.5px}.rp .big b{font-size:18px}
+.rp .vd{border:1px solid;border-radius:8px;padding:8px 12px;font-weight:600;margin:10px 0}.rp .vd.ok{color:#08673a;background:#eefaf3}.rp .vd.warn{color:#8a5200;background:#fff7e8}.rp .vd.bad{color:#b51027;background:#fdeff1}
+.rp .dw{border:1px solid #9fb0c4;direction:ltr}.rp .dw svg{display:block;width:100%;height:auto}.rp .dw .pflow{display:none}
+.rp .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px;break-inside:avoid}.rp .sg div{border-top:1px solid #14202e;padding-top:4px;margin-top:44px}
+.rp figure{margin:0;break-inside:avoid}.rp .pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rp .pch text{fill:#4d5c6e}.rp .pch text.ta{fill:#0a62c9}.rp .pch text.tb{fill:#8f4700}
+@media(max-width:700px){.rp .tb,.rp .big,.rp .kv,.rp .pcs,.rp .sg{grid-template-columns:1fr}}
+@media print{html.pr-rep body>*:not(#wp_report){display:none!important}html.pr-rep,html.pr-rep body{background:#fff!important;overflow:visible!important;max-width:none!important}html.pr-rep #wp_report{position:static;overflow:visible;background:#fff}html.pr-rep #wp_report .bar{display:none}html.pr-rep .rp{width:auto;margin:0;padding:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.5pt}html.pr-rep .rp table{font-size:7.6pt}html.pr-rep .rp :is(th,td){padding:2.5px 4px}html.pr-rep .rp .tw{overflow:visible}html.pr-rep .rp .pg{break-before:page;break-after:page}html.pr-rep .rp .pg.wide{page:wide;width:calc(var(--pw) * 1mm)}html.pr-rep .rp .pg h2{margin-top:0}}
+`;
+const REPS=['draw','path','sched','mto','cases']; let repOpt={paper:'a4', off:[]}; try{ Object.assign(repOpt, JSON.parse(localStorage.getItem('ps_rep')||'{}')); if(!Array.isArray(repOpt.off)) repOpt.off=[]; if(!['a4','letter','a3'].includes(repOpt.paper)) repOpt.paper='a4'; }catch(e){}
+const rtab=(d)=>`<div class="tw" tabindex="0" role="group" aria-label="${esc(tr('rp_tbl'))}">${table('',d.cols,d.rows,{sort:false,foot:d.foot}).replace(' id=""','').replace(' class="ref"','').replace(/ data-id="[^"]*"/g,'')}</div>`;
+function reportHtml(){ const p=ST.prj||{}, on=k=>!repOpt.off.includes(k), c=R.crit&&R.nodes.get(R.crit), open=openIssues(), nb=open.filter(i=>i.lv==='bad').length, nw=open.filter(i=>i.lv==='warn').length, upc=ST.set.code==='upc'; let n=0; const H=t=>`<h2>${++n}. ${esc(t)}</h2>`, comp=compRows();
+  const tb=k=>`<div><small>${esc(tr('pj_'+k))}</small>${esc(p[k]||'—')}</div>`; let mv=0, ms=0, q=0; R.pipes.forEach(r=>mv=Math.max(mv,r.v)); ST.nodes.forEach(x=>{ const r=R.nodes.get(x.id); if(r&&r.req!=null) ms=Math.max(ms,r.ps); if(E.isSrc(x)&&r&&R.parent.get(x.id)==null) q+=r.qout||0; });
+  const low=R.issues.filter(i=>i.code==='low').length, V=(a,b)=>`<div><small>${esc(a)}</small><b dir="ltr">${b}</b></div>`;
+  let h=`<h1>${esc(tr('rp_h'))}</h1><p class="mu">${esc(p.name||tr('pj_un'))}</p><div class="tb">${['no','client','loc','co','rev','date','by','chk','app'].map(tb).join('')}</div>${p.stat?`<p class="mu">${esc(tr('pj_stat').replace(/ \(.*\)$/,''))}: ${esc(p.stat)}</p>`:''}`;
+  h+=H(tr('rp_res'))+(c?`<div class="vd ${low||nb?'bad':nw?'warn':'ok'}">${esc(low?tr('rp_vbad',{n:low}):nb?tr('st_err',{n:nb}):nw?tr('st_ok')+' '+tr('st_warn',{n:nw}):tr('rp_vok'))}</div><div class="big">${V(tr('r_crit')+' '+markOf(R.crit), isVac(c)?esc(tr('vac')):fu(c.p,'kPa',1)+' '+uu('kPa'))}${V(tr('o_marg'),(c.margin>=0?'+':'')+fu(c.margin,'kPa',1)+' '+uu('kPa'))}${V(tr('r_stat'),fu(ms,'kPa',1)+' '+uu('kPa'))}${V(tr('r_vel'),fu(mv,'m/s',2)+' '+uu('m/s'))}</div><p>${esc(uTxt(tr('rp_sum',{o:DATA.out().rows.length, p:ST.pipes.length, q:f(q,2)+' l/s'})))}</p>`:`<p>${esc(tr('st_none'))}</p>`);
+  h+=H(tr('basis'))+`<div class="kv">${basisRows().map(([a,b])=>`<div><span>${esc(a)}</span><b><bdi>${esc(b)}</bdi></b></div>`).join('')}</div>${p.notes?`<h3>${esc(tr('pj_notes'))}</h3><p style="white-space:pre-line">${esc(p.notes)}</p>`:''}`;
+  h+=H(tr('rp_comp'))+`<p class="mu">${esc(tr('rp_compn'))}</p><div class="tw" tabindex="0" role="group" aria-label="${esc(tr('rp_tbl'))}"><table><thead><tr><th class="s">${esc(tr('co_req'))}</th><th class="s">${esc(tr('co_ref'))}</th><th class="s">${esc(tr('c_ok'))}</th></tr></thead><tbody>${comp.map(r=>`<tr><td class="s">${esc(r.nm)}</td><td class="s" dir="ltr">${esc(r.ref||'—')}</td><td class="s ${r.w.st==='bad'?'bad':r.w.st==='warn'?'warn':r.w.st==='ok'?'ok':''}">${esc(r.st)}</td></tr>`).join('')}</tbody></table></div>`;
+  if(R.issues.length) h+=`<h3>${esc(tr('rp_find'))}</h3><div class="tw" tabindex="0" role="group" aria-label="${esc(tr('rp_tbl'))}"><table><thead><tr><th class="s">${esc(tr('ck_lv'))}</th><th class="s">${esc(tr('co_ref'))}</th><th class="s">${esc(tr('c_mk'))}</th><th class="s">${esc(tr('ck_t'))}</th></tr></thead><tbody>${[...R.issues].sort((a,b)=>(!!accOf(a)-!!accOf(b))||LV[a.lv]-LV[b.lv]).map(i=>{ const a=accOf(i); return `<tr><td class="s ${a?'':i.lv==='info'?'':i.lv}">${esc(tr(a?'ck_acc':'ck_'+i.lv))}</td><td class="s" dir="ltr">${esc(WPP.refOf(i.code,upc))}</td><td class="s" dir="ltr">${esc(markOf(i.id))}</td><td class="s">${issueText(i)}${a?`<br><span class="mu">${esc(tr('ck_why'))}: ${esc(a)}</span>`:''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  if(on('draw')){ const xs=ST.nodes.map(n=>n.x), zs=[...ST.nodes.map(n=>n.z),...ST.levels.map(l=>l.z)], wide=(Math.max(...xs)-Math.min(...xs)+3) > (Math.max(...zs)-Math.min(...zs)+3)*1.05, [pa,pb]=PAPER[repOpt.paper], pw=(wide?pb:pa)-24, ph=(wide?pa:pb)-58, k=repOpt.paper==='a3'?4.1:4.4, W=Math.round(pw*k), Hh=Math.round(ph*k); h+=`<div class="pg${wide?' wide':''}">${H(tr('rp_draw'))}<div class="dw">${drawingSvg(W,Hh)}</div><p class="mu">${esc(tr('rp_drawn'))}</p></div>`; }
+  if(on('path')&&R.crit){ const d=DATA.path(R.crit), w=d.w; h+=H(tr('rp_path',{m:tag(R.crit)}))+`<p>${esc(uTxt(tr('pa_sum',{a:f(w.start,1)+' kPa', b:f(w.end,1)+' kPa', r:f(w.req,1)+' kPa', m:(w.margin>=0?'+':'')+f(w.margin,1)+' kPa', dw:f(w.dw,1)+' kPa', hw:f(w.hw,1)+' kPa'})))}</p>${pathChart(w)}${rtab(d)}<p class="mu">${esc(tr('pa_eq'))}</p>`; }
+  if(on('sched')){ h+=H(tr('rp_out'))+rtab(DATA.out())+H(tr('rp_pipes'))+rtab(DATA.pipes())+H(tr('rp_equip'))+rtab(DATA.equip()); const ch=ST.nodes.filter(x=>x.k==='pump').map(x=>[x,pumpChart(x.id)]).filter(x=>x[1]); if(ch.length) h+=`<h3>${esc(tr('ch_pump'))}</h3><div class="pcs">${ch.map(([x,s])=>`<figure><figcaption>${esc(markOf(x.id)+' · '+itemName(x))}</figcaption>${s}</figure>`).join('')}</div>`; }
+  if(on('mto')){ const d=DATA.mto(); h+=H(tr('dt_mto'))+`<h3>${esc(tr('mt_p'))}</h3>${rtab(d.pipes)}<h3>${esc(tr('mt_i'))}</h3>${rtab(d.items)}<p class="mu">${esc(tr('mt_n'))}</p>`; }
+  if(on('cases')) h+=H(tr('dt_cases'))+`<p>${esc(tr('cs_n'))}</p>`+rtab(DATA.cases());
+  h+=H(tr('rp_meth'))+`<p>${esc(tr('rp_metht'))}</p><p>${esc(tr('rp_lim'))}</p><div class="sg">${['by','chk','app'].map(k=>`<div>${esc(tr('pj_'+k))}<br><b>${esc(p[k]||' ')}</b><br><span class="mu">${esc(tr('rp_sig'))}</span></div>`).join('')}</div><p class="mu" style="margin-top:18px">${esc(tr('rp_by'))}</p>`;
+  return h; }
+function openReport(){ if(!needDraw()) return; if(!$('wp_repcss')){ const s=document.createElement('style'); s.id='wp_repcss'; s.textContent=repcss; document.head.appendChild(s); }
+  let m=$('wp_report'); if(m) m.remove(); m=document.createElement('div'); m.id='wp_report'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label',tr('rep'));
+  m.innerHTML=`<div class="bar"><button type="button" class="pri" id="rp_print">${esc(tr('rp_print'))}</button><button type="button" id="rp_xls">${esc(tr('ex_xls'))}</button><button type="button" id="rp_det">${esc(tr('pj_det'))}</button><label>${esc(tr('pr_paper'))} <select id="rp_paper"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option></select></label>${REPS.map(k=>`<label><input type="checkbox" data-r="${k}"${repOpt.off.includes(k)?'':' checked'}> ${esc(tr('rs_'+k))}</label>`).join('')}<span class="sp"></span><button type="button" id="rp_x">${esc(tr('rp_close'))}</button></div><article class="rp" id="rp_doc"></article>`;
+  document.body.appendChild(m); document.documentElement.classList.add('wpfull-on'); const back=document.activeElement, paint=()=>{ $('rp_doc').innerHTML=reportHtml(); }, keep=()=>{ try{ localStorage.setItem('ps_rep',JSON.stringify(repOpt)); }catch(e){} };
+  $('rp_paper').value=repOpt.paper; paint(); $('rp_print').focus();
+  const close=()=>{ m.remove(); if(!$('wp').classList.contains('wpfull')) document.documentElement.classList.remove('wpfull-on'); redraw(); if(back&&back.focus) back.focus(); };
+  $('rp_x').onclick=close; $('rp_xls').onclick=saveXlsx; $('rp_paper').onchange=e=>{ repOpt.paper=e.target.value; keep(); paint(); };
+  $('rp_det').onclick=()=>{ close(); projectDlg(openReport); };
+  m.addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.r; if(!k) return; repOpt.off = e.target.checked ? repOpt.off.filter(x=>x!==k) : [...repOpt.off,k]; keep(); paint(); });
+  m.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Escape'){ e.preventDefault(); close(); } if(e.key==='Tab'){ const F=[...m.querySelectorAll('.bar button,.bar input,.bar select')], a=F[0], z=F[F.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
+  $('rp_print').onclick=()=>{ const [a,b]=PAPER[repOpt.paper]; let st=$('wp_page'); if(!st){ st=document.createElement('style'); st.id='wp_page'; document.head.appendChild(st); }
+    const ft=[(ST.prj||{}).no,(ST.prj||{}).name,(ST.prj||{}).rev!=null?tr('pj_rev')+' '+(ST.prj||{}).rev:''].filter(Boolean).join(' · ').replace(/[\\"<>\n]/g,' '), mb=`@bottom-left{content:"${ft}";font:8pt sans-serif;color:#4d5c6e}@bottom-right{content:counter(page) " / " counter(pages);font:8pt sans-serif;color:#4d5c6e}`;
+    st.textContent=`@page{size:${a}mm ${b}mm;margin:13mm 12mm 14mm;${mb}}@page wide{size:${b}mm ${a}mm;margin:12mm 12mm 13mm;${mb}}:root{--pw:${b-24}}`; document.documentElement.classList.add('pr-rep'); setTimeout(()=>window.print(),60); }; }
+
 function focusOn(id){ const n=N(id), p=P(id); let x,z; if(n){ x=n.x; z=n.z; } else if(p){ const a=N(p.a), b=N(p.b); x=(a.x+b.x)/2; z=(a.z+b.z)/2; } else return;
   const W=stage.clientWidth, H=stage.clientHeight; const X=sx(x), Y=sy(z); if(X<70||X>W-20||Y<20||Y>H-20){ view.px += W/2 - X; view.py += H/2 - Y; }
   stage.scrollIntoView({block:'nearest', behavior: reduce?'auto':'smooth'}); }
 
 /* ---------- properties panel ---------- */
-const fld = (id,label,val,unit,{note='',step='any',min='',ph=''}={})=>`<div class="f"><label for="${id}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</label><input id="${id}" type="number" inputmode="decimal" step="${step}" ${min!==''?`min="${min}"`:''} value="${val==null?'':esc(val)}" placeholder="${esc(ph)}"><span class="u" dir="ltr">${unit||''}</span></div>`;
+const UIN = {};   // unit of each number field on screen
+const NOCONV = new Set(['wq_kv','ws_div','wq_n','wf_n']);
+const toU = (id,v)=> (v==null||v===''||!UIN[id]||!US()||!Number.isFinite(+v)) ? v : Math.round((+v*UIN[id][1]+UIN[id][2])*1000)/1000;
+const fromU = (id,v)=> (v===''||v==null||!UIN[id]||!US()||!Number.isFinite(+v)) ? v : (+v-UIN[id][2])/UIN[id][1];
+const fld = (id,label,val,unit,o={})=>{ UIN[id] = UN[unit] && !NOCONV.has(id) ? UN[unit] : null; const us = US() && UIN[id];
+  return fld0(id, uTxt(label), toU(id,val), us ? UIN[id][0] : unit, us ? Object.assign({}, o, {step:'any', note:uTxt(o.note||''), ph: o.ph!==''&&o.ph!=null&&Number.isFinite(+String(o.ph).replace(/,/g,'')) ? String(toU(id,+String(o.ph).replace(/,/g,''))) : uTxt(o.ph||'')}) : o); };
+const fld0 = (id,label,val,unit,{note='',step='any',min='',ph=''}={})=>`<div class="f"><label for="${id}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</label><input id="${id}" type="number" inputmode="decimal" step="${step}" ${min!==''?`min="${min}"`:''} value="${val==null?'':esc(val)}" placeholder="${esc(ph)}"><span class="u" dir="ltr">${unit||''}</span></div>`;
 const sel_ = (id,label,opts,val,note='')=>`<div class="f w2"><label for="${id}">${esc(label)}${note?`<small>${esc(note)}</small>`:''}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
 const txt = (id,label,val,ph)=>`<div class="f w2"><label for="${id}">${esc(label)}</label><input id="${id}" type="text" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="60"></div>`;
-const ro = rows => `<div class="ro">${rows.filter(Boolean).map(([a,b,c])=>`<span>${esc(a)}</span><b class="${c||''}">${b}</b>`).join('')}</div>`;
+const ro = rows => `<div class="ro">${rows.filter(Boolean).map(([a,b,c])=>[uTxt(a),uTxt(b),c]).map(([a,b,c])=>`<span>${esc(a)}</span><b class="${c||''}">${b}</b>`).join('')}</div>`;
 const btn = (id,ic,label,cls='')=>`<button type="button" class="ib ${cls}" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[ic]}</svg><span>${esc(label)}</span></button>`;
 
-function bind(id, fn, ev='input'){ const el=$(id); if(!el) return; let pushed=false; el.addEventListener(ev, ()=>{ if(!pushed){ pushUndo(); pushed=true; } fn(el.value, el); changed({keepProps:true}); refreshRO(); }); el.addEventListener('change', ()=>{ pushed=false; }); }
+function bind(id, fn, ev='input'){ const el=$(id); if(!el) return; let pushed=false; el.addEventListener(ev, ()=>{ if(!pushed){ pushUndo(); pushed=true; } fn(fromU(id,el.value), el); changed({keepProps:true}); refreshRO(); }); el.addEventListener('change', ()=>{ pushed=false; }); }
 let refreshRO = ()=>{};
 function renderProps(){
   const box = $('wp_props'); const ids=[...sel];
@@ -1921,33 +2512,43 @@ function renderProps(){
     bind('wq_lab',v=>{ l.lab=v; }); bind('wq_z',v=>{ if(v!==''&&Number.isFinite(+v)) l.z=+v; }); $('wq_del').onclick=delSel; refreshRO=()=>{}; return; }
   // nothing selected: design basis and floor generator
   const s = ST.set;
-  box.innerHTML = `<h3>${esc(tr('props'))}</h3><p class="hint2">${esc(tr('nothing'))}</p>
-   <details open><summary>${esc(tr('basis'))}</summary><div class="grp" style="margin-top:10px">
-    ${sel_('ws_method',tr('s_method'),[['dw',tr('s_dw')],['hw',tr('s_hw')]],s.method)}
+  box.innerHTML = `<h3>${esc(tr('basis'))}</h3><p class="hint2">${esc(tr('nothing'))}</p>
+   <details open><summary>${esc(tr('b_code'))}</summary><div class="grp">
     ${sel_('ws_code',tr('s_code'),[['ipc','IPC 2021'],['upc','UPC 2021']],s.code||'ipc',tr('s_coden'))}
+    ${sel_('ws_un',tr('s_un'),[['si',tr('s_si')],['us',tr('s_us')]],s.un||'si')}
+    ${sel_('ws_occ',tr('s_occ'),[['priv',tr('s_priv')],['pub',tr('s_pub')]],s.occ)}
+    ${sel_('ws_curve',tr('s_curve'),[['auto',tr('s_auto')],['tank',tr('s_tank')],['valve',tr('s_valve')]],s.curve)}
+    ${fld('ws_div',tr('s_div'),s.div,'×',{note:tr('s_divn'),step:'0.05',min:'0.1'})}
+   </div></details>
+   <details open><summary>${esc(tr('b_lim'))}</summary><div class="grp">
+    ${fld('ws_vc',tr('s_vc'),s.vc,'m/s',{step:'0.1'})}${fld('ws_vh',tr('s_vh'),s.vh,'m/s',{step:'0.1'})}${fld('ws_vhh',tr('s_vhh'),s.vhh,'m/s',{step:'0.1'})}
+    ${fld('ws_rmax',tr('s_rmax'),s.rmax||'','Pa/m',{note:tr('s_rmaxn'),step:'10',min:'0',ph:tr('off')})}
+    ${fld('ws_pmax',tr('s_pmax'),s.pmax,'kPa',{step:'1'})}
+    ${fld('ws_tc',tr('s_tc'),s.tc,'°C',{step:'1'})}${fld('ws_th',tr('s_th'),s.th,'°C',{step:'1'})}
+   </div></details>
+   <details><summary>${esc(tr('b_loss'))}</summary><div class="grp">
+    ${sel_('ws_method',tr('s_method'),[['dw',tr('s_dw')],['hw',tr('s_hw')]],s.method)}
+    ${sel_('ws_age',tr('s_age'),[['new',tr('age_new')],['aged',tr('age_aged')]],s.age||'new',tr('s_agen'))}
+    ${sel_('ws_bend',tr('s_bend'),[['on',tr('bend_on')],['off',tr('bend_off')]],s.bend||'on')}
+   </div></details>
+   <details><summary>${esc(tr('b_mat'))}</summary><div class="grp">
     ${sel_('ws_matc',tr('s_matc'),Object.keys(E.MAT).map(k=>[k,tr('m_'+k)]),s.matc,tr('s_matn_'))}
     ${sel_('ws_math',tr('s_math'),Object.keys(E.MAT).filter(k=>E.MAT[k].hot).map(k=>[k,tr('m_'+k)]),s.math)}
     ${sel_('ws_matn',tr('s_matnp'),[['',tr('same_cold')],...Object.keys(E.MAT).map(k=>[k,tr('m_'+k)])],s.matn||'')}
     <div class="fbtn"><button type="button" class="wbtn" id="ws_apply">${esc(tr('s_apply'))}</button></div>
-    ${sel_('ws_occ',tr('s_occ'),[['priv',tr('s_priv')],['pub',tr('s_pub')]],s.occ)}
-    ${sel_('ws_curve',tr('s_curve'),[['auto',tr('s_auto')],['tank',tr('s_tank')],['valve',tr('s_valve')]],s.curve)}
-    ${fld('ws_div',tr('s_div'),s.div,'×',{note:tr('s_divn'),step:'0.05',min:'0.1'})}
-    ${fld('ws_tc',tr('s_tc'),s.tc,'°C',{step:'1'})}${fld('ws_th',tr('s_th'),s.th,'°C',{step:'1'})}
-    ${fld('ws_vc',tr('s_vc'),s.vc,'m/s',{step:'0.1'})}${fld('ws_vh',tr('s_vh'),s.vh,'m/s',{step:'0.1'})}${fld('ws_vhh',tr('s_vhh'),s.vhh,'m/s',{step:'0.1'})}
-    ${fld('ws_pmax',tr('s_pmax'),s.pmax,'kPa',{step:'1'})}
    </div></details>
    <details><summary>${esc(tr('floors'))}</summary><div class="grp" style="margin-top:10px">
     ${fld('wf_n',tr('fl_n'),4,'',{step:'1',min:'1'})}${fld('wf_h',tr('fl_h'),3.2,'m',{step:'0.1'})}${fld('wf_b',tr('fl_b'),0,'m',{step:'0.1'})}
     <button type="button" class="ib" id="wf_go">${esc(tr('fl_go'))}</button></div></details>`;
   const setNum=(k,v,a,b)=>{ v=+v; if(v!==''&&Number.isFinite(v)) s[k]=Math.max(a,Math.min(b,v)); };
-  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_code',v=>{ s.code=v; renderProps(); },'change');
+  bind('ws_method',v=>{ s.method=v; },'change'); bind('ws_age',v=>{ s.age=v; },'change'); bind('ws_bend',v=>{ s.bend=v; },'change'); bind('ws_un',v=>{ s.un=v; setTimeout(renderProps); },'change'); bind('ws_rmax',v=>{ s.rmax = Number.isFinite(+v) ? Math.max(0,Math.min(5000,+v)) : 0; }); bind('ws_occ',v=>{ s.occ=v; },'change'); bind('ws_code',v=>{ s.code=v; renderProps(); },'change');
   bind('ws_matc',v=>{ s.matc=v; syncPbar(); },'change'); bind('ws_math',v=>{ s.math=v; },'change'); bind('ws_matn',v=>{ s.matn=v; },'change');
   if($('ws_apply')) $('ws_apply').onclick=()=>{ if(!ST.pipes.length) return; pushUndo(); let k=0;
     for(const p of ST.pipes){ const r=R&&R.pipes&&R.pipes.get(p.id), sy=(R&&R.ret&&R.ret.has(p.id))?'hwr':(r&&r.sys)||p.sys||'cw', m=matFor(sy); if(p.mat!==m){ const old=E.bore(p); p.mat=m; p.sz=nearSize(m,old); k++; } }
     changed(); toast(tr('s_applied').replace('{n}',k)); }; bind('ws_curve',v=>{ s.curve=v; },'change');
   bind('ws_div',v=>setNum('div',v,0.1,3)); bind('ws_tc',v=>setNum('tc',v,1,40)); bind('ws_th',v=>setNum('th',v,30,95));
   bind('ws_vc',v=>setNum('vc',v,0.3,6)); bind('ws_vh',v=>setNum('vh',v,0.3,6)); bind('ws_vhh',v=>setNum('vhh',v,0.2,6)); bind('ws_pmax',v=>setNum('pmax',v,100,2000));
-  $('wf_go').onclick=()=>{ const n0=Math.max(1,Math.min(60,+$('wf_n').value|0)), h=+$('wf_h').value||3.2, b=+$('wf_b').value||0; pushUndo();
+  $('wf_go').onclick=()=>{ const n0=Math.max(1,Math.min(60,+$('wf_n').value|0)), h=+fromU('wf_h',$('wf_h').value)||3.2, b=+fromU('wf_b',$('wf_b').value)||0; pushUndo();
     for(let i=0;i<=n0;i++){ const z=Math.round((b+i*h)*100)/100; if(ST.levels.some(l=>Math.abs(l.z-z)<0.01)) continue; ST.levels.push({id:nid('l'), z, lab: i===0?tr('gfL'):(i===n0?tr('roofL'):tr('floorL')+' '+i)}); }
     changed(); fitView(); };
   refreshRO=()=>{};
@@ -2002,7 +2603,7 @@ function nodeRO(n){
   if(ex) for(const e of ex.exits){ const tot=e.dp; if(!(tot>0.0005) && !e.kind) continue;
     const lab = e.kind ? tr('o_'+e.kind) : tr('o_exit'); const ks = e.parts.map(p=>tr('k_'+p[0])+' K '+f(p[1],2)).join(' + ');
     rows.push([lab+' → '+name(P(e.pipe)?P(e.pipe).b:''), f(tot,2)+' kPa']); if(ks) rows.push(['  '+ks,'']); }
-  return ro(rows);
+  return ro(rows) + (n.k==='pump' ? pumpChart(n.id) : '');
 }
 function nodeProps(box,n){
   const ty=n.k; let h = `<h3><span>${esc(palName(n.k,n))}</span></h3><div class="grp">${txt('wq_lab',tr('label'),n.lab,defName(n))}`;
@@ -2083,8 +2684,8 @@ function pipeRO(p){
   const vw = r.q>0 && r.v>r.vmax;
   if(r.ret) return ro([[tr('ret'), tr('yes')],[tr('o_bore'), f(r.d,2)+' mm'],[tr('o_l'), f(r.l,2)+' m'],[tr('o_qc'), f(r.q,3)+' l/s'],[tr('o_v'), f(r.v,2)+' m/s', vw?'warn':''],[tr('o_t'), f(r.t,0)+' °C'],[tr('o_dw'), f(r.dpDW,3)+' kPa'],[tr('o_hw'), f(r.dpHW,3)+' kPa']]);
   return ro([[tr('o_bore'), f(r.d,2)+' mm'],[tr('o_l'), f(r.lauto,2)+' m'],[tr('o_fu'), f(r.fu,2)+(r.cont?` + ${f(r.cont,2)} l/s`:'')],[tr('o_q'), f(r.q,3)+' l/s'+(r.manual?' ('+tr('qman')+')':'')],
-    [tr('o_v'), f(r.v,2)+' m/s · '+tr('limit')+' '+f(r.vmax,1), vw?'warn':''],[tr('o_t'), (r.warm?tr('warmw'):r.tmvc?tr('coldtmv'):r.hot?tr('hot'):tr('cold'))+' · '+f(r.t,0)+' °C'],[tr('o_re'), f(r.re,0)],[tr('o_f'), f(r.f,4)],
-    [tr('o_dw'), f(r.dpDW,2)+' kPa', R.set.method==='dw'?'ok':''],[tr('o_hw'), f(r.dpHW,2)+' kPa', R.set.method==='hw'?'ok':'']]);
+    [tr('o_v'), f(r.v,2)+' m/s · '+tr('limit')+' '+f(r.vmax,1)+' m/s', vw?'warn':''],[tr('o_t'), (r.warm?tr('warmw'):r.tmvc?tr('coldtmv'):r.hot?tr('hot'):tr('cold'))+' · '+f(r.t,0)+' °C'],[tr('o_re'), f(r.re,0)],[tr('o_f'), f(r.f,4)],
+    [tr('c_grad'), r.le>0 ? f(r.dp/r.le*1000,0)+' Pa/m' : '—', R.set.rmax>0 && r.dp/Math.max(r.le,1e-9)*1000>R.set.rmax*1.001 ? 'warn' : ''],[tr('o_bends'), f(r.bends||0,0)],[tr('o_dw'), f(r.dpDW,2)+' kPa', R.set.method==='dw'?'ok':''],[tr('o_hw'), f(r.dpHW,2)+' kPa', R.set.method==='hw'?'ok':'']]);
 }
 function pipeProps(box,p){
   const m = E.MAT[p.mat]||E.MAT.cu, r = R.pipes.get(p.id)||{};
@@ -2240,7 +2841,7 @@ function fitView(all){   // all: the Fit button shows everything; opening a draw
   const xs=ST.nodes.map(n=>n.x), zs=[...ST.nodes.map(n=>n.z), ...ST.levels.map(l=>l.z)];
   if(!xs.length){ view={k:34, px:90, py:H-80}; draw(); return; }
   const x0=Math.min(...xs), x1=Math.max(...xs), z0=Math.min(...zs), z1=Math.max(...zs);
-  const mL = 86, mR = W<600 ? 34 : 60, mT = 56, mB = 64;
+  const mL = printFreeze ? 176 : 86, mR = W<600 ? 34 : 60, mT = 56, mB = 64;
   let k = Math.min((W-mL-mR)/Math.max(1,x1-x0), (H-mT-mB)/Math.max(1,z1-z0));
   k = Math.max(all===true ? 4 : (W<600 ? 17 : 8), Math.min(80, k));
   const cw = (x1-x0)*k, ch = (z1-z0)*k;
@@ -2326,7 +2927,7 @@ svg.addEventListener('pointermove', e=>{
     resolve(); scheduleLive(); return;
   }
 });
-let liveT=0, liveCost=0; function scheduleLive(){ if(liveT) return; liveT=setTimeout(()=>{ liveT=0; const t0=performance.now(); renderResults(); refreshRO(); liveCost=performance.now()-t0; const zi=$('wq_z'), xi=$('wq_x'); const n=sel.size===1&&N([...sel][0]); if(n&&zi&&document.activeElement!==zi){ zi.value=n.z; } if(n&&xi&&document.activeElement!==xi){ xi.value=n.x; } }, Math.max(60, Math.min(1500, 4*liveCost))); }   // big drawings: the panel refreshes less often so dragging stays smooth
+let liveT=0, liveCost=0; function scheduleLive(){ if(liveT) return; liveT=setTimeout(()=>{ liveT=0; const t0=performance.now(); renderResults(); refreshRO(); liveCost=performance.now()-t0; const zi=$('wq_z'), xi=$('wq_x'); const n=sel.size===1&&N([...sel][0]); if(n&&zi&&document.activeElement!==zi){ zi.value=toU('wq_z',Math.round(n.z*1000)/1000); } if(n&&xi&&document.activeElement!==xi){ xi.value=toU('wq_x',Math.round(n.x*1000)/1000); } }, Math.max(60, Math.min(1500, 4*liveCost))); }   // big drawings: the panel refreshes less often so dragging stays smooth
 function endPointer(e){
   pts.delete(e.pointerId); if(pts.size<2) pinch=null;
   if(!drag) return; const d=drag; drag=null; const {X,Y}=local(e);
@@ -2364,6 +2965,7 @@ host.addEventListener('keydown', e=>{
   const k=e.key, mod=e.ctrlKey||e.metaKey;
   if(mod && k.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
   if(mod && (k.toLowerCase()==='y' || (k.toLowerCase()==='z'&&e.shiftKey))){ e.preventDefault(); redo(); return; }
+  if(mod && k.toLowerCase()==='s'){ e.preventDefault(); saveFile(); return; }
   if(mod && k.toLowerCase()==='d'){ e.preventDefault(); duplicate(); return; }
   if(mod && k.toLowerCase()==='c'){ clip=copySel(); return; }
   if(mod && k.toLowerCase()==='v'){ e.preventDefault(); paste(clip,1,0); return; }
@@ -2426,7 +3028,7 @@ function setFull(on){ const w=$('wp'); w.classList.toggle('wpfull', on); documen
 $('wa_full').onclick=()=>setFull(!$('wp').classList.contains('wpfull')); $('wa_zin').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,1.25); $('wa_zout').onclick=()=>zoomAt(stage.clientWidth/2,stage.clientHeight/2,0.8);
 $('wa_snap').onclick=()=>{ snap=!snap; $('wa_snap').setAttribute('aria-pressed',String(snap)); };
 $('wa_size').onclick=()=>{ pushUndo(); const S=E.autosize(ST); ST.pipes.forEach(p=>{ const q=S.pipes.find(x=>x.id===p.id); if(q) p.sz=q.sz; }); changed(); toast(tr('sized')); };
-['p','s','lab','col'].forEach(k=>$('wt_'+k).onchange=e=>{ show[k]=e.target.checked; draw(); });
+['p','s','lab','col','mk'].forEach(k=>$('wt_'+k).onchange=e=>{ show[k]=e.target.checked; draw(); });
 function toast(m){ const t=$('toast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ---------- examples (true scale, metres) ---------- */
@@ -2543,6 +3145,7 @@ async function dec(s){ if(!s||s.length>400000) return null; const kind=s[0], dat
   else if(kind==='j') txt=new TextDecoder().decode(data); else return null;
   if(txt.length>3e6) return null; return JSON.parse(txt); }
 async function saveHash(){
+  if(undoS.length){ try{ const t=snapshot(); if(t.length<1.5e6) localStorage.setItem('ps_last', JSON.stringify({t:Date.now(), d:t})); }catch(e){} }
   try{ HASH = await enc(); }catch(e){ return; }
   const on = document.querySelector('.tool.on'); if(!on || on.id!=='t-pres') return;
   const q = new URLSearchParams(location.hash.slice(1)); q.set('t','pres'); q.set('w',HASH); history.replaceState(null,'','#'+q.toString());
@@ -2559,7 +3162,7 @@ function buildMenu(){
     + `<div class="tc" style="padding:4px 12px;font:600 12px 'IBM Plex Sans';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">${esc(tr('m_ex'))}</div>`
     + [1,2,3,4,5].map(i=>it('ex'+i,'',tr('ex'+i),'','sub')).join('') + '<hr>'
     + `<div class="tc" style="padding:4px 12px;font:600 12px 'IBM Plex Sans';letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">${esc(tr('m_keys'))}</div>`
-    + `<div class="keys">${[['Ctrl+Z / Ctrl+Y',tr('undo')+' / '+tr('redo')],['P / V',tr('mode_pipe')+' / '+tr('mode_sel')],['Delete',tr('del')],['R',tr('rot')],['M',tr('flip')],['Shift + click',tr('conns')],['Ctrl+D',tr('dup')],['← ↑ → ↓',tr('k_nudge')],['F',tr('fit')],['F2',tr('k_ren')]].map(([k,t])=>`<kbd>${esc(k)}</kbd><span>${esc(t)}</span>`).join('')}</div>`;
+    + `<div class="keys">${[['Ctrl+S',tr('pj_save')],['Ctrl+Z / Ctrl+Y',tr('undo')+' / '+tr('redo')],['P / V',tr('mode_pipe')+' / '+tr('mode_sel')],['Delete',tr('del')],['R',tr('rot')],['M',tr('flip')],['Shift + click',tr('conns')],['Ctrl+D',tr('dup')],['← ↑ → ↓',tr('k_nudge')],['F',tr('fit')],['F2',tr('k_ren')]].map(([k,t])=>`<kbd>${esc(k)}</kbd><span>${esc(t)}</span>`).join('')}</div>`;
 }
 startB.addEventListener('click', e=>{ e.stopPropagation(); openMenu(menu.hidden); });
 menu.addEventListener('click', e=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); const m=b.dataset.m; openMenu(false);
@@ -2686,7 +3289,7 @@ window.WPRES = {
   set: st=>{ pushUndo(); load(st, true); },
   reset: ()=>{ pushUndo(); load(EX[1](), true); },
   summary: ()=>({p: $('wp_o_p').textContent, s: $('wp_o_s').textContent, v: $('wp_o_v').textContent, ok: !R.issues.some(i=>i.code==='low')}),
-  printMenu, ports: id=>{ const n=N(id); const ps=n&&portsOf(n); if(!ps) return null; const r=svg.getBoundingClientRect(); return ps.map(q=>({id:q.id, x:r.x+q.x, y:r.y+q.y})); }, onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView, tutorial: ()=>Tut.start(), example: n=>{ pushUndo(); load(n?EX[n]():{}, true); }
+  printMenu, report:openReport, tab:showTab, dxf:()=>dxfText(), xlsx:()=>xlsxBytes(), project:projectDlg, open:readFile, ports: id=>{ const n=N(id); const ps=n&&portsOf(n); if(!ps) return null; const r=svg.getBoundingClientRect(); return ps.map(q=>({id:q.id, x:r.x+q.x, y:r.y+q.y})); }, onRun: null, solve: ()=>R, state: ()=>ST, fit: fitView, tutorial: ()=>Tut.start(), example: n=>{ pushUndo(); load(n?EX[n]():{}, true); }
 };
 
 let printFreeze = null;   // print the view exactly as it is on screen, scaled to the paper
@@ -2724,8 +3327,8 @@ function doPrint(c){
   stage.style.aspectRatio = W+' / '+H; draw();
   setTimeout(()=>window.print(), 60);
 }
-addEventListener('beforeprint', ()=>{ if(printFreeze) return; printFreeze = {W:stage.clientWidth||800, H:stage.clientHeight||500}; stage.style.aspectRatio = printFreeze.W+' / '+printFreeze.H; draw(); });
-addEventListener('afterprint', ()=>{ printFreeze = null; stage.style.aspectRatio = ''; document.documentElement.classList.remove('pr-draw','pr-sum'); const st=$('wp_page'); if(st) st.textContent='';
+addEventListener('beforeprint', ()=>{ if(document.documentElement.classList.contains('pr-rep')) return; DTABS.forEach(renderTab); if(printFreeze) return; printFreeze = {W:stage.clientWidth||800, H:stage.clientHeight||500}; stage.style.aspectRatio = printFreeze.W+' / '+printFreeze.H; draw(); });
+addEventListener('afterprint', ()=>{ printFreeze = null; stage.style.aspectRatio = ''; document.documentElement.classList.remove('pr-draw','pr-sum','pr-rep'); const st=$('wp_page'); if(st) st.textContent=''; if($('wp_report')) return;
   if(printSaved){ view=printSaved.view; printSaved=null; } redraw(); });
 
 (async()=>{
