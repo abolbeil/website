@@ -370,10 +370,10 @@ html[lang=ar] .pic.atp,html[lang=ar] .pic.rv,html[lang=ar] .rib,html[lang=ar] .a
 
 <header class="hero band slim">
 <div class="wrap"><div class="htext">
-<span class="badge beta"><i></i><span dir="ltr">Beta · v0.9</span> · نسخة تجريبية قيد التطوير</span>
+<span class="badge beta"><i></i><span dir="ltr">Beta · v1.0</span> · نسخة تجريبية</span>
 <h1>محاكي ضغط الماء: <em>مرسوم بمقياس حقيقي.</em></h1>
 <p class="lead">ارسم شبكة تغذية المبنى بالمياه كمقطع جانبي: الخط العمومي أو الخزانات، والمضخات، والمحابس، والأجهزة الصحية، والسخانات. المناسيب وأطوال المواسير بمقياس حقيقي، فتحريك الرمز لأعلى أو لأسفل يغيّر منسوبه. ويتحدّث الضغط عند كل جهاز صحي، والضغط الساكن، وسرعة كل ماسورة أثناء العمل.</p>
-<div class="meta"><span>مجاني، في المتصفح</span><span>جداول IPC أو UPC</span><span>شارك الرسم برابط</span><span>اطبع أو احفظ PDF</span></div>
+<div class="meta"><span>IPC أو UPC، بوحدات مترية أو أمريكية</span><span>تقرير حسابي للمراجعة والتوقيع</span><span>تصدير إلى Excel وCAD (DXF)</span><span>مجاني، في المتصفح</span></div>
 </div></div>
 </header>
 
@@ -396,6 +396,7 @@ pipe carrying both: total column (cold + (total − cold) of each hot outlet)</c
 Hazen-Williams check: h = 10.67 L Q^1.852 ÷ (C^1.852 D^4.87)
 Δp fitting = K ρV² ÷ 2     meter: Δp rated × (Q ÷ Q rated)²
 tee: K run 0.4 / branch 1.0 on each outlet's own velocity
+bend drawn in a pipe: one elbow, K 0.75
 smaller pipe: K = 0.5 (1 − β²)   larger pipe: K = (1 − β²)²
 tank: p outlet = ρg × low water depth   outlet K 0.5
 pump curve: P = P0 − (P0 − Pd)(Q ÷ Qd)²   static uses P0
@@ -429,15 +430,18 @@ isolating valves: meters, pumps, PRV stations, heaters, tanks, down-feeds,
 air vent at high points, drain valve at riser bases and low points</code></div>
 </div>
 <p class="muted" style="font-size:14px;margin-top:14px">الأقطار الداخلية من جداول النحاس ASTM B88 Type L، و PP-R PN20، و PEX SDR 9، و CPVC SDR 11، و PVC والحديد Schedule 40، و PE100 SDR 11. قيم K للقطع نموذجية: استخدم بيانات المصنّع إن توفرت. يجب أن تتفرع الشبكة كالشجرة؛ وأي حلقة تُنبَّه ويُستخدم أول مسار تغذية فقط.</p>
+<div class="how"><div><h3>تحديد مقاسات المواسير</h3><p>يختار الزر أصغر قطر ضمن حد السرعة، وحد معدل الاحتكاك إن حددته، وأصغر المقاسات في الكود. ثم يكبّر المواسير الأشد فقدًا في الطريق إلى أي مخرج ناقص الضغط، ويُبقي كل ماسورة بحجم ما تغذيه على الأقل، ويصغّر كل مقاس لا حاجة إليه.</p></div>
+<div><h3>حالات التصميم</h3><p>يُحسب الرسم من جديد مع ضغط أقل بنسبة 10 % في الخط العمومي، وطلب أعلى بنسبة 20 %، ومواسير قديمة، وتعطل مضخة عاملة، ثم الحالات الثلاث الأولى معًا. تستخدم المواسير القديمة قيمًا معتادة بعد الخدمة الطويلة، مثل C 130 للنحاس و140 للبلاستيك و100 للفولاذ.</p></div>
+<div><h3>التقرير والملفات والمراجعة</h3><p>يحمل التقرير الحسابي بيانات المشروع وأسس التصميم وجدول الفحوص مع بنود الكود والرسم والحساب خطوة بخطوة حتى المخرج الحرج والجداول وحصر الكميات والتوقيعات. ويحتفظ ملف Excel بهذا الحساب على شكل معادلات. كل ملاحظة تقبلها تحتاج إلى سبب مكتوب يُطبع في التقرير. تبقى رسوماتك في متصفحك أو ملفك أو رابطك، ولا يُرفع شيء.</p></div></div>
 <p class="note" style="margin-top:18px">هذه نسخة تجريبية. تساعد في الفحوص السريعة والتصميم المبدئي. تحقّق دائمًا من التصميم النهائي وفق كود السباكة المحلي وبيانات المصنّعين.</p>
 </div></section>
 
 <footer><div class="wrap">
-<span>محاكي ضغط الماء <span dir="ltr">v0.9 beta</span> · إعداد بلال · <a href="mailto:k1k@outlook.com">k1k@outlook.com</a></span>
+<span>محاكي ضغط الماء <span dir="ltr">v1.0 beta</span> · إعداد بلال · <a href="mailto:k1k@outlook.com">k1k@outlook.com</a></span>
 <span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
 </div></footer>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script src="../pressure-simulator.js?v=06b5ee6a"></script>
+<script src="../pressure-simulator.js?v=60e9b3fb"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
