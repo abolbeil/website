@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a7b9sQ2LrolAKoHToTHAknD+2y2a48MnfLy548nziKE=' 'sha256-KUeHPbRt8Q7Vu4a2YVjnRJUd+dKOJzhrwXDI+3Xs+l4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>PressureSimulator (beta) — water supply pressure, drawn to scale</title>
 <meta name="description" content="PressureSimulator: draw a building's water supply as a side view to true scale and see the pressure at every fixture, the static pressure and each pipe's velocity as you work. IPC 2021 or UPC 2021 tables. Beta.">
 <meta name="robots" content="noindex">
@@ -420,7 +422,7 @@ air vent at high points, drain valve at riser bases and low points</code></div>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=013d4da9"></script>
+<script src="pressure-simulator.js?v=06b5ee6a"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
