@@ -355,7 +355,7 @@ body{background:radial-gradient(60% 40% at 85% 0%,light-dark(#dbe9ff,#0f2a55) 0%
 
 <header class="hero band slim">
   <div class="wrap"><div class="htext">
-    <span class="badge beta"><i></i>Beta · v1.0</span>
+    <span class="badge beta"><i></i>Beta · v1.1</span>
     <h1>PressureSimulator: <em>water pressure, drawn to scale.</em></h1>
     <p class="lead">Draw a building's water supply as a side view: city main or tanks, pumps, valves, fixtures and heaters. Levels and pipe lengths are to true scale, so moving a symbol up or down changes its level. The pressure at every fixture, the static pressure and each pipe's velocity update as you work.</p>
     <div class="meta"><span>IPC or UPC, metric or US units</span><span>Calculation report to check and sign</span><span>Excel and CAD (DXF) export</span><span>Free, in your browser</span></div>
@@ -414,19 +414,21 @@ isolating valves: meters, pumps, PRV stations, heaters, tanks, down-feeds,
   riser bases, floor branches, dwelling (zone) entries (IPC 606.1)
 air vent at high points, drain valve at riser bases and low points</code></div>
   </div>
-  <p class="muted" style="font-size:14px;margin-top:14px">Pipe bores from ASTM B88 Type L copper, PP-R PN20, PEX SDR 9, CPVC SDR 11, PVC and steel Schedule 40, and PE100 SDR 11 tables. Fitting K values are typical figures: use the maker's data where you have it. Networks must branch like a tree; a loop is flagged and only its first feed is used.</p>
-  <div class="how"><div><h3>Pipe sizing</h3><p>Size pipes picks the smallest bore inside your velocity limit, your friction-rate limit if you set one, and the code's smallest sizes. It then enlarges the pipes with the steepest loss on the way to any short outlet, keeps a pipe at least as large as the one it feeds, and steps back every size that is not needed.</p></div>
-  <div><h3>Design cases</h3><p>The drawing is solved again with the main 10 % lower, demand 20 % higher, aged pipes, one duty pump lost, and the first three together. Aged pipes use typical long-service values, for example C 130 for copper, 140 for plastic and 100 for steel.</p></div>
+  <p class="muted" style="font-size:14px;margin-top:14px">Pipe bores from ASTM B88 Type L copper, PP-R PN20, PEX SDR 9, CPVC SDR 11, PVC and steel Schedule 40, and PE100 SDR 11 tables. Fitting K values are typical figures: use the maker's data where you have it. Loops through equipment, or fed from two sources, are not balanced and are reported as errors.</p>
+  <div class="how"><div><h3>Pipe sizing</h3><p>Size pipes picks the smallest bore inside your velocity limit, your friction-rate limit if you set one, and the code's smallest sizes. It then enlarges the pipes with the steepest loss on the way to any short outlet, keeps a pipe at least as large as the one it feeds, and steps back every size that is not needed. A ring gets one size all round, large enough to serve every outlet with any one of its pipes closed.</p></div>
+  <div><h3>Ring mains</h3><p>Join pipes into a ring and the flow divides so that the loss is the same every way round, solved by Newton's method. Pipe arrows show the real direction. Each ring pipe carries the code demand for its share of the fixture units, which is on the safe side. Close a ring pipe in its panel to see the building fed the other way round.</p></div>
+  <div><h3>How it was checked</h3><p>Ring results were compared with EPANET 2.2, the US EPA's network solver, on 198 random networks with 592 loops and fixed flows: pressure losses agreed within 0.5 % and flow splits within 2 % of the total flow. Eighty hot-water results were checked by separate hand calculation. The program has not been certified by any authority.</p></div>
+  <div><h3>Design cases</h3><p>The drawing is solved again with the main 10 % lower, demand 20 % higher, aged pipes, one duty pump lost, the worst ring pipe closed, and the first three together. Aged pipes use typical long-service values, for example C 130 for copper, 140 for plastic and 100 for steel.</p></div>
   <div><h3>Report, files and review</h3><p>The calculation report carries the title block, design basis, a table of checks with code clauses, the drawing, the path to the critical outlet line by line, schedules, take-off and signatures. The Excel file keeps that path as formulas. A check you accept needs a written reason, and the report prints it. Drawings stay in your browser, your file or your link; nothing is uploaded.</p></div></div>
   <p class="note" style="margin-top:18px">This is a beta. It helps with quick checks and early design. Always confirm the final design against your local plumbing code and the manufacturers' data.</p>
 </div></section>
 
 <footer><div class="wrap">
-  <span>PressureSimulator v1.0 beta · prepared by Bilal · <a href="mailto:k1k@outlook.com">k1k@outlook.com</a></span>
+  <span>PressureSimulator v1.1 beta · prepared by Bilal · <a href="mailto:k1k@outlook.com">k1k@outlook.com</a></span>
   <span><a href="./">More apps by Abolbeil</a></span>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="pressure-simulator.js?v=60e9b3fb"></script>
+<script src="pressure-simulator.js?v=960c3d45"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
