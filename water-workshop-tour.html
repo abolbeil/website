@@ -5619,7 +5619,7 @@ const App = (() => {
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear()); addEventListener('resize', () => { resize(); if (!tw && !drag && !root.classList.contains('home') && $('body').firstChild) mode ? fly(mode.view, .4) : aim(.4); });
 
   /* ---------- frame ---------- */
-  let last = 0, clock = 0, slow = 0, cnt = 0, sum = 0; 
+  let last = 0, clock = 0, slow = 0, cnt = 0, sum = 0, drop = null, hold = false; 
   function frame(dt) {
     clock += dt; if (keys.size && !tw?.ride) { const q = 420 * dt; pan((keys.has('a') ? q : 0) - (keys.has('d') ? q : 0), (keys.has('e') ? q : 0) - (keys.has('q') ? q : 0)); if (keys.has('w')) cur.d = Math.max(1.4, cur.d * (1 - dt * .9)); if (keys.has('s')) cur.d = Math.min(230, cur.d * (1 + dt * .9)); }
     rig(dt, clock); view(); tickPhone(dt); siren(dt); World.ticks.forEach(f => f(dt, clock));
@@ -5627,7 +5627,7 @@ const App = (() => {
     if (gl) { gl.render(World.scene, cam); } labels();
     if (auto && !mode && !rd && !h && !$('ov').classList.contains('on')) { autoT -= dt; if (autoT <= 0 && !(voice && speechSynthesis.speaking)) { autoT = 5; if (k.k === 'game' || k.k === 'quiz') goto(S.st, steps[S.st].length - 1); else if (S.st === NS - 1 && k.k === 'wrap') { setAuto(false); results(); } else next(); } }
   }
-  function loop(ms) { requestAnimationFrame(loop); const raw = (ms - last) / 1000; last = ms; if (!(raw > 0)) return; frame(Math.min(raw, .06)); if (raw < .5 && !document.hidden) { sum += raw; if (++cnt === 50) { const a = sum / cnt; cnt = sum = 0; if (a > .03 && ++slow >= 2 && pr > .6) { pr = Math.max(.6, pr * .8); slow = 0; resize(); } else if (a < .024) slow = 0; } } }
+  function loop(ms) { requestAnimationFrame(loop); const raw = (ms - last) / 1000; last = ms; if (!(raw > 0)) return; frame(Math.min(raw, .06)); if (raw < .5 && !document.hidden) { sum += raw; if (++cnt === 50) { const a = sum / cnt; cnt = sum = 0; if (drop) { if (++drop.n >= 2) { if (a > drop.a * .9) { pr = drop.pr; hold = true; resize(); } drop = null; } } else if (!hold && a > .03 && ++slow >= 2 && pr > .7) { drop = { pr, a, n: 0 }; pr = Math.max(.7, pr * .8); slow = 0; resize(); } else if (a < .024) slow = 0; }   /* a lower resolution that does not help (browser capped at 30 fps) is taken back */ } }
   document.documentElement.style.setProperty('--fs', S.fs); $('b-snd').setAttribute('aria-pressed', String(S.snd));
   { const c = [NS, STATIONS.reduce((a, s) => a + s.hot.length, 0), NS, Scen.CMP.length + Scen.INC.length]; document.querySelectorAll('#home li b').forEach((b, i) => { if (i < 4) b.textContent = c[i]; }); }
   function start() { root.classList.add('home'); hud(); if (S.st || S.i) $('h-start').textContent = `Continue at station ${S.st + 1}`; resize(); ox = 0; Object.assign(cur, fit(pose(HOME))); if (!window.__hold) requestAnimationFrame(loop); }
