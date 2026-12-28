@@ -7,7 +7,7 @@
 <script>
 /* Send near-miss addresses to the right page: a trailing slash, .html on the end, or different capitals. */
 (function(){
-  var P=["/","/PressureSimulator","/ar","/ar/PressureSimulator","/ar/deepfocus","/ar/df-widget","/ar/firstperson","/ar/mep-overlay-qa","/ar/misbaha","/ar/neonclock","/ar/plumbing","/ar/py-revit-tools","/ar/questboard","/ar/revit-icons","/ar/smilebead","/ar/taskdeck","/deepfocus","/df-widget","/en","/en/PressureSimulator","/en/deepfocus","/en/df-widget","/en/firstperson","/en/mep-overlay-qa","/en/misbaha","/en/neonclock","/en/plumbing","/en/py-revit-tools","/en/questboard","/en/revit-icons","/en/smilebead","/en/taskdeck","/firstperson","/mep-overlay-qa","/misbaha","/neonclock","/plumbing","/py-revit-tools","/questboard","/revit-icons","/smilebead","/taskdeck"];
+  var P=["/","/PressureSimulator","/ar","/ar/PressureSimulator","/ar/deepfocus","/ar/df-widget","/ar/firstperson","/ar/homewire","/ar/mep-overlay-qa","/ar/misbaha","/ar/neonclock","/ar/plumbing","/ar/py-revit-tools","/ar/questboard","/ar/revit-icons","/ar/smilebead","/ar/taskdeck","/deepfocus","/df-widget","/en","/en/PressureSimulator","/en/deepfocus","/en/df-widget","/en/firstperson","/en/homewire","/en/mep-overlay-qa","/en/misbaha","/en/neonclock","/en/plumbing","/en/py-revit-tools","/en/questboard","/en/revit-icons","/en/smilebead","/en/taskdeck","/firstperson","/homewire","/mep-overlay-qa","/misbaha","/neonclock","/plumbing","/py-revit-tools","/questboard","/revit-icons","/smilebead","/taskdeck"];
   var p=location.pathname.replace(/\.html?$/i,'').replace(/\/+$/,'')||'/';
   var lo=p.toLowerCase(), hit=null;
   for(var i=0;i<P.length;i++){ if(P[i].toLowerCase()===lo){ hit=P[i]; break; } }

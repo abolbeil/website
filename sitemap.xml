@@ -168,4 +168,18 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://abolbeil.com/ar/py-revit-tools"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://abolbeil.com/py-revit-tools"/>
   </url>
+  <url>
+    <loc>https://abolbeil.com/homewire</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://abolbeil.com/homewire"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://abolbeil.com/ar/homewire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abolbeil.com/homewire"/>
+  </url>
+  <url>
+    <loc>https://abolbeil.com/ar/homewire</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://abolbeil.com/homewire"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://abolbeil.com/ar/homewire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abolbeil.com/homewire"/>
+  </url>
 </urlset>
