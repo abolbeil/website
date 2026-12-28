@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من المصدر إلى الصنبور: ورشة ثلاثية الأبعاد لتغذية المياه</title>
+<meta name="description" content="ورشة سباكة ثلاثية الأبعاد للمهندسين: تتبّع الماء من الخزان الجوفي إلى دش الطابق الأخير، واحسب أقطار المواسير، وعالج التعارضات والإنذارات. مجانية وتعمل في المتصفح.">
+<meta property="og:title" content="من المصدر إلى الصنبور: ورشة ثلاثية الأبعاد لتغذية المياه">
+<meta property="og:description" content="ورشة سباكة ثلاثية الأبعاد للمهندسين: تتبّع الماء من الخزان الجوفي إلى دش الطابق الأخير، واحسب أقطار المواسير، وعالج التعارضات والإنذارات. مجانية وتعمل في المتصفح.">
+<meta property="og:image" content="https://abolbeil.com/ww-card.webp">
+<link rel="icon" href="../ww-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<link rel="canonical" href="https://abolbeil.com/ar/water-workshop">
+<link rel="alternate" hreflang="en" href="https://abolbeil.com/water-workshop">
+<link rel="alternate" hreflang="ar" href="https://abolbeil.com/ar/water-workshop">
+<link rel="alternate" hreflang="x-default" href="https://abolbeil.com/water-workshop">
+<style>
+/* Source to tap: the page borrows the tour's own section drawing, typeface and pipe colours. */
+:root{--act:light-dark(#0b5cad,#7db8f2);--on-act:light-dark(#fff,#0b1620);--bg:light-dark(#fff,#11181d);--card:light-dark(#eef2f4,#1a242b);--ink:light-dark(#14191d,#eef2f4);--muted:light-dark(#4f5d66,#a9b8c1);--line:light-dark(#d3dade,#2f3e47)}
+body,h1,h2,h3,button{font-family:"IBM Plex Sans Arabic",Barlow,system-ui,sans-serif}
+h1,h2,h3{font-weight:700;letter-spacing:0;line-height:1.35}h2{font-size:clamp(27px,3.2vw,40px)}h3{font-size:20px;margin-bottom:.3em}
+nav.top{background:color-mix(in srgb,#14191d 96%,transparent)}
+.btn{border-radius:8px}.btn.w{background:var(--act);color:var(--on-act)}nav.top .btn.w{background:#fff;color:#14191d;min-height:40px;padding:8px 18px}
+.hero{background:#e6ebee;color:#14191d;position:relative;overflow:hidden}
+.hero img{display:block;width:100%;height:auto;margin-top:clamp(-150px,-7vw,-20px);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.hero .in{position:relative;z-index:1;padding:clamp(28px,4vw,60px) max(5vw,18px) 0}
+.hero h1{font-size:clamp(38px,4.6vw,72px);margin:0 0 .25em}.hero p{font-size:clamp(17px,1.5vw,21px);max-width:34em;margin:0 0 22px;color:#2c363c}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.w{background:#14191d;color:#fff}.hero .btn.g{background:#fff;color:#14191d;border-color:#14191d}
+[dir=rtl] .hero img{margin-top:-2vw}
+@media(max-width:760px){.hero img{width:190%;max-width:none;margin:0 0 0 -84%}[dir=rtl] .hero img{margin:0 -6% 0 0}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(26px,5vw,72px);align-items:center}.two+.two{margin-top:clamp(40px,6vw,84px)}.two.r>:first-child{order:2}
+@media(max-width:760px){.two{grid-template-columns:1fr}.two.r>:first-child{order:0}}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.st{list-style:none;counter-reset:s;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 44px}
+.st li{counter-increment:s;position:relative;padding-inline-start:46px;color:var(--muted)}.st b{display:block;color:var(--ink);font-size:19px}
+.st li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:50%;border:3px solid var(--act);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--ink)}
+.tint{background:var(--card)}.keys{width:100%;border-collapse:collapse}.keys th,.keys td{padding:12px 0;border-bottom:1px solid var(--line);text-align:start}.keys th{font-weight:400}.keys td{font-weight:600;text-align:end}
+.note{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./" style="font-family:inherit"><img src="../ww-icon.svg" alt="" width="30" height="30"> <span>Abolbeil</span></a>
+  <div class="links"><a href="#stations">المحطات</a><a href="#see">ماذا سترى</a><a href="#present">العرض</a></div><a class="lang-sw" href="../water-workshop" hreflang="en" lang="en" style="font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap">English</a>
+  <a class="btn w" href="../water-workshop-tour">افتح الجولة ثلاثية الأبعاد</a>
+</div></nav>
+
+<header class="hero">
+  <div class="in">
+    <h1>تتبّع الماء من باطن الأرض إلى الصنبور</h1>
+    <p>ورشة سباكة ثلاثية الأبعاد للمهندسين. تجوّل في مقطع واحد متصل، وادخل غرف المحابس، واحسب الأقطار، واستجب للإنذارات. الجولة نفسها باللغة الإنجليزية.</p>
+    <div class="cta"><a class="btn w" href="../water-workshop-tour">افتح الجولة ثلاثية الأبعاد</a><a class="btn g" href="../water-workshop-tour.html" download="Water_Supply_Workshop_3D.html">نزّلها للعمل دون إنترنت</a></div>
+  </div>
+  <img src="../ww-hero.webp" width="1920" height="900" alt="مقطع في الأرض ومحطة المعالجة وبرج المياه وشبكة الشارع ومبنى من 12 طابقًا بكل مواسير المياه فيه">
+</header>
+
+<section class="band" id="stations"><div class="wrap">
+  <h2>تسع محطات على خط ماء واحد</h2>
+  <ol class="st"><li><b>المصادر</b>الخزانات الجوفية، وهيدروليكا الآبار، وعمق المضخة.</li><li><b>المعالجة</b>مراحل المعالجة، وبرج المياه، وخط الانحدار الهيدروليكي، ومناطق الضغط.</li><li><b>التوزيع</b>الشبكات الحلقية، والمحابس، وحنفية الحريق، والعداد، ومانع الارتداد <bdi>RPZ</bdi>.</li><li><b>غرفة المضخات</b>الخزان الأرضي، ومجموعة التعزيز، وخزان الضغط، ولوحة التحكم.</li><li><b>البارد والساخن</b>الصواعد، والموزّع، وخط الراجع، وغرفة النفايات، والري.</li><li><b>الهيدروليكا</b>وحدات التركيبات، وفقد الاحتكاك، والمسار الأسوأ.</li><li><b>التركيبات</b>التوصيلات النهائية، والاختبار، والغسل والتعقيم.</li><li><b>نمذجة <bdi>BIM</bdi></b>فراغ السقف، ورشاشات الحريق، والحمّالات، ومراجعة التعارضات.</li><li><b>المكوّنات</b>36 قطعة من المحابس والملحقات والحمّالات والدعامات.</li></ol>
+</div></section>
+
+<section class="band tint" id="see"><div class="wrap">
+  <div class="two"><div><h2>تمديد صحيح للمواسير</h2><p>يمتلئ البرج من الأعلى عبر محبس بعوّامة، ويخرج الماء من قاعدته، مع ماسورة فائض وماسورة تصريف. كل ماسورة في النموذج تصل إلى مكان، ولكل محبس سبب.</p></div><figure><img src="../ww-tower.webp" width="1000" height="625" loading="lazy" alt="برج مياه يدخل خط التعبئة من فوق مستوى الماء ويخرج خط التغذية من قاعدته، وإلى جانبه ماسورة الفائض"></figure></div>
+  <div class="two r"><div><h2>مياه غير صالحة للشرب، معزولة</h2><p>يحمي مانع الارتداد <bdi>RPZ</bdi> في غرفة النفايات مياه الشرب. وبعده يغذّي الخط البنفسجي خرطوم الغسل ومحابس الري في الخارج.</p></div><figure><img src="../ww-garbage.webp" width="1000" height="625" loading="lazy" alt="غرفة نفايات فيها مصفاة ومانع ارتداد مع مصرف وماسورة بنفسجية وخرطوم وحاويات"></figure></div>
+  <div class="two"><div><h2>إنذارات تنتظر قرارك</h2><p>تسرّب ماء، وبخار، وغاز، وأول أكسيد الكربون: يطلق نظام <bdi>BMS</bdi> الإنذار، ويرسل رسالة نصية، ثم يتصل بالشخص التالي إن لم يجب أحد. والقرار لك.</p></div><figure><img src="../ww-incident.webp" width="1000" height="625" loading="lazy" alt="حادثة غلاية مع بخار وقائمة إنذارات ومكالمة واردة"></figure></div>
+  <div class="two r"><div><h2>اعرف القطعة</h2><p>بوابي أم كروي، وعادي أم صامت، ومعلّق أم على بكرة. ثلاث لوحات تعرض كل قطعة على ماسورتها، مع وظيفتها والخطأ الذي يجب تجنّبه.</p></div><figure><img src="../ww-parts.webp" width="1000" height="625" loading="lazy" alt="لوحات عليها مصافٍ وعدادات ووصلات ومخفّضات ومقاييس وحمّالات على مواسير قصيرة"></figure></div>
+</div></section>
+
+<section class="band" id="present"><div class="wrap">
+  <div class="two" style="align-items:start"><div><h2>مصمَّمة لتُعرض أمام الحضور</h2><p>يتقدّم العرض بجهاز تقليب الشرائح. في كل وقفة نص قصير، ومعادلة عند الحاجة، ومعايير تصميم. وتُحتسب نقاط للتمارين والأسئلة.</p><p>احسب مبناك أنت في <a href="PressureSimulator">PressureSimulator</a>.</p><p><a class="btn w" href="../water-workshop-tour">افتح الجولة ثلاثية الأبعاد</a></p><p class="note">التنزيل ملف <bdi>HTML</bdi> واحد يفتح في <bdi>Chrome</bdi> أو <bdi>Edge</bdi> دون إنترنت. النموذج ليس بمقياس رسم حقيقي، والمعايير قيم تصميم شائعة: راجعها مع الكود ومواصفات مشروعك.</p></div>
+  <table class="keys"><tr><th scope="row">التالي والسابق</th><td><bdi dir="ltr">→  ←</bdi></td></tr><tr><th scope="row">الانتقال إلى محطة</th><td><bdi dir="ltr">1 – 9</bdi></td></tr><tr><th scope="row">ملء الشاشة</th><td><bdi dir="ltr">F</bdi></td></tr><tr><th scope="row">السيناريوهات والحوادث</th><td><bdi dir="ltr">I</bdi></td></tr><tr><th scope="row">إظهار الأنظمة فقط</th><td><bdi dir="ltr">X</bdi></td></tr><tr><th scope="row">تكبير النص</th><td><bdi dir="ltr">+</bdi></td></tr><tr><th scope="row">تشغيل الجولة تلقائيًا</th><td><bdi dir="ltr">T</bdi></td></tr></table></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>الورشة مجانية للاستخدام في التعليم.</span>
+  <span><a href="./">تطبيقات أخرى من Abolbeil</a></span>
+</div></footer>
+</body>
+</html>
