@@ -4060,7 +4060,7 @@ const STATIONS = [
   quiz: [
     { q: 'A meter with Q₃ = 16 m³/h (class ΔP63) must pass 3.3 L/s. What is the loss?', o: ['About 13 kPa', 'About 35 kPa', 'About 47 kPa', 'About 63 kPa'], a: 1, w: '3.3 L/s = 11.9 m³/h. Loss = 63 × (11.9 / 16)² = 35 kPa.' },
     { q: 'What is the correct order from main to building?', o: ['Curb stop, corporation stop, meter, RPZ', 'Corporation stop, meter, RPZ, curb stop', 'Corporation stop, curb stop, meter, RPZ', 'RPZ, corporation stop, curb stop, meter'], a: 2, w: 'Corporation stop on the main, curb stop before the boundary, then meter, then backflow preventer.' },
-    { q: 'A gate valve lies 2 m under the road. How does the operator close it?', o: ['He digs down to the handwheel', 'With a T-key through the surface box, on the extension spindle', 'He closes the hydrant instead', 'From the meter chamber'], a: 1, w: 'A buried valve has a square nut, not a handwheel. The spindle brings the nut up to the surface box.' },
+    { q: 'A gate valve lies 2 m under the road. How does the operator close it?', o: ['He digs down to the valve and turns its handwheel', 'With a T-key through the surface box above it', 'By opening the nearest hydrant to drop the pressure', 'From the meter chamber, with a chain wheel'], a: 1, w: 'A buried valve has a square nut, not a handwheel. The spindle brings the nut up to the surface box.' },
     { q: 'Why must an RPZ not stay in an underground vault that can flood?', o: ['Water in the vault slows the flow through the two check valves', 'A submerged relief port can let dirty water into the pipe', 'The vault keeps the water warm, so bacteria can grow in it', 'The relief valve stays closed when the air is too humid'], a: 1, w: 'The relief port must open to air. Under water, the air gap is gone and the vault water has a path into the assembly. Test cocks are exposed in the same way.' },
     { q: 'Which full-open valves does IPC 606.1 require along this service?', o: ['Only one, at the tap on the street main', 'At the hydrant, the washout and the air valve', 'Near the curb, at the building entrance and after the meter', 'Before the meter only, if the pipe is below 50 mm'], a: 2, w: 'Items 1, 2 and 3 of IPC 606.1. A valve before the meter as well is good practice, so that the meter can be removed.' }
   ]
@@ -4072,7 +4072,7 @@ const STATIONS = [
   tags: [{ p: [133.7, -1.5, -1], t: 'Break tank, 2 compartments' }, { p: [140.4, -4.85, -.3], t: 'Suction header' }, { p: [142.2, -2.75, -4.3], t: 'Discharge header' }],
   hot: [
     { tags: [{ p: [132.75, -.98, -.9], t: 'Main shut-off and strainer' }], p: [133.7, -3.3, -1], d: 9, t: 'Break tank', b: 'Volume covers daily demand and the expected supply interruption. Each of the two compartments has its own float valve, valved outlet, overflow and drain, so one can be cleaned while the other stays in service. A roof tank, as on the building next door, trades pumping reliability for structural load.', f: 'V = N × q × days = 88 × 200 L × 1 = 17.6 m³', k: [['Example', '22 apartments, 4 persons, 200 L per person per day'], ['Fire reserve', 'Separate, or locked by suction level'], ['Turnover', 'Within 24–48 h']], n: 'Put inlet and outlet at opposite ends. Short-circuiting leaves stagnant corners.' },
-    { p: [131.8, -2.05, -1.8], d: 5, t: 'Inlet control and air gap', b: 'A float or solenoid valve controls filling. The inlet ends above the overflow rim, and that air gap is the only backflow protection with no moving parts.', k: [['Air gap', '≥ 2 × inlet opening'], ['Tank inlet, IPC 606.5.6', '≥ 102 mm (4 in) above the overflow'], ['Valve', 'Slow closing, to avoid hammer'], ['Reference', 'IPC Sections 606 and 608']], n: 'A submerged inlet cancels the air gap. Use an anti-siphon arrangement if noise is a concern.' },
+    { p: [131.8, -2.05, -1.8], d: 5, t: 'Inlet control and air gap', b: 'A float or solenoid valve controls filling. The inlet ends above the overflow rim, and that air gap is the safest backflow protection, because it has no moving parts to fail.', k: [['Air gap', '≥ 2 × inlet opening'], ['Tank inlet, IPC 606.5.6', '≥ 102 mm (4 in) above the overflow'], ['Valve', 'Slow closing, to avoid hammer'], ['Reference', 'IPC Sections 606 and 608']], n: 'A submerged inlet cancels the air gap. Use an anti-siphon arrangement if noise is a concern.' },
     { p: [136.9, -3.2, -3.4], d: 6, t: 'Overflow, drain and screens', b: 'The overflow must pass the full inlet flow with the float valve failed open. It ends visibly above a drain with an air break and a corrosion-resistant insect screen. The low-level probe stops the pumps before air reaches the suction.', k: [['Overflow', 'At least one size above the inlet'], ['Drain', 'At the lowest point, valved'], ['Low-level cut-out', 'Above the vortex level']], n: 'Alarm the overflow. A silent one can waste thousands of litres a day.' },
     { p: [139, -4.4, -1.5], d: 4.2, yaw: -.75, pitch: .32, t: 'Suction train', b: 'In order: isolation valve, Y-strainer, flexible connector, eccentric reducer, pump. The reducer is flat on top so that no air pocket forms. Keep the last run straight and level, or rising slightly to the pump.', k: [['Velocity', '≤ 1.5 m/s'], ['Straight run', '≥ 5 D before the pump'], ['Strainer', 'Gauges each side to read Δp']], n: 'On a flooded suction with clean tank water, some designers move the strainer to the tank inlet to save NPSH.' },
     { p: [141, -3.6, -2.75], d: 5.5, t: 'Duty, assist and standby', b: 'Three equal pumps: two cover the peak, one stands by. The controller holds header pressure by varying speed, stages pumps on demand and rotates the lead. Speed changes move the whole pump curve.', f: 'Q ∝ n,   H ∝ n²,   P ∝ n³', k: [['Redundancy', 'N + 1'], ['At 80% speed', '64% head, 51% power'], ['Sensor', 'On the header, or remote at the index']], n: 'With high static head, speed can only fall a little before flow stops. Real savings are smaller than the cube law suggests.' },
@@ -4099,7 +4099,7 @@ const STATIONS = [
     { p: [144.5, 4.5, -5.5], d: 5.2, pitch: .04, t: 'Manifold (home-run) distribution', b: 'Each fixture has a dedicated line from a valved manifold. There are no concealed joints, pressure interaction is low and hot water arrives sooner through small-bore lines.', k: [['Pipe length', 'Longer, smaller bore'], ['Joints', 'Only at each end'], ['Best for', 'PEX in sleeves']], n: 'Give the manifold cabinet permanent access, and label every port.' },
     { p: [146.95, 14.4, -5], d: 7.5, pitch: .02, t: 'Risers: upfeed and downfeed', b: 'In upfeed the booster holds pressure from below, and the lowest pressure is at the top at peak flow. In downfeed from a roof tank, pressure rises 9.81 kPa for each metre down, so top floors often need their own booster.', k: [['Upfeed', 'No roof load, needs power'], ['Downfeed', 'Survives power loss'], ['Shaft', 'Access at every floor']], n: 'Leave space in the shaft for insulation and tools, not only for the bare pipes.' },
     { p: [147.25, 10.95, -4.8], d: 4.6, yaw: -.25, pitch: .02, t: 'Expansion, anchors and guides', b: 'Anchors divide the riser into controlled lengths, guides keep movement axial, and a gentle curved offset between them absorbs it. Branches need a swing leg so that riser movement does not load the tee.', f: 'ΔL = α · L · ΔT', k: [['40 m PPR, ΔT 40 K', '240 mm'], ['40 m copper, ΔT 40 K', '27 mm'], ['Offset leg', 'L = K √(D · ΔL), K from the maker']], n: 'A clamp at every hanger is not a design. Mark fixed points and guides on the drawings.' },
-    { tags: [{ p: [145.95, 9.3, -5], t: 'Isolation valve' }, { p: [145.72, 8.52, -4.6], t: 'Strainer' }, { p: [145.45, 9.42, -5], t: 'PRV' }, { p: [145.02, 9.24, -5.3], t: 'Apartment meter' }], p: [145.7, 8.9, -4.7], d: 3.4, yaw: -.25, pitch: .06, t: 'Branch isolation, vents and drains', b: 'Provide isolation at every floor branch and wet area, at the riser base and at equipment. Vent the top of each riser and fit a drain cock at the base, piped to a floor drain.', k: [['Floor branch', 'Full-bore ball valve'], ['Apartment meters', 'Cold and hot, after the isolation valve'], ['Riser top', 'Automatic air vent, isolated'], ['Riser base', 'Drain cock']], n: 'Check that each valve handle can turn once the pipe is insulated.' },
+    { tags: [{ p: [145.95, 9.3, -5], t: 'Isolation valve' }, { p: [145.72, 8.52, -4.6], t: 'Strainer' }, { p: [145.45, 9.42, -5], t: 'PRV' }, { p: [144.75, 9.27, -5.2], t: 'Apartment meter' }], p: [145.7, 8.9, -4.7], d: 3.4, yaw: -.25, pitch: .06, t: 'Branch isolation, vents and drains', b: 'Provide isolation at every floor branch and wet area, at the riser base and at equipment. Vent the top of each riser and fit a drain cock at the base, piped to a floor drain.', k: [['Floor branch', 'Full-bore ball valve'], ['Apartment meters', 'Cold and hot, after the isolation valve'], ['Riser top', 'Automatic air vent, isolated'], ['Riser base', 'Drain cock']], n: 'Check that each valve handle can turn once the pipe is insulated.' },
     { p: [149.3, -3.3, -2.5], d: 6.5, t: 'Storage, instantaneous and solar', b: 'Storage cuts peak power but adds standing loss and Legionella risk. Instantaneous units need high peak power and a minimum flow. Solar needs a backup that can lift the full store to 60 °C.', f: 'kW = V · 4.186 · ΔT / 3,600 t', k: [['500 L, 10 to 60 °C in 1 h', '29 kW'], ['Store at', '≥ 60 °C'], ['Usable volume', 'about 70% of the tank, 350 L here'], ['Coil', 'Size for recovery, not only volume']], n: 'Stratification keeps the base lukewarm. Mix the full volume through 60 °C every day.' },
     { tags: [{ p: [151.75, -2.2, -5], t: 'Flow header' }, { p: [151.5, -1.6, -5.6], t: 'Flues' }, { p: [150.7, -2.3, -5.6], t: 'Gas' }], p: [150.75, -3.2, -5.1], d: 6.6, yaw: .06, pitch: .05, t: 'Boiler plant for 22 apartments', b: 'The tower has 11 apartment levels with 2 apartments each. The second one is in the closed back half. A wall-hung boiler of 24 to 35 kW serves one apartment only. The plant serves all 22 for hot water and heating, so it has two floor-standing boilers. One carries the design load, the other is on standby.', f: 'P_dhw = V_h · 4.186 · ΔT / 3,600 + Φ_loop', k: [['Hot water, peak hour (ASHRAE)', '22 × 45 L = 990 L/h at 60 °C'], ['Hot water load', '58 + 1 kW loop = 59 kW'], ['Heating load', '22 × 5 kW = 110 kW'], ['With hot water priority', '110 kW governs'], ['Selected', '2 × 120 kW'], ['Coil flow, 60 kW at ΔT 20 K', '0.72 L/s']], n: 'Without priority control the loads add up to 169 kW. The 5 kW per apartment is an assumption for this model. Use the heat loss calculation of your project.' },
     { p: [150.6, -2.9, -4.4], d: 5.5, t: 'Recirculation design', b: 'Return flow is sized on heat loss, not on demand. Flow must replace the loss of the supply and return pipes within the allowed temperature drop. Balancing valves share it between risers so that the furthest loop is not starved.', f: 'q = Φ_loss / (ρ · c · ΔT)', k: [['900 W loss, ΔT 5 K', '0.043 L/s'], ['Return', '≥ 55 °C'], ['Return velocity', '0.3–1.0 m/s'], ['Order at the pump', 'Isolation, pump, check valve'], ['IPC 607.2', '≤ 15 m (50 ft) to the fixture']], n: 'More pump is rarely the answer. Start with insulation, then balancing.' },
@@ -4146,7 +4146,7 @@ const STATIONS = [
     { p: [134.75, 36.7, -5.4], d: 4, t: 'Shower valve: exposed or concealed', b: 'Exposed bar mixers are serviced from the front. Concealed bodies need the right rough-in depth, a tested joint before tiling and access to stops and checks. Pressure-balanced or thermostatic control is required for showers.', k: [['Residual', '138 kPa (20 psi), IPC 604.3'], ['Outlet limit', '49 °C (120 °F)'], ['Standard', 'ASSE 1016']], n: 'Rain heads can need more flow and pressure than the code minimum. Check the maker\'s curve.' },
     { p: [136.15, 35.85, -5.5], d: 3.4, t: 'WC: cistern or flushometer', b: 'A cistern refills slowly at low flow. A flushometer draws a short, high flow direct from the pipe. That choice changes WSFU, branch size, residual and pump duty across the project.', k: [['Cistern, private', '2.2 WSFU'], ['Flushometer, private', '6.0 WSFU'], ['Flushometer, public', '10.0 WSFU'], ['Source', 'IPC 2024, E103.3(2)']], n: 'Agree the WC type before schematic design. Changing it later resizes the risers.' },
     { p: [139.75, 36.6, -5.7], d: 3.2, t: 'Water hammer and arrestors', b: 'Fast closure turns kinetic energy into a pressure wave that travels at a, about 1,200 m/s in metal pipe and much slower in plastic. An arrestor next to the fast valve absorbs it. Lower velocity reduces it at source.', f: 'Δp = ρ · a · Δv', k: [['1.5 m/s in copper', 'about 1,800 kPa'], ['Fast closure if', 't < 2L / a'], ['Arrestor', 'ASSE 1010, sized to PDI-WH 201']], n: 'Capped air chambers become waterlogged. They are not a substitute for a sealed arrestor.' },
-    { p: [141.2, 37.65, -5.7], d: 4.2, pitch: -.04, t: 'Insulation, supports and noise', b: 'Hot insulation limits loss and keeps the return above 55 °C. Cold insulation needs a continuous vapour barrier to stop condensation. Lined clamps and sleeves break the path to structure. Every horizontal run here hangs from the slab on rods.', k: [['Cold pipe', 'Closed cell, sealed joints'], ['Clamps', 'Elastomer lined'], ['Bedrooms nearby', '≤ 1.5 m/s in branches']], n: 'A clamp that bites through the insulation is a cold bridge. Use insulated supports.' },
+    { p: [141.2, 37.65, -5.7], d: 4.2, pitch: -.04, t: 'Insulation, supports and noise', b: 'Hot insulation limits loss and keeps the return above 55 °C. Cold insulation needs a continuous vapour barrier to stop condensation. Lined clamps and sleeves break the path to structure. The hot pipe runs above the cold one, so that condensation cannot drip on it and rising heat does not warm the cold water. Every run hangs from the slab on rods.', k: [['Cold pipe', 'Closed cell, sealed joints'], ['Clamps', 'Elastomer lined'], ['Bedrooms nearby', '≤ 1.5 m/s in branches']], n: 'A clamp that bites through the insulation is a cold bridge. Use insulated supports.' },
     { p: [145.3, 37.2, -4.9], d: 5, pitch: -.02, t: 'Hydrostatic pressure test', b: 'Isolate fixtures and valves with lower ratings, fill from the low point, vent at the top and stabilise the temperature. Raise pressure in steps, hold, inspect every joint and record. Plastics creep, so follow the maker\'s two-stage test.', k: [['IPC 312.5', '≥ working pressure, ≥ 15 min'], ['Common project spec', '1.5 × working pressure'], ['Test gauge', 'At the lowest point, calibrated']], n: 'Never test plastic pipe with compressed air. The stored energy makes a failure explosive.' },
     { p: [143.7, 36.1, -4.7], d: 6, pitch: .04, t: 'Flushing, disinfection and handover', b: 'Flush from the main outwards with aerators and strainers removed. Dose chlorine, check that it reaches every outlet, hold, flush to normal residual, then sample. Set PRVs and balancing valves last, and record the values.', k: [['IPC 610', '50 mg/L for 24 h, or 200 mg/L for 3 h'], ['Mains flushing', '≥ 0.9 m/s (AWWA C651)'], ['Sample', 'No E. coli or coliforms in 100 mL']], n: 'If handover is delayed, flush weekly. A disinfected but stagnant system recontaminates.' }
   ],
@@ -4248,10 +4248,12 @@ const World = (() => {
     clay: std('#fff', { map: speck('#a29184', ['#9d8c7f', '#a7968a'], 70, 4, 22), roughness: 1 }),
     gravel: std('#fff', { map: speck('#bdb5a8', ['#c8c0b4', '#b0a89b', '#d0c9be', '#a9a194'], 380, 2.5, 7), roughness: 1 }),
     rock: std('#fff', { map: speck('#666a70', ['#60646a', '#6c7076', '#5b5f65'], 70, 8, 30), roughness: 1 }),
+    wetSand: std('#fff', { map: speck('#7fb3cf', ['#76abc8', '#8abbd5', '#6fa5c3', '#93c2da'], 900, .8, 2.2), roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }),
+    wetGravel: std('#fff', { map: speck('#5e9fc4', ['#6cabce', '#5393b9', '#7ab6d6', '#4b8ab0'], 420, 2.5, 7), roughness: .9 }),
     conc: std('#d5d8d9', { roughness: .95 }), conc2: std('#bdc2c4', { roughness: .95 }), white: std('#f4f5f5', { roughness: .7 }),
     wall: std('#eceeee', { roughness: .95 }), slab: std('#f7f8f8', { roughness: .95 }), dark: std('#2b3238', { roughness: .6 }), black: std('#22272b', { roughness: .7 }),
     steel: std('#c3ccd1', { metalness: .75, roughness: .32 }), chrome: std('#e6ebee', { metalness: .95, roughness: .14 }),
-    brass: std('#b9944c', { metalness: .8, roughness: .35 }), copper: std('#b9683c', { metalness: .8, roughness: .32 }),
+    brass: std('#c79f52', { metalness: .78, roughness: .33 }), copper: std('#c4713f', { metalness: .8, roughness: .3 }),
     iron: std('#46525b', { metalness: .4, roughness: .5 }), red: std('#c43a28', { roughness: .45 }), pump: std('#24506b', { roughness: .4, metalness: .25 }),
     blueP: std('#1672c4', { roughness: .4 }), hotP: std('#cf3a2b', { roughness: .4 }), retP: std('#e58a1f', { roughness: .4 }), rawP: std('#5f8078', { roughness: .5 }),
     board: std('#e6eaec', { roughness: .9 }), hfP: std('#cf2f77', { roughness: .4 }), hrP: std('#e79dbd', { roughness: .4 }), board2: std('#cdd8e3', { roughness: .9 }), npP: std('#7a3f9d', { roughness: .4 }), fire: std('#8e1b2c', { roughness: .4 }), green: std('#3f7d53', { roughness: .8 }), turf: std('#a9bd96', { roughness: 1 }), ppr: std('#3b8f60', { roughness: .55 }), pexR: std('#cf5346', { roughness: .5 }), cpvc: std('#ded3ab', { roughness: .55 }), galv: std('#9aa3a6', { metalness: .55, roughness: .6 }),
@@ -4268,7 +4270,7 @@ const World = (() => {
   const tileTex = (base, grout, vary) => canvasTex(512, 512, (g, w) => { const n = 4, q = w / n; g.fillStyle = grout; g.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const k = (rnd() - .5) * vary; g.fillStyle = `rgb(${base.map(v => Math.round(v + k)).join(',')})`; g.fillRect(i * q + 2, j * q + 2, q - 4, q - 4); g.globalAlpha = .05; g.strokeStyle = '#5b6468'; for (let m = 0; m < 3; m++) { g.beginPath(); const x = i * q + 6 + rnd() * (q - 12), y = j * q + 6; g.moveTo(x, y); g.bezierCurveTo(x + 24 * (rnd() - .5), y + q * .3, x + 34 * (rnd() - .5), y + q * .6, Math.min(i * q + q - 6, Math.max(i * q + 6, x + 50 * (rnd() - .5))), y + q - 12); g.stroke(); } g.globalAlpha = 1; } });
   Object.assign(M, { fl: std('#fff', { map: tileTex([226, 224, 219], '#b9b7b1', 9), roughness: .42 }), flB: std('#fff', { map: tileTex([208, 215, 217], '#a2abae', 8), roughness: .4 }), flP: std('#fff', { map: tileTex([198, 201, 202], '#94999b', 8), roughness: .55 }), wlB: std('#fff', { map: tileTex([238, 241, 242], '#c6cdd0', 4), roughness: .3 }) });
   const ARCH = ['wall', 'slab', 'facade', 'facade2', 'conc', 'house', 'house2', 'tile', 'tile2', 'wood', 'wood2', 'sofa', 'win', 'roof', 'roof2', 'porc', 'soil', 'sand', 'grass', 'white', 'fl', 'flB', 'flP', 'wlB'].map(k => M[k]);
-  const noCast = new Set(['glass', 'pane', 'casing', 'slabT', 'ceilT', 'water', 'lake', 'aqua', 'grass', 'soil', 'sand', 'clay', 'gravel', 'rock', 'road', 'line'].map(k => M[k]));
+  const noCast = new Set(['glass', 'pane', 'casing', 'slabT', 'ceilT', 'water', 'lake', 'aqua', 'wetSand', 'wetGravel', 'grass', 'soil', 'sand', 'clay', 'gravel', 'rock', 'road', 'line'].map(k => M[k]));
 
   /* flowing-water materials: bright bands travel along the pipe */
   const flows = {};
@@ -4311,12 +4313,13 @@ const World = (() => {
     buckets.clear();
   }
   const box = (w, h, d, m, x, y, z, rx, ry, rz) => add(new T.BoxGeometry(w, h, d), m, x, y, z, rx, ry, rz);
-  const cyl = (r1, r2, h, m, x, y, z, rx, ry, rz, seg = 20) => add(new T.CylinderGeometry(r1, r2, h, seg), m, x, y, z, rx, ry, rz);
-  const sph = (r, m, x, y, z, s) => add(new T.SphereGeometry(r, 20, 14), m, x, y, z, 0, 0, 0, s);
-  const tor = (r, t, m, x, y, z, rx, ry, rz, arc = Math.PI * 2) => add(new T.TorusGeometry(r, t, 8, 24, arc), m, x, y, z, rx, ry, rz);
+  const sides = q => q < .02 ? 10 : q < .05 ? 16 : q < .12 ? 24 : q < .3 ? 32 : 44;
+  const cyl = (r1, r2, h, m, x, y, z, rx, ry, rz, seg = 0) => add(new T.CylinderGeometry(r1, r2, h, seg || sides(Math.max(r1, r2))), m, x, y, z, rx, ry, rz);
+  const sph = (r, m, x, y, z, s) => add(new T.SphereGeometry(r, r < .05 ? 16 : 30, r < .05 ? 12 : 20), m, x, y, z, 0, 0, 0, s);
+  const tor = (r, t, m, x, y, z, rx, ry, rz, arc = Math.PI * 2) => add(new T.TorusGeometry(r, t, r < .1 ? 8 : 10, r < .06 ? 20 : r < .25 ? 32 : 48, arc), m, x, y, z, rx, ry, rz);
   const H = Math.PI / 2, tor2 = (r, t, m, x, y, z) => add(new T.TorusGeometry(r, t, 8, 64), m, x, y, z, H);
   function tiles(w, d, m, x, y, z, size, wall) { const g = new T.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / size / 4, uv.getY(i) * d / size / 4); add(g, m, x, y, z, wall ? 0 : -H); }
-  function dirCyl(a, b, r, m, cum = 0, r2 = r, seg = 14) {        // cylinder from a to b, v coordinate runs with the flow
+  function dirCyl(a, b, r, m, cum = 0, r2 = r, seg = r > .12 ? 28 : r > .05 ? 20 : 14) {        // cylinder from a to b, v coordinate runs with the flow
     const d = b.clone().sub(a), L = d.length(); if (L < 1e-4) return;
     const g = new T.CylinderGeometry(r2, r, L, seg, 1, false), uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (uv.getY(i) * L + cum) / 2);
@@ -4343,8 +4346,8 @@ const World = (() => {
       const a = p[i].clone().addScaledVector(dir[i], cut[i]), b = p[i + 1].clone().addScaledVector(dir[i], -cut[i + 1]); dirCyl(a, b, r, m, cum + cut[i], r, o.seg); cum += len[i];
       if (!i || o.elbow === 0) continue;
       if (!cut[i]) { const v = dir[i - 1].clone().add(dir[i]).normalize().multiplyScalar(r * .8); dirCyl(p[i].clone().sub(v), p[i].clone().add(v), r * 1.16, sm, 0, r * 1.16, 20); continue; }
-      const A = p[i].clone().addScaledVector(dir[i - 1], -cut[i]), k = o.elbow === 1 ? 1.03 : 1.16, seg = o.seg || 14;      // swept elbow with a socket at each end
-      add(new T.TubeGeometry(new T.QuadraticBezierCurve3(A, p[i], a), 10, r * k, seg), sm);
+      const A = p[i].clone().addScaledVector(dir[i - 1], -cut[i]), k = o.elbow === 1 ? 1.03 : 1.16, seg = o.seg || (r > .12 ? 28 : r > .05 ? 20 : 14);      // swept elbow with a socket at each end
+      add(new T.TubeGeometry(new T.QuadraticBezierCurve3(A, p[i], a), r > .12 ? 18 : 10, r * k, seg), sm);
       if (k > 1.1) { dirCyl(A.clone().addScaledVector(dir[i - 1], -r * .3), A.clone().addScaledVector(dir[i - 1], r * .25), r * 1.28, sm, 0, r * 1.28, seg); dirCyl(a.clone().addScaledVector(dir[i], -r * .25), a.clone().addScaledVector(dir[i], r * .3), r * 1.28, sm, 0, r * 1.28, seg); }
     }
     inPipe = 0;
@@ -4399,7 +4402,7 @@ const World = (() => {
     const a = wav(-12, .3, .13, 0), b = wav(-15, .35, .1, 1), c = wav(-21, .5, .08, 2), rev = l => l.slice().reverse();
     strata([...a, [X1, -1.2], [152.4, -1.2], [152.4, -5.4], [129.6, -5.4], [129.6, -1.2], [-22.6, -1.2], [-34, -7], [X0, -7.6]], M.sand);
     strata([[-22.6, -1.2], [129.6, -1.2], [129.6, 0], [-20, 0]], M.soil); strata([[152.4, -1.2], [X1, -1.2], [X1, 0], [152.4, 0]], M.soil);
-    strata([...b, ...rev(a)], M.clay); strata([...c, ...rev(b)], M.gravel); strata([[X0, -27], [X1, -27], ...rev(c)], M.rock);
+    strata([...b, ...rev(a)], M.clay); strata([...c, ...rev(b)], M.wetGravel); strata([[X0, -27], [X1, -27], ...rev(c)], M.rock);
     box(22.8, 5.4, 33.6, M.soil, 141, -2.7, -29.2);
     box(149.6, .16, 46, M.grass, 54.8, .08, -23); box(80.6, .16, 46, M.grass, 192.7, .08, -23); box(22.8, .16, 33.6, M.grass, 141, .08, -29.2);
     strata([[X0, -7.6], [-34, -7], [-21.2, -.7], [X0, -.7]], M.lake);
@@ -4412,11 +4415,12 @@ const World = (() => {
   const ZW = .75;
   // water table (dynamic strip on the cut face)
   {
-    const cols = []; for (let x = -34; x <= X1; x += (Math.abs(x) < 24 ? .5 : 4)) cols.push(x); const n = cols.length;
+    const cols = []; for (let x = X0; x < X1; x += (Math.abs(x) < 24 ? .5 : 4)) cols.push(x); cols.push(X1); const n = cols.length;
     const pos = new Float32Array(n * 6), idx = []; for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx);
+    const uvA = new Float32Array(n * 4); g.setAttribute('uv', new T.BufferAttribute(uvA, 2)); const wa = (x, k = Math.floor((x - X0) / 4), x0 = X0 + k * 4, f = q => -12 + Math.sin(q * .13) * .3) => x0 >= X1 ? f(X1) : f(x0) + (f(x0 + 4) - f(x0)) * (x - x0) / 4;   /* same corner points as the clay layer below */
     const nor = new Float32Array(n * 6); for (let i = 0; i < n * 2; i++) nor[i * 3 + 2] = 1; g.setAttribute('normal', new T.BufferAttribute(nor, 3));
-    const aq = new T.Mesh(g, M.aqua); aq.renderOrder = 1; aq.frustumCulled = false; scene.add(aq);
+    const aq = new T.Mesh(g, M.wetSand); aq.receiveShadow = true; aq.frustumCulled = false; scene.add(aq);
     const lineG = new T.BufferGeometry(); lineG.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
     const ln = new T.Line(lineG, new T.LineBasicMaterial({ color: '#0f5fa8' })); ln.frustumCulled = false; scene.add(ln);
     const base = x => -6 + 5.1 * Math.exp(-Math.max(0, x + 24) / 3.4), R = 22, rw = .45;
@@ -4424,16 +4428,17 @@ const World = (() => {
     const put = s => {
       cols.forEach((x, i) => {
         const f = Math.abs(x) < R ? Math.log(R / Math.max(Math.abs(x), rw)) / Math.log(R / rw) : 0;
-        const y = x < -24 ? -.9 - ( -24 - x) * .62 : base(x) - s * f, yb = -12 + Math.sin(x * .13) * .3;
+        const y = x < -34 ? -7.1 - (-34 - x) * .0375 : x < -24 ? -.9 - ( -24 - x) * .62 : base(x) - s * f, yb = wa(x);
         const top = x < -24 ? Math.max(yb, y - .8) : y;
         pos[i * 6] = pos[i * 6 + 3] = x; pos[i * 6 + 1] = top; pos[i * 6 + 4] = yb; pos[i * 6 + 2] = pos[i * 6 + 5] = .03;
-        lineG.attributes.position.setXYZ(i, x, top, .06);
+        uvA[i * 4] = uvA[i * 4 + 2] = x; uvA[i * 4 + 1] = top; uvA[i * 4 + 3] = yb; lineG.attributes.position.setXYZ(i, x, top, .06);
       });
-      g.attributes.position.needsUpdate = lineG.attributes.position.needsUpdate = true;
+      g.attributes.uv.needsUpdate = g.attributes.position.needsUpdate = lineG.attributes.position.needsUpdate = true;
     };
     live.drawdown = v => { tgt = v; };
     ticks.push(dt => { if (Math.abs(cur - tgt) < .002) return; cur = cur < 0 ? tgt : cur + (tgt - cur) * Math.min(1, dt * 2.5); put(cur); const pwl = -6 - cur; wellW.scale.y = Math.max(.05, pwl + 11.7); wellW.position.y = (pwl - 11.7) / 2; });
   }
+  for (const [e, top] of [[X1, -6], [X0, -8.5]]) { const k = Math.sign(e), f = -12 + Math.sin(e * .13) * .3; strata([[e - k * .02, top], [e + k * .04, top], [e + k * .04, f], [e - k * .02, f]], M.wetSand); }   /* wet end faces of the section */
   const wellW = new T.Mesh(new T.CylinderGeometry(.4, .4, 1, 20), M.water); wellW.position.set(0, -9, ZW); wellW.renderOrder = 1; scene.add(wellW);
   // wells as drilled sections, front half cut away: borehole, grout, bentonite seal, graded gravel, casing, slotted screen, sump, bottom plug
   const wellShell = std('#9fb0ba', { roughness: .45, metalness: .3, side: T.DoubleSide }), bent = std('#6d5f4a', { roughness: 1, side: T.DoubleSide }), grout = std('#b9bec0', { roughness: 1, side: T.DoubleSide }), packM = std('#cdb98e', { roughness: 1, side: T.DoubleSide }), pebble = [std('#e3d3ac', { roughness: .9 }), std('#b8a274', { roughness: .9 }), std('#f1e6c8', { roughness: .9 })], slotM = std('#2a3238', { roughness: .8, side: T.DoubleSide });
@@ -4464,7 +4469,6 @@ const World = (() => {
   const AW = -14; well(AW, .36, .66, { bot: -19.3, seal: -14.7, pack: -15.1, sc0: -15.7, sc1: -18.8, end: -19.1 });
   cyl(.27, .27, 16.4, M.water, AW, -10.8, ZW); box(1.7, .3, 1.9, M.conc, AW, .1, .6); cyl(.46, .46, .22, M.iron, AW, .35, ZW);
   for (let x = AW - 7; x < AW + 6; x += .9) box(.5, .07, .04, M.red, x, -2.6, .12);
-  strata([[X0, -15], [X1, -15], [X1, -20.9], [X0, -20.9]], M.aqua, 0.02); buckets.get('src|' + M.aqua.uuid).l.at(-1).translate(0, 0, 46.03);
   // confined recharge arrows
   
   // lake intake
@@ -4738,20 +4742,21 @@ const World = (() => {
       pipe([[146.5, y + 1.55, -5], [146.5, y + 1.55, -4.75], [144.95, y + 1.55, -4.75], [144.95, y + 1.55, -5.75]], .045, F.cold); pipe([[146.95, y + 1.05, -5], [146.95, y + 1.05, -4.6], [144.95, y + 1.05, -4.6], [144.95, y + 1.05, -5.75]], .04, F.hot);
       K.ball('x', .05, 146, y + 1.55, -4.75);  K.ball('x', .045, 146, y + 1.05, -4.6);
       box(1.7, 1.5, .1, M.white, 144.35, y + 1.35, -5.98); pipe([[144.95, y + 1.55, ZB], [143.7, y + 1.55, ZB]], .06, M.brass); pipe([[144.95, y + 1.05, ZB], [143.7, y + 1.05, ZB]], .06, M.brass);
-      [['sh', 1.1], ['wc', .55], ['lv', .55], ['wm', .95], ['ks', .6]].forEach(([k, h], i) => { const x = 144.75 - i * .22, cy = yc + .02 - i * .075; pipe([[x, y + 1.6, ZB], [x, cy, ZB], ...(k === 'lv' ? [[FX.lv + .58, cy, ZB], [FX.lv + .58, y + h, ZB], [FX.lv + .08, y + h, ZB]] : k === 'wc' ? [[FX.wc - .26, cy, ZB], [FX.wc - .26, y + h, ZB]] : [[FX[k] + dx(k), cy, ZB], [FX[k] + dx(k), y + h, ZB]])], .02, F.cold, { elbow: 1, seg: 8 }); cyl(.04, .04, .06, M.blueP, x, y + 1.68, ZB); });
-      [['sh', 1.1], ['lv', .55], ['ks', .6]].forEach(([k, h], i) => { const x = 144.7 - i * .3, cy = yh - .16 - i * .075; pipe([[x, y + 1.05, ZB], [x, y + 1.05, ZB + .1], [x, cy, ZB + .1], ...(k === 'lv' ? [[FX.lv - .58, cy, ZB + .1], [FX.lv - .58, y + h, ZB + .1], [FX.lv - .08, y + h, ZB + .1]] : [[FX[k] - dx(k), cy, ZB + .1], [FX[k] - dx(k), y + h, ZB + .1]])], .02, F.hot, { elbow: 1, seg: 8 }); cyl(.04, .04, .06, M.hotP, x, y + 1.18, ZB + .1); });
+      [['sh', 1.1], ['wc', .55], ['lv', .55], ['wm', .95], ['ks', .6]].forEach(([k, h], i) => { const x = 144.75 - i * .22, cy = yc - .23 - i * .075; pipe([[x, y + 1.6, ZB], [x, cy, ZB], ...(k === 'lv' ? [[FX.lv + .58, cy, ZB], [FX.lv + .58, y + h, ZB], [FX.lv + .08, y + h, ZB]] : k === 'wc' ? [[FX.wc - .26, cy, ZB], [FX.wc - .26, y + h, ZB]] : [[FX[k] + dx(k), cy, ZB], [FX[k] + dx(k), y + h, ZB]])], .02, F.cold, { elbow: 1, seg: 8 }); cyl(.04, .04, .06, M.blueP, x, y + 1.68, ZB); });
+      [['sh', 1.1], ['lv', .55], ['ks', .6]].forEach(([k, h], i) => { const x = 144.7 - i * .3, cy = yc + .02 - i * .075; pipe([[x, y + 1.05, ZB], [x, y + 1.05, ZB + .1], [x, cy, ZB + .1], ...(k === 'lv' ? [[FX.lv - .58, cy, ZB + .1], [FX.lv - .58, y + h, ZB + .1], [FX.lv - .08, y + h, ZB + .1]] : [[FX[k] - dx(k), cy, ZB + .1], [FX[k] - dx(k), y + h, ZB + .1]])], .02, F.hot, { elbow: 1, seg: 8 }); cyl(.04, .04, .06, M.hotP, x, y + 1.18, ZB + .1); });
       cyl(.052, .052, .2, M.brass, FX.lv, y + .55, ZB + .05, 0, 0, H); cyl(.055, .055, .09, M.pump2, FX.lv, y + .46, ZB + .05); cyl(.02, .02, .24, M.chrome, FX.lv, y + .7, ZB + .05); for (const q of [1.55, 1.05]) cyl(.072, .072, .04, M.brass, 143.7, y + q, ZB, 0, 0, H); return;
     }
-    pipe([[146.5, yc, -5], [145.2, yc, -5], [145.2, yc, ZB], [FX.sh + .08, yc, ZB], [FX.sh + .08, y + 1.1, ZB]], c, F.cold); K.ball('x', c, 145.95, yc, -5); 
-    pipe([[146.95, yh, -5], [146.95, yh, -4.6], [144.9, yh, -4.6], [144.9, yh, ZH], [FX.sh - .08, yh, ZH], [FX.sh - .08, yh, ZB], [FX.sh - .08, y + 1.1, ZB]], c * .9, F.hot); K.ball('x', c * .9, 145.95, yh, -4.6);
-    for (const [k, h] of [['wc', .62], ['lv', .55], ['wm', .95], ['ks', .6]]) { const x = FX[k] - (k === 'wc' ? .26 : k === 'lv' ? -.58 : -dx(k)), run = () => pipe(k === 'lv' ? [[x, yc, ZB], [x, y + h, ZB], [FX.lv + .08, y + h, ZB]] : [[x, yc, ZB], [x, y + h, ZB]], .026, F.cold);
-      if (n === NF - 1 && k === 'wm') { live.ham = group(() => { run(); K.ball('y', .026, FX.wm + .08, y + 1.02, ZB); }); live.ham.userData.top = V(x, yc, ZB); } else run();   /* the washing machine drop moves on its own during water hammer */ }
-    for (const [k, h] of [['lv', .55], ['ks', .6]]) { const x = FX[k] - (k === 'lv' ? .58 : dx(k)); pipe(k === 'lv' ? [[x, yh, ZH], [x, yh, ZB], [x, y + h, ZB], [FX.lv - .08, y + h, ZB]] : [[x, yh, ZH], [x, yh, ZB], [x, y + h, ZB]], .026, F.hot); }
-    for (const x of [135.6, 137.3, 139, 140.75, 142.6, 144.3]) { K.hang(c * (n === NF - 1 && x > 140 && x !== 140.75 ? 1.75 : 1), x, yc, ZB, y + 2.99); K.hang(c * .9 * (n === NF - 1 && x > 140 && x !== 140.75 ? 1.75 : 1), x, yh, ZH, y + 2.99); }
+    const tc = yh, th = yc;   /* on the ceiling the hot main runs above the cold one: cold steps down and hot steps up after the meters */
+    pipe([[146.5, yc, -5], [145.2, yc, -5], [145.2, tc, -5], [145.2, tc, ZH], [FX.sh + .08, tc, ZH], [FX.sh + .08, tc, ZB], [FX.sh + .08, y + 1.1, ZB]], c, F.cold); K.ball('x', c, 145.95, yc, -5); 
+    pipe([[146.95, yh, -5], [146.95, yh, -4.6], [144.9, yh, -4.6], [144.9, th, -4.6], [144.9, th, ZB], [FX.sh - .08, th, ZB], [FX.sh - .08, y + 1.1, ZB]], c * .9, F.hot); K.ball('x', c * .9, 145.95, yh, -4.6);
+    for (const [k, h] of [['wc', .62], ['lv', .55], ['wm', .95], ['ks', .6]]) { const x = FX[k] - (k === 'wc' ? .26 : k === 'lv' ? -.58 : -dx(k)), run = () => pipe(k === 'lv' ? [[x, tc, ZH], [x, tc, ZB], [x, y + h, ZB], [FX.lv + .08, y + h, ZB]] : [[x, tc, ZH], [x, tc, ZB], [x, y + h, ZB]], .026, F.cold);
+      if (n === NF - 1 && k === 'wm') { live.ham = group(() => { run(); K.ball('y', .026, FX.wm + .08, y + 1.02, ZB); }); live.ham.userData.top = V(x, tc, ZB); } else run();   /* the washing machine drop moves on its own during water hammer */ }
+    for (const [k, h] of [['lv', .55], ['ks', .6]]) { const x = FX[k] - (k === 'lv' ? .58 : dx(k)); pipe(k === 'lv' ? [[x, th, ZB], [x, y + h, ZB], [FX.lv - .08, y + h, ZB]] : [[x, th, ZB], [x, y + h, ZB]], .026, F.hot); }
+    for (const x of [135.6, 137.3, 139, 140.75, 142.6, 144.3]) { K.hang(c * (n === NF - 1 && x > 140 && x !== 140.75 ? 1.75 : 1), x, tc, ZH, y + 2.99); K.hang(c * .9 * (n === NF - 1 && x > 140 && x !== 140.75 ? 1.75 : 1), x, th, ZB, y + 2.99); }
   }
   live.prv = group(() => { K.prv('x', .05, 145.5, FL + 1.55, -4.75); K.prv('x', .045, 145.5, 2 * FL + 2.62, -5); K.prv('x', .043, 145.5, FL + 1.05, -4.6); K.prv('x', .042, 145.5, 2 * FL + 2.4, -4.6); });
   for (const [y, z] of [[FL + 1.55, -4.75], [FL + 1.05, -4.6], [2 * FL + 2.62, -5], [2 * FL + 2.4, -4.6]]) { K.strain('x', .042, 145.76, y, z); K.gauge(145.33, y + .2, z, .05, .13); }
-  for (let n = 1; n < NF; n++) { const y = n * FL; n === 1 ? (K.meter('z', .045, 144.95, y + 1.55, -5.28), K.meter('z', .04, 144.95, y + 1.05, -5.15)) : (K.meter('z', .045, 145.2, y + 2.62, -5.4), K.meter('z', .04, 144.9, y + 2.4, -5.1)); }
+  for (let n = 1; n < NF; n++) { const y = n * FL; n === 1 ? (K.meter('z', .045, 144.95, y + 1.55, -5.28), K.meter('z', .04, 144.95, y + 1.05, -5.15)) : (K.meter('z', .045, 145.2, y + 2.4, -5.3), K.meter('z', .04, 144.9, y + 2.62, -5.2)); }
   live.avHot = group(() => { cyl(.022, .022, .2, M.brass, 147.17, 37.88, -5); K.ball('y', .02, 147.17, 37.88, -5); cyl(.05, .05, .13, M.brass, 147.17, 38.03, -5); cyl(.016, .016, .05, M.chrome, 147.17, 38.11, -5); });
   K.ball('y', .11, 146.5, -1.7, -5);
   for (let n = 1; n < NF; n++) { zone = 'fl' + (n >> 1); fixtures(n, n === NF - 1); branches(n); }
@@ -4831,7 +4836,7 @@ const World = (() => {
   live.arr = group(() => { pipe([[FX.wm + .08, TY + 1.3, ZB], [FX.wm + .26, TY + 1.3, ZB], [FX.wm + .26, TY + 1.36, ZB]], .022, M.copper); cyl(.045, .045, .3, M.copper, FX.wm + .26, TY + 1.5, ZB); sph(.045, M.copper, FX.wm + .26, TY + 1.65, ZB); });
   { const cv = new T.CatmullRomCurve3([V(FX.wm + .08, TY + .96, ZB), V(FX.wm + .02, TY + .9, -5.86), V(FX.wm - .2, TY + .9, -5.95), V(FX.wm - .15, TY + .7, -5.92)]); add(new T.TubeGeometry(cv, 14, .02, 8), M.dark); }
   // insulation + clamps on the ceiling pipes
-  for (const [x0, x1] of [[140.35, 141.4], [141.85, 144.6]]) { cyl(.085, .085, x1 - x0, M.dark, (x0 + x1) / 2, TY + 2.62, ZB, 0, 0, H); cyl(.08, .08, x1 - x0, M.insul, (x0 + x1) / 2, TY + 2.4, ZH, 0, 0, H); }
+  for (const [x0, x1] of [[140.35, 141.4], [141.85, 144.6]]) { cyl(.085, .085, x1 - x0, M.dark, (x0 + x1) / 2, TY + 2.4, ZH, 0, 0, H); cyl(.08, .08, x1 - x0, M.insul, (x0 + x1) / 2, TY + 2.62, ZB, 0, 0, H); }
   // test pump
   box(.6, .3, .4, M.pump2, 144.6, TY + .2, -4.8); pipe([[144.6, TY + .3, -4.8], [144.6, TY + .75, -4.8], [146.25, TY + .75, -4.8], [146.25, TY + 2.62, -4.8], [146.25, TY + 2.62, -5]], .02, M.black, { elbow: 1 }); K.ball('y', .02, 146.25, TY + 2.1, -4.8); K.gauge(144.6, TY + 1, -4.76, .13, .17); live.testN = needle(144.6, TY + 1, -4.68, .1); live.testN.rotation.z = -1;
   // disinfection drum
@@ -4843,7 +4848,7 @@ const World = (() => {
   ticks.push(dt => { if (!rain.visible) return; rd.forEach((d, i) => { d[1] -= dt * 3.4; if (d[1] < 0) d[1] += 1.95; const k = 1 + (1.95 - d[1]) * .35; _m.makeTranslation(FX.sh - .3 + d[0] * k, TY + .16 + d[1], -5.35 + d[2] * k); rain.setMatrixAt(i, _m); }); rain.instanceMatrix.needsUpdate = true; });
 
   /* --- index path overlay --- */
-  audTag = 'idx'; const idx = group(() => { pipe([[141, -4.45, -2.8], [141, -4.45, -4.5], [141, -3.1, -4.5], [146.5, -3.1, -4.5], [146.5, -3.1, -5], [146.5, TY + 2.62, -5], [145.2, TY + 2.62, -5], [145.2, TY + 2.62, ZB], [FX.sh + .08, TY + 2.62, ZB], [FX.sh + .08, TY + 1.1, ZB]], .26, F.index, { elbow: 1 }); }); audTag = ''; idx.visible = false; idx.renderOrder = 4; live.index = idx;
+  audTag = 'idx'; const idx = group(() => { pipe([[141, -4.45, -2.8], [141, -4.45, -4.5], [141, -3.1, -4.5], [146.5, -3.1, -4.5], [146.5, -3.1, -5], [146.5, TY + 2.62, -5], [145.2, TY + 2.62, -5], [145.2, TY + 2.4, -5], [145.2, TY + 2.4, ZH], [FX.sh + .08, TY + 2.4, ZH], [FX.sh + .08, TY + 2.4, ZB], [FX.sh + .08, TY + 1.1, ZB]], .26, F.index, { elbow: 1 }); }); audTag = ''; idx.visible = false; idx.renderOrder = 4; live.index = idx;
 
   /* --- neighbour with roof tank (downfeed) --- */
   zone = 'nb'; const nh = 5 * FL; box(10, nh, 9, M.facade2, 162, nh / 2, -8.5); box(10.4, .4, 9.4, M.slab, 162, nh + .1, -8.5); for (let n = 0; n < 5; n++) for (let i = 0; i < 4; i++) { box(1.3, 1.5, .08, M.win, 158.6 + i * 2.05, n * FL + 1.7, -3.98); box(1.5, .1, .3, M.slab, 158.6 + i * 2.05, n * FL + .9, -3.9); }
@@ -5014,10 +5019,10 @@ const World = (() => {
 
   /* ================= SCENARIO EQUIPMENT (hidden in the normal tour) ================= */
   const eq = live.eq = {}; audTag = 'eq';
-  { const y = 8 * FL; eq.ewh = group(() => { const x = 139.02, z = -5.74; cyl(.21, .21, .66, M.white, x, y + 1.78, z, 0, 0, 0, 28); sph(.21, M.white, x, y + 2.11, z); sph(.21, M.white, x, y + 1.45, z); tor(.212, .012, M.steel, x, y + 1.6, z, H); cyl(.045, .045, .03, M.dark, x, y + 1.62, z + .21, H); pipe([[FX.wm + .08, y + 1.14, ZB], [x + .08, y + 1.14, ZB], [x + .08, y + 1.3, ZB]], .016, M.blueP); pipe([[x - .08, y + 1.3, ZB], [x - .08, y + 1.18, ZB], [x - .3, y + 1.18, ZB], [x - .3, y + 2.4, ZB], [x - .3, y + 2.4, ZH]], .016, M.hotP); cyl(.02, .02, .09, M.brass, x + .24, y + 1.5, z, 0, 0, H); cyl(.03, .03, .06, M.red, x + .31, y + 1.5, z, 0, 0, H); pipe([[x + .1, y + 1.95, z + .19], [x + .1, y + 2.3, -5.95]], .01, M.black, { elbow: 0 }); box(.12, .16, .05, M.white, x + .36, y + 2.05, -5.99); }); }
+  { const y = 8 * FL; eq.ewh = group(() => { const x = 139.02, z = -5.74; cyl(.21, .21, .66, M.white, x, y + 1.78, z, 0, 0, 0, 28); sph(.21, M.white, x, y + 2.11, z); sph(.21, M.white, x, y + 1.45, z); tor(.212, .012, M.steel, x, y + 1.6, z, H); cyl(.045, .045, .03, M.dark, x, y + 1.62, z + .21, H); pipe([[FX.wm + .08, y + 1.14, ZB], [x + .08, y + 1.14, ZB], [x + .08, y + 1.3, ZB]], .016, M.blueP); pipe([[x - .08, y + 1.3, ZB], [x - .08, y + 1.18, ZB], [x - .3, y + 1.18, ZB], [x - .3, y + 2.62, ZB]], .016, M.hotP); cyl(.02, .02, .09, M.brass, x + .24, y + 1.5, z, 0, 0, H); cyl(.03, .03, .06, M.red, x + .31, y + 1.5, z, 0, 0, H); pipe([[x + .1, y + 1.95, z + .19], [x + .1, y + 2.3, -5.95]], .01, M.black, { elbow: 0 }); box(.12, .16, .05, M.white, x + .36, y + 2.05, -5.99); }); }
   const heater = (n, x, lpg) => group(() => { const y = n * FL, z = -5.9; box(.38, .62, .22, M.white, x, y + 1.7, z); box(.3, .07, .02, M.dark, x, y + 1.5, z + .115); cyl(.022, .022, .03, M.dark, x, y + 1.42, z + .12, H); box(.16, .05, .02, M.pump2, x, y + 1.85, z + .115); cyl(.055, .055, .32, M.steel, x, y + 2.16, z); cyl(.055, .055, .3, M.steel, x, y + 2.32, z - .08, H); sph(.058, M.steel, x, y + 2.32, z);
     if (lpg) { cyl(.16, .16, .5, M.pump2, x + .7, y + .3, -5.62); sph(.16, M.pump2, x + .7, y + .55, -5.62); cyl(.09, .09, .08, M.steel, x + .7, y + .73, -5.62); const cv = new T.CatmullRomCurve3([V(x + .7, y + .78, -5.62), V(x + .55, y + 1, -5.55), V(x + .2, y + 1.1, -5.6), V(x + .08, y + 1.38, z)]); add(new T.TubeGeometry(cv, 24, .014, 8), M.dark); pipe([[FX.ks + .42, y + .98, -5.8], [FX.ks + .42, y + .98, -5.72], [x - .1, y + .98, -5.72], [x - .1, y + 1.38, -5.86]], .014, M.blueP); pipe([[FX.ks - .42, y + 1.08, -5.8], [FX.ks - .42, y + 1.08, -5.7], [x, y + 1.08, -5.7], [x, y + 1.38, -5.86]], .014, M.hotP); }
-    else { pipe([[x + .12, y + 1.38, z], [x + .12, y + 1.14, ZB], [FX.wm + .08, y + 1.14, ZB]], .014, M.blueP); pipe([[x - .12, y + 1.38, z], [x - .12, y + 1.18, ZB], [x - .3, y + 1.18, ZB], [x - .3, y + 2.4, ZB], [x - .3, y + 2.4, ZH]], .014, M.hotP); pipe([[x, y + 1.38, z], [x, y + 1.2, -6]], .014, M.yellow); cyl(.07, .07, .035, M.white, 136.6, y + 2.3, -5.99, H); } });
+    else { pipe([[x + .12, y + 1.38, z], [x + .12, y + 1.14, ZB], [FX.wm + .08, y + 1.14, ZB]], .014, M.blueP); pipe([[x - .12, y + 1.38, z], [x - .12, y + 1.18, ZB], [x - .3, y + 1.18, ZB], [x - .3, y + 2.62, ZB]], .014, M.hotP); pipe([[x, y + 1.38, z], [x, y + 1.2, -6]], .014, M.yellow); cyl(.07, .07, .035, M.white, 136.6, y + 2.3, -5.99, H); } });
   eq.gwhK = heater(4, 142.4, 1); eq.gwhB = heater(3, 139, 0); for (const k in eq) eq[k].visible = false; audTag = '';
 
   /* ================= EFFECTS ================= */
@@ -5079,7 +5084,7 @@ const World = (() => {
   /* ---------- X-ray: fades the building and ground so that only the systems stay solid ---------- */
   const keep = ARCH.map(m => [m, m.transparent, m.opacity, m.depthWrite]); live.xray = on => keep.forEach(([m, t, o, d]) => { m.transparent = on || t; m.opacity = on ? .13 : o; m.depthWrite = on ? false : d; m.needsUpdate = true; });
 
-  return { scene, ticks, live, tracer, trace, along, at, len: len.at(-1), FL, NF, V, flows };
+  return { metals: [[M.brass, .95], [M.copper, .95], [M.steel, .8], [M.chrome, .95], [M.iron, .7], [M.pump, .65], [M.galv, .8]], scene, ticks, live, tracer, trace, along, at, len: len.at(-1), FL, NF, V, flows };
 })();
 
 </script>
@@ -5482,7 +5487,7 @@ const App = (() => {
   const cv = $('gl'), cam = new T.PerspectiveCamera(38, 1, .1, 900); let gl = null, pr = Math.min(devicePixelRatio || 1, 1.5);
   try {
     gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
-    const pm = new T.PMREMGenerator(gl); World.scene.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; World.scene.environmentIntensity = .42;
+    const pm = new T.PMREMGenerator(gl); World.scene.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; World.scene.environmentIntensity = .42; World.metals.forEach(([m, k]) => { m.envMap = World.scene.environment; m.envMapIntensity = k; });
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { gl.shadowMap.needsUpdate = true; });
   } catch (e) { gl = null; $('err').textContent = 'This browser cannot show 3D. Open the file in Chrome or Edge, and check that hardware acceleration is on in the browser settings. The lessons and challenges still work.'; $('err').style.display = 'block'; }
   let W = 1, Hh = 1, small = false, panelW = 0;
@@ -5512,7 +5517,7 @@ const App = (() => {
       } else { cur.t.lerpVectors(a.t, b.t, e); cur.yaw = a.yaw + (b.yaw - a.yaw) * e; cur.pitch = a.pitch + (b.pitch - a.pitch) * e; cur.d = a.d + (b.d - a.d) * e + Math.sin(Math.PI * k) * tw.hop; }
       if (k >= 1) { const r = tw.ride; tw = null; if (r) endRide(); }
     }
-    const sway = (calm || drag ? 0 : Math.sin(t * .22) * .014), y = cur.yaw + sway, p = cur.pitch, c = Math.cos(p); cam.position.set(cur.t.x + Math.sin(y) * c * cur.d, Math.max(cur.t.y + Math.sin(p) * cur.d, -25), cur.t.z + Math.cos(y) * c * cur.d); cam.lookAt(cur.t); cam.updateMatrixWorld();
+    const sway = (calm || drag ? 0 : Math.sin(t * .22) * .014), y = cur.yaw + sway, p = cur.pitch, c = Math.cos(p); cam.position.set(cur.t.x + Math.sin(y) * c * cur.d, Math.max(cur.t.y + Math.sin(p) * cur.d, -25), cur.t.z + Math.cos(y) * c * cur.d); cam.lookAt(cur.t); cam.updateMatrixWorld(); const nr = clamp(cur.d * .03, .1, 4); if (Math.abs(nr - cam.near) > cam.near * .08) { cam.near = nr; cam.updateProjectionMatrix(); }   /* depth precision follows the distance, so that thin layers do not flicker */
   }
   let drag = null; const ptr = new Map(), keys = new Set();
   const pan = (dx, dy) => { tw = tw?.ride ? tw : null; const k = cur.d * 1.35 / Hh, c = Math.cos(cur.yaw), s = Math.sin(cur.yaw); cur.t.x = clamp(cur.t.x - dx * k * c, -50, 273); cur.t.z = clamp(cur.t.z + dx * k * s, -42, 10); cur.t.y = clamp(cur.t.y + dy * k, -26, 44); };
