@@ -7,7 +7,10 @@
 <meta name="description" content="ورشة سباكة ثلاثية الأبعاد للمهندسين: تتبّع الماء من الخزان الجوفي إلى دش الطابق الأخير، واحسب أقطار المواسير، وعالج التعارضات والإنذارات. مجانية وتعمل في المتصفح.">
 <meta property="og:title" content="من المصدر إلى الصنبور: ورشة ثلاثية الأبعاد لتغذية المياه">
 <meta property="og:description" content="ورشة سباكة ثلاثية الأبعاد للمهندسين: تتبّع الماء من الخزان الجوفي إلى دش الطابق الأخير، واحسب أقطار المواسير، وعالج التعارضات والإنذارات. مجانية وتعمل في المتصفح.">
-<meta property="og:image" content="https://abolbeil.com/ww-card.webp">
+<meta property="og:image" content="https://abolbeil.com/ww-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../ww-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,13 +26,14 @@ body,h1,h2,h3,button{font-family:"IBM Plex Sans Arabic",Barlow,system-ui,sans-se
 h1,h2,h3{font-weight:700;letter-spacing:0;line-height:1.35}h2{font-size:clamp(27px,3.2vw,40px)}h3{font-size:20px;margin-bottom:.3em}
 nav.top{background:color-mix(in srgb,#14191d 96%,transparent)}
 .btn{border-radius:8px}.btn.w{background:var(--act);color:var(--on-act)}nav.top .btn.w{background:#fff;color:#14191d;min-height:40px;padding:8px 18px}
-.hero{background:#e6ebee;color:#14191d;position:relative;overflow:hidden}
-.hero img{display:block;width:100%;height:auto;margin-top:clamp(-150px,-7vw,-20px);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-.hero .in{position:relative;z-index:1;padding:clamp(28px,4vw,60px) max(5vw,18px) 0}
-.hero h1{font-size:clamp(38px,4.6vw,72px);margin:0 0 .25em}.hero p{font-size:clamp(17px,1.5vw,21px);max-width:34em;margin:0 0 22px;color:#2c363c}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.w{background:#14191d;color:#fff}
-[dir=rtl] .hero img{margin-top:-2vw}
-@media(max-width:760px){.hero img{width:190%;max-width:none;margin:0 0 0 -84%}[dir=rtl] .hero img{margin:0 -6% 0 0}}
+.hero{position:relative;overflow:hidden;background:#0d2230;color:#fff;display:grid;align-items:center;min-height:clamp(480px,46.5vw,820px)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 50%}[dir=rtl] .hero img{object-position:12% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a1f2ef2,#0a1f2ecc 30%,#0a1f2e55 52%,#0a1f2e00 68%)}[dir=rtl] .hero::after{background:linear-gradient(270deg,#0a1f2ef2,#0a1f2ecc 30%,#0a1f2e55 52%,#0a1f2e00 68%)}
+.hero .in{position:relative;z-index:1;padding:clamp(40px,5vw,84px) max(5vw,18px)}
+.hero h1{font-size:clamp(52px,7.6vw,124px);line-height:.96;margin:0 0 .3em}.hero h1 span{display:block;color:#8fd6ff}[dir=rtl] .hero h1{font-size:clamp(44px,6.2vw,100px);line-height:1.2}
+.hero p{font-size:clamp(17px,1.5vw,21px);max-width:28em;margin:0 0 24px;color:#e9f2f7}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.w{background:#8fd6ff;color:#0b1f2c}
+@media(max-width:760px){.hero{min-height:0;align-items:end}.hero .in{padding-top:min(84vw,400px);padding-bottom:30px}.hero img{height:min(112vw,540px);bottom:auto;object-position:83% 50%}[dir=rtl] .hero img{object-position:23% 50%}.hero::after,[dir=rtl] .hero::after{background:linear-gradient(#0d223000 32%,#0d2230e6 62%,#0d2230 76%)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(26px,5vw,72px);align-items:center}.two+.two{margin-top:clamp(40px,6vw,84px)}.two.r>:first-child{order:2}
 @media(max-width:760px){.two{grid-template-columns:1fr}.two.r>:first-child{order:0}}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
@@ -49,20 +53,22 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8p
 </div></nav>
 
 <header class="hero">
+  <img src="../ww-hero-ar.webp" width="1920" height="900" alt="منظر مسائي للنموذج: البحر وبرج المياه والشارع ومبنى من 12 طابقًا مفتوح تظهر فيه كل مواسير المياه">
   <div class="in">
-    <h1>تتبّع الماء من باطن الأرض إلى الصنبور</h1>
-    <p>ورشة سباكة ثلاثية الأبعاد للمهندسين. تجوّل في مقطع واحد متصل، وادخل غرف المحابس، واحسب الأقطار، واستجب للإنذارات. الجولة نفسها باللغة الإنجليزية.</p>
+    <h1>من المصدر <span>إلى الصنبور</span></h1>
+    <p>تتبّع الماء من الخزان الجوفي إلى دش الطابق الأخير. ادخل غرف المحابس، واحسب الأقطار، واستجب للإنذارات، في نموذج واحد ثلاثي الأبعاد للمهندسين. الجولة نفسها باللغة الإنجليزية.</p>
     <div class="cta"><a class="btn w" href="../water-workshop-tour">افتح الجولة ثلاثية الأبعاد</a></div>
   </div>
-  <img src="../ww-hero.webp" width="1920" height="900" alt="مقطع في الأرض ومحطة المعالجة وبرج المياه وشبكة الشارع ومبنى من 12 طابقًا بكل مواسير المياه فيه">
 </header>
 
 <section class="band" id="stations"><div class="wrap">
   <h2>تسع محطات على خط ماء واحد</h2>
-  <ol class="st"><li><b>المصادر</b>الخزانات الجوفية، وهيدروليكا الآبار، وعمق المضخة.</li><li><b>المعالجة</b>مراحل المعالجة، وبرج المياه، وخط الانحدار الهيدروليكي، ومناطق الضغط.</li><li><b>التوزيع</b>الشبكات الحلقية، والمحابس، وحنفية الحريق، والعداد، ومانع الارتداد <bdi>RPZ</bdi>.</li><li><b>غرفة المضخات</b>الخزان الأرضي، ومجموعة التعزيز، وخزان الضغط، ولوحة التحكم.</li><li><b>البارد والساخن</b>غرفة الغلايات، والصواعد، وخط الراجع، والتدفئة، ومجرى النفايات.</li><li><b>الهيدروليكا</b>وحدات التركيبات، وفقد الاحتكاك، والمسار الأسوأ.</li><li><b>التركيبات</b>التوصيلات النهائية، والاختبار، والغسل والتعقيم.</li><li><b>نمذجة <bdi>BIM</bdi></b>فراغ السقف، ورشاشات الحريق، والحمّالات، ومراجعة التعارضات.</li><li><b>صالة العرض</b>68 قطعة من المواسير والمحابس والدعامات والغلايات والمضخات والخزانات.</li></ol>
+  <ol class="st"><li><b>المصادر</b>الخزانات الجوفية، وهيدروليكا الآبار، وعمق المضخة.</li><li><b>المعالجة</b>مراحل المعالجة، وبرج المياه، وخط الانحدار الهيدروليكي، ومناطق الضغط.</li><li><b>التوزيع</b>الشبكات الحلقية، والمحابس، وحنفية الحريق، والعداد، ومانع الارتداد <bdi>RPZ</bdi>.</li><li><b>غرفة المضخات</b>الخزان الأرضي، ومجموعة التعزيز، ولوحة التحكم، ومساحة الصيانة.</li><li><b>البارد والساخن</b>غرفة الغلايات، والصواعد، وخط الراجع، والتدفئة، ونافورة الشرب.</li><li><b>الهيدروليكا</b>وحدات التركيبات، وفقد الاحتكاك، والمسار الأسوأ.</li><li><b>التركيبات</b>التوصيلات النهائية، والاختبار، والغسل والتعقيم.</li><li><b>نمذجة <bdi>BIM</bdi></b>فراغ السقف، ورشاشات الحريق، والحمّالات، ومراجعة التعارضات.</li><li><b>صالة العرض</b>68 قطعة من المواسير والمحابس والدعامات والغلايات والمضخات والخزانات.</li></ol>
 </div></section>
 
 <section class="band tint" id="see"><div class="wrap">
+  <div class="two"><div><h2>معدات مرسومة كما تُصنع</h2><p>للفلنجات حشوات ومسامير، وللمحركات زعانف تبريد وعلب توصيل، ولمقاييس الضغط تدريج يمكن قراءته. وتُفتح أبواب الغلايات لترى المروحة ومحبس الغاز والمبادل الحراري.</p></div><figure><img src="../ww-pumps.webp" width="1000" height="625" loading="lazy" alt="مجموعة تعزيز من ثلاث مضخات رأسية مع المصافي ومحابس عدم الرجوع والمحابس البوابية ولوحة التحكم"></figure></div>
+  <div class="two r"><div><h2>مساحة لمن يقوم بالصيانة</h2><p>مفتاح واحد يُظهر مساحة الصيانة على شكل صناديق شفافة: خضراء للمضخات والغلايات والأوعية، وبرتقالية للوحات الكهرباء. ولا يجوز أن يوضع أو يُعلَّق شيء داخلها.</p></div><figure><img src="../ww-clear.webp" width="1000" height="625" loading="lazy" alt="غرفة المضخات مع صناديق خضراء بجانب المضخات وبرتقالية أمام لوحات الكهرباء"></figure></div>
   <div class="two"><div><h2>تمديد صحيح للمواسير</h2><p>يمتلئ البرج من الأعلى عبر محبس بعوّامة، ويخرج الماء من قاعدته، مع ماسورة فائض وماسورة تصريف. كل ماسورة في النموذج تصل إلى مكان، ولكل محبس سبب.</p></div><figure><img src="../ww-tower.webp" width="1000" height="625" loading="lazy" alt="برج مياه يدخل خط التعبئة من فوق مستوى الماء ويخرج خط التغذية من قاعدته، وإلى جانبه ماسورة الفائض"></figure></div>
   <div class="two r"><div><h2>مياه غير صالحة للشرب، معزولة</h2><p>يحمي مانع الارتداد <bdi>RPZ</bdi> في غرفة النفايات مياه الشرب. وبعده يغذّي الخط البنفسجي خرطوم الغسل ويغسل مجرى النفايات. وللري خط مستقل ومانع ارتداد خاص به.</p></div><figure><img src="../ww-garbage.webp" width="1000" height="625" loading="lazy" alt="غرفة نفايات فيها مصفاة ومانع ارتداد مع مصرف وماسورة بنفسجية وخرطوم وحاويات"></figure></div>
   <div class="two"><div><h2>إنذارات تنتظر قرارك</h2><p>تسرّب ماء، وبخار، وغاز، وأول أكسيد الكربون: يطلق نظام <bdi>BMS</bdi> الإنذار، ويرسل رسالة نصية، ثم يتصل بالشخص التالي إن لم يجب أحد. والقرار لك.</p></div><figure><img src="../ww-incident.webp" width="1000" height="625" loading="lazy" alt="حادثة غلاية مع بخار وقائمة إنذارات ومكالمة واردة"></figure></div>
@@ -71,7 +77,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8p
 
 <section class="band" id="present"><div class="wrap">
   <div class="two" style="align-items:start"><div><h2>مصمَّمة لتُعرض أمام الحضور</h2><p>يتقدّم العرض بجهاز تقليب الشرائح. في كل وقفة نص قصير، ومعادلة عند الحاجة، ومعايير تصميم. وتُحتسب نقاط للتمارين والأسئلة.</p><p>احسب مبناك أنت في <a href="PressureSimulator">PressureSimulator</a>.</p><p><a class="btn w" href="../water-workshop-tour">افتح الجولة ثلاثية الأبعاد</a></p><p class="note">يعمل على أفضل وجه في <bdi>Chrome</bdi> أو <bdi>Edge</bdi>. النموذج ليس بمقياس رسم حقيقي، والمعايير قيم تصميم شائعة: راجعها مع الكود ومواصفات مشروعك.</p></div>
-  <table class="keys"><tr><th scope="row">التالي والسابق</th><td><bdi dir="ltr">→  ←</bdi></td></tr><tr><th scope="row">الانتقال إلى محطة</th><td><bdi dir="ltr">1 – 9</bdi></td></tr><tr><th scope="row">ملء الشاشة</th><td><bdi dir="ltr">F</bdi></td></tr><tr><th scope="row">السيناريوهات والحوادث</th><td><bdi dir="ltr">I</bdi></td></tr><tr><th scope="row">إظهار الأنظمة فقط</th><td><bdi dir="ltr">X</bdi></td></tr><tr><th scope="row">تكبير النص</th><td><bdi dir="ltr">+</bdi></td></tr><tr><th scope="row">تشغيل الجولة تلقائيًا</th><td><bdi dir="ltr">T</bdi></td></tr></table></div>
+  <table class="keys"><tr><th scope="row">التالي والسابق</th><td><bdi dir="ltr">→  ←</bdi></td></tr><tr><th scope="row">الانتقال إلى محطة</th><td><bdi dir="ltr">1 – 9</bdi></td></tr><tr><th scope="row">ملء الشاشة</th><td><bdi dir="ltr">F</bdi></td></tr><tr><th scope="row">السيناريوهات والحوادث</th><td><bdi dir="ltr">I</bdi></td></tr><tr><th scope="row">إظهار الأنظمة فقط</th><td><bdi dir="ltr">X</bdi></td></tr><tr><th scope="row">مساحة الصيانة</th><td><bdi dir="ltr">C</bdi></td></tr><tr><th scope="row">فتح أبواب الغلايات</th><td><bdi dir="ltr">O</bdi></td></tr><tr><th scope="row">تكبير النص</th><td><bdi dir="ltr">+</bdi></td></tr><tr><th scope="row">تشغيل الجولة تلقائيًا</th><td><bdi dir="ltr">T</bdi></td></tr></table></div>
 </div></section>
 
 <footer><div class="wrap">

@@ -7,7 +7,10 @@
 <meta name="description" content="A 3D plumbing workshop for engineers: follow the water from the aquifer to the top-floor shower, size the pipes, fix the clashes and answer the alarms. Free, in the browser.">
 <meta property="og:title" content="Source to tap: a 3D water supply workshop">
 <meta property="og:description" content="A 3D plumbing workshop for engineers: follow the water from the aquifer to the top-floor shower, size the pipes, fix the clashes and answer the alarms. Free, in the browser.">
-<meta property="og:image" content="https://abolbeil.com/ww-card.webp">
+<meta property="og:image" content="https://abolbeil.com/ww-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ww-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,13 +26,14 @@ body,h1,h2,h3,button{font-family:Barlow,system-ui,sans-serif}
 h1,h2,h3{font-weight:700;letter-spacing:-.012em;line-height:1.12}h2{font-size:clamp(27px,3.2vw,40px)}h3{font-size:20px;margin-bottom:.3em}
 nav.top{background:color-mix(in srgb,#14191d 96%,transparent)}
 .btn{border-radius:8px}.btn.w{background:var(--act);color:var(--on-act)}nav.top .btn.w{background:#fff;color:#14191d;min-height:40px;padding:8px 18px}
-.hero{background:#e6ebee;color:#14191d;position:relative;overflow:hidden}
-.hero img{display:block;width:100%;height:auto;margin-top:clamp(-150px,-7vw,-20px);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-.hero .in{position:relative;z-index:1;padding:clamp(28px,4vw,60px) max(5vw,18px) 0}
-.hero h1{font-size:clamp(38px,4.6vw,72px);margin:0 0 .25em}.hero p{font-size:clamp(17px,1.5vw,21px);max-width:34em;margin:0 0 22px;color:#2c363c}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.w{background:#14191d;color:#fff}
-[dir=rtl] .hero img{margin-top:-2vw}
-@media(max-width:760px){.hero img{width:190%;max-width:none;margin:0 0 0 -84%}[dir=rtl] .hero img{margin:0 -6% 0 0}}
+.hero{position:relative;overflow:hidden;background:#0d2230;color:#fff;display:grid;align-items:center;min-height:clamp(480px,46.5vw,820px)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 50%}[dir=rtl] .hero img{object-position:12% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a1f2ef2,#0a1f2ecc 30%,#0a1f2e55 52%,#0a1f2e00 68%)}[dir=rtl] .hero::after{background:linear-gradient(270deg,#0a1f2ef2,#0a1f2ecc 30%,#0a1f2e55 52%,#0a1f2e00 68%)}
+.hero .in{position:relative;z-index:1;padding:clamp(40px,5vw,84px) max(5vw,18px)}
+.hero h1{font-size:clamp(52px,7.6vw,124px);line-height:.96;margin:0 0 .3em}.hero h1 span{display:block;color:#8fd6ff}[dir=rtl] .hero h1{font-size:clamp(44px,6.2vw,100px);line-height:1.2}
+.hero p{font-size:clamp(17px,1.5vw,21px);max-width:28em;margin:0 0 24px;color:#e9f2f7}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.w{background:#8fd6ff;color:#0b1f2c}
+@media(max-width:760px){.hero{min-height:0;align-items:end}.hero .in{padding-top:min(84vw,400px);padding-bottom:30px}.hero img{height:min(112vw,540px);bottom:auto;object-position:83% 50%}[dir=rtl] .hero img{object-position:23% 50%}.hero::after,[dir=rtl] .hero::after{background:linear-gradient(#0d223000 32%,#0d2230e6 62%,#0d2230 76%)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(26px,5vw,72px);align-items:center}.two+.two{margin-top:clamp(40px,6vw,84px)}.two.r>:first-child{order:2}
 @media(max-width:760px){.two{grid-template-columns:1fr}.two.r>:first-child{order:0}}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
@@ -49,29 +53,31 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8p
 </div></nav>
 
 <header class="hero">
+  <img src="ww-hero.webp" width="1920" height="900" alt="Evening view of the model: sea and well on the left, water tower, street and a 12-storey building cut open with all its water pipes">
   <div class="in">
-    <h1>Follow the water, from aquifer to tap</h1>
-    <p>A 3D plumbing workshop for engineers. Walk one continuous section, open every valve room, size the pipes and answer the alarms.</p>
+    <h1>Source <span>to tap</span></h1>
+    <p>Follow the water from the aquifer to the top-floor shower. Open every valve room, size the pipes and answer the alarms, in one 3D model for engineers.</p>
     <div class="cta"><a class="btn w" href="water-workshop-tour">Open the 3D tour</a></div>
   </div>
-  <img src="ww-hero.webp" width="1920" height="900" alt="Section through the ground, treatment plant, water tower, street main and a 12-storey building with all its water pipes">
 </header>
 
 <section class="band" id="stations"><div class="wrap">
   <h2>Nine stations, one line of water</h2>
-  <ol class="st"><li><b>Sources</b>Aquifers, well hydraulics, pump setting.</li><li><b>Treatment</b>Process train, water tower, grade line, pressure zones.</li><li><b>Distribution</b>Loops, valves, hydrant, meter, RPZ.</li><li><b>Pump room</b>Break tank, booster set, pressure tank, control panel.</li><li><b>Hot and cold</b>Boiler plant, risers, return loop, heating, garbage chute.</li><li><b>Hydraulics</b>Fixture units, friction, the index path.</li><li><b>Fixtures</b>Final connections, testing, flushing.</li><li><b>BIM</b>Ceiling void, sprinklers, hangers, clash review.</li><li><b>Showroom</b>68 pipes, valves, supports, boilers, pumps, tanks and vessels.</li></ol>
+  <ol class="st"><li><b>Sources</b>Aquifers, well hydraulics, pump setting.</li><li><b>Treatment</b>Process train, water tower, grade line, pressure zones.</li><li><b>Distribution</b>Loops, valves, hydrant, meter, RPZ.</li><li><b>Pump room</b>Break tank, booster set, control panel, maintenance clearance.</li><li><b>Hot and cold</b>Boiler plant, risers, return loop, heating, drinking fountain.</li><li><b>Hydraulics</b>Fixture units, friction, the index path.</li><li><b>Fixtures</b>Final connections, testing, flushing.</li><li><b>BIM</b>Ceiling void, sprinklers, hangers, clash review.</li><li><b>Showroom</b>68 pipes, valves, supports, boilers, pumps, tanks and vessels.</li></ol>
 </div></section>
 
 <section class="band tint" id="see"><div class="wrap">
+  <div class="two"><div><h2>Machines drawn as they are built</h2><p>Flanges have gaskets and bolts, motors have fins and terminal boxes, gauges have a scale you can read. The boiler doors open, so you see the fan, the gas valve and the heat exchanger.</p></div><figure><img src="ww-pumps.webp" width="1000" height="625" loading="lazy" alt="Booster set with three vertical pumps, strainers, check valves, gate valves and the control panel"></figure></div>
+  <div class="two r"><div><h2>Room for the person who repairs it</h2><p>One key shows the maintenance clearance as transparent boxes: green for pumps, boilers and vessels, orange for electrical panels. Nothing may stand or hang inside them.</p></div><figure><img src="ww-clear.webp" width="1000" height="625" loading="lazy" alt="Pump room with green clearance boxes beside the pumps and orange boxes in front of the electrical panels"></figure></div>
   <div class="two"><div><h2>Correct reticulation</h2><p>The tower fills from above through a float valve and drains from its base, with overflow and washout. Each pipe in the model leads somewhere, and each valve has a reason.</p></div><figure><img src="ww-tower.webp" width="1000" height="625" loading="lazy" alt="Water tower with inlet riser entering above the water level, outlet from the base and overflow pipe"></figure></div>
   <div class="two r"><div><h2>Non-potable water, kept apart</h2><p>An RPZ in the garbage room protects the drinking water. After it, the purple line serves the hose and washes the garbage chute. Irrigation has its own line and its own RPZ.</p></div><figure><img src="ww-garbage.webp" width="1000" height="625" loading="lazy" alt="Garbage room with strainer, RPZ with drain, purple non-potable pipe, hose and bins"></figure></div>
   <div class="two"><div><h2>Alarms you have to answer</h2><p>Leaks, steam, gas and carbon monoxide: the BMS raises the alarm, sends an SMS and calls the next contact if nobody answers. You decide what to do.</p></div><figure><img src="ww-incident.webp" width="1000" height="625" loading="lazy" alt="Boiler incident with steam, BMS alarm list and an incoming phone call"></figure></div>
-  <div class="two r"><div><h2>Walk through the showroom</h2><p>Four boards carry pipes, valves, accessories and hangers. The equipment hall has boilers, water heaters, pumps, tanks and pressure vessels, some of them cut open.</p></div><figure><img src="ww-parts.webp" width="1000" height="625" loading="lazy" alt="Showroom hall with boilers, water heaters and pumps standing on plinths"></figure></div>
+  <div class="two r"><div><h2>Walk through the showroom</h2><p>Four boards carry pipes, valves, accessories and hangers. The equipment hall has boilers, water heaters, pumps, tanks and pressure vessels, some of them cut open.</p></div><figure><img src="ww-parts.webp" width="1000" height="625" loading="lazy" alt="Equipment hall with boilers, water heaters and pumps standing on plinths"></figure></div>
 </div></section>
 
 <section class="band" id="present"><div class="wrap">
   <div class="two" style="align-items:start"><div><h2>Made to be presented</h2><p>A slide clicker moves the tour forward. Every stop has a short text, a formula where it helps, and design criteria. Exercises and questions keep a score.</p><p>Size your own building in <a href="PressureSimulator">PressureSimulator</a>.</p><p><a class="btn w" href="water-workshop-tour">Open the 3D tour</a></p><p class="note">Best in Chrome or Edge. The site model is not to scale, and criteria are typical design values: check them against the code and specification of your project.</p></div>
-  <table class="keys"><tr><th scope="row">Next, back</th><td><bdi dir="ltr">→  ←</bdi></td></tr><tr><th scope="row">Jump to a station</th><td><bdi dir="ltr">1 to 9</bdi></td></tr><tr><th scope="row">Full screen</th><td><bdi dir="ltr">F</bdi></td></tr><tr><th scope="row">Scenarios and incidents</th><td><bdi dir="ltr">I</bdi></td></tr><tr><th scope="row">X-ray, systems only</th><td><bdi dir="ltr">X</bdi></td></tr><tr><th scope="row">Bigger text</th><td><bdi dir="ltr">+</bdi></td></tr><tr><th scope="row">Tour plays by itself</th><td><bdi dir="ltr">T</bdi></td></tr></table></div>
+  <table class="keys"><tr><th scope="row">Next, back</th><td><bdi dir="ltr">→  ←</bdi></td></tr><tr><th scope="row">Jump to a station</th><td><bdi dir="ltr">1 to 9</bdi></td></tr><tr><th scope="row">Full screen</th><td><bdi dir="ltr">F</bdi></td></tr><tr><th scope="row">Scenarios and incidents</th><td><bdi dir="ltr">I</bdi></td></tr><tr><th scope="row">X-ray, systems only</th><td><bdi dir="ltr">X</bdi></td></tr><tr><th scope="row">Maintenance clearance</th><td><bdi dir="ltr">C</bdi></td></tr><tr><th scope="row">Open the boiler doors</th><td><bdi dir="ltr">O</bdi></td></tr><tr><th scope="row">Bigger text</th><td><bdi dir="ltr">+</bdi></td></tr><tr><th scope="row">Tour plays by itself</th><td><bdi dir="ltr">T</bdi></td></tr></table></div>
 </div></section>
 
 <footer><div class="wrap">
